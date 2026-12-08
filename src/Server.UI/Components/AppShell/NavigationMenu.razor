@@ -1,0 +1,108 @@
+﻿@using CleanArchitecture.Blazor.Server.UI.Models.NavigationMenu
+@using CleanArchitecture.Blazor.Server.UI.Services.Navigation
+@inject IMenuService MenuService
+@inject IStringLocalizer<NavigationMenu> L
+
+<div class="studio-navigation">
+<MudDrawer Breakpoint="Breakpoint.Md"
+           Class="side-menu studio-navigation"
+           Elevation="0"
+           Open="DrawerOpen"
+           OpenChanged="@(e => DrawerOpenChanged.InvokeAsync(e))"
+           Variant="DrawerVariant.Responsive">
+    <MudDrawerHeader Class="studio-navigation-brand">
+        <TenantSelector />
+    </MudDrawerHeader>
+
+    <MudNavMenu Class="studio-navigation-menu">
+        @foreach (var section in MenuSections.Where(x => x.Roles == null || x.Roles.Any(x => Roles.Contains(x))))
+        {
+            @if (section is not null)
+            {
+                <div class="studio-navigation-section">
+                    <MudText Typo="Typo.subtitle1">
+                        <b>
+                            @(L[section.Title])
+                        </b>
+                    </MudText>
+                </div>
+
+
+                @if (section.SectionItems is not null)
+                {
+                    @foreach (var sectionItem in section.SectionItems.Where(x => x.Roles == null || x.Roles.Any(x => Roles.Contains(x))))
+                    {
+                        @if (sectionItem is { IsParent: true, MenuItems: not null })
+                        {
+                            <MudNavGroup Icon="@sectionItem.Icon" Title="@L[sectionItem.Title]" Expanded="Expanded(sectionItem)">
+                                @foreach (var menuItem in sectionItem.MenuItems.Where(x => x.Roles == null || x.Roles.Any(x => Roles.Contains(x))))
+                                {
+                                    <MudNavLink Disabled="@(menuItem.PageStatus != PageStatus.Completed)" Href="@(menuItem.Href)" Target="@(menuItem.Target)" Match="NavLinkMatch.Prefix">
+                                        <div class="d-flex">
+                                            @(L[menuItem.Title])
+                                            @if (menuItem.PageStatus != PageStatus.Completed)
+                                            {
+                                                <MudSpacer/>
+                                                <MudChip T="string" Class="studio-navigation-status" Size="Size.Small" Variant="Variant.Text">
+                                                    @(L[menuItem.PageStatus.GetDisplayName()])
+                                                </MudChip>
+                                            }
+                                        </div>
+                                    </MudNavLink>
+                                }
+                            </MudNavGroup>
+                        }
+                        else
+                        {
+                            <MudNavLink Disabled="@(sectionItem.PageStatus != PageStatus.Completed)" Href="@(sectionItem.Href)" Icon="@(sectionItem.Icon)" Target="@(sectionItem.Target)" Match="NavLinkMatch.All">
+                                <div class="d-flex">
+                                    @(L[sectionItem.Title])
+                                    @if (sectionItem.PageStatus != PageStatus.Completed)
+                                    {
+                                        <MudSpacer/>
+                                        <MudChip T="string" Class="studio-navigation-status" Size="Size.Small" Variant="Variant.Text">
+											@(L[sectionItem.PageStatus.GetDisplayName()])
+                                        </MudChip>
+                                    }
+                                </div>
+                            </MudNavLink>
+                        }
+                    }
+                }
+            }
+        }
+    </MudNavMenu>
+
+    <div class="studio-navigation-footer">
+    @* 用户信息显示区域 - 使用独立组件 *@
+    <UserInfoCard />
+    
+    <div class="studio-navigation-copyright">
+        <span>@L[ApplicationSettings.Copyright]</span>
+        <span>@L["version"] @ApplicationSettings.Version</span>
+    </div>
+    </div>
+
+</MudDrawer>
+</div>
+
+
+
+@code
+{
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+    [EditorRequired] [Parameter] public EventCallback<bool> DrawerOpenChanged { get; set; }
+
+    [EditorRequired] [Parameter] public bool DrawerOpen { get; set; }
+
+    private IEnumerable<MenuSectionModel> MenuSections => MenuService.Features;
+    [EditorRequired] [Parameter] public string[] Roles { get; set; } = Array.Empty<string>();
+
+    private bool Expanded(MenuSectionItemModel menu)
+    {
+        var href = Navigation.Uri[(Navigation.BaseUri.Length - 1)..];
+        return menu is { IsParent: true, MenuItems: not null } &&
+               menu.MenuItems.Any(x => !string.IsNullOrEmpty(x.Href) && href.Contains(x.Href));
+    }
+
+}

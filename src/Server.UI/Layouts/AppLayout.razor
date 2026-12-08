@@ -1,0 +1,91 @@
+﻿@layout MainLayout
+@inherits LayoutComponentBase
+@using CleanArchitecture.Blazor.Application.Common.Interfaces.Identity
+
+@implements IDisposable
+<MudLayout>
+    <AuthorizeView>
+        <NotAuthorized>
+            <RedirectToLogin/>
+        </NotAuthorized>
+        <Authorized>
+            <HeaderMenu NavigationMenuDrawerOpen="_navigationMenuDrawerOpen"
+                        ToggleNavigationMenuDrawer="ToggleNavigationMenuDrawer"
+                       />
+            <NavigationMenu DrawerOpen="_navigationMenuDrawerOpen" Roles="@(UserProfileState.Value.AssignedRoles??[])"
+                            DrawerOpenChanged="NavigationMenuDrawerOpenChangedHandler"
+                            />
+
+            <div class="studio-main-content">
+            <MudMainContent Class="studio-main-content">
+                    <MudContainer MaxWidth="MaxWidth.False" Gutters="false" Style="padding:12px">
+                    <ErrorBoundary @ref="ErrorBoundary">
+                        <ChildContent>
+                                @Body
+                        </ChildContent>
+                        <ErrorContent Context="exception">
+                            <CustomError Exception="exception"></CustomError>
+                        </ErrorContent>
+                    </ErrorBoundary>
+                </MudContainer>
+            </MudMainContent>
+            </div>
+          
+            <UserLoginState />
+        </Authorized>
+    </AuthorizeView>
+</MudLayout>
+
+
+@code
+{
+	private bool _commandPaletteOpen;
+	private bool _navigationMenuDrawerOpen = true;
+	private ErrorBoundary? ErrorBoundary { set; get; }
+	[CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+
+	protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState;
+        UserProfileState.Changed += OnUserProfileChanged;
+        
+        var userId = state.User.GetUserId();
+        if (state.User.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(userId))
+        {
+            await UserProfileState.EnsureInitializedAsync(userId);
+        }
+    }
+
+    public void Dispose()
+    {
+        UserProfileState.Changed -= OnUserProfileChanged;
+    }
+    
+    protected override void OnParametersSet()
+    {
+        ResetBoundary();
+    }
+    
+    private void OnUserProfileChanged(object? sender, UserProfile userProfile)
+    {
+        InvokeAsync(StateHasChanged);
+    }
+    
+    private void ResetBoundary()
+    {
+        // On each page navigation, reset any error state
+        ErrorBoundary?.Recover();
+    }
+
+    protected void NavigationMenuDrawerOpenChangedHandler(bool state)
+    {
+        _navigationMenuDrawerOpen = state;
+    }
+
+    protected void ToggleNavigationMenuDrawer()
+    {
+        _navigationMenuDrawerOpen = !_navigationMenuDrawerOpen;
+    }
+
+    
+}

@@ -1,0 +1,100 @@
+﻿@using CleanArchitecture.Blazor.Application.Features.SystemLogs.DTOs
+@using CleanArchitecture.Blazor.Application.Features.SystemLogs.Queries.ChatData
+@using ApexCharts
+@inject IStringLocalizer<SystemLogs> L
+
+<div class="d-flex flex-grow-1 mb-5">
+    <MudPaper Class="pa-5 flex-grow-1" Elevation="1">
+        @if (Data.Any())
+        {
+            <ApexChart @ref="Chart" Options="Options" TItem="SystemLogTimeLineDto" Height="180"
+                       Title="@L["Collect logs by day"]">
+                <ApexPointSeries TItem="SystemLogTimeLineDto"
+                                 Items="Data"
+                                 Name="Count"
+                                 XValue="@(e => e.dt.ToString("MMM-d"))"
+                                 YValue="@(e => e.total)"
+                                 YAggregate="@(e => e.Sum(e => e.total))"
+                                 SeriesType="SeriesType.Bar" />
+            </ApexChart>
+        }
+        else
+        {
+            <MudSkeleton SkeletonType="SkeletonType.Rectangle" Width="100%" Height="160px" />
+        }
+    </MudPaper>
+</div>
+
+@code
+{
+    public List<SystemLogTimeLineDto> Data { get; set; } = new();
+    private ApexChart<SystemLogTimeLineDto> Chart { get; set; } = null!;
+    private ApexChartOptions<SystemLogTimeLineDto> Options { get; set; } = new();
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var colors = new List<string> { "#1976D2", "#90CAF9" };
+        Options.Chart.Background = "transparent";
+        Options.Theme = new Theme
+            {
+                Mode = Mode.Light,
+            };
+
+        Options.Fill = new Fill
+            {
+                Type = new List<FillType> { FillType.Gradient },
+                Gradient = new FillGradient
+                {
+                    Type = GradientType.Vertical,
+                    ShadeIntensity = 1,
+                    OpacityFrom = 1,
+                    OpacityTo = 1,
+                    GradientToColors = colors,
+                    Stops = new List<double> { 0, 100 }
+                }
+            };
+        Options.Yaxis = new List<YAxis>();
+        Options.Yaxis.Add(new YAxis
+            {
+                Labels = new YAxisLabels
+                {
+                    Formatter = @"function (value, opts) {
+                                    if(value == '' || value == null) { return ''; }
+                                    return Number(value).toLocaleString();
+                                  }"
+                }
+            }
+        );
+        Options.Xaxis = new XAxis
+            {
+                Labels = new XAxisLabels
+                {
+                    Formatter = @"function (value) {
+                    if (value === undefined) {return '';}
+                    return '';}"
+                }
+            };
+
+        Options.DataLabels = new DataLabels
+            {
+                Formatter = @"function (value, opts) {
+                                    if(value == '' || value == null) { return ''; }
+                                    return Number(value).toLocaleString();
+                              }"
+            };
+
+        Options.Tooltip = new Tooltip
+            {
+                X = new TooltipX
+                {
+                    Formatter = @"function(value, opts) {
+                    if (value === undefined) {return '';}
+                    return  value}"
+                }
+            };
+
+        Data = await Mediator.Send(new SystemLogsTimeLineChatDataQuery());
+    }
+}

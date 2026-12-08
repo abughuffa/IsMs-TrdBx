@@ -1,0 +1,845 @@
+﻿@page "/identity/users"
+
+@using CleanArchitecture.Blazor.Application.Features.Identity.Notifications.UserActivation
+@using CleanArchitecture.Blazor.Server.UI.Pages.Identity.Forgot
+@using CleanArchitecture.Blazor.Server.UI.Pages.Identity.Register
+@using CleanArchitecture.Blazor.Infrastructure.Services.Identity
+@using CleanArchitecture.Blazor.Server.UI.Components.Time
+@using Microsoft.AspNetCore.WebUtilities
+@using CleanArchitecture.Blazor.Domain.Identity
+@using CleanArchitecture.Blazor.Application.Features.Identity.DTOs
+@using CleanArchitecture.Blazor.Application.Features.Identity.Notifications.ResetPassword
+@using CleanArchitecture.Blazor.Application.Features.Identity.Notifications.SendWelcome
+@using CleanArchitecture.Blazor.Application.Common.Interfaces.Identity
+@using CleanArchitecture.Blazor.Server.UI.Pages.Identity.Roles.Components
+@using CleanArchitecture.Blazor.Server.UI.Pages.Identity.Users.Components
+@using System.Linq.Expressions
+@using System.Security.Claims
+@using System.Globalization
+@using CleanArchitecture.Blazor.Server.UI.Pages.Identity.Login
+@using CleanArchitecture.Blazor.Application.Common.Interfaces;
+@using CleanArchitecture.Blazor.Application.Features.Tenants.DTOs
+
+@attribute [Authorize(Policy = Permissions.Users.View)]
+@inherits OwningComponentBase
+@implements IDisposable
+
+@inject BlazorDownloadFileService DownloadFileService
+@inject IDataSourceService<ApplicationUserDto> UserService
+@inject IDataSourceService<TenantDto> TenantService
+@inject IExcelService ExcelService
+@inject IDataSourceService<ApplicationRoleDto> RoleService
+@inject IStringLocalizer<Users> L
+@inject IUserProfileState UserProfileState
+@inject ILogger<Users> Logger
+
+<PageTitle>@_pageTitle</PageTitle>
+
+<MudPaper Class="page-card" Elevation="0">
+    <header class="page-card__header d-flex flex-column flex-sm-row align-start justify-space-between gap-4">
+        <div class="page-card__heading">
+            <div class="page-card__breadcrumb d-flex align-center">
+                <MudBreadcrumbs Items="_breadcrumbItems">
+                    <SeparatorTemplate>
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+                    </SeparatorTemplate>
+                </MudBreadcrumbs>
+            </div>
+            <MudText Typo="Typo.h4">@L[_currentUserDto.GetClassDescription()]</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary mt-1">
+                @L["Manage user profiles, role assignments, and system access rights."]
+            </MudText>
+        </div>
+
+        <div class="d-flex flex-wrap align-center justify-start justify-sm-end gap-2">
+            <MudButton Variant="Variant.Outlined" Disabled="@_isLoading" OnClick="RefreshDataGridAsync"
+                       StartIcon="@Icons.Material.Outlined.Refresh">@AppStrings.Refresh</MudButton>
+
+            @if (_accessRights.Create)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add"
+                           OnClick="CreateUserAsync">@AppStrings.New</MudButton>
+            }
+            @if (_accessRights.Export)
+            {
+                <MudButton Variant="Variant.Outlined" Disabled="@_isExporting" OnClick="ExportUsersAsync"
+                           StartIcon="@Icons.Material.Outlined.Download">@AppStrings.Export</MudButton>
+            }
+            <MudMenu TransformOrigin="Origin.TopRight" AnchorOrigin="Origin.BottomRight"
+                     Icon="@Icons.Material.Filled.MoreHoriz" AriaLabel="@AppStrings.More">
+                @if (_accessRights.Delete)
+                {
+                    <MudMenuItem Disabled="@(!_selectedUsers.Any())" OnClick="DeleteCheckedUsersAsync">@AppStrings.Delete</MudMenuItem>
+                }
+                @if (_accessRights.Import)
+                {
+                    <MudMenuItem>
+                        <MudFileUpload T="IBrowserFile" FilesChanged="ImportDataAsync" Accept=".xlsx">
+                            <CustomContent>
+                                <MudButton Class="pa-0 ma-0" Style="font-weight:400;text-transform:none;" OnClick="@context.OpenFilePickerAsync"
+                                           Variant="Variant.Text" Disabled="@_isUploading">
+                                    @AppStrings.Import
+                                </MudButton>
+                            </CustomContent>
+                            <SelectedTemplate></SelectedTemplate>
+                        </MudFileUpload>
+                    </MudMenuItem>
+                }
+            </MudMenu>
+        </div>
+    </header>
+
+    <section class="page-card__filter-region" aria-label="@L["User filters"]">
+        <div class="page-card__filters d-flex flex-column flex-sm-row align-stretch align-sm-center gap-2">
+            <MudSelect T="string" Class="page-card__view-select"
+                       ValueChanged="HandleTenantListViewChangedAsync"
+                       Value="@_selectedTenantId" Dense="true"
+                       Variant="Variant.Outlined" Margin="Margin.Dense"
+                       Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.FilterList"
+                       Label="@L["List View"]">
+                <MudSelectItem T="string" Value="@string.Empty">@L["ALL"]</MudSelectItem>
+                @foreach (var tenant in TenantService.DataSource)
+                {
+                    <MudSelectItem T="string" Value="@tenant.Id">@tenant.Name</MudSelectItem>
+                }
+            </MudSelect>
+            @if (_accessRights.Search)
+            {
+                <MudSelect T="string" Class="page-card__view-select"
+                           Placeholder="@L["Search by role name"]"
+                           Value="@_searchRole" Clearable="true"
+                           ValueChanged="HandleRoleSearchAsync" Dense="true"
+                           Variant="Variant.Outlined" Margin="Margin.Dense"
+                           Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Shield"
+                           Label="@L["Role"]">
+                    @if (RoleService.DataSource.Any())
+                    {
+                        @foreach (var role in RoleService.DataSource.Select(r => r.Name).Distinct())
+                        {
+                            <MudSelectItem Value="@role">@role</MudSelectItem>
+                        }
+                    }
+                </MudSelect>
+                <MudTextField T="string" Class="page-card__search"
+                              Immediate="false" ValueChanged="HandleUserSearchAsync"
+                              Value="@_searchString" Placeholder="@AppStrings.Search"
+                              Variant="Variant.Outlined" Margin="Margin.Dense"
+                              Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                              IconSize="Size.Small">
+                </MudTextField>
+            }
+        </div>
+    </section>
+
+    <MudDataGrid T="ApplicationUserDto" @ref="_dataGrid"
+                 Elevation="0"
+                 FixedHeader="true" FixedFooter="false"
+                 @bind-RowsPerPage="_defaultPageSize" Hover="true" SelectOnRowClick="false" MultiSelection="true"
+                 @bind-SelectedItems="_selectedUsers" Loading="@_isLoading" ServerData="@(LoadServerData)">
+        <Columns>
+            <SelectColumn ShowInFooter="false" />
+            <TemplateColumn HeaderStyle="width:92px;text-align:right" Title="@AppStrings.Actions" Sortable="false">
+                <CellTemplate>
+                    @if (_accessRights.Edit || _accessRights.Delete || _accessRights.ManageRoles ||
+                         _accessRights.RestPassword || _accessRights.SendRestPasswordMail || _accessRights.ManagePermissions)
+                    {
+                        <MudMenu Icon="@Icons.Material.Filled.MoreVert" Variant="Variant.Text" Size="Size.Small" Dense="true"
+                                 AriaLabel="@AppStrings.Actions" AnchorOrigin="Origin.CenterLeft">
+                            @if (_accessRights.Edit)
+                            {
+                                <MudMenuItem OnClick="@(() => EditUserAsync(context.Item))">@AppStrings.Edit</MudMenuItem>
+                            }
+                            @if (_accessRights.Delete)
+                            {
+                                <MudMenuItem OnClick="@(() => DeleteUserAsync(context.Item))">@AppStrings.Delete</MudMenuItem>
+                            }
+                            @if (_accessRights.ManagePermissions)
+                            {
+                                <MudMenuItem OnClick="@(() => OpenPermissionsDrawerAsync(context.Item))">@L["Set Permissions"]</MudMenuItem>
+                            }
+                            @if (_accessRights.SendRestPasswordMail)
+                            {
+                                <MudMenuItem OnClick="@(() => SendResetPasswordEmailAsync(context.Item))">@L["Send Reset Password Email"]</MudMenuItem>
+                            }
+                            @if (_accessRights.RestPassword)
+                            {
+                                <MudMenuItem Disabled="@(!context.Item.IsActive)"
+                                             OnClick="@(() => OpenResetPasswordDialogAsync(context.Item))">@L["Reset Password"]</MudMenuItem>
+                            }
+                        </MudMenu>
+                    }
+                    else
+                    {
+                        <MudTooltip Text="@AppStrings.NoAllowed" Delay="300">
+                            <MudIconButton Variant="Variant.Outlined"
+                                           Disabled="true"
+                                           Icon="@Icons.Material.Filled.DoNotTouch"
+                                           Size="Size.Small"
+                                           Color="Color.Surface">
+                                @AppStrings.NoAllowed
+                            </MudIconButton>
+                        </MudTooltip>
+                    }
+                </CellTemplate>
+            </TemplateColumn>
+        <PropertyColumn Property="x => x.Tenant"
+                        Title="@L[_currentUserDto.GetMemberDisplayName(x => x.Tenant)]">
+            <CellTemplate>
+                <MudText>@context.Item.Tenant?.Name</MudText>
+            </CellTemplate>
+            <FooterTemplate>
+                @L["Selected"]: @_selectedUsers.Count
+            </FooterTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="x => x.UserName"
+                        Title="@L[_currentUserDto.GetMemberDisplayName(x => x.UserName)]">
+            <CellTemplate>
+                <UserInfoColumn Item="@context.Item" OnSendVerify="SendVerificationEmailAsync" />
+            </CellTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="x => x.Superior"
+                        Title="@L[_currentUserDto.GetMemberDisplayName(x => x.Superior)]">
+            <CellTemplate>
+                @context.Item.Superior?.UserName
+            </CellTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="x => x.Provider"
+                        Title="@L[_currentUserDto.GetMemberDisplayName(x => x.Provider)]" />
+        <PropertyColumn Sortable="false" Property="x => x.AssignedRoles"
+                        Title="@L[_currentUserDto.GetMemberDisplayName(x => x.AssignedRoles)]">
+            <CellTemplate>
+                @if (context.Item.AssignedRoles is not null)
+                {
+                    foreach (var role in context.Item.AssignedRoles)
+                    {
+                        <MudChip Size="Size.Small" Variant="Variant.Outlined">@role</MudChip>
+                    }
+                }
+            </CellTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="x => x.IsActive"
+                        Title="@L[_currentUserDto.GetMemberDisplayName(x => x.IsActive)]">
+            <CellTemplate>
+                <div>
+                    @if (!context.Item.IsActive || (context.Item.LockoutEnd is not null && context.Item.LockoutEnd >
+                                                                                DateTime.UtcNow))
+                    {
+                        <MudTooltip Text="@L["Click to change status to active"]" Delay="300">
+                            <MudCheckBox T="bool" Color="Color.Error" Value="context.Item.IsActive"
+                                         ValueChanged="@(() => ToggleUserActiveStatusAsync(context.Item))" />
+                        </MudTooltip>
+                    }
+                    else
+                    {
+                        <MudTooltip Text="@L["Click to change status to inactive"]" Delay="300">
+                            <MudCheckBox T="bool" Color="Color.Success" Value="context.Item.IsActive"
+                                         ValueChanged="@(() => ToggleUserActiveStatusAsync(context.Item))" />
+                        </MudTooltip>
+                    }
+                </div>
+            </CellTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="x => x.LastModifiedAt"
+                        Title="@L[_currentUserDto.GetMemberDisplayName(x => x.LastModifiedAt)]">
+            <CellTemplate>
+                <UtcToLocal UTCDateTime="@(context.Item.LastModifiedAt ?? context.Item.CreatedAt)"
+                            Format="yyyy-MM-dd HH:mm:ss" />
+            </CellTemplate>
+        </PropertyColumn>
+    </Columns>
+    <NoRecordsContent>
+        <MudDataGridStatus Icon="@Icons.Material.TwoTone.GroupOff" Text="@L["No Users Found"]"
+                           SubText="@L["Try adjusting your search or filter to find what you're looking for."]" />
+    </NoRecordsContent>
+    <LoadingContent>
+        <MudDataGridStatus IsLoading="true" Text="@L["Loading Users..."]" />
+    </LoadingContent>
+    <PagerContent>
+        <MudDataGridPager PageSizeOptions="@(new[] { 10, 15, 30, 50, 100, 500, 1000 })" />
+    </PagerContent>
+</MudDataGrid>
+</MudPaper>
+
+<PermissionsDrawer OnAssignAllChanged="AssignAllPermissionsAsync" Waiting="@_isProcessing"
+                   OnOpenChanged="HandlePermissionsDrawerOpenChanged" Open="_showPermissionsDrawer" Permissions="_permissions"
+                   OnAssignChanged="HandlePermissionChangedAsync"></PermissionsDrawer>
+
+@code {
+    #region Fields and Service Injection
+
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+    private UserProfile UserProfile => UserProfileState.Value;
+
+    // Data management services
+    private UserManager<ApplicationUser> _userManager = null!;
+    private RoleManager<ApplicationRole> _roleManager = null!;
+    private IApplicationDbContextFactory _dbContextFactory = null!;
+    private PermissionAssignmentService _permissionAssignmentService = null!;
+
+    // Page state and data
+    private int _defaultPageSize = 15;
+    private List<BreadcrumbItem> _breadcrumbItems = [];
+    private HashSet<ApplicationUserDto> _selectedUsers = new();
+    private readonly ApplicationUserDto _currentUserDto = new();
+    private string _searchString = string.Empty;
+    private string _selectedTenantId = string.Empty;
+    private string _pageTitle = "Users";
+    private IList<PermissionModel> _permissions = new List<PermissionModel>();
+
+    private bool _isProcessing;
+    private bool _showPermissionsDrawer;
+    private bool _isLoading;
+    private bool _isExporting;
+    private bool _isUploading;
+
+    private string? _searchRole;
+
+    // Permissions control
+    private UsersAccessRights _accessRights = new();
+
+    // DataGrid reference
+    private MudDataGrid<ApplicationUserDto> _dataGrid = null!;
+
+    #endregion
+
+    #region Lifecycle and Initialization
+
+    protected override async Task OnInitializedAsync()
+    {
+        _pageTitle = $"{ApplicationSettings.AppName} - {L[_currentUserDto.GetClassDescription()]}";
+        _breadcrumbItems =
+        [
+            new BreadcrumbItem(L["Application"], href: null),
+            new BreadcrumbItem(L["Authorization"], href: null),
+            new BreadcrumbItem(L[_currentUserDto.GetClassDescription()], href: null, disabled: true)
+        ];
+        InitializeServices();
+        _accessRights = await PermissionService.GetAccessRightsAsync<UsersAccessRights>();
+        await RoleService.InitializeAsync();
+        await TenantService.InitializeAsync();
+
+
+    }
+
+    private void InitializeServices()
+    {
+        _roleManager = ScopedServices.GetRequiredService<RoleManager<ApplicationRole>>();
+        _userManager = ScopedServices.GetRequiredService<UserManager<ApplicationUser>>();
+        _dbContextFactory = ScopedServices.GetRequiredService<IApplicationDbContextFactory>();
+        _permissionAssignmentService = ScopedServices.GetRequiredService<PermissionAssignmentService>();
+    }
+
+    public void Dispose()
+    {
+        // Dispose resources if needed
+    }
+
+    #endregion
+
+    #region Data Loading and Searching
+
+    private Expression<Func<ApplicationUser, bool>> CreateSearchPredicate()
+    {
+        return x =>
+        (x.UserName!.Contains(_searchString) ||
+        x.Email!.Contains(_searchString) ||
+        x.DisplayName!.Contains(_searchString) ||
+        x.PhoneNumber!.Contains(_searchString) ||
+        x.Provider!.Contains(_searchString)) &&
+        (_searchRole == null || x.UserRoles.Any(ur => ur.Role.Name == _searchRole)) &&
+        (string.IsNullOrEmpty(_selectedTenantId) || x.TenantId == _selectedTenantId);
+    }
+
+    private async Task<GridData<ApplicationUserDto>> LoadServerData(GridState<ApplicationUserDto> state, CancellationToken
+    cancellationToken)
+    {
+        try
+        {
+            _isLoading = true;
+            var predicate = CreateSearchPredicate();
+            var totalCount = await _userManager.Users.CountAsync(predicate, cancellationToken);
+            var data = await _userManager.Users.Where(predicate)
+            .Include(x => x.UserRoles).ThenInclude(ur => ur.Role)
+            .Include(x => x.Superior)
+            .ApplySortDefinitions(state)
+            .Skip(state.Page * state.PageSize).Take(state.PageSize)
+            .ProjectToType<ApplicationUserDto>(TypeAdapterConfig)
+            .ToListAsync(cancellationToken);
+
+            return new GridData<ApplicationUserDto> { TotalItems = totalCount, Items = data };
+        }
+        catch (Exception ex) when (ex is OperationCanceledException || ex is ObjectDisposedException)
+        {
+            return new GridData<ApplicationUserDto> { TotalItems = 0, Items = [] };
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task HandleUserSearchAsync(string searchText)
+    {
+        if (_isLoading) return;
+        _searchString = searchText.ToLower();
+        await _dataGrid.ReloadServerData();
+    }
+
+    private async Task HandleRoleSearchAsync(string role)
+    {
+        if (_isLoading) return;
+        _searchRole = role;
+        await _dataGrid.ReloadServerData();
+    }
+
+    private async Task HandleTenantListViewChangedAsync(string tenantId)
+    {
+        _selectedTenantId = tenantId;
+        await _dataGrid.ReloadServerData();
+    }
+
+    private async Task RefreshDataGridAsync()
+    {
+        _selectedUsers = new HashSet<ApplicationUserDto>();
+        await _dataGrid.ReloadServerData();
+    }
+
+    #endregion
+
+    #region User Creation, Editing, and Deletion
+    private async Task CreateUserAsync()
+    {
+
+        await DialogServiceHelper.ShowDialogAsync<UserFormDialog>(
+            L["Create a new user"],
+            async _ =>
+            {
+                Snackbar.Add(L["New user created successfully"], Severity.Info);
+                await UserService.RefreshAsync();
+                await RefreshDataGridAsync();
+            },
+            p =>
+            {
+                p.Add(x => x.Model, new UserFormDialog.InputModel()
+                {
+                    Provider = "Local",
+                    Email = "",
+                    UserName = "",
+                    AssignedRoles = Array.Empty<string>(),
+                    TimeZoneId = TimeZoneInfo.Local.Id,
+                    LanguageCode = CultureInfo.CurrentCulture.Name
+
+                });
+                p.Add(x => x.UserProfile, UserProfile);
+            },
+            new DialogOptions
+            {
+                CloseButton = true,
+                CloseOnEscapeKey = true,
+                MaxWidth = MaxWidth.Small,
+                BackdropClick = false,
+                FullWidth = true
+            });
+
+
+    }
+
+    private async Task EditUserAsync(ApplicationUserDto model)
+    {
+        await DialogServiceHelper.ShowDialogAsync<UserFormDialog>(
+            L["Edit the user"],
+            async _ =>
+            {
+                Snackbar.Add(L["User updated successfully"], Severity.Info);
+                await UserService.RefreshAsync();
+                await RefreshDataGridAsync();
+            },
+            p =>
+            {
+                p.Add(x => x.Model, new UserFormDialog.InputModel()
+                {
+                    AssignedRoles = model.AssignedRoles ?? Array.Empty<string>(),
+                    CreatedAt = model.CreatedAt,
+                    LastModifiedAt = model.LastModifiedAt,
+                    DisplayName = model.DisplayName,
+                    Email = model.Email,
+                    Id = model.Id,
+                    IsActive = model.IsActive,
+                    LanguageCode = model.LanguageCode,
+                    PhoneNumber = model.PhoneNumber,
+                    Provider = model.Provider,
+                    Superior = model.Superior,
+                    Tenants = model.Tenants ?? Array.Empty<TenantDto>(),
+                    TimeZoneId = model.TimeZoneId,
+                    UserName = model.UserName,
+                    ProfilePictureDataUrl = model.ProfilePictureDataUrl
+
+                });
+                p.Add(x => x.UserProfile, UserProfile);
+            },
+            new DialogOptions
+            {
+                CloseButton = true,
+                CloseOnEscapeKey = true,
+                MaxWidth = MaxWidth.Small,
+                BackdropClick = false,
+                FullWidth = true
+            });
+    }
+
+
+    private async Task ShowDeleteConfirmationAsync(ApplicationUserDto model, Func<Task> onConfirmed)
+    {
+        var message = string.Format(AppStrings.DeleteConfirmation, model.UserName);
+        await DialogServiceHelper.ShowConfirmationDialogAsync(AppStrings.DeleteConfirmationTitle, message, onConfirmed);
+    }
+
+    private async Task DeleteUserAsync(ApplicationUserDto model)
+    {
+        var authState = await AuthState;
+        if (model.Id == authState.User.GetUserId())
+        {
+            Snackbar.Add(L["You cannot delete your own account!"], Severity.Error);
+            return;
+        }
+        await ShowDeleteConfirmationAsync(model, async () =>
+        {
+            await ProcessUserDeletionAsync(model);
+            _selectedUsers = new();
+            await RefreshDataGridAsync();
+        });
+    }
+
+    private async Task ProcessUserDeletionAsync(ApplicationUserDto model)
+    {
+        var user = await _userManager.FindByIdAsync(model.Id)
+        ?? throw new NotFoundException($"User not found: {model.Id}");
+        var result = await _userManager.DeleteAsync(user);
+        if (result.Succeeded)
+        {
+            Logger.LogInformation("User deleted: {UserName} (ID: {UserId})", user.UserName, user.Id);
+            Snackbar.Add(AppStrings.DeleteSuccess, Severity.Info);
+            await RefreshDataGridAsync();
+            await UserService.RefreshAsync();
+        }
+        else
+        {
+            Snackbar.Add(string.Join(",", result.Errors.Select(e => e.Description)), Severity.Error);
+        }
+    }
+
+    private async Task DeleteCheckedUsersAsync()
+    {
+        var authState = await AuthState;
+        if (_selectedUsers.Any(u => u.Id == authState.User.GetUserId()))
+        {
+            Snackbar.Add(L["You cannot delete your own account!"], Severity.Error);
+            return;
+        }
+        var message = string.Format(AppStrings.DeleteConfirmation, _selectedUsers.Count);
+        await DialogServiceHelper.ShowConfirmationDialogAsync(AppStrings.DeleteConfirmationTitle, message,
+        DeleteSelectedUsersAsync);
+    }
+
+    private async Task DeleteSelectedUsersAsync()
+    {
+        var deleteIds = _selectedUsers.Select(u => u.Id).ToArray();
+        var usersToDelete = await _userManager.Users.Where(x => deleteIds.Contains(x.Id)).ToListAsync();
+
+        foreach (var user in usersToDelete)
+        {
+            var result = await _userManager.DeleteAsync(user);
+            if (!result.Succeeded)
+            {
+                Snackbar.Add(string.Join(",", result.Errors.Select(e => e.Description)), Severity.Error);
+                return;
+            }
+            Logger.LogInformation("User deleted: {UserName} (ID: {UserId})", user.UserName, user.Id);
+        }
+        Snackbar.Add(AppStrings.DeleteSuccess, Severity.Info);
+        await RefreshDataGridAsync();
+        await UserService.RefreshAsync();
+    }
+
+    #endregion
+
+    #region Email Verification and Password Reset
+
+    private async Task SendVerificationEmailAsync(ApplicationUserDto model)
+    {
+        var user = await _userManager.FindByIdAsync(model.Id)
+        ?? throw new NotFoundException($"User not found: {model.Id}");
+        var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+        var callbackUrl = Navigation.GetUriWithQueryParameters(
+        Navigation.ToAbsoluteUri(ConfirmEmail.PageUrl).AbsoluteUri,
+        new Dictionary<string, object?> { ["userId"] = model.Id, ["code"] = code, ["returnUrl"] = "/" });
+        await Mediator.Publish(new UserActivationNotification(callbackUrl, model.Email, model.Id, model.UserName));
+        Snackbar.Add(string.Format(L["Verification email sent to {0}"], model.Email), Severity.Info);
+        Logger.LogInformation("Verification email sent to {UserName} (ID: {UserId})", model.UserName, model.Id);
+    }
+
+    private async Task SendResetPasswordEmailAsync(ApplicationUserDto model)
+    {
+        var user = await _userManager.FindByIdAsync(model.Id)
+        ?? throw new NotFoundException($"User not found: {model.Id}");
+        var code = await _userManager.GeneratePasswordResetTokenAsync(user);
+        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+        var callbackUrl = Navigation.GetUriWithQueryParameters(
+        Navigation.ToAbsoluteUri(ResetPassword.PageUrl).AbsoluteUri,
+        new Dictionary<string, object?> { ["userId"] = user.Id, ["token"] = code });
+        await Mediator.Publish(new ResetPasswordNotification(callbackUrl, model.Email, model.UserName));
+        Snackbar.Add(string.Format(L["A new password for {0} has been sent via email. The user will be required to change it upon first login"], model.UserName), Severity.Info);
+    }
+
+    private async Task OpenResetPasswordDialogAsync(ApplicationUserDto model)
+    {
+        var resetModel = new ResetPasswordDialog.ResetPasswordModel()
+        {
+            UserId = model.Id,
+            UserName = model.UserName,
+        };
+        var options = new DialogOptions { CloseOnEscapeKey = true, CloseButton = true, MaxWidth = MaxWidth.ExtraSmall };
+        await DialogServiceHelper.ShowDialogAsync<ResetPasswordDialog>(
+            L["Set Password"],
+            _ => ProcessPasswordResetAsync(model, resetModel),
+            p => p.Add(x => x.Model, resetModel),
+            options);
+    }
+
+    private async Task ProcessPasswordResetAsync(ApplicationUserDto model, ResetPasswordDialog.ResetPasswordModel resetModel)
+    {
+        var user = await _userManager.FindByIdAsync(model.Id!)
+        ?? throw new NotFoundException($"User not found: {model.Id}");
+        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+        var result = await _userManager.ResetPasswordAsync(user, token, resetModel.Password!);
+        if (result.Succeeded)
+        {
+            if (!user.EmailConfirmed)
+            {
+                user.EmailConfirmed = true;
+                await _userManager.UpdateAsync(user);
+            }
+            Snackbar.Add(L["Reset password successfully"], Severity.Info);
+        }
+        else
+        {
+            Snackbar.Add(string.Join(",", result.Errors.Select(e => e.Description)), Severity.Error);
+        }
+    }
+
+    #endregion
+
+    #region User Activation and Permission Management
+
+    private async Task ToggleUserActiveStatusAsync(ApplicationUserDto model)
+    {
+        var user = await _userManager.FindByIdAsync(model.Id!)
+        ?? throw new NotFoundException($"User not found: {model.Id}");
+        if (user.IsActive)
+            await DeactivateUserAsync(user, model);
+        else
+            await ActivateUserAsync(user, model);
+    }
+
+    private async Task ActivateUserAsync(ApplicationUser user, ApplicationUserDto model)
+    {
+        user.IsActive = true;
+        user.LockoutEnd = null;
+        user.LastModifiedAt = DateTime.UtcNow;
+        var result = await _userManager.UpdateAsync(user);
+        if (result.Succeeded)
+        {
+            model.IsActive = true;
+            model.LockoutEnd = null;
+            Snackbar.Add(L["The user has been activated"], Severity.Info);
+        }
+        else
+        {
+            Snackbar.Add(string.Join(",", result.Errors.Select(e => e.Description)), Severity.Error);
+        }
+    }
+
+    private async Task DeactivateUserAsync(ApplicationUser user, ApplicationUserDto model)
+    {
+        user.IsActive = false;
+        user.LockoutEnd = DateTimeOffset.MaxValue;
+        user.LastModifiedAt = DateTime.UtcNow;
+        var result = await _userManager.UpdateAsync(user);
+        if (result.Succeeded)
+        {
+            model.IsActive = false;
+            model.LockoutEnd = DateTimeOffset.MaxValue;
+            Snackbar.Add(L["The user has been inactivated"], Severity.Info);
+        }
+        else
+        {
+            Snackbar.Add(string.Join(",", result.Errors.Select(e => e.Description)), Severity.Error);
+        }
+    }
+
+    private async Task OpenPermissionsDrawerAsync(ApplicationUserDto model)
+    {
+        _showPermissionsDrawer = true;
+        _permissions = await _permissionAssignmentService.LoadUserPermissionsAsync(model.Id);
+    }
+
+    private Task HandlePermissionsDrawerOpenChanged(bool state)
+    {
+        _showPermissionsDrawer = state;
+        return Task.CompletedTask;
+    }
+
+    private async Task AssignAllPermissionsAsync(List<PermissionModel> models)
+    {
+        _isProcessing = true;
+        try
+        {
+            await _permissionAssignmentService.AssignUserBulkAsync(models);
+            Snackbar.Add(L["Authorization has been changed"], Severity.Info);
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+    private async Task HandlePermissionChangedAsync(PermissionModel model)
+    {
+        _isProcessing = true;
+        try
+        {
+            await _permissionAssignmentService.AssignUserAsync(model);
+            Snackbar.Add(model.Assigned ? L["Permission assigned successfully"] : L["Permission removed successfully"], Severity.Info);
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+    #endregion
+
+    #region Import and Export
+
+    private async Task ExportUsersAsync()
+    {
+        _isExporting = true;
+        try
+        {
+            var predicate = CreateSearchPredicate();
+            var users = await _userManager.Users.Where(predicate)
+            .Select(x => new ApplicationUserDto
+            {
+                Id = x.Id,
+                UserName = x.UserName!,
+                DisplayName = x.DisplayName,
+                Email = x.Email!,
+                PhoneNumber = x.PhoneNumber,
+                LanguageCode = x.LanguageCode,
+                TimeZoneId = x.TimeZoneId,
+                SuperiorId = x.SuperiorId,
+                TenantId = x.TenantId
+            }).ToListAsync();
+
+            var fileData = await ExportUsersToExcelAsync(users);
+            await DownloadFileService.DownloadFileAsync($"{L["Users"]}.xlsx", fileData, "application/octet-stream");
+            Snackbar.Add(AppStrings.ExportSuccess, Severity.Info);
+        }
+        finally
+        {
+            _isExporting = false;
+        }
+    }
+
+    private async Task<byte[]> ExportUsersToExcelAsync(List<ApplicationUserDto> users) =>
+    await ExcelService.ExportAsync(users, new Dictionary<string, Func<ApplicationUserDto, object?>>
+    {
+{ L["Id"], item => item.Id },
+{ L["User Name"], item => item.UserName },
+{ L["Full Name"], item => item.DisplayName },
+{ L["Email"], item => item.Email },
+{ L["Phone Number"], item => item.PhoneNumber },
+{ L["Time Zone"], item => item.TimeZoneId },
+{ L["Language"], item => item.LanguageCode },
+{ L["Tenant Id"], item => item.TenantId },
+{ L["Superior Id"], item => item.SuperiorId }
+    }, L["Users"]);
+
+    private async Task ImportDataAsync(IBrowserFile file)
+    {
+        _isUploading = true;
+        try
+        {
+            using var stream = new MemoryStream();
+            await file.OpenReadStream(GlobalVariables.MaxAllowedSize).CopyToAsync(stream);
+            var importResult = await ImportUsersFromExcelAsync(stream);
+            if (importResult?.Succeeded == true)
+            {
+                if (importResult.Data != null)
+                {
+                    await ProcessImportedUsersAsync(importResult.Data);
+                    await _dataGrid.ReloadServerData();
+                }
+                Snackbar.Add(AppStrings.ImportSuccess, Severity.Info);
+            }
+            else if (importResult?.Errors != null)
+            {
+                foreach (var error in importResult.Errors)
+                {
+                    Snackbar.Add(error, Severity.Error);
+                }
+            }
+        }
+        finally { _isUploading = false; }
+    }
+
+    private async Task<IResult<IEnumerable<ApplicationUser>>> ImportUsersFromExcelAsync(MemoryStream stream) =>
+    await ExcelService.ImportAsync(stream.ToArray(), new Dictionary<string, Func<DataRow, ApplicationUser, object?>>
+    {
+{ L["User Name"], (row, item) => item.UserName = row[L["User Name"]]?.ToString() },
+{ L["Full Name"], (row, item) => item.DisplayName = row[L["Full Name"]]?.ToString() },
+{ L["Email"], (row, item) => item.Email = row[L["Email"]]?.ToString() },
+{ L["Phone Number"], (row, item) => item.PhoneNumber = row[L["Phone Number"]]?.ToString() },
+{ L["Time Zone"], (row, item) => item.TimeZoneId = row[L["Time Zone"]]?.ToString() },
+{ L["Language"], (row, item) => item.LanguageCode = row[L["Language"]]?.ToString() },
+{ L["Tenant Id"], (row, item) => item.TenantId = row[L["Tenant Id"]]?.ToString() },
+{ L["Superior Id"], (row, item) => item.SuperiorId = row[L["Superior Id"]]?.ToString() }
+    }, L["Users"]);
+
+    private async Task ProcessImportedUsersAsync(IEnumerable<ApplicationUser> users)
+    {
+        foreach (var user in users)
+        {
+            if (!_userManager.Users.Any(x => x.UserName == user.UserName))
+            {
+                var result = await _userManager.CreateAsync(user);
+                if (result.Succeeded)
+                {
+                    await _userManager.AddToRolesAsync(user, new[] { Roles.Basic });
+                }
+                else
+                {
+                    Snackbar.Add(string.Join(',', result.Errors.Select(e => e.Description)), Severity.Error);
+                }
+            }
+        }
+    }
+
+    #endregion
+
+    #region Welcome Email
+
+    private async Task SendWelcomeEmailNotificationAsync(string email, string userName)
+    {
+        var callbackUrl = Navigation.GetUriWithQueryParameters(
+        Navigation.ToAbsoluteUri(Login.PageUrl).AbsoluteUri,
+        new Dictionary<string, object?> { ["returnUrl"] = "/" });
+
+        await Mediator.Publish(new SendWelcomeNotification(callbackUrl, email, userName));
+        Logger.LogInformation("User {UserName} activated successfully!", userName);
+    }
+
+    #endregion
+
+}

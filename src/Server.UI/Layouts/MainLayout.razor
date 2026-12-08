@@ -1,0 +1,13 @@
+﻿@inherits LayoutComponentBase
+@using CleanArchitecture.Blazor.Server.UI.Themes
+<PageTitle>@ApplicationSettings.AppName</PageTitle>
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+<MudThemeProvider Theme="@_theme" IsDarkMode="false" />
+@Body
+
+@code
+{
+    private readonly MudTheme _theme = Theme.ApplicationTheme();
+}

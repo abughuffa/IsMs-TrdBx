@@ -1,0 +1,43 @@
+﻿@inject IStringLocalizer<HeaderMenu> L
+<div class="studio-header">
+<MudAppBar Class="studio-header"
+           Elevation="0">
+    <MudTooltip Arrow="true" Text="@L["Toggle menu"]">
+        <MudToggleIconButton Class="studio-header-toggle"
+                             aria-label="@L["Toggle menu"]"
+                             Color="@Color.Default"
+                             Icon="@Icons.Material.Filled.MenuOpen"
+                             Size="Size.Medium"
+                             Toggled="NavigationMenuDrawerOpen"
+                             ToggledChanged="ToggleNavigationMenuDrawer"
+                             ToggledColor="@Color.Default"
+                             ToggledIcon="@Icons.Material.Filled.Menu"/>
+
+    </MudTooltip>
+   
+         
+        <MudSpacer/>
+        <MudTooltip Arrow="true"
+                    Text="@L["Navigate to GitHub"]">
+            <MudIconButton Class="mx-1"
+                           Color="Color.Default"
+                           Icon="@Icons.Custom.Brands.GitHub"
+                           Href="https://github.com/neozhu/CleanArchitectureWithBlazorServer"
+                           Target="_blank"/>
+        </MudTooltip>
+        <LanguageSelector/>
+        <NotificationMenu/>
+     
+
+    <MudDivider Class="studio-header-divider" Vertical="true" FlexItem="true" />
+    <MudText Color="@Color.Primary" Typo="Typo.h5">
+        @L[ApplicationSettings.Company]
+    </MudText>
+</MudAppBar>
+</div>
+
+@code
+{
+    [EditorRequired] [Parameter] public bool NavigationMenuDrawerOpen { get; set; }
+    [EditorRequired] [Parameter] public EventCallback ToggleNavigationMenuDrawer { get; set; }
+}
