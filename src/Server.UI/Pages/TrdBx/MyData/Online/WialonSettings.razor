@@ -1,0 +1,699 @@
+﻿@page "/pages/TrdBx/MyData/Online/WialonSettings"
+
+@using System.Diagnostics
+@using Microsoft.Extensions.Options
+@using CleanArchitecture.Blazor.Application.Features.WialonApis.Commands
+@using CleanArchitecture.Blazor.Application.Features.WialonApis.Commands.Login
+@using CleanArchitecture.Blazor.Application.Features.WialonApis.Commands.Logout
+@using CleanArchitecture.Blazor.Application.Features.WialonApis.Commands.RetrieveToken
+
+@implements IDisposable
+@inject IWialonService WialonService
+@inject IOptions<WialonSessionConfig> WialonOptions
+@attribute [Authorize(Policy = Permissions.WialonSettings.View)]
+
+<PageTitle>@Title</PageTitle>
+
+@* ================= HEADER ================= *@
+<MudPaper Class="pa-4 mb-4">
+    <MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap">
+        <MudStack Row AlignItems="AlignItems.Center">
+            <MudIcon Icon="@Icons.Material.Filled.SettingsInputAntenna" Size="Size.Large" />
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h6">@Title</MudText>
+                <MudText Typo="Typo.caption">
+                    @_config.BaseUrl
+                    @if (_health is not null)
+                    {
+                        <text> · checked @FormatTime(_health.LastHealthCheck)</text>
+                    }
+                </MudText>
+            </MudStack>
+            @if (_health is not null)
+            {
+                <MudChip T="string"
+                         Color="@(_health.IsHealthy ? Color.Success : Color.Error)"
+                         Icon="@(_health.IsHealthy ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.Error)"
+                         Variant="Variant.Filled" Size="Size.Small">
+                    @(_health.IsHealthy ? "Healthy" : "Unhealthy")
+                </MudChip>
+            }
+        </MudStack>
+
+        <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
+            <MudSwitch T="bool" Value="_autoRefresh" ValueChanged="OnAutoRefreshChanged"
+                       Color="Color.Primary" Label="Auto refresh" />
+            <MudSelect T="int" Value="_refreshSeconds" ValueChanged="OnRefreshIntervalChanged"
+                       Label="Every" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                       Style="min-width:110px" Disabled="!_autoRefresh">
+                @foreach (var seconds in RefreshIntervals)
+                {
+                    <MudSelectItem T="int" Value="seconds">@seconds s</MudSelectItem>
+                }
+            </MudSelect>
+            <MudTooltip Text="Each probe opens and closes a temporary Wialon session.">
+                <MudSwitch T="bool" @bind-Value="_probeOnRefresh" Color="Color.Secondary"
+                           Label="Probe server on refresh" />
+            </MudTooltip>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Refresh"
+                       Disabled="_refreshing" OnClick="ManualRefreshAsync">
+                @AppStrings.Refresh
+            </MudButton>
+        </MudStack>
+    </MudStack>
+</MudPaper>
+
+@if (_health is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else
+{
+    @* ================= STATUS CARDS ================= *@
+    <MudGrid Class="mb-2">
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Class="pa-4" Style="height:100%">
+                <MudText Typo="Typo.overline">Session</MudText>
+                <MudStack Row AlignItems="AlignItems.Center" Spacing="1">
+                    <MudIcon Icon="@(_health.IsSessionActive ? Icons.Material.Filled.Link : Icons.Material.Filled.LinkOff)"
+                             Color="@(_health.IsSessionActive ? Color.Success : Color.Error)" />
+                    <MudText Typo="Typo.h6">@(_health.IsSessionActive ? "Active" : "Inactive")</MudText>
+                </MudStack>
+                <MudText Typo="Typo.caption" Style="word-break:break-all">
+                    ID: @(string.IsNullOrEmpty(_health.SessionId) ? "—" : Mask(_health.SessionId))
+                </MudText>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Class="pa-4" Style="height:100%">
+                <MudText Typo="Typo.overline">Last activity</MudText>
+                <MudText Typo="Typo.h6">@FormatAgo(_health.LastActivity)</MudText>
+                <MudText Typo="Typo.caption">
+                    Session timeout after @_config.SessionTimeoutMinutes min idle ·
+                    keep-alive every @_config.KeepAliveIntervalMinutes min
+                </MudText>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Class="pa-4" Style="height:100%">
+                <MudText Typo="Typo.overline">API success rate</MudText>
+                <MudText Typo="Typo.h6" Color="@RateColor(_health.SuccessRate)">@_health.SuccessRate.ToString("0.#")%</MudText>
+                <MudProgressLinear Value="@_health.SuccessRate" Color="@RateColor(_health.SuccessRate)" Class="mt-1" />
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Class="pa-4" Style="height:100%">
+                <MudText Typo="Typo.overline">API calls</MudText>
+                <MudText Typo="Typo.h6">@_health.TotalApiCalls</MudText>
+                <MudText Typo="Typo.caption" Color="@(_health.FailedApiCalls > 0 ? Color.Error : Color.Default)">
+                    @_health.FailedApiCalls failed
+                </MudText>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+    @if (_health.IsTokenRejected)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Filled" Class="mb-4">
+            <b>Wialon rejected the API token</b> (@_health.TokenRejectedReason).
+            Login retries have stopped, and Wialon operations will fail until the token is replaced.
+            @if (_health.CanAutoRenewToken)
+            {
+                <text>A new token is requested automatically from the CMS every @_config.TokenRefreshCooldownMinutes min; you can also update it below.</text>
+            }
+            else
+            {
+                <text>Enter a new token or get one from the CMS in the <b>API token</b> section below.</text>
+            }
+        </MudAlert>
+    }
+    else if (!string.IsNullOrEmpty(_health.LastErrorMessage))
+    {
+        <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-4">
+            <b>Last error:</b> @_health.LastErrorMessage
+        </MudAlert>
+    }
+
+    <MudGrid>
+        @* ================= REMOTE SERVER PROBE ================= *@
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4" Style="height:100%">
+                <MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-2">
+                    <MudText Typo="Typo.h6">Remote server check</MudText>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
+                               StartIcon="@Icons.Material.Filled.NetworkCheck"
+                               Disabled="_probing" OnClick="ProbeServerAsync">
+                        @(_probing ? "Probing…" : "Probe now")
+                    </MudButton>
+                </MudStack>
+                <MudText Typo="Typo.caption" Class="mb-2">
+                    Logs in to @_config.BaseUrl with the current token and immediately logs out again.
+                    A pass means the server is reachable and the token is valid.
+                </MudText>
+
+                @if (_probes.Count == 0)
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Default">No probe run yet.</MudText>
+                }
+                else
+                {
+                    var last = _probes[0];
+                    <MudAlert Severity="@(last.Success ? Severity.Success : Severity.Error)" Dense="true" Class="mb-2">
+                        @(last.Success ? "Server reachable, token valid" : "Probe failed: server unreachable or token rejected")
+                        · @last.DurationMs ms · @FormatTime(last.Timestamp)
+                    </MudAlert>
+                    <MudSimpleTable Dense="true" Hover="true" Style="max-height:220px;overflow-y:auto">
+                        <thead>
+                            <tr><th>Time</th><th>Result</th><th style="text-align:right">Latency</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var probe in _probes)
+                            {
+                                <tr>
+                                    <td>@FormatTime(probe.Timestamp)</td>
+                                    <td>
+                                        <MudText Typo="Typo.body2" Color="@(probe.Success ? Color.Success : Color.Error)">
+                                            @(probe.Success ? "OK" : "Failed")
+                                        </MudText>
+                                    </td>
+                                    <td style="text-align:right">@probe.DurationMs ms</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+                }
+            </MudPaper>
+        </MudItem>
+
+        @* ================= SESSION CONTROLS ================= *@
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4" Style="height:100%">
+                <MudText Typo="Typo.h6" Class="mb-2">Session control</MudText>
+                @if (_accessRights.Manage)
+                {
+                    <MudText Typo="Typo.caption" Class="mb-3">
+                        The background service checks the session every 30 seconds
+                        @(_config.AutoReconnect ? "and reconnects automatically when it drops." : "(auto-reconnect is disabled).")
+                    </MudText>
+                    <MudStack Row Wrap="Wrap.Wrap" Spacing="2">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.Login"
+                                   Disabled="_busy" OnClick="LoginAsync">
+                            @(_health.IsSessionActive ? "Reconnect" : "Login")
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.Autorenew"
+                                   Disabled="_busy" OnClick="EnsureSessionAsync">
+                            Ensure session
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error"
+                                   StartIcon="@Icons.Material.Filled.Logout"
+                                   Disabled="@(_busy || !_health.IsSessionActive)" OnClick="LogoutAsync">
+                            Logout
+                        </MudButton>
+                    </MudStack>
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">
+                        You can view the session status but not change it.
+                    </MudAlert>
+                }
+
+                <MudDivider Class="my-4" />
+
+                <MudText Typo="Typo.subtitle2" Class="mb-1">Session events</MudText>
+                @if (_events.Count == 0)
+                {
+                    <MudText Typo="Typo.body2">No session events since this page was opened.</MudText>
+                }
+                else
+                {
+                    <MudSimpleTable Dense="true" Hover="true" Style="max-height:200px;overflow-y:auto">
+                        <tbody>
+                            @foreach (var ev in _events)
+                            {
+                                <tr>
+                                    <td style="white-space:nowrap">@FormatTime(ev.Timestamp)</td>
+                                    <td><MudChip T="string" Size="Size.Small" Color="@ev.Color" Variant="Variant.Text">@ev.Kind</MudChip></td>
+                                    <td>@ev.Message</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+                }
+            </MudPaper>
+        </MudItem>
+
+        @* ================= CONFIGURATION ================= *@
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4" Style="height:100%">
+                <MudText Typo="Typo.h6" Class="mb-2">Configuration</MudText>
+                <MudSimpleTable Dense="true">
+                    <tbody>
+                        <tr><td>Base URL</td><td>@_config.BaseUrl</td></tr>
+                        <tr><td>Configured token</td><td>@Mask(_config.Token)</td></tr>
+                        <tr><td>Keep-alive interval</td><td>@_config.KeepAliveIntervalMinutes min</td></tr>
+                        <tr><td>Session timeout</td><td>@_config.SessionTimeoutMinutes min</td></tr>
+                        <tr><td>Max retry attempts</td><td>@_config.MaxRetryAttempts</td></tr>
+                        <tr><td>Retry delay</td><td>@_config.RetryDelayMilliseconds ms</td></tr>
+                        <tr><td>Auto reconnect</td><td>@(_config.AutoReconnect ? "Yes" : "No")</td></tr>
+                        <tr><td>Health check interval</td><td>@_config.HealthCheckIntervalSeconds s</td></tr>
+                        <tr><td>Token expiry buffer</td><td>@_config.TokenExpiryBufferMinutes min</td></tr>
+                        <tr><td>Automatic token renewal</td><td>@(string.IsNullOrWhiteSpace(_config.Username) || string.IsNullOrWhiteSpace(_config.Password) ? "Off (no CMS credentials configured)" : $"On, as {_config.Username}, every {_config.TokenRefreshCooldownMinutes} min at most")</td></tr>
+                    </tbody>
+                </MudSimpleTable>
+                <MudText Typo="Typo.caption" Class="mt-2">
+                    Read from the <code>Wialon</code> section of appsettings (or user secrets / environment variables).
+                    Changing these values requires an application restart.
+                </MudText>
+            </MudPaper>
+        </MudItem>
+
+        @* ================= TOKEN MANAGEMENT ================= *@
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4" Style="height:100%">
+                <MudText Typo="Typo.h6" Class="mb-2">API token</MudText>
+                @if (!_accessRights.Manage)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">You do not have permission to change the API token.</MudAlert>
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-3">
+                        Token changes apply to the running application only and are lost on restart.
+                        To keep a new token, also update <code>Wialon:Token</code> in configuration.
+                    </MudAlert>
+
+                    <MudStack Spacing="1" Class="mb-3">
+                        <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.VerifiedUser"
+                                   Disabled="_busy" OnClick="ValidateTokenAsync" Style="align-self:flex-start">
+                            Validate current token
+                        </MudButton>
+                        @if (_tokenValid is not null)
+                        {
+                            <MudText Typo="Typo.caption" Color="@(_tokenValid.Value ? Color.Success : Color.Error)">
+                                @(_tokenValid.Value ? "Current token is valid." : "Current token was rejected or the server is unreachable.")
+                            </MudText>
+                        }
+                    </MudStack>
+
+                    <MudTabs Elevation="0" Rounded="true" PanelClass="pt-3">
+                        <MudTabPanel Text="Enter token">
+                            <MudTextField @bind-Value="_newToken" Label="New API token"
+                                          InputType="InputType.Password" Variant="Variant.Outlined"
+                                          Immediate="true" Class="mb-2" />
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                                       StartIcon="@Icons.Material.Filled.Key"
+                                       Disabled="@(_busy || string.IsNullOrWhiteSpace(_newToken))"
+                                       OnClick="UpdateTokenAsync">
+                                Apply token
+                            </MudButton>
+                        </MudTabPanel>
+                        <MudTabPanel Text="Get token from CMS">
+                            <MudText Typo="Typo.caption" Class="mb-2">
+                                Signs in to @_config.BaseUrl with a CMS user, gets a new token (valid 30 days) and applies it.
+                                The credentials are not stored.
+                            </MudText>
+                            <MudTextField @bind-Value="_cmsUsername" Label="CMS username" Variant="Variant.Outlined"
+                                          Immediate="true" Class="mb-2" />
+                            <MudTextField @bind-Value="_cmsPassword" Label="CMS password" Variant="Variant.Outlined"
+                                          InputType="InputType.Password" Immediate="true" Class="mb-2" />
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                                       StartIcon="@Icons.Material.Filled.Download"
+                                       Disabled="@(_busy || string.IsNullOrWhiteSpace(_cmsUsername) || string.IsNullOrWhiteSpace(_cmsPassword))"
+                                       OnClick="RetrieveTokenAsync">
+                                Get and apply token
+                            </MudButton>
+                        </MudTabPanel>
+                    </MudTabs>
+                }
+            </MudPaper>
+        </MudItem>
+
+        @* ================= RECENT API CALLS ================= *@
+        <MudItem xs="12">
+            <MudPaper Class="pa-4">
+                <MudText Typo="Typo.h6" Class="mb-2">Recent API calls</MudText>
+                @if (_health.RecentApiCalls.Count == 0)
+                {
+                    <MudText Typo="Typo.body2">No API calls recorded since the application started.</MudText>
+                }
+                else
+                {
+                    <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="max-height:360px;overflow-y:auto">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Service</th>
+                                <th>Result</th>
+                                <th>Error code</th>
+                                <th style="text-align:right">Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var call in _health.RecentApiCalls.AsEnumerable().Reverse())
+                            {
+                                <tr>
+                                    <td>@FormatTime(call.Timestamp)</td>
+                                    <td><code>@call.ServiceName</code></td>
+                                    <td>
+                                        <MudText Typo="Typo.body2" Color="@(call.IsSuccess ? Color.Success : Color.Error)">
+                                            @(call.IsSuccess ? "Success" : "Failed")
+                                        </MudText>
+                                    </td>
+                                    <td>@(call.ErrorCode?.ToString() ?? "—")</td>
+                                    <td style="text-align:right">@call.DurationMs ms</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+                }
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private const string Title = "Wialon Settings & Health";
+    private static readonly int[] RefreshIntervals = { 5, 10, 30, 60 };
+    private const int MaxHistory = 20;
+
+    private WialonSessionConfig _config = new();
+    private WialonSettingsAccessRights _accessRights = new();
+    private WialonHealthStatus? _health;
+
+    private bool _refreshing;
+    private bool _probing;
+    private bool _busy;
+    private bool? _tokenValid;
+
+    private bool _autoRefresh = true;
+    private int _refreshSeconds = 10;
+    private bool _probeOnRefresh;
+    private CancellationTokenSource? _autoRefreshCts;
+
+    private string? _newToken;
+    private string? _cmsUsername;
+    private string? _cmsPassword;
+
+    private readonly List<ProbeResult> _probes = new();
+    private readonly List<SessionEvent> _events = new();
+
+    private EventHandler<WialonSessionEventArgs>? _statusHandler;
+    private EventHandler<WialonSessionEventArgs>? _expiredHandler;
+    private EventHandler<WialonSessionEventArgs>? _tokenHandler;
+
+    private sealed record ProbeResult(DateTime Timestamp, bool Success, long DurationMs);
+    private sealed record SessionEvent(DateTime Timestamp, string Kind, string? Message, Color Color);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _config = WialonOptions.Value;
+        _accessRights = await PermissionService.GetAccessRightsAsync<WialonSettingsAccessRights>();
+
+        // WialonService is a singleton, so these events come from the shared session.
+        _statusHandler = (_, e) => OnSessionEvent(e.IsActive ? "Connected" : "Disconnected", e, e.IsActive ? Color.Success : Color.Default);
+        _expiredHandler = (_, e) => OnSessionEvent("Expired", e, Color.Warning);
+        _tokenHandler = (_, e) => OnSessionEvent("Token", e, Color.Error);
+        WialonService.SessionStatusChanged += _statusHandler;
+        WialonService.SessionExpired += _expiredHandler;
+        WialonService.TokenExpiring += _tokenHandler;
+
+        await RefreshHealthAsync();
+        RestartAutoRefresh();
+    }
+
+    // ---------- Monitoring ----------
+
+    private async Task RefreshHealthAsync()
+    {
+        if (_refreshing) return;
+        _refreshing = true;
+        try
+        {
+            _health = await WialonService.GetHealthStatusAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Failed to read Wialon health status: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _refreshing = false;
+        }
+    }
+
+    private async Task ManualRefreshAsync()
+    {
+        await RefreshHealthAsync();
+        if (_probeOnRefresh) await ProbeServerAsync();
+    }
+
+    private async Task ProbeServerAsync()
+    {
+        if (_probing) return;
+        _probing = true;
+        StateHasChanged();
+        var stopwatch = Stopwatch.StartNew();
+        bool success;
+        try
+        {
+            success = await WialonService.ValidateCurrentTokenAsync();
+        }
+        catch
+        {
+            success = false;
+        }
+        stopwatch.Stop();
+
+        _probes.Insert(0, new ProbeResult(DateTime.UtcNow, success, stopwatch.ElapsedMilliseconds));
+        if (_probes.Count > MaxHistory) _probes.RemoveAt(_probes.Count - 1);
+        _probing = false;
+    }
+
+    private void OnAutoRefreshChanged(bool value)
+    {
+        _autoRefresh = value;
+        RestartAutoRefresh();
+    }
+
+    private void OnRefreshIntervalChanged(int seconds)
+    {
+        _refreshSeconds = seconds;
+        RestartAutoRefresh();
+    }
+
+    private void RestartAutoRefresh()
+    {
+        _autoRefreshCts?.Cancel();
+        _autoRefreshCts?.Dispose();
+        _autoRefreshCts = null;
+
+        if (!_autoRefresh) return;
+
+        _autoRefreshCts = new CancellationTokenSource();
+        _ = RunAutoRefreshAsync(TimeSpan.FromSeconds(_refreshSeconds), _autoRefreshCts.Token);
+    }
+
+    private async Task RunAutoRefreshAsync(TimeSpan interval, CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(interval);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await InvokeAsync(async () =>
+                {
+                    await RefreshHealthAsync();
+                    if (_probeOnRefresh) await ProbeServerAsync();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Auto refresh was stopped or the page was closed.
+        }
+        catch (ObjectDisposedException)
+        {
+            // Circuit was disposed while a refresh was pending.
+        }
+    }
+
+    private void OnSessionEvent(string kind, WialonSessionEventArgs e, Color color)
+    {
+        // Raised from service timers/background threads: marshal onto the renderer.
+        _ = InvokeAsync(async () =>
+        {
+            _events.Insert(0, new SessionEvent(e.Timestamp, kind, e.Message, color));
+            if (_events.Count > MaxHistory) _events.RemoveAt(_events.Count - 1);
+            await RefreshHealthAsync();
+            StateHasChanged();
+        });
+    }
+
+    // ---------- Session actions ----------
+
+    private async Task LoginAsync()
+    {
+        await RunBusyAsync(async () =>
+        {
+            var result = await Mediator.Send(new LoginAsyncCommand());
+            if (result.Succeeded && result.Data?.Success == true)
+            {
+                var user = result.Data.User?.Name;
+                Snackbar.Add(string.IsNullOrEmpty(user) ? "Logged in to Wialon." : $"Logged in to Wialon as {user}.", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add($"Wialon login failed: {result.Data?.ErrorMessage ?? result.ErrorMessage}", Severity.Error);
+            }
+        });
+    }
+
+    private async Task EnsureSessionAsync()
+    {
+        await RunBusyAsync(async () =>
+        {
+            var ok = await WialonService.EnsureSessionAsync();
+            Snackbar.Add(ok ? "Wialon session is valid." : "Could not establish a Wialon session.", ok ? Severity.Success : Severity.Error);
+        });
+    }
+
+    private async Task LogoutAsync()
+    {
+        await DialogServiceHelper.ShowConfirmationDialogAsync(
+            "Logout from Wialon",
+            "Wialon operations will fail until the session is re-established. " +
+            (_config.AutoReconnect ? "The background service will reconnect within about 30 seconds. " : string.Empty) +
+            "Continue?",
+            async () =>
+            {
+                await RunBusyAsync(async () =>
+                {
+                    var result = await Mediator.Send(new LogoutAsyncCommand());
+                    var ok = result.Succeeded && result.Data;
+                    Snackbar.Add(ok ? "Logged out from Wialon." : "Wialon logout failed.", ok ? Severity.Info : Severity.Error);
+                });
+            });
+    }
+
+    private async Task ValidateTokenAsync()
+    {
+        await RunBusyAsync(async () =>
+        {
+            _tokenValid = await WialonService.ValidateCurrentTokenAsync();
+        });
+    }
+
+    private async Task UpdateTokenAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_newToken)) return;
+
+        await RunBusyAsync(async () =>
+        {
+            var result = await Mediator.Send(new UpdateTokenCommand { NewToken = _newToken.Trim() });
+            if (!result.Succeeded)
+            {
+                Snackbar.Add($"Token update failed: {result.ErrorMessage}", Severity.Error);
+                return;
+            }
+
+            // UpdateTokenAsync only re-logs in when a session was already active; make sure we have one.
+            var connected = await WialonService.EnsureSessionAsync();
+            _newToken = null;
+            _tokenValid = connected;
+            Snackbar.Add(connected
+                    ? "Token applied and Wialon session established."
+                    : "Token applied, but logging in with it failed. Check the token.",
+                connected ? Severity.Success : Severity.Warning);
+        });
+    }
+
+    private async Task RetrieveTokenAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_cmsUsername) || string.IsNullOrWhiteSpace(_cmsPassword)) return;
+
+        await RunBusyAsync(async () =>
+        {
+            var result = await Mediator.Send(new RetrieveTokenCommand
+            {
+                Username = _cmsUsername.Trim(),
+                Password = _cmsPassword
+            });
+
+            _cmsPassword = null;
+            if (result.Succeeded)
+            {
+                var connected = await WialonService.EnsureSessionAsync();
+                _tokenValid = connected;
+                Snackbar.Add(connected
+                        ? "New token retrieved and applied."
+                        : "New token retrieved, but logging in with it failed.",
+                    connected ? Severity.Success : Severity.Warning);
+            }
+            else
+            {
+                Snackbar.Add(result.ErrorMessage, Severity.Error);
+            }
+        });
+    }
+
+    private async Task RunBusyAsync(Func<Task> action)
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+            await RefreshHealthAsync();
+        }
+    }
+
+    // ---------- Formatting helpers ----------
+
+    private static string Mask(string? value)
+    {
+        if (string.IsNullOrEmpty(value)) return "(not set)";
+        return value.Length <= 10 ? new string('•', value.Length) : $"{value[..4]}••••••{value[^4..]}";
+    }
+
+    private static string FormatTime(DateTime utc) =>
+        utc == default ? "—" : DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+
+    private static string FormatAgo(DateTime utc)
+    {
+        if (utc == default) return "Never";
+        var elapsed = DateTime.UtcNow - utc;
+        if (elapsed.TotalSeconds < 60) return $"{Math.Max(0, (int)elapsed.TotalSeconds)} s ago";
+        if (elapsed.TotalMinutes < 60) return $"{(int)elapsed.TotalMinutes} min ago";
+        if (elapsed.TotalHours < 24) return $"{(int)elapsed.TotalHours} h ago";
+        return $"{(int)elapsed.TotalDays} d ago";
+    }
+
+    private static Color RateColor(double rate) =>
+        rate >= 95 ? Color.Success : rate >= 80 ? Color.Warning : Color.Error;
+
+    public void Dispose()
+    {
+        if (_statusHandler is not null) WialonService.SessionStatusChanged -= _statusHandler;
+        if (_expiredHandler is not null) WialonService.SessionExpired -= _expiredHandler;
+        if (_tokenHandler is not null) WialonService.TokenExpiring -= _tokenHandler;
+
+        _autoRefreshCts?.Cancel();
+        _autoRefreshCts?.Dispose();
+        _autoRefreshCts = null;
+    }
+}

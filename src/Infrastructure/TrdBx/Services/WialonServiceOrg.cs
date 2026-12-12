@@ -14,6 +14,11 @@ namespace CleanArchitecture.Blazor.Infrastructure.Services;
 /// </summary>
 public class WialonService : IWialonService, IDisposable
 {
+    /// <summary>
+    /// Name of the HttpClient registered for this service
+    /// </summary>
+    public const string HttpClientName = "Wialon";
+
     // ========== FIELDS ==========
     
     private readonly HttpClient _httpClient;
@@ -36,6 +41,12 @@ public class WialonService : IWialonService, IDisposable
     private readonly List<WialonApiCall> _apiCalls = new();
     private int _totalApiCalls;
     private int _failedApiCalls;
+    private string? _lastErrorMessage;
+
+    // Token rejection state: once Wialon rejects the token, stop logging in with it
+    private volatile bool _tokenRejected;
+    private string? _tokenRejectedReason;
+    private DateTime _lastTokenRefreshAttempt = DateTime.MinValue;
     
     // Wialon specific error codes
     private const int ERROR_SESSION_EXPIRED = 1;      // Session not found or expired
@@ -43,6 +54,7 @@ public class WialonService : IWialonService, IDisposable
     private const int ERROR_TOKEN_EXPIRED = 7;         // Token expired
     private const int ERROR_ACCESS_DENIED = 3;         // Access denied
     private const int ERROR_INVALID_PARAMS = 4;        // Invalid parameters
+    private const int ERROR_INVALID_AUTH_TOKEN = 8;    // INVALID_AUTH_TOKEN (wrong or revoked token)
     
     // ========== EVENTS ==========
     
@@ -97,8 +109,21 @@ public class WialonService : IWialonService, IDisposable
     /// <summary>
     /// Performs the actual login operation to Wialon
     /// </summary>
-    private async Task<WialonLoginResult> PerformLoginAsync(CancellationToken cancellationToken)
+    private async Task<WialonLoginResult> PerformLoginAsync(CancellationToken cancellationToken, bool allowTokenRefresh = true)
     {
+        // The current token is already known to be rejected: don't send it again,
+        // get a new one first if CMS credentials are configured.
+        if (_tokenRejected && allowTokenRefresh && CanRefreshToken())
+        {
+            if (await TryRefreshTokenAsync(cancellationToken))
+                return await PerformLoginAsync(cancellationToken, allowTokenRefresh: false);
+
+            return new WialonLoginResult
+            {
+                ErrorMessage = $"Wialon token is rejected ({_tokenRejectedReason}) and automatic renewal failed. Please update the API token."
+            };
+        }
+
         _logger.LogInformation("Attempting Wialon login with token");
         
         var loginResult = new WialonLoginResult();
@@ -137,6 +162,8 @@ public class WialonService : IWialonService, IDisposable
                         _isSessionActive = true;
                         _lastActivity = DateTime.UtcNow;
                         _sessionStartTime = DateTime.UtcNow;
+                        _tokenRejected = false;
+                        _tokenRejectedReason = null;
 
                         loginResult.Success = true;
                         loginResult.SessionId = loginResponse.SessionId;
@@ -166,18 +193,11 @@ public class WialonService : IWialonService, IDisposable
                         var errorMsg = $"Login failed - Error Code: {loginResponse?.ErrorCode}, Reason: {loginResponse?.ErrorReason}";
                         _logger.LogWarning(errorMsg);
                         
-                        // Check if token is invalid/expired - don't retry if token is the issue
-                        if (loginResponse?.ErrorCode == ERROR_TOKEN_EXPIRED || 
-                            loginResponse?.ErrorCode == ERROR_ACCESS_DENIED)
+                        // Token is invalid/expired - retrying with the same token cannot succeed
+                        if (loginResponse is not null && IsTokenError(loginResponse.ErrorCode))
                         {
                             loginResult.ErrorMessage = $"Token is invalid or expired: {errorMsg}";
-                            OnTokenExpiring(new WialonSessionEventArgs
-                            {
-                                SessionId = null,
-                                IsActive = false,
-                                Message = "Token has expired or is invalid. Please update your API token.",
-                                Timestamp = DateTime.UtcNow
-                            });
+                            MarkTokenRejected(loginResponse.ErrorCode, loginResponse.ErrorReason);
                             break; // Exit retry loop
                         }
                         
@@ -225,6 +245,16 @@ public class WialonService : IWialonService, IDisposable
         {
             loginResult.ErrorMessage = $"Unexpected error during login: {ex.Message}";
             _logger.LogError(ex, "Unexpected error during login");
+        }
+
+        _lastErrorMessage = loginResult.Success ? null : loginResult.ErrorMessage;
+
+        // Token was rejected during this attempt: try to get a new one once.
+        // (On failure TryRefreshTokenAsync replaces _lastErrorMessage with the renewal error.)
+        if (!loginResult.Success && _tokenRejected && allowTokenRefresh && CanRefreshToken())
+        {
+            if (await TryRefreshTokenAsync(cancellationToken))
+                return await PerformLoginAsync(cancellationToken, allowTokenRefresh: false);
         }
 
         return loginResult;
@@ -442,6 +472,14 @@ public class WialonService : IWialonService, IDisposable
     {
         if (!await IsSessionValidAsync())
         {
+            if (_tokenRejected && !CanRefreshToken())
+            {
+                // Don't keep sending a token Wialon has already rejected.
+                _logger.LogDebug("Skipping Wialon reconnect: API token was rejected ({Reason}) and must be updated",
+                    _tokenRejectedReason);
+                return false;
+            }
+
             _logger.LogWarning("Session invalid or expired, attempting to reconnect");
             var loginResult = await LoginAsync(cancellationToken);
             return loginResult.Success;
@@ -466,12 +504,16 @@ public class WialonService : IWialonService, IDisposable
         {
             _logger.LogInformation("Updating Wialon API token");
             _currentToken = newToken;
+            var wasRejected = _tokenRejected;
+            _tokenRejected = false;
+            _tokenRejectedReason = null;
             
-            // Re-login with new token if session was active
-            if (_isSessionActive)
+            // Re-login with new token if session was active, or if the old token had been rejected
+            if (_isSessionActive || wasRejected)
             {
-                await LogoutInternalAsync(cancellationToken);
-                var loginResult = await PerformLoginAsync(cancellationToken);
+                if (_isSessionActive)
+                    await LogoutInternalAsync(cancellationToken);
+                var loginResult = await PerformLoginAsync(cancellationToken, allowTokenRefresh: false);
                 return loginResult.Success;
             }
             
@@ -523,6 +565,17 @@ public class WialonService : IWialonService, IDisposable
     /// </summary>
     public async Task<WialonHealthStatus> GetHealthStatusAsync()
     {
+        List<WialonApiCall> recentCalls;
+        lock (_apiCalls)
+        {
+            // Snapshot under the same lock RecordApiCall uses, so concurrent API calls
+            // cannot modify the list while it is being copied.
+            recentCalls = _apiCalls.TakeLast(50).ToList();
+        }
+
+        var totalCalls = _totalApiCalls;
+        var failedCalls = _failedApiCalls;
+
         return new WialonHealthStatus
         {
             IsHealthy = _isSessionActive && await IsSessionValidAsync(),
@@ -530,11 +583,15 @@ public class WialonService : IWialonService, IDisposable
             SessionId = _sessionId,
             LastActivity = _lastActivity,
             LastHealthCheck = DateTime.UtcNow,
-            RecentApiCalls = _apiCalls.TakeLast(50).ToList(),
-            TotalApiCalls = _totalApiCalls,
-            FailedApiCalls = _failedApiCalls,
-            SuccessRate = _totalApiCalls > 0 
-                ? (double)(_totalApiCalls - _failedApiCalls) / _totalApiCalls * 100 
+            LastErrorMessage = _lastErrorMessage,
+            IsTokenRejected = _tokenRejected,
+            TokenRejectedReason = _tokenRejectedReason,
+            CanAutoRenewToken = HasRenewalCredentials,
+            RecentApiCalls = recentCalls,
+            TotalApiCalls = totalCalls,
+            FailedApiCalls = failedCalls,
+            SuccessRate = totalCalls > 0 
+                ? (double)(totalCalls - failedCalls) / totalCalls * 100 
                 : 100
         };
     }
@@ -562,7 +619,9 @@ public class WialonService : IWialonService, IDisposable
                 // Ensure we have a valid session before making the call
                 if (!await EnsureSessionAsync(cancellationToken))
                 {
-                    throw new InvalidOperationException("Cannot establish valid session for API call");
+                    throw new InvalidOperationException(_tokenRejected
+                        ? $"Wialon API token was rejected ({_tokenRejectedReason}). Update the token on the Wialon Settings page."
+                        : "Cannot establish valid session for API call");
                 }
                 
                 var sessionId = await GetSessionIdAsync();
@@ -604,18 +663,11 @@ public class WialonService : IWialonService, IDisposable
                     }
                 }
                 
-                // Check for token expired
-                if (result.ErrorCode == ERROR_TOKEN_EXPIRED)
+                // Check for token expired / invalid
+                if (result.ErrorCode == ERROR_TOKEN_EXPIRED || result.ErrorCode == ERROR_INVALID_AUTH_TOKEN)
                 {
-                    _logger.LogError("Token expired, need to update token");
-                    OnTokenExpiring(new WialonSessionEventArgs
-                    {
-                        SessionId = sessionId,
-                        IsActive = false,
-                        Message = "API token has expired. Please update your token.",
-                        Timestamp = DateTime.UtcNow
-                    });
-                    throw new WialonApiException(result.ErrorCode, "Token expired. Please update your API token.");
+                    MarkTokenRejected(result.ErrorCode, result.ErrorReason);
+                    throw new WialonApiException(result.ErrorCode, "Token expired or invalid. Please update your API token.");
                 }
 
                 // Update last activity timestamp
@@ -626,7 +678,7 @@ public class WialonService : IWialonService, IDisposable
                 stopwatch.Stop();
                 apiCall.IsSuccess = true;
                 apiCall.DurationMs = stopwatch.ElapsedMilliseconds;
-                _totalApiCalls++;
+                Interlocked.Increment(ref _totalApiCalls);
                 RecordApiCall(apiCall);
                 
                 _logger.LogDebug("API call {Service} completed in {Duration}ms", serviceName, stopwatch.ElapsedMilliseconds);
@@ -664,11 +716,13 @@ public class WialonService : IWialonService, IDisposable
             }
         }
         
-        // Record failed API call
+        // Record failed API call (counted in the total as well, so SuccessRate stays in 0..100)
         apiCall.IsSuccess = false;
-        _failedApiCalls++;
+        Interlocked.Increment(ref _totalApiCalls);
+        Interlocked.Increment(ref _failedApiCalls);
         RecordApiCall(apiCall);
-        
+
+        _lastErrorMessage = $"{serviceName}: request failed after {_config.MaxRetryAttempts} attempts";
         throw new WialonApiException(-1, $"Request failed after {_config.MaxRetryAttempts} attempts");
     }
 
@@ -805,7 +859,11 @@ public class WialonService : IWialonService, IDisposable
             Timestamp = DateTime.UtcNow
         });
 
-        if (_config.AutoReconnect)
+        if (_config.AutoReconnect && _tokenRejected && !CanRefreshToken())
+        {
+            _logger.LogWarning("Auto-reconnect skipped: API token was rejected and must be updated");
+        }
+        else if (_config.AutoReconnect)
         {
             _logger.LogInformation("Auto-reconnect enabled, attempting to re-login");
             try
@@ -892,6 +950,92 @@ public class WialonService : IWialonService, IDisposable
             _healthCheckTimer.Dispose();
             _healthCheckTimer = null;
         }
+    }
+
+    // ========== TOKEN REJECTION & RENEWAL ==========
+
+    private static bool IsTokenError(int errorCode) =>
+        errorCode == ERROR_TOKEN_EXPIRED ||
+        errorCode == ERROR_ACCESS_DENIED ||
+        errorCode == ERROR_INVALID_AUTH_TOKEN;
+
+    private bool HasRenewalCredentials =>
+        !string.IsNullOrWhiteSpace(_config.Username) && !string.IsNullOrWhiteSpace(_config.Password);
+
+    /// <summary>
+    /// True when CMS credentials are configured and the renewal cooldown has passed
+    /// </summary>
+    private bool CanRefreshToken() =>
+        HasRenewalCredentials &&
+        DateTime.UtcNow - _lastTokenRefreshAttempt >= TimeSpan.FromMinutes(Math.Max(1, _config.TokenRefreshCooldownMinutes));
+
+    /// <summary>
+    /// Records that Wialon rejected the current token, clears the session and notifies
+    /// subscribers once (on the transition), so users can be told to update the token.
+    /// </summary>
+    private void MarkTokenRejected(int errorCode, string? reason)
+    {
+        var firstTime = !_tokenRejected;
+        _tokenRejected = true;
+        _tokenRejectedReason = string.IsNullOrWhiteSpace(reason) ? $"error {errorCode}" : $"{reason} (error {errorCode})";
+        _lastErrorMessage = $"Wialon rejected the API token: {_tokenRejectedReason}";
+        _isSessionActive = false;
+        _sessionId = null;
+        StopKeepAlive();
+
+        if (!firstTime) return;
+
+        _logger.LogError(
+            "Wialon rejected the API token: {Reason}. Login retries stopped. {Action}",
+            _tokenRejectedReason,
+            HasRenewalCredentials
+                ? "Trying to get a new token with the configured CMS credentials."
+                : "Update the token on the Wialon Settings page or in configuration (Wialon:Token).");
+
+        OnTokenExpiring(new WialonSessionEventArgs
+        {
+            SessionId = null,
+            IsActive = false,
+            Message = $"Wialon rejected the API token ({_tokenRejectedReason}). " +
+                      (HasRenewalCredentials
+                          ? "Trying to get a new token automatically."
+                          : "Please update the API token."),
+            Timestamp = DateTime.UtcNow
+        });
+    }
+
+    /// <summary>
+    /// Requests a new token from the CMS login endpoint with the configured credentials.
+    /// Called with the session semaphore held.
+    /// </summary>
+    private async Task<bool> TryRefreshTokenAsync(CancellationToken cancellationToken)
+    {
+        _lastTokenRefreshAttempt = DateTime.UtcNow;
+        _logger.LogInformation("Requesting a new Wialon token for CMS user {User}", _config.Username);
+
+        var token = await RetrieveTokenAsync(_config.Username!, _config.Password!, cancellationToken);
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            _lastErrorMessage = "Automatic token renewal failed: the CMS did not return a token. Please update the API token.";
+            _logger.LogWarning("Automatic Wialon token renewal failed; next attempt in {Minutes} min",
+                Math.Max(1, _config.TokenRefreshCooldownMinutes));
+            return false;
+        }
+
+        _currentToken = token;
+        _tokenRejected = false;
+        _tokenRejectedReason = null;
+        _logger.LogWarning(
+            "Obtained a new Wialon token automatically. It is used until restart; update Wialon:Token in configuration to keep it.");
+
+        OnSessionStatusChanged(new WialonSessionEventArgs
+        {
+            SessionId = null,
+            IsActive = false,
+            Message = "A new API token was obtained automatically",
+            Timestamp = DateTime.UtcNow
+        });
+        return true;
     }
 
     // ========== EVENT HANDLERS ==========

@@ -1,6 +1,7 @@
 ﻿@layout MainLayout
 @inherits LayoutComponentBase
 @using CleanArchitecture.Blazor.Application.Common.Interfaces.Identity
+@using CleanArchitecture.Blazor.Server.UI.TrdBx.Components
 
 @implements IDisposable
 <MudLayout>
@@ -32,6 +33,7 @@
             </div>
           
             <UserLoginState />
+            <WialonTokenAlert />
         </Authorized>
     </AuthorizeView>
 </MudLayout>

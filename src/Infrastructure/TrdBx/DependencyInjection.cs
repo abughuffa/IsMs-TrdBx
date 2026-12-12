@@ -54,15 +54,23 @@ public static partial class DependencyInjection
         // Register configuration for IOptions injection
         services.Configure<WialonSessionConfig>(configuration.GetSection("Wialon"));
         
-        // Register typed HttpClient for Wialon service
-        // This will automatically register IWialonService with the correct HttpClient
-        services.AddHttpClient<IWialonService, WialonService>((serviceProvider, client) =>
-        {
-            var config = configuration.GetSection("Wialon").Get<WialonSessionConfig>();
-            client.BaseAddress = new Uri(config?.BaseUrl ?? "https://cms.eagleeye.ly");
-            client.Timeout = TimeSpan.FromSeconds(30);
-            client.DefaultRequestHeaders.Add("User-Agent", "BlazorServer-WialonClient/1.0");
-        });
+        // Named HttpClient for the Wialon service. BaseAddress, timeout and User-Agent are
+        // applied by the WialonService constructor. Pooled connections are recycled so the
+        // long-lived (singleton) client still picks up DNS changes.
+        services.AddHttpClient(WialonService.HttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                PooledConnectionLifetime = TimeSpan.FromMinutes(5)
+            })
+            .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
+
+        // WialonService holds the session state (session id, keep-alive timers, API metrics),
+        // so it must be a singleton: the background service, command handlers and the
+        // Wialon settings/health page all need to share the same session.
+        services.AddSingleton<IWialonService>(sp => new WialonService(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient(WialonService.HttpClientName),
+            sp.GetRequiredService<IOptions<WialonSessionConfig>>(),
+            sp.GetRequiredService<ILogger<WialonService>>()));
         
         // Register background service for automatic session management
         services.AddHostedService<WialonSessionBackgroundService>();

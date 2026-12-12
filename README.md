@@ -315,6 +315,19 @@ Configure OAuth providers in `appsettings.json`:
 - **Facebook**: [Setup Guide](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/social/facebook-logins)
 - **Twitter**: [Setup Guide](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/social/twitter-logins)
 
+## 🛰️ Wialon Integration
+
+The `Wialon` section configures the Wialon CMS connection (`BaseUrl`, `Token`, keep-alive and retry settings). Monitor the session and change the token at runtime on **Online Data → Wialon Settings & Health** (`/pages/TrdBx/MyData/Online/WialonSettings`). That page requires the `Permissions.WialonSettings.View` permission, and changing the session or token requires `Permissions.WialonSettings.Manage`. Grant both to roles on the Roles page.
+
+If Wialon rejects the token (for example `INVALID_AUTH_TOKEN`, error 8), the app stops retrying logins with it and alerts users who have the Manage permission. To renew the token automatically instead, set CMS credentials. Keep them in user secrets or environment variables, not in `appsettings.json`:
+
+```bash
+dotnet user-secrets set "Wialon:Username" "<cms-user>" --project src/Server.UI
+dotnet user-secrets set "Wialon:Password" "<cms-password>" --project src/Server.UI
+```
+
+The app makes at most one renewal attempt every `Wialon:TokenRefreshCooldownMinutes` (default 10). A token changed on the page or renewed automatically is only used until the app restarts. To keep it, update `Wialon:Token`.
+
 ## 🚀 Docker Setup for Blazor Server Application
 
 ### Pull the Docker Image

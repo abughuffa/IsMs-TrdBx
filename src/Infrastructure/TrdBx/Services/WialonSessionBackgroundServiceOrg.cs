@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Hosting;
+﻿using Microsoft.Extensions.Hosting;
 using CleanArchitecture.Blazor.Domain;
 
 namespace CleanArchitecture.Blazor.Infrastructure.Services;
@@ -86,7 +86,11 @@ public class WialonSessionBackgroundService : BackgroundService, IDisposable
                     // Periodic health check
                     if (!await _sessionService.IsSessionValidAsync())
                     {
-                        _logger.LogWarning("Session health check failed, attempting reconnect");
+                        // EnsureSessionAsync skips the login itself while the token is rejected
+                        // (or renews it when CMS credentials are configured).
+                        var health = await _sessionService.GetHealthStatusAsync();
+                        if (!health.IsTokenRejected)
+                            _logger.LogWarning("Session health check failed, attempting reconnect");
                         await _sessionService.EnsureSessionAsync(stoppingToken);
                     }
                 }
@@ -149,6 +153,16 @@ public class WialonSessionBackgroundService : BackgroundService, IDisposable
                     return;
                 }
                 
+                // Retrying cannot help when Wialon rejected the token itself
+                var health = await _sessionService.GetHealthStatusAsync();
+                if (health.IsTokenRejected && !health.CanAutoRenewToken)
+                {
+                    _logger.LogError(
+                        "Wialon session not initialized: API token rejected ({Reason}). Update the token to connect.",
+                        health.TokenRejectedReason);
+                    return;
+                }
+
                 retryCount++;
                 if (retryCount < maxRetries)
                 {

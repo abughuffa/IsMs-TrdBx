@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.SignalR.Client;
 
 namespace CleanArchitecture.Blazor.Server.UI.Hubs;
 
-public sealed class HubClient : IAsyncDisposable
+public sealed partial class HubClient : IAsyncDisposable
 {
     private readonly HubConnection _hubConnection;
     private bool _started;
@@ -38,8 +38,12 @@ public sealed class HubClient : IAsyncDisposable
 
         _hubConnection.On<string, string, string>(nameof(ISignalRHub.PageComponentClosed),
             async (pageComponent, userId, userName) => await OnPageComponentClosedAsync(pageComponent, userId, userName).ConfigureAwait(false));
-   
+
+        // TrdBx-specific hub events (see TrdBx/Hubs/HubClient.cs)
+        RegisterTrdBxHandlers();
     }
+
+    partial void RegisterTrdBxHandlers();
 
     // Handle the result of async event invocations
     private Task OnLoginEventAsync(string connectionId, string userName)

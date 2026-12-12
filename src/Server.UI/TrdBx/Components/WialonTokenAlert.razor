@@ -1,0 +1,75 @@
+@*
+    App-wide notice shown to users who can manage Wialon settings when Wialon rejects
+    the API token (e.g. "INVALID_AUTH_TOKEN"). Rendered once in AppLayout; renders no markup itself.
+*@
+@implements IDisposable
+@inject IWialonService WialonService
+
+@code {
+    private const string SettingsUrl = "/pages/TrdBx/MyData/Online/WialonSettings";
+
+    private bool _subscribed;
+    private Snackbar? _snackbar;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        if (!await PermissionService.HasPermissionAsync(Permissions.WialonSettings.Manage))
+            return;
+
+        WialonService.TokenExpiring += OnTokenExpiring;
+        WialonService.SessionStatusChanged += OnSessionStatusChanged;
+        _subscribed = true;
+
+        // The token may already have been rejected before this circuit started.
+        var health = await WialonService.GetHealthStatusAsync();
+        if (health.IsTokenRejected)
+            ShowAlert($"Wialon rejected the API token ({health.TokenRejectedReason}). Wialon operations are paused until it is updated.");
+    }
+
+    private void OnTokenExpiring(object? sender, WialonSessionEventArgs e) =>
+        _ = InvokeAsync(() => ShowAlert(e.Message ?? "Wialon rejected the API token. Please update it."));
+
+    private void OnSessionStatusChanged(object? sender, WialonSessionEventArgs e)
+    {
+        if (!e.IsActive) return;
+
+        // Connected again (token updated or renewed): clear the notice.
+        _ = InvokeAsync(() =>
+        {
+            if (_snackbar is not null)
+            {
+                Snackbar.Remove(_snackbar);
+                _snackbar = null;
+            }
+        });
+    }
+
+    private void ShowAlert(string message)
+    {
+        // Don't stack duplicates while the previous notice is still visible.
+        if (_snackbar is not null && Snackbar.ShownSnackbars.Contains(_snackbar))
+            return;
+
+        _snackbar = Snackbar.Add(message, Severity.Error, config =>
+        {
+            config.RequireInteraction = true;
+            config.CloseAfterNavigation = false;
+            config.Action = "Update token";
+            config.ActionColor = Color.Inherit;
+            config.OnClick = _ =>
+            {
+                Navigation.NavigateTo(SettingsUrl);
+                return Task.CompletedTask;
+            };
+        }, key: "wialon-token-rejected");
+    }
+
+    public void Dispose()
+    {
+        if (!_subscribed) return;
+        WialonService.TokenExpiring -= OnTokenExpiring;
+        WialonService.SessionStatusChanged -= OnSessionStatusChanged;
+    }
+}

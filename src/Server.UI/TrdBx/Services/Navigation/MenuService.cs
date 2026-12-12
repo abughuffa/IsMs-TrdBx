@@ -152,8 +152,8 @@ public class MenuService : IMenuService
                     {
                         new()
                         {
-                            Title = "Wialon Server Test",
-                            Href = "/wialon/session-manager",
+                            Title = "Wialon Settings & Health",
+                            Href = "/pages/TrdBx/MyData/Online/WialonSettings",
                             PageStatus = PageStatus.Completed
                         },
                         new()

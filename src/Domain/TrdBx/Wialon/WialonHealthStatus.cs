@@ -1,4 +1,4 @@
-namespace CleanArchitecture.Blazor.Domain;
+﻿namespace CleanArchitecture.Blazor.Domain;
 
 /// <summary>
 /// Health status information for Wialon service
@@ -34,6 +34,22 @@ public class WialonHealthStatus
     /// Last error message (if any)
     /// </summary>
     public string? LastErrorMessage { get; set; }
+
+    /// <summary>
+    /// True when Wialon rejected the current API token (expired, invalid or access denied).
+    /// No further login attempts are made with that token until it is replaced.
+    /// </summary>
+    public bool IsTokenRejected { get; set; }
+
+    /// <summary>
+    /// Reason reported by Wialon when the token was rejected
+    /// </summary>
+    public string? TokenRejectedReason { get; set; }
+
+    /// <summary>
+    /// Whether CMS credentials are configured for automatic token renewal
+    /// </summary>
+    public bool CanAutoRenewToken { get; set; }
 
     /// <summary>
     /// List of recent API calls (last 100)

@@ -1,4 +1,4 @@
-namespace CleanArchitecture.Blazor.Domain;
+﻿namespace CleanArchitecture.Blazor.Domain;
 
 /// <summary>
 /// Configuration settings for Wialon session management
@@ -49,4 +49,22 @@ public class WialonSessionConfig
     /// Buffer time in minutes before token expiry to trigger warning
     /// </summary>
     public int TokenExpiryBufferMinutes { get; set; } = 5;
+
+    /// <summary>
+    /// Optional CMS user name. When set together with <see cref="Password"/>, a new token is
+    /// requested automatically if Wialon rejects the current one (e.g. INVALID_AUTH_TOKEN).
+    /// Keep it in user secrets or environment variables, not in appsettings.json.
+    /// </summary>
+    public string? Username { get; set; }
+
+    /// <summary>
+    /// Optional CMS password used for automatic token renewal (see <see cref="Username"/>).
+    /// </summary>
+    public string? Password { get; set; }
+
+    /// <summary>
+    /// Minimum minutes between automatic token renewal attempts, so a failing renewal
+    /// does not hammer the CMS login endpoint.
+    /// </summary>
+    public int TokenRefreshCooldownMinutes { get; set; } = 10;
 }
