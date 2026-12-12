@@ -1,0 +1,133 @@
+using CleanArchitecture.Blazor.Application.Common.Results;
+using CleanArchitecture.Blazor.Domain.Enums;
+
+namespace CleanArchitecture.Blazor.Application.Common.Services;
+
+
+public enum ApplyStatus
+{
+    Applied,
+    Rejected,
+    /// <summary>Another task saved the same rows first. Re-run the task against fresh data.</summary>
+    Conflict
+}
+
+public sealed record ApplyOutcome(ApplyStatus Status, string? Reason)
+{   public static ApplyOutcome Applied() => new(ApplyStatus.Applied, null);
+    public static ApplyOutcome Rejected(string? reason) => new(ApplyStatus.Rejected, reason);
+    public static ApplyOutcome Conflict(string reason) => new(ApplyStatus.Conflict, reason);
+}
+
+/// <summary>
+/// Writes a plan produced by <see cref="SubscriptionEngine"/>. One save, so the status, the
+/// ended line, the credit and the new period all land together or not at all.
+/// </summary>
+/// <remarks>
+/// Both the unit and the log must belong to this context. When the save loses a race the unit's
+/// concurrency stamp rejects it, this returns <see cref="ApplyStatus.Conflict"/>, and the caller
+/// re-reads the unit and runs the task again. Never reuse the context after a conflict.
+/// </remarks>
+public partial class SubscriptionServices 
+{
+    // private readonly IApplicationDbContext _cnx;
+
+    // public SubscriptionApplier(IApplicationDbContext cnx) => _cnx = cnx;
+
+    public async Task<ApplyOutcome> ApplyAsync(IApplicationDbContext cnx,
+        TrackingUnit unit, ServiceLog log, SubscriptionResult result, CancellationToken cancellationToken = default)
+    {
+        if (!result.IsAllowed)
+            return ApplyOutcome.Rejected(result.RejectReason);
+
+        unit.UStatus = result.Unit.NewStatus;
+        Apply(cnx, unit, log, result.Unit.TakenActions);
+
+        return await SaveAsync(cnx,cancellationToken);
+    }
+
+    public async Task<ApplyOutcome> ApplyMergeAsync(IApplicationDbContext cnx,
+        TrackingUnit replaced, TrackingUnit selected, ServiceLog log, ReplacementResult result,
+        CancellationToken cancellationToken = default)
+    {
+        if (!result.IsReplacementAllowed || result.ReplacedUnit is null || result.SelectedUnit is null)
+            return ApplyOutcome.Rejected(result.RejectReason ?? "The merge was rejected.");
+
+        replaced.UStatus = result.ReplacedUnit.NewStatus;
+        Apply(cnx,replaced, log, result.ReplacedUnit.TakenActions);
+
+        selected.UStatus = result.SelectedUnit.NewStatus;
+        Apply(cnx, selected, log, result.SelectedUnit.TakenActions);
+
+        return await SaveAsync(cnx,cancellationToken);
+    }
+
+    private void Apply(IApplicationDbContext cnx,TrackingUnit unit, ServiceLog log, IEnumerable<TakenAction> actions)
+    {
+        if (log.Id == 0)
+            cnx.ServiceLogs.Add(log);
+
+        foreach (var action in actions)
+        {
+            switch (action.Type)
+            {
+                case TakenActionType.Delete:
+                    DeletePeriod(unit, action);
+                    break;
+
+                case TakenActionType.UpdateCurrent:
+                    EndPeriod(unit, action);
+                    break;
+
+                case TakenActionType.CreateNew:
+                case TakenActionType.Credit:
+                    log.IsBilled = action.ServiceLogIsBilled;
+                    unit.Subscriptions.Add(NewLine(unit, log, action));
+                    break;
+            }
+        }
+    }
+
+    private static void DeletePeriod(TrackingUnit unit, TakenAction action)
+    {
+           var period = unit.Subscriptions.Find(s => s.Id == action.SubscriptionId);
+        unit.Subscriptions.Remove(period!);
+
+    }
+
+    private static void EndPeriod(TrackingUnit unit, TakenAction action)
+    {
+        var period = unit.Subscriptions.FirstOrDefault(s => s.Id == action.TargetSubscriptionId)
+            ?? throw new InvalidOperationException(
+                $"Action targets subscription {action.TargetSubscriptionId}, which unit {unit.Id} does not have.");
+
+        period.SeDate = action.SeDate ?? period.SeDate;
+    }
+
+    /// <summary>
+    /// A credit line is a subscription with a negative daily fee, so it lands in the same ledger
+    /// as the charge it gives back and <c>Amount</c> comes out negative on its own.
+    /// </summary>
+    private static Subscription NewLine(TrackingUnit unit, ServiceLog log, TakenAction action) => new()
+    {
+        TrackingUnitId = unit.Id,
+        ServiceLog = log,
+        LastPaidFees = action.LastPaidFees ?? SubPackageFees.FullFees,
+        SsDate = action.SsDate ?? throw new InvalidOperationException("A created line needs a start date."),
+        SeDate = action.SeDate ?? throw new InvalidOperationException("A created line needs an end date."),
+        DailyFees = action.DailyFee ?? 0m,
+        Description = action.Description ?? string.Empty,
+    };
+
+    private async Task<ApplyOutcome> SaveAsync(IApplicationDbContext cnx, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await cnx.SaveChangesAsync(cancellationToken);
+            return ApplyOutcome.Applied();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return ApplyOutcome.Conflict("The unit was changed by another task. Re-run the task.");
+        }
+    }
+}

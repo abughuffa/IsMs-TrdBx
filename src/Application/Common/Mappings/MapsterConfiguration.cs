@@ -5,7 +5,7 @@ using Mapster;
 
 namespace CleanArchitecture.Blazor.Application.Common.Mappings;
 
-public static class MapsterConfiguration
+public static partial class MapsterConfiguration
 {
     public static TypeAdapterConfig Create()
     {
@@ -33,6 +33,8 @@ public static class MapsterConfiguration
                     TimeZoneId = src.Superior.TimeZoneId,
                     LanguageCode = src.Superior.LanguageCode
                 });
+
+        CreateForTrdBx( config );
 
         return config;
     }
