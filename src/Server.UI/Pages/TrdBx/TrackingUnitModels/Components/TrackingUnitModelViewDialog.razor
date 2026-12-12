@@ -1,0 +1,51 @@
+﻿
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnitModels.DTOs
+
+@inherits MudComponentBase
+@inject IStringLocalizer<TrackingUnitModels> L
+
+
+<MudDialog>
+    <DialogContent>
+        <MudForm Model="@_model">
+            <MudGrid>
+                <MudItem md="6">
+                    <ReadOnlyField Label="@L[_model.GetMemberDisplayName(x => x.Name)]" Value="_model.Name"></ReadOnlyField>
+                </MudItem>
+                <MudItem md="6">
+                    <ReadOnlyField Label="@L[_model.GetMemberDisplayName(x => x.WialonName)]" Value="_model.WialonName"></ReadOnlyField>
+                </MudItem>
+                <MudItem md="4">
+                    <ReadOnlyField Label="@L[_model.GetMemberDisplayName(x => x.WhwTypeId)]" Value="_model.WhwTypeId"></ReadOnlyField>
+                </MudItem>
+                <MudItem md="4">
+                    <ReadOnlyField Label="@L[_model.GetMemberDisplayName(x => x.PortNo1)]" Value="_model.PortNo1"></ReadOnlyField>
+                </MudItem>
+                <MudItem md="4">
+                    <ReadOnlyField Label="@L[_model.GetMemberDisplayName(x => x.PortNo2)]" Value="_model.PortNo2"></ReadOnlyField>
+                </MudItem>
+                <MudItem md="4">
+                    <ReadOnlyField Label="@L[_model.GetMemberDisplayName(x => x.DefaultGprs)]" Value="_model.DefaultGprs"></ReadOnlyField>
+                </MudItem>
+                <MudItem md="4">
+                    <ReadOnlyField Label="@L[_model.GetMemberDisplayName(x => x.DefaultHost)]" Value="_model.DefaultHost"></ReadOnlyField>
+                </MudItem>
+                <MudItem md="4">
+                    <ReadOnlyField Label="@L[_model.GetMemberDisplayName(x => x.DefaultPrice)]" Value="_model.DefaultPrice"></ReadOnlyField>
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@AppStrings.Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+
+    @code {
+
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public TrackingUnitModelDto _model { get; set; } = default!;
+
+    void Cancel() => MudDialog.Cancel();
+}

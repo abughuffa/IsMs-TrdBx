@@ -1,13 +1,10 @@
 ﻿using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
-using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.WebUtilities;
 using CleanArchitecture.Blazor.Domain;
-using System.Net;
-using System.Text.RegularExpressions;
-using Microsoft.AspNetCore.WebUtilities;
+
 
 namespace CleanArchitecture.Blazor.Infrastructure.Services;
 
@@ -15,13 +12,13 @@ namespace CleanArchitecture.Blazor.Infrastructure.Services;
 /// Service implementation for Wialon API integration
 /// Manages session lifecycle and executes API calls
 /// </summary>
-public class WialonServicex : IWialonService, IDisposable
+public class WialonService : IWialonService, IDisposable
 {
     // ========== FIELDS ==========
     
     private readonly HttpClient _httpClient;
     private readonly WialonSessionConfig _config;
-    private readonly ILogger<WialonServicex> _logger;
+    private readonly ILogger<WialonService> _logger;
     private readonly SemaphoreSlim _semaphore = new(1, 1);
     
     // Session state
@@ -55,10 +52,10 @@ public class WialonServicex : IWialonService, IDisposable
 
     // ========== CONSTRUCTOR ==========
     
-    public WialonServicex(
+    public WialonService(
         HttpClient httpClient,
         IOptions<WialonSessionConfig> config,
-        ILogger<WialonServicex> logger)
+        ILogger<WialonService> logger)
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
         _config = config?.Value ?? throw new ArgumentNullException(nameof(config));

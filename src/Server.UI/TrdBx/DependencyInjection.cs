@@ -11,7 +11,7 @@ namespace CleanArchitecture.Blazor.Server.UI;
 /// </summary>
 public static partial class DependencyInjection
 {
-        public static IServiceCollection AddSmsGatewayServices(
+    public static IServiceCollection AddSmsGatewayServices(
         this IServiceCollection services)
     {
         services.AddHostedService<SmsInboundService>();

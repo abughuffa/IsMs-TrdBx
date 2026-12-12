@@ -9,9 +9,9 @@ using Mediator;
 
 namespace CleanArchitecture.Blazor.Application;
 
-public static class DependencyInjection
+public static partial class DependencyInjection
 {
-    public static partial IServiceCollection AddApplication(this IServiceCollection services)
+    public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddSingleton(_ => MapsterConfiguration.Create());
         services.AddScoped<IObjectMapper, MapsterObjectMapper>();

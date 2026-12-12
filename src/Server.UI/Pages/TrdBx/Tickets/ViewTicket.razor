@@ -1,0 +1,552 @@
+﻿@page "/pages/TrdBx/Tickets/{id:int}/view"
+@using CleanArchitecture.Blazor.Domain.Enums
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.ActivateTrackingUnit
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.ActivateTrackingUnitForGprs
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.ActivateTrackingUnitForHosting
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.DeactivateTrackingUnit
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.RenewSubscription
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.InstallOrReplaceSim;
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.RecoverSim;
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.Install
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.Transfer
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.Replace
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.Recover
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.Check;
+
+@using CleanArchitecture.Blazor.Application.Features.Tickets.DTOs
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.DTOs
+@using CleanArchitecture.Blazor.Application.Features.Tickets.Queries.GetById
+@using CleanArchitecture.Blazor.Application.Features.Tickets.Commands.Execute
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Queries.GetById
+
+@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Common.DailyTasks
+
+@inherits MudComponentBase
+@inject IStringLocalizer<Tickets> L
+@attribute [Authorize(Policy = Permissions.Tickets.View)]
+
+<PageTitle>@Title</PageTitle>
+
+<MudContainer Class="mt-3" MaxWidth="MaxWidth.Medium">
+    @if (_model != null)
+    {
+        <MudCard Class="pa-2">
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6">@Title</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudGrid Spacing="2" Class="readonly-grid">
+                    <MudItem md="4">
+                        <ReadOnlyField Label="@L[_model.GetMemberDisplayName(x=>x.TicketNo)]" Value="_model.TicketNo"></ReadOnlyField>
+                    </MudItem>
+                    <MudItem md="4">
+                        <ReadOnlyField Label="@L[_model.GetMemberDisplayName(x => x.TicketStatus)]" Value="_model.TicketStatus"></ReadOnlyField>
+                    </MudItem>
+
+                    <MudItem md="4">
+                        <ReadOnlyField Label="@L[_model.GetMemberDisplayName(x => x.TrackingUnit)]" Value="_model.TrackingUnit"></ReadOnlyField>
+                    </MudItem>
+                    <MudItem md="12">
+                        <ReadOnlyField Label="@L[_model.GetMemberDisplayName(x=>x.Description)]" Value="_model.Description"></ReadOnlyField>
+                    </MudItem>
+                    <MudItem md="12">
+                        <ReadOnlyField Label="@L[_model.GetMemberDisplayName(x=>x.Note)]" Value="_model.Note"></ReadOnlyField>
+                    </MudItem>
+
+                </MudGrid>
+            </MudCardContent>
+            <MudCardActions>
+
+                 @* <MudButton Color="Color.Primary" Disabled=CanExecute DropShadow="false" OnClick="OnExecute">Execute</MudButton> *@
+
+                <MudButton Color="Color.Primary" Disabled=CanExecute DropShadow="false" OnClick="OnExecute">@AppStrings.Execute</MudButton>
+                
+                <MudButton Color="Color.Primary" DropShadow="false" OnClick="OnGoBack">@AppStrings.GoBack</MudButton>
+            </MudCardActions>
+        </MudCard>
+    }
+    </MudContainer>
+
+
+@code {
+
+    public string? Title { get; private set; }
+    [Parameter]
+    public int Id { get; set; }
+
+    private TicketDto? _model;
+
+    @* [Parameter]
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; } *@
+
+    // bool _submitting;
+
+    bool CanExecute = false;
+    @* bool CanReject = false; *@
+
+
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        Title = L["Ticket"];
+
+        var result = await Mediator.Send(new GetTicketByIdQuery() { Id = Id });
+
+        result.Map(data =>
+        {
+             
+            _model = data;
+            CanExecute = _model.TicketStatus != TicketStatus.Accepted;
+            return data;
+        }).Match(data =>
+        {
+        }, errors =>
+        {
+            Snackbar.Add(errors, MudBlazor.Severity.Error);
+        });
+    }
+    private Task OnGoBack()
+    {
+        Navigation.NavigateTo($"/pages/TrdBx/Tickets");
+        return Task.CompletedTask;
+    }
+    private async Task OnExecute()
+    {
+      var result = await Mediator.Send(new GetTrackingUnitByIdQuery(){Id = _model!.TrackingUnitId });
+        result.Map(data =>
+        { 
+            var tdto = data;
+            return Execute(tdto);
+
+        }).Match(data =>
+        {
+        }, errors =>
+        {
+            Snackbar.Add(errors, MudBlazor.Severity.Error);
+        });
+    }
+       
+    private async Task Execute(TrackingUnitDto dto)
+    {
+      try
+        {
+            switch (_model!.ServiceTask)
+            {
+                case ServiceTask.Check:
+                    {
+
+                        await OnCheck(dto);
+                        break;
+                    }
+                case ServiceTask.Install:
+                case ServiceTask.ReInstall:
+                    {
+                        await OnInstall(dto);
+                        break;
+                    }
+
+                case ServiceTask.Transfer:
+                    {
+
+                        await OnTransfer(dto);
+                        break;
+                    }
+
+                case ServiceTask.Replace:
+                    {
+
+                        await OnReplace(dto); 
+                        break;
+                    }
+
+                case ServiceTask.Recover:
+                    {
+
+                        await OnRecover(dto);
+                        break;
+                    }
+
+                case ServiceTask.ActivateUnit:
+                    {
+                        await OnActivate(dto);
+                        break;
+                    }
+
+                case ServiceTask.ActivateUnitForGprs:
+                    {
+                        await OnActivateGprs(dto);
+                        break;
+                    }
+
+                case ServiceTask.ActivateUnitForHosting:
+                    {
+                        await OnActivateHosting(dto);
+                        break;
+                    }
+
+                case ServiceTask.DeactivateUnit:
+                    {
+                        await OnDeactivate(dto);
+                        break;
+                    }
+
+                case ServiceTask.RenewUnitSub:
+                    {
+
+                        await OnRenew(dto);
+                        break;
+                    }
+
+                case ServiceTask.ReplacSimCard:
+                    {
+
+                        await OnReplaceSim(dto);
+                        break;
+                    }
+
+                case ServiceTask.InstallSimCard:
+                    {
+
+                        await OnInstallSim(dto);
+                        break;
+                    }
+
+                case ServiceTask.RecoverSimCard:
+                    {
+
+                        await OnRecoverSim(dto);
+                        break;
+                    }
+            }
+        }
+        finally
+        {
+            
+        }
+}
+
+
+
+    private Task OnActivate(TrackingUnitDto dto)
+    {
+            var command = new ActivateTrackingUnitCommand(){Id = dto.Id};
+
+            var title = L["Activate TrackingUnit"];
+
+            var contentText = string.Format(L["Activate TrackingUnit {0}"], dto.SNo);
+
+             return DialogServiceHelper.ShowFormDialogAsync<ActivateDialog, ActivateTrackingUnitCommand>(
+            title,
+            async (res) =>
+            {
+                await OnExecuted(_model!.Id);
+            },
+            para =>
+			{
+				para.Add(x => x._model, command);
+                para.Add(x => x._contentText, contentText);
+			}
+            );
+    }
+    private Task OnActivateHosting(TrackingUnitDto dto)
+    {
+        var command = new ActivateTrackingUnitForHostingCommand(){Id = dto.Id};
+            
+            var title = L["Activate TrackingUnit for hosting"];
+
+            var contentText = string.Format(L["Activate TrackingUnit {0} for hosting"], dto.SNo);
+
+             return DialogServiceHelper.ShowFormDialogAsync<ActivateForHostingDialog, ActivateTrackingUnitForHostingCommand>(
+            title,
+            async (res) =>
+            {
+                await OnExecuted(_model!.Id);
+            },
+            para =>
+			{
+				para.Add(x => x._model, command);
+                para.Add(x => x._contentText, contentText);
+			}
+            );
+    }
+    private Task OnActivateGprs(TrackingUnitDto dto)
+    {
+            var command = new ActivateTrackingUnitForGprsCommand(){Id = dto.Id};
+            
+            var title = L["Activate TrackingUnit for Gprs"];
+
+            var contentText = string.Format(L["Activate TrackingUnit {0} for Gprs"], dto.SNo);
+
+             return DialogServiceHelper.ShowFormDialogAsync<ActivateForGprsDialog, ActivateTrackingUnitForGprsCommand>(
+            title,
+            async (res) =>
+            {
+                await OnExecuted(_model!.Id);
+            },
+            para =>
+			{
+				para.Add(x => x._model, command);
+                para.Add(x => x._contentText, contentText);
+			}
+            );
+    }
+    private Task OnDeactivate(TrackingUnitDto dto)
+    {
+                    var command = new DeactivateTrackingUnitCommand(){Id = dto.Id};
+            
+            var title = L["Deactivate TrackingUnit for Gprs"];
+
+            var contentText = string.Format(L["Deactivate TrackingUnit {0}"], dto.SNo);
+
+             return DialogServiceHelper.ShowFormDialogAsync<DeactivateDialog, DeactivateTrackingUnitCommand>(
+            title,
+            async (res) =>
+            {
+                await OnExecuted(_model!.Id);
+            },
+            para =>
+			{
+				para.Add(x => x._model, command);
+                para.Add(x => x._contentText, contentText);
+			}
+            );
+    }
+    private Task OnInstall(TrackingUnitDto dto)
+    {
+            var command = new InstallTrackingUnitCommand()
+            {
+                Id = dto.Id,
+                SimCardId = dto.SimCardId is null ? 0 : (int)dto.SimCardId,
+                TrackedAssetId = dto.TrackedAssetId is null ? 0 : (int)dto.TrackedAssetId,
+                CustomerId= dto.CustomerId is null ? 0 : (int)dto.CustomerId
+            };
+            var title = L["Install TrackingUnit"];
+
+            var contentText = string.Format(L["Install TrackingUnit {0}"], dto.SNo);
+
+             return DialogServiceHelper.ShowFormDialogAsync<InstallTrackingUnitDailog, InstallTrackingUnitCommand>(
+            title,
+            async (res) =>
+            {
+                await OnExecuted(_model!.Id);
+            },
+            para =>
+			{
+				para.Add(x => x._model, command);
+                para.Add(x => x._contentText, contentText);
+			}
+            );
+    }
+    private Task OnTransfer(TrackingUnitDto dto)
+    {
+            var command = new TransferTrackingUnitCommand()
+            {
+                Id = dto.Id,
+                SimCardId = dto.SimCardId is null ? 0 : (int)dto.SimCardId,
+                TrackedAssetId = dto.TrackedAssetId is null ? 0 : (int)dto.TrackedAssetId,
+                CustomerId= dto.CustomerId is null ? 0 : (int)dto.CustomerId
+            };
+            var title = L["Transfer TrackingUnit"];
+
+            var contentText = string.Format(L["Transfer TrackingUnit {0}"], dto.SNo);
+
+             return DialogServiceHelper.ShowFormDialogAsync<TransferTrackingUnitDailog, TransferTrackingUnitCommand>(
+            title,
+            async (res) =>
+            {
+                await OnExecuted(_model!.Id);
+            },
+            para =>
+			{
+				para.Add(x => x._model, command);
+                para.Add(x => x._contentText, contentText);
+			}
+            );
+    }
+    private Task OnReplace(TrackingUnitDto dto)
+    {
+             var command = new ReplaceTrackingUnitCommand()
+            {
+                Id = dto.Id,
+                SimCardId = dto.SimCardId is null ? 0 : (int)dto.SimCardId,
+                CustomerId= dto.CustomerId is null ? 0 : (int)dto.CustomerId
+            };
+            var title = L["Replace TrackingUnit"];
+
+            var contentText = string.Format(L["Replace TrackingUnit {0}"], dto.SNo);
+
+             return DialogServiceHelper.ShowFormDialogAsync<ReplaceTrackingUnitDailog, ReplaceTrackingUnitCommand>(
+            title,
+            async (res) =>
+            {
+                await OnExecuted(_model!.Id);
+            },
+            para =>
+			{
+				para.Add(x => x._model, command);
+                para.Add(x => x._contentText, contentText);
+			}
+            );
+    }
+    private Task OnRecover(TrackingUnitDto dto)
+    {
+            var command = new RecoverTrackingUnitCommand(){Id = dto.Id};
+            
+            var title = L["Recover TrackingUnit"];
+
+            var contentText = string.Format(L["Recover TrackingUnit {0}"], dto.SNo);
+
+             return DialogServiceHelper.ShowFormDialogAsync<RecoverTrackingUnitDailog, RecoverTrackingUnitCommand>(
+            title,
+            async (res) =>
+            {
+                await OnExecuted(_model!.Id);
+            },
+            para =>
+			{
+				para.Add(x => x._model, command);
+                para.Add(x => x._contentText, contentText);
+			}
+            );
+    }
+    private Task OnRenew(TrackingUnitDto dto)
+    {
+            var command = new RenewSubscriptionCommand(){Id = dto.Id};
+            
+            var title = L["Renew Subscription"];
+
+            var contentText = string.Format(L["Renew Subscription of TrackingUnit {0}"], dto.SNo);
+
+             return DialogServiceHelper.ShowFormDialogAsync<RenewSubscriptionDialog, RenewSubscriptionCommand>(
+            title,
+            async (res) =>
+            {
+                await OnExecuted(_model!.Id);
+            },
+            para =>
+			{
+				para.Add(x => x._model, command);
+                para.Add(x => x._contentText, contentText);
+			}
+            );
+    }
+    private Task OnInstallSim(TrackingUnitDto dto)
+    {
+
+            var command = new InstallOrReplaceSimCommand()
+            {
+                Id = dto.Id,
+                SimCardId = (int)dto.SimCardId
+            };
+
+            var title = L["Install Sim card"];
+
+            var contentText = string.Format(L["Install Sim to TrackingUnit {0}"], dto.SNo);
+
+             return DialogServiceHelper.ShowFormDialogAsync<InstallOrReplaceSimDailog, InstallOrReplaceSimCommand>(
+            title,
+            async (res) =>
+            {
+                await OnExecuted(_model!.Id);
+            },
+            para =>
+			{
+				para.Add(x => x._model, command);
+                para.Add(x => x._contentText, contentText);
+			}
+            );
+    }
+    private Task OnReplaceSim(TrackingUnitDto dto)
+    {
+            var command = new InstallOrReplaceSimCommand()
+            {
+                Id = dto.Id,
+                SimCardId = (int)dto.SimCardId
+            };
+
+            var title = L["Replace Sim card"];
+
+            var contentText = string.Format(L["Replace Sim of TrackingUnit {0}"], dto.SNo);
+
+             return DialogServiceHelper.ShowFormDialogAsync<InstallOrReplaceSimDailog, InstallOrReplaceSimCommand>(
+            title,
+            async (res) =>
+            {
+                await OnExecuted(_model!.Id);
+            },
+            para =>
+			{
+				para.Add(x => x._model, command);
+                para.Add(x => x._contentText, contentText);
+			}
+            );
+
+    }
+    private Task OnCheck(TrackingUnitDto dto)
+    {
+            var command = new CheckTrackingUnitCommand(){Id = dto.Id};
+            
+            var title = L["Check TrackingUnit"];
+
+            var contentText = string.Format(L["Check TrackingUnit {0}"], dto.SNo);
+
+             return DialogServiceHelper.ShowFormDialogAsync<CheckTrackingUnitDailog, CheckTrackingUnitCommand>(
+            title,
+            async (res) =>
+            {
+                await OnExecuted(_model!.Id);
+            },
+            para =>
+			{
+				para.Add(x => x._model, command);
+                para.Add(x => x._contentText, contentText);
+			}
+            );
+
+
+    }
+
+    private Task OnRecoverSim(TrackingUnitDto dto)
+    {
+            var command = new RecoverSimCommand(){Id = dto.Id};
+
+            var title = L["Recover Sim Card"];
+
+            var contentText = string.Format(L["Recover Sim Card from TrackingUnit {0}"], dto.SNo);
+
+             return DialogServiceHelper.ShowFormDialogAsync<RecoverSimCardDialog, RecoverSimCommand>(
+            title,
+            async (res) =>
+            {
+                await OnExecuted(_model!.Id);
+            },
+            para =>
+			{
+				para.Add(x => x._model, command);
+                para.Add(x => x._contentText, contentText);
+			}
+            );
+    }
+    private async Task OnExecuted(int id)
+    {
+         var result = await Mediator.Send(new MarkAsExecutedTicketCommand(){Id = id});
+
+            if (result.Succeeded)
+            {
+                Snackbar.Add(AppStrings.SaveSuccess, MudBlazor.Severity.Info);
+                await InvokeAsync(async () =>
+                                               {
+                                                   Navigation.NavigateTo($"/pages/TrdBx/Tickets");
+                                               });
+            }
+            else
+            {
+                Snackbar.Add(result.ErrorMessage, MudBlazor.Severity.Error);
+            }
+    }
+}

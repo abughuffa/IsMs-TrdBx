@@ -7,10 +7,10 @@ namespace CleanArchitecture.Blazor.Infrastructure.Services;
 /// Background service that manages Wialon session lifecycle
 /// Ensures session is maintained and automatically reconnects when needed
 /// </summary>
-public class WialonSessionBackgroundServicex : BackgroundService, IDisposable
+public class WialonSessionBackgroundService : BackgroundService, IDisposable
 {
     private readonly IWialonService _sessionService;
-    private readonly ILogger<WialonSessionBackgroundServicex> _logger;
+    private readonly ILogger<WialonSessionBackgroundService> _logger;
     private readonly SemaphoreSlim _startupLock = new(1, 1);
     private bool _isStarted;
     private bool _disposed;
@@ -20,9 +20,9 @@ public class WialonSessionBackgroundServicex : BackgroundService, IDisposable
     private EventHandler<WialonSessionEventArgs>? _expiredHandler;
     private EventHandler<WialonSessionEventArgs>? _tokenExpiringHandler;
 
-    public WialonSessionBackgroundServicex(
+    public WialonSessionBackgroundService(
         IWialonService sessionService,
-        ILogger<WialonSessionBackgroundServicex> logger)
+        ILogger<WialonSessionBackgroundService> logger)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));

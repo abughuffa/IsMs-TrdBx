@@ -2,7 +2,7 @@ using CleanArchitecture.Blazor.Application.Common.Interfaces.Identity;
 
 namespace CleanArchitecture.Blazor.Server.UI.Hubs;
 
-public interface ISignalRHub
+public partial interface ISignalRHub
 {
     public const string Url = "/signalRHub";
 

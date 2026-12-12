@@ -1,0 +1,119 @@
+﻿@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.SimCards
+@using CleanArchitecture.Blazor.Application.Features.SimCards.Commands.Create
+@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.SPackages
+
+@inherits MudComponentBase
+@inject IValidationService Validator
+@inject IStringLocalizer<SimCards> L
+@attribute [Authorize(Policy = Permissions.SimCards.Create)]
+
+<MudDialog>
+    <DialogContent>
+        <MudForm Model="@_model" @ref="@_form" Validation="@(Validator.ValidateValue(_model))">
+                            <MudGrid Spacing="2">
+                    <MudItem md="12">
+                        <SPackages @bind-SPackageId="_model.SPackageId"></SPackages>
+
+                    </MudItem>
+                    <MudItem md="6">
+                        <MudTextField Label="@L[_model.GetMemberDisplayName(x=>x.SimCardNo)]" @bind-Value="_model.SimCardNo" For="@(() => _model.SimCardNo)" Required="false" RequiredError="@L["SimCardNo is required!"]"></MudTextField>
+                    </MudItem>
+                    <MudItem md="6">
+                        <MudTextField Label="@L[_model.GetMemberDisplayName(x=>x.ICCID)]" @bind-Value="_model.ICCID" For="@(() => _model.ICCID)" Required="false" RequiredError="@L["ICCID is required!"]"></MudTextField>
+                    </MudItem>
+                <MudItem md="12">
+                    <MudCheckBox Label="@L["Is Owened by Eagle eye?"]"
+                                 For="@(() => _model.IsOwned)"
+                                 @bind-Value="_model.IsOwned">
+                    </MudCheckBox>
+                </MudItem>
+
+                    <MudItem md="2"></MudItem>
+                    <MudItem md="8">
+                        <MudDatePicker Class="pa-4"
+                        PickerVariant="PickerVariant.Dialog"
+                        Label="@L["ExDate"]"
+                        Editable @bind-Date="_date"
+                        For="@(() => _date)" />
+                    </MudItem>
+                    <MudItem md="2"></MudItem>
+                </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudLoadingButton Loading="@_savingnew" OnClick="OnSaveAndNew">@AppStrings.SaveAndNew</MudLoadingButton>
+        <MudLoadingButton Loading="@_saving" OnClick="OnSave">@AppStrings.Save</MudLoadingButton>
+        <MudButton OnClick="Cancel">@AppStrings.Cancel</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    MudForm _form = new();
+    private bool _saving = false;
+    private bool _savingnew = false;
+    [CascadingParameter]
+    IMudDialogInstance MudDialog { get; set; } = default!;
+    [EditorRequired][Parameter] public CreateSimCardCommand _model { get; set; } = null!;
+
+    private DateTime? _date
+    {
+
+        get => _model.ExDate is null ? null : ((DateOnly)_model.ExDate).ToDateTime(TimeOnly.MinValue);
+
+        set { _model.ExDate = value is null ? null : DateOnly.FromDateTime((DateTime)value); }
+
+    }
+
+    async Task OnSave()
+    {
+       try
+        {
+            _saving = true;
+            await _form.ValidateAsync();
+            if (!_form.IsValid)
+                return;
+            var result = await Mediator.Send(_model);
+            result.Match(data =>
+            {
+                MudDialog.Close(DialogResult.Ok(true));
+                Snackbar.Add(AppStrings.SaveSuccess, MudBlazor.Severity.Info);
+            }, errors =>
+            {
+                Snackbar.Add(errors, MudBlazor.Severity.Error);
+            });
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+    async Task OnSaveAndNew()
+    {
+        try
+        {
+            _savingnew = true;
+            await _form.ValidateAsync();
+            if (!_form.IsValid)
+                return;
+            var result = await Mediator.Send(_model);
+            result.Match(data =>
+            { 
+                Snackbar.Add(AppStrings.SaveSuccess, MudBlazor.Severity.Info);
+
+                 Task.Delay(300);
+
+                _model = new CreateSimCardCommand() {SPackageId =_model.SPackageId, ExDate=_model.ExDate,IsOwned=_model.IsOwned };
+            }, errors =>
+            {
+                Snackbar.Add(errors, MudBlazor.Severity.Error);
+            });
+        }
+        finally
+        {
+            _savingnew = false;
+        }
+
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}

@@ -14,16 +14,6 @@ public class SendAndPersistSmsCommand : IRequest<Result<SendSmsResult>>
     public string? Reference { get; set; }
 }
 
-// public class SendAndPersistSmsCommandValidator : AbstractValidator<SendAndPersistSmsCommand>
-// {
-//     public SendAndPersistSmsCommandValidator()
-//     {
-//         RuleFor(x => x.To).NotEmpty().MaximumLength(20);
-//         RuleFor(x => x.Body).NotEmpty().MaximumLength(1600);
-//         RuleFor(x => x.SimSlot).InclusiveBetween(0, 3);
-//         RuleFor(x => x.Reference).MaximumLength(64).When(x => x.Reference is not null);
-//     }
-// }
 
 public class SendAndPersistSmsCommandHandler
     : IRequestHandler<SendAndPersistSmsCommand, Result<SendSmsResult>>
