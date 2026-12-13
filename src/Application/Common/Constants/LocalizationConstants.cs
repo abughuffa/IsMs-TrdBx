@@ -14,6 +14,11 @@ public static class LocalizationConstants
 
     public static readonly LanguageCode[] SupportedLanguages =
     {
+         new()
+        {
+            Code = "ar-LY",
+            DisplayName = "العربية (ليبيا)"
+        },
         new()
         {
             Code = "en-US",
@@ -28,7 +33,7 @@ public static class LocalizationConstants
         {
             Code = "zh-CN",
             DisplayName = "中文（简体，中国）"
-        },
+        }
  
     };
 }
