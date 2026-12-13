@@ -9,6 +9,14 @@ namespace CleanArchitecture.Blazor.Infrastructure.Services;
 
 public partial class PDFService : IPDFService
 {
+
+    private const int MarginPTs = 56;
+    private const string FontFamilyName = "Arial";
+    private const string ChFontFamilyName = "Noto Sans Arabic";
+    private const float FontSize = 10F;
+    private const int MaxCharsPerCell = 80;
+    private const int MinCharsPerCell = 10;
+    
     public async Task<byte[]> ExportInvoiceAsync(InvoiceDto xinvoice)
     {
         using var stream = new MemoryStream();
@@ -146,7 +154,7 @@ public partial class PDFService : IPDFService
                             });
 
                             // Add all groups to the main table
-                            var reorderedGroups = xinvoice.InvoiceItemGroups.OrderBy(x => x.SerialIndex).ToList();
+                            var reorderedGroups = xinvoice.InvoiceItemGroups!.OrderBy(x => x.SerialIndex).ToList();
                             foreach (var group in reorderedGroups)
                             {
                                 AddGroupToTable(itemsTable, group);
@@ -230,7 +238,7 @@ public partial class PDFService : IPDFService
         }
 
         // Group subtotal
-        if (group.InvoiceItems.Any())
+        if (group.InvoiceItems!.Any())
         {
             table.Cell().Element(CellStyle).Text("--").FontSize(8).AlignCenter();
             table.Cell().Element(CellStyle);

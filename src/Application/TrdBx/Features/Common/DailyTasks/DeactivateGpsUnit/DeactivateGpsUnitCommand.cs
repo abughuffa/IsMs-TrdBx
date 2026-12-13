@@ -86,7 +86,7 @@ public class DeactivateTrackingUnitCommandHandler : IRequestHandler<DeactivateTr
 
         var sresult = await _subscriptionServices.DeactivateAsync(unit, request.TsDate, price, cancellationToken);
 
-        if (sresult.Unit.TakenActions.Count() == 0) serviceLog.IsDeserved = false;
+        if (sresult.Unit.SubscriptionActions.Count() == 0) serviceLog.IsDeserved = false;
 
 
         if (request.ApplyChangesToDatabase)

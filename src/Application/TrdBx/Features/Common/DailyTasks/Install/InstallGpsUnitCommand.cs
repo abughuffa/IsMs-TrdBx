@@ -65,7 +65,7 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
 
         var asset = await context.TrackedAssets.FindAsync(new object[] { request.TrackedAssetId }, cancellationToken) ?? throw new NotFoundException($"TrackedAsset with id: [{request.TrackedAssetId}] not found.");
 
-        var price = await _subscriptionServices.PriceResolverForCustomerAsync(context, (int)unit.CustomerId!, unit.TrackingUnitModelId);
+        var price = await _subscriptionServices.PriceResolverForCustomerAsync(context, (int)request.CustomerId, unit.TrackingUnitModelId);
 
         var serviceNo = await _subscriptionServices.GetSerialNumberAsync(context, SerialFor.ServiceLog, request.TsDate);
 
@@ -74,7 +74,6 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
         {
             ServiceNo = serviceNo,
             CustomerId = (int)request.CustomerId,
-            //InstallerId = request.InstallerId,
             SerDate = request.TsDate,
             IsBilled = false,
             Subscriptions = [],

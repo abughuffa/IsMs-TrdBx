@@ -22,7 +22,7 @@ public class WialonTasksWithPaginationQuery : WialonTaskAdvancedFilter, ICacheab
 public class WialonTasksWithPaginationQueryHandler :
          IRequestHandler<WialonTasksWithPaginationQuery, PaginatedData<WialonTaskDto>>
 {
-           private readonly IApplicationDbContextFactory _dbContextFactory;
+        private readonly IApplicationDbContextFactory _dbContextFactory;
         private readonly TypeAdapterConfig _typeAdapterConfig;
         public WialonTasksWithPaginationQueryHandler(
             TypeAdapterConfig typeAdapterConfig,
@@ -37,13 +37,12 @@ public class WialonTasksWithPaginationQueryHandler :
        
         await using var _context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var data = await _context.WialonTasks.Include(s => s.ServiceLog).Include(s => s.TrackingUnit)
+             var data = await _context.WialonTasks.Include(s => s.ServiceLog).Include(s => s.TrackingUnit)
             .OrderBy($"{request.OrderBy} {request.SortDirection}")
-                                                .ProjectToPaginatedDataAsync<WialonTask, WialonTaskDto>(request.Specification,
-                                                                             request.PageNumber,
-                                                                             request.PageSize,
-                                                                            _typeAdapterConfig,
-                                                                             cancellationToken);
+            .ProjectToPaginatedDataAsync<WialonTask, WialonTaskDto>(request.Specification,
+                    request.PageNumber, request.PageSize, _typeAdapterConfig, cancellationToken);
+
+      
         return data;
     }
 }

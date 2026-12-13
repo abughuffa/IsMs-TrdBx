@@ -72,7 +72,7 @@ public class ActivateTrackingUnitForGprsCommandHandler : IRequestHandler<Activat
 
         var sresult = await _subscriptionServices.ActivateGprsAsync(unit, request.TsDate, price, cancellationToken);
 
-        if (sresult.Unit.TakenActions.Count() == 0) serviceLog.IsDeserved = false;
+        if (sresult.Unit.SubscriptionActions.Count() == 0) serviceLog.IsDeserved = false;
 
         // serviceLog.AddDomainEvent(new ServiceLogCreatedEvent(serviceLog));
 

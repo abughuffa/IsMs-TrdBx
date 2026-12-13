@@ -19,13 +19,11 @@ public partial class SubscriptionServices : ISubscriptionServices
         CPrice cprice, CancellationToken ct)
         => Task.FromResult(EvaluateActivation(unit, SubPackage.Active, taskDate, cprice,
                                               mode: XMode.Single, ct));
-
     public Task<SubscriptionResult> ActivateGprsAsync(
         TrackingUnit unit, DateOnly taskDate,
         CPrice cprice, CancellationToken ct)
         => Task.FromResult(EvaluateActivation(unit, SubPackage.ActiveGprs, taskDate, cprice,
                                               mode: XMode.Single, ct));
-
     public Task<SubscriptionResult> ActivateHostingAsync(
         TrackingUnit unit, DateOnly taskDate,
         CPrice cprice, CancellationToken ct)
@@ -37,11 +35,58 @@ public partial class SubscriptionServices : ISubscriptionServices
         => Task.FromResult(EvaluateDeactivation(unit, taskDate, ct));
 
     // =====================================================================
+    //  Dual-unit public entry point (Merge)
+    // =====================================================================
+    public async Task<ReplacementResult> MergeSubscriptionsAsync(
+    TrackingUnit ru, TrackingUnit su, DateOnly taskDate,
+    List<CPrice> cprices, SubPackage targetPackage, CancellationToken ct)
+{
+    ct.ThrowIfCancellationRequested();
+
+    if (cprices is null || cprices.Count < 2)
+        return ReplacementResult.Rejected(
+            "Two price records are required: replaced then selected.");
+
+    if (ru.UStatus is not (UStatus.InstalledActiveGprs
+                         or UStatus.InstalledActiveHosting
+                         or UStatus.InstalledActive
+                         or UStatus.InstalledInactive))
+        return ReplacementResult.Rejected(
+            $"Replaced unit {ru.Id} has status {ru.UStatus}, which cannot be replaced.");
+
+    if (su.UStatus is not (UStatus.New or UStatus.Reserved or UStatus.Used))
+        return ReplacementResult.Rejected(
+            $"Selected unit {su.Id} has status {su.UStatus}, which cannot take a new package.");
+
+    var selectedOutcome = EvaluateActivation(su, targetPackage, taskDate, cprices[1],
+                                             mode: XMode.Dual, ct);
+
+    selectedOutcome.Unit.WialonTaskActions = SelectedUnitWialonTask( ru, su,targetPackage );
+
+    if (!selectedOutcome.IsAllowed)
+        return ReplacementResult.Rejected(
+            selectedOutcome.RejectReason ?? "Selected unit cannot take the target package.");
+
+    var replacedRecord = new UnitRecord
+    {
+        IsAllowed = true,
+        NewStatus = UStatus.Recovered,
+        SubscriptionActions = DeactivationActions(ru, taskDate, XMode.Dual),
+        WialonTaskActions = ReplacedUnitWialonTask(ru,su)
+    };
+
+    return new ReplacementResult
+    {
+        ReplacedUnit = replacedRecord,
+        SelectedUnit = selectedOutcome.Unit
+    };
+}
+
+  
+    // =====================================================================
     //  Activation core
     // =====================================================================
-
-
-    private static SubscriptionResult EvaluateActivation(
+        private static SubscriptionResult EvaluateActivation(
         TrackingUnit unit, SubPackage target, DateOnly taskDate,
         CPrice cprice, XMode mode, CancellationToken ct)
     {
@@ -51,24 +96,29 @@ public partial class SubscriptionServices : ISubscriptionServices
         if (Packages.IsActive(status) && Packages.FromStatus(status) == target)
             return Reject($"Unit {unit.Id} is already active on package {Packages.Label(target)}.");
 
+        var wactions = WialonTaskActionOf(unit, target, mode);
+
         if (status is UStatus.New or UStatus.Reserved)
-            return Allow(Packages.StatusOf(target), FirstYearLine(target, taskDate, cprice));
+        {
+          var sactions = new List<SubscriptionAction> {FirstYearLine(target, taskDate, cprice)};
+          return AllowActions(Packages.StatusOf(target),sactions , wactions);
+        }
+            
 
         var period = Periods.Current(unit, taskDate);
 
         if (period is null || BillingCalendar.Relate(period.SeDate, taskDate) != DateRelation.After)
         {
-            var actions = new List<TakenAction>();
+            var sactions = new List<SubscriptionAction>();
 
             if (Packages.IsActive(status)
                 && period is not null
                 && BillingCalendar.DaysBetween(period.SeDate, taskDate) > 0)
             {
-                actions.Add(AccruedLine(period, taskDate));
+                sactions.Add(AccruedLine(period, taskDate));
             }
 
-            actions.Add(PartialLine(target, taskDate, cprice));
-            return AllowActions(Packages.StatusOf(target), actions);
+            return AllowActions(Packages.StatusOf(target), sactions, wactions);
         }
 
         // Settlement line billed flag:
@@ -79,7 +129,7 @@ public partial class SubscriptionServices : ISubscriptionServices
                                && Packages.IsActive(status)
                                && period.IsInvoiced();
 
-        var settlement = new List<TakenAction>
+        var settlement = new List<SubscriptionAction>
         {
             new()
             {
@@ -100,12 +150,81 @@ public partial class SubscriptionServices : ISubscriptionServices
             }
         };
 
-
-
-        return AllowActions(Packages.StatusOf(target), settlement);
+        return  AllowActions(Packages.StatusOf(target), settlement, wactions);
     }
 
-  private static SubscriptionResult EvaluateDeactivation(
+    // private static SubscriptionResult EvaluateActivation(
+    //     TrackingUnit unit, SubPackage target, DateOnly taskDate,
+    //     CPrice cprice, XMode mode, CancellationToken ct)
+    // {
+    //     ct.ThrowIfCancellationRequested();
+    //     var status = unit.UStatus;
+
+    //     if (Packages.IsActive(status) && Packages.FromStatus(status) == target)
+    //         return Reject($"Unit {unit.Id} is already active on package {Packages.Label(target)}.");
+
+    //     if (status is UStatus.New or UStatus.Reserved)
+    //         return Allow(Packages.StatusOf(target), FirstYearLine(target, taskDate, cprice));
+
+    //     var period = Periods.Current(unit, taskDate);
+
+    //     if (period is null || BillingCalendar.Relate(period.SeDate, taskDate) != DateRelation.After)
+    //     {
+    //         var actions = new List<SubscriptionAction>();
+
+    //         if (Packages.IsActive(status)
+    //             && period is not null
+    //             && BillingCalendar.DaysBetween(period.SeDate, taskDate) > 0)
+    //         {
+    //             actions.Add(AccruedLine(period, taskDate));
+    //         }
+
+    //         actions.Add(PartialLine(target, taskDate, cprice));
+    //         return AllowActions(Packages.StatusOf(target), actions);
+    //     }
+
+    //     // Settlement line billed flag:
+    //     //  - merge selected unit: always false
+    //     //  - single, active -> active:  inherits the old period's billed flag
+    //     //  - single, inactive -> active: always false
+    //     var settlementBilled = !mode.Equals(XMode.Dual)
+    //                            && Packages.IsActive(status)
+    //                            && period.IsInvoiced();
+
+    //     var settlement = new List<TakenAction>
+    //     {
+    //         new()
+    //         {
+    //             Type = TakenActionType.UpdateCurrent,
+    //             TargetSubscriptionId = period.Id,
+    //             SeDate = taskDate,
+    //             Description = Descriptions.Truncated(target)
+    //         },
+    //         new()
+    //         {
+    //             Type = TakenActionType.CreateNew,
+    //             LastPaidFees = Packages.FeesOf(target),
+    //             DailyFee = BillingCalendar.DailyRate(FeeFor(target, cprice), taskDate.Year),
+    //             SsDate = taskDate,
+    //             SeDate = SettlementEnd(period, taskDate, target, cprice),
+    //             Description = Descriptions.FromSettlement(target),
+    //             ServiceLogIsBilled = settlementBilled
+    //         }
+    //     };
+
+
+    //     //if (mode == XMode.Single)  AddSingleModeActivationWialonTask(unit, serviceLog, target);
+    //     return AllowActions(Packages.StatusOf(target), settlement);
+    // }
+
+    // =====================================================================
+    //  Deactivation core
+    // =====================================================================
+    
+ 
+
+ 
+    private static SubscriptionResult EvaluateDeactivation(
         TrackingUnit unit, DateOnly taskDate, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
@@ -113,22 +232,20 @@ public partial class SubscriptionServices : ISubscriptionServices
         if (!Packages.IsActive(unit.UStatus))
             return Reject($"Unit {unit.Id} is not active; nothing to deactivate.");
 
-        var actions = DeactivationActions(unit, taskDate, XMode.Single);
+        var sactions = DeactivationActions(unit, taskDate, XMode.Single);
 
         // Single-unit GPRS-only deactivation never truncates (matrix rows 101/105).
         if (unit.UStatus == UStatus.InstalledActiveGprs)
-            actions.RemoveAll(a => a.Type == TakenActionType.UpdateCurrent);
+            sactions.RemoveAll(a => a.Type == TakenActionType.UpdateCurrent);
 
-        return AllowActions(UStatus.InstalledInactive, actions);
+        return AllowActions(UStatus.InstalledInactive, sactions,new List<WialonTaskAction>());
     }
-        // =====================================================================
-    //  Deactivation core
-    // =====================================================================
-
-    private static List<TakenAction> DeactivationActions(
+    
+   
+    private static List<SubscriptionAction> DeactivationActions(
         TrackingUnit unit, DateOnly taskDate, XMode mode)
     {
-        var actions = new List<TakenAction>();
+        var actions = new List<SubscriptionAction>();
         var period = Periods.Current(unit, taskDate);
         if (period is null) return actions;
 
@@ -155,7 +272,7 @@ public partial class SubscriptionServices : ISubscriptionServices
             case DateRelation.After when mode == XMode.Single:
                 if (!billed)
                 {
-                    actions.Add(new TakenAction
+                    actions.Add(new SubscriptionAction
                     {
                         Type = TakenActionType.UpdateCurrent,
                         TargetSubscriptionId = period.Id,
@@ -168,7 +285,7 @@ public partial class SubscriptionServices : ISubscriptionServices
             case DateRelation.After when mode == XMode.Dual:
                 if (!billed)
                 {
-                    actions.Add(new TakenAction
+                    actions.Add(new SubscriptionAction
                     {
                         Type = TakenActionType.Delete,
                         SubscriptionId = period.Id
@@ -176,7 +293,7 @@ public partial class SubscriptionServices : ISubscriptionServices
                 }
                 else
                 {
-                    actions.Add(new TakenAction
+                    actions.Add(new SubscriptionAction
                     {
                         Type = TakenActionType.UpdateCurrent,
                         TargetSubscriptionId = period.Id,
@@ -190,107 +307,8 @@ public partial class SubscriptionServices : ISubscriptionServices
         return actions;
     }
 
-    // public Task<ReplacementResult> MergeSubscriptionsAsync(
-    //     TrackingUnit ru, TrackingUnit su, ServiceLog serviceLog, DateOnly taskDate,
-    //     List<CPrice> cprices, SubPackage targetPackage, CancellationToken ct)
-    // {
-    //     ct.ThrowIfCancellationRequested();
 
-    //     if (cprices is null || cprices.Count < 2)
-    //         return Task.FromResult(ReplacementResult.Rejected(
-    //             "Two price records are required: replaced then selected."));
-
-    //     // Replaced unit must be one of the four outgoing statuses.
-    //     if (ru.UStatus is not (UStatus.InstalledActiveGprs
-    //                          or UStatus.InstalledActiveHosting
-    //                          or UStatus.InstalledActive
-    //                          or UStatus.InstalledInactive))
-    //         return Task.FromResult(ReplacementResult.Rejected(
-    //             $"Replaced unit {ru.Id} has status {ru.UStatus}, which cannot be replaced."));
-
-    //     // Selected unit must be New, Reserved, or Used.
-    //     if (su.UStatus is not (UStatus.New or UStatus.Reserved or UStatus.Used))
-    //         return Task.FromResult(ReplacementResult.Rejected(
-    //             $"Selected unit {su.Id} has status {su.UStatus}, which cannot take a new package."));
-
-    //     //var selectedOutcome = EvaluateActivation(su, targetPackage, taskDate, cprices[1], ct);
-    //      var selectedOutcome = EvaluateActivation(su, targetPackage, taskDate, cprices[1],
-    //                                              mode: XMode.Dual, ct);
-    //     if (!selectedOutcome.IsAllowed)
-    //         return Task.FromResult(ReplacementResult.Rejected(
-    //             selectedOutcome.RejectReason ?? "Selected unit cannot take the target package."));
-
-    //     var replacedRecord = new UnitRecord
-    //     {
-    //         IsAllowed = true,
-    //         NewStatus = UStatus.Recovered,
-    //         TakenActions = DeactivationActions(ru, taskDate, XMode.Dual)
-    //     };
-
-    //     AddDualModeWialonTask(ru, su, serviceLog, targetPackage);
-
-    //     return Task.FromResult(new ReplacementResult
-    //     {
-    //         ReplacedUnit = replacedRecord,
-    //         SelectedUnit = selectedOutcome.Unit
-    //     });
-    // }
-
-  public async Task<ReplacementResult> MergeSubscriptionsAsync(
-    TrackingUnit ru, TrackingUnit su, DateOnly taskDate,
-    List<CPrice> cprices, SubPackage targetPackage, CancellationToken ct)
-{
-    ct.ThrowIfCancellationRequested();
-
-    if (cprices is null || cprices.Count < 2)
-        return ReplacementResult.Rejected(
-            "Two price records are required: replaced then selected.");
-
-    if (ru.UStatus is not (UStatus.InstalledActiveGprs
-                         or UStatus.InstalledActiveHosting
-                         or UStatus.InstalledActive
-                         or UStatus.InstalledInactive))
-        return ReplacementResult.Rejected(
-            $"Replaced unit {ru.Id} has status {ru.UStatus}, which cannot be replaced.");
-
-    if (su.UStatus is not (UStatus.New or UStatus.Reserved or UStatus.Used))
-        return ReplacementResult.Rejected(
-            $"Selected unit {su.Id} has status {su.UStatus}, which cannot take a new package.");
-
-    var selectedOutcome = EvaluateActivation(su, targetPackage, taskDate, cprices[1],
-                                             mode: XMode.Dual, ct);
-    if (!selectedOutcome.IsAllowed)
-        return ReplacementResult.Rejected(
-            selectedOutcome.RejectReason ?? "Selected unit cannot take the target package.");
-
-    var replacedRecord = new UnitRecord
-    {
-        IsAllowed = true,
-        NewStatus = UStatus.Recovered,
-        TakenActions = DeactivationActions(ru, taskDate, XMode.Dual)
-    };
-
-    return new ReplacementResult
-    {
-        ReplacedUnit = replacedRecord,
-        SelectedUnit = selectedOutcome.Unit
-    };
-}
-
-  
-
-
-
-    // =====================================================================
-    //  Merge (replacement)
-    // =====================================================================
-
-
-    // =====================================================================
-    //  Line builders
-    // =====================================================================
-
-    private static TakenAction FirstYearLine(SubPackage target, DateOnly taskDate, CPrice cprice) => new()
+    private static SubscriptionAction FirstYearLine(SubPackage target, DateOnly taskDate, CPrice cprice) => new()
     {
         Type = TakenActionType.CreateNew,
         LastPaidFees = Packages.FeesOf(target),
@@ -301,7 +319,8 @@ public partial class SubscriptionServices : ISubscriptionServices
         ServiceLogIsBilled = false
     };
 
-    private static TakenAction PartialLine(SubPackage target, DateOnly taskDate, CPrice cprice) => new()
+
+    private static SubscriptionAction PartialLine(SubPackage target, DateOnly taskDate, CPrice cprice) => new()
     {
         Type = TakenActionType.CreateNew,
         LastPaidFees = Packages.FeesOf(target),
@@ -312,7 +331,8 @@ public partial class SubscriptionServices : ISubscriptionServices
         ServiceLogIsBilled = false
     };
 
-    private static TakenAction AccruedLine(Subscription period, DateOnly taskDate) => new()
+
+    private static SubscriptionAction AccruedLine(Subscription period, DateOnly taskDate) => new()
     {
         Type = TakenActionType.CreateNew,
         LastPaidFees = period.LastPaidFees,
@@ -354,154 +374,155 @@ public partial class SubscriptionServices : ISubscriptionServices
         RejectReason = reason
     };
 
-    private static SubscriptionResult Allow(UStatus newStatus, TakenAction action) => new()
+
+    private static SubscriptionResult AllowActions(UStatus newStatus, List<SubscriptionAction> sactions, List<WialonTaskAction> wactions) => new()
     {
         Unit = new UnitRecord
         {
             IsAllowed = true,
             NewStatus = newStatus,
-            TakenActions = new List<TakenAction> { action }
+            SubscriptionActions = sactions,
+            WialonTaskActions = wactions
+
         }
     };
 
-    private static SubscriptionResult AllowActions(UStatus newStatus, List<TakenAction> actions) => new()
+
+
+    private static  List<WialonTaskAction> WialonTaskActionOf(TrackingUnit unit, SubPackage subPackage,XMode mode)
     {
-        Unit = new UnitRecord
+        var result = new List<WialonTaskAction>();
+
+
+        if (mode == XMode.Single)
         {
-            IsAllowed = true,
-            NewStatus = newStatus,
-            TakenActions = actions
+            if (!unit.IsOnWialon)
+            {
+                result.Add(new WialonTaskAction
+                    {
+                        Type = TakenActionType.CreateNew,
+                        WialonAPIAction = WialonAPIAction.AddToWialon,
+                        Description = $"تسجيل الوحدة ({unit.SNo}) على منصة ويلون."
+                    });
+            }
+
+                switch (subPackage)
+                    {
+                        case SubPackage.Active:
+                        case SubPackage.ActiveHosting:
+                            {
+                                 result.Add(new WialonTaskAction
+                    {
+                        Type = TakenActionType.CreateNew,
+                                WialonAPIAction = WialonAPIAction.ActivateOnWialon,
+                                Description = $"تفعيل الوحدة ({unit.SNo}) على منصة ويلون."
+                    });
+
+
+                            break; 
+                            }
+                        case SubPackage.ActiveGprs:
+                            {
+                                         result.Add(new WialonTaskAction
+                    {
+                        Type = TakenActionType.CreateNew,
+                                WialonAPIAction =WialonAPIAction.DeactivateOnWialon,
+                                Description = $"تعطيل الوحدة ({unit.SNo}) على منصة ويلون."
+                    });
+
+                            break; 
+                            }
+                        default:
+                            throw new ArgumentOutOfRangeException(nameof(subPackage), subPackage, null);
+                    }
+                   return result;
         }
-    };
-
-
-    private static void AddSingleModeWialonTask(TrackingUnit unit, ServiceLog serviceLog,SubPackage subPackage)
-    {
-    WialonAPIAction wialonAPIAction;
-    string description;
-
-                    if (!unit.IsOnWialon)
-                    {
-                        serviceLog.WialonTasks.Add(new WialonTask
-                        {
-                            TrackingUnitId = unit.Id,
-                            WialonAPIAction = WialonAPIAction.AddToWialon,
-                            Description = $"تسجيل الوحدة ({unit.SNo}) على منصة ويلون."
-                        });
-                    }
-
-                    switch (subPackage)
-                    {
-                    case SubPackage.Active:
-                    case SubPackage.ActiveHosting:
-                        {
-                             wialonAPIAction =WialonAPIAction.ActivateOnWialon;
-                             description = $"تفعيل الوحدة ({unit.SNo}) على منصة ويلون.";
-                           break; 
-                        }
-                    case SubPackage.ActiveGprs:
-                        {
-                             wialonAPIAction =WialonAPIAction.DeactivateOnWialon;
-                             description = $"تعطيل الوحدة ({unit.SNo}) على منصة ويلون.";
-                           break; 
-                        }
-
-                        default:
-                            throw new ArgumentOutOfRangeException(nameof(subPackage), subPackage, null);
-                    }
-
-                    serviceLog.WialonTasks.Add(new WialonTask
-                    {
-                        TrackingUnitId = unit.Id,
-                        WialonAPIAction = wialonAPIAction,
-                        Description = description
-                    });
+        else
+        
+       
+                    return result;
     }
 
-    private static void AddDualModeWialonTask(TrackingUnit runit,TrackingUnit sunit, ServiceLog serviceLog,SubPackage subPackage)
+    private static List<WialonTaskAction>  SelectedUnitWialonTask(TrackingUnit runit,TrackingUnit sunit,SubPackage subPackage)
     {
-    WialonAPIAction wialonAPIAction;
-    string description;
+       var result = new List<WialonTaskAction>();
 
-                    if (!runit.IsOnWialon && !sunit.IsOnWialon)
+            if (!runit.IsOnWialon && !sunit.IsOnWialon)
+                {
+                    result.Add(new WialonTaskAction
                     {
-                        serviceLog.WialonTasks.Add(new WialonTask
-                        {
-                            TrackingUnitId = sunit.Id,
-                            WialonAPIAction = WialonAPIAction.AddToWialon,
-                            Description = $"تسجيل الوحدة ({sunit.SNo}) على منصة ويلون."
-                        });
-                    } else
-                    if (!runit.IsOnWialon && sunit.IsOnWialon)
-                    {
-                        serviceLog.WialonTasks.Add(new WialonTask
-                        {
-                            TrackingUnitId = sunit.Id,
-                            WialonAPIAction = WialonAPIAction.UpdateOnWialon,
-                            Description = $"تحديث بيانات الوحدة ({sunit.SNo}) ببيانات الوحدة ({runit.SNo}) على منصة ويلون."
-                        });
-                    } else
-
-                      if (runit.IsOnWialon && !sunit.IsOnWialon)
-                    {
-                        serviceLog.WialonTasks.Add(new WialonTask
-                        {
-                            TrackingUnitId = runit.Id,
-                            WialonAPIAction = WialonAPIAction.UpdateOnWialon,
-                            Description = $"تحديث بيانات الوحدة ({runit.SNo}) ببيانات الوحدة ({sunit.SNo}) على منصة ويلون."
-                        });
-                    } else
-                      if (runit.IsOnWialon && sunit.IsOnWialon)
-                    {
-                        serviceLog.WialonTasks.Add(new WialonTask
-                        {
-                            TrackingUnitId = sunit.Id,
-                            WialonAPIAction = WialonAPIAction.RemoveFromWialon,
-                            Description = $"إزالة الوحدة ({sunit.SNo}) من منصة ويلون." 
-                        });
-
-                        serviceLog.WialonTasks.Add(new WialonTask
-                        {
-                            TrackingUnitId = runit.Id,
-                            WialonAPIAction = WialonAPIAction.UpdateOnWialon,
-                            Description = $"تحديث بيانات الوحدة ({runit.SNo}) ببيانات الوحدة ({sunit.SNo}) على منصة ويلون."
-                        });
-                    }
-
-                    switch (subPackage)
-                    {
-                    case SubPackage.Active:
-                    case SubPackage.ActiveHosting:
-                        {
-                             wialonAPIAction =WialonAPIAction.ActivateOnWialon;
-                             description = $"تفعيل الوحدة ({sunit.SNo}) على منصة ويلون.";
-                           break; 
-                        }
-                    case SubPackage.ActiveGprs:
-                        {
-                             wialonAPIAction =WialonAPIAction.DeactivateOnWialon;
-                             description = $"تعطيل الوحدة ({sunit.SNo}) على منصة ويلون.";
-                           break; 
-                        }
-
-                        default:
-                            throw new ArgumentOutOfRangeException(nameof(subPackage), subPackage, null);
-                    }
-
-                    serviceLog.WialonTasks.Add(new WialonTask
-                    {
-                        TrackingUnitId = sunit.Id,
-                        WialonAPIAction = wialonAPIAction,
-                        Description = description
+                        Type = TakenActionType.CreateNew,
+                        WialonAPIAction = WialonAPIAction.AddToWialon,
+                        Description = $"تسجيل الوحدة ({sunit.SNo}) على منصة ويلون."
                     });
+
+                } else if (!runit.IsOnWialon && sunit.IsOnWialon)
+                        {
+                            result.Add(new WialonTaskAction
+                            {
+                                Type = TakenActionType.CreateNew,
+                                WialonAPIAction = WialonAPIAction.UpdateOnWialon,
+                                Description = $"تحديث بيانات الوحدة ({sunit.SNo}) على منصة ويلون."
+                            });
+
+                            } else if ((runit.IsOnWialon && !sunit.IsOnWialon))
+                                    {
+                                       
+                                    }else if (runit.IsOnWialon && sunit.IsOnWialon)
+                                            {
+                                                result.Add(new WialonTaskAction
+                                                {
+                                                    Type = TakenActionType.CreateNew,
+                                                    WialonAPIAction = WialonAPIAction.RemoveFromWialon,
+                                                    Description = $"احذف بيانات الوحدة ({sunit.SNo}) بمن منصة ويلون."
+                                                });
+                                            }
+
+        switch (subPackage)
+            {
+                case SubPackage.Active:
+                case SubPackage.ActiveHosting:
+                    {
+                        result.Add(new WialonTaskAction
+                        {
+                            Type = TakenActionType.CreateNew,
+                            WialonAPIAction =WialonAPIAction.ActivateOnWialon,
+                            Description = $"تفعيل الوحدة ({sunit.SNo}) على منصة ويلون.",
+                        });
+                        break; 
+                    }
+                case SubPackage.ActiveGprs:
+                    {
+                         result.Add(new WialonTaskAction
+                        {
+                            Type = TakenActionType.CreateNew,
+                            WialonAPIAction =WialonAPIAction.DeactivateOnWialon,
+                            Description = $"تعطيل الوحدة ({sunit.SNo}) على منصة ويلون.",
+                        });
+                        break; 
+                    }
+                default:
+                        throw new ArgumentOutOfRangeException(nameof(subPackage), subPackage, null);
+            }
+        return result;
     }
 
+ private static List<WialonTaskAction> ReplacedUnitWialonTask(TrackingUnit runit,TrackingUnit sunit)
+    {
+        var result = new List<WialonTaskAction>();
 
-
-    // public Task<ReplacementResult> MergeSubscriptionsAsync(TrackingUnit ru, TrackingUnit su, DateOnly taskDate, List<CPrice> cprices, SubPackage targetPackage, CancellationToken ct)
-    // {
-    //     throw new NotImplementedException();
-    // }
+            if (runit.IsOnWialon)
+                {
+                 result.Add(new WialonTaskAction
+                                    {
+                                        Type = TakenActionType.CreateNew,
+                                        WialonAPIAction = WialonAPIAction.UpdateOnWialon,
+                                        Description = $"تحديث بيانات الوحدة ({runit.SNo}) ببيانات الوحدة ({sunit.SNo}) على منصة ويلون."
+                                    });
+                                    return result;
+                 }
+        return result;
+    }
 }
  
     

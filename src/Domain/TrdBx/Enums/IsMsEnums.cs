@@ -3,13 +3,13 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CleanArchitecture.Blazor.Domain.Enums;
 
-public enum SubscriptionAction
-{
-    Activate,
-    ActivateGprs,
-    ActivateHosting,
-    Deactivate
-}
+// public enum SubscriptionAction
+// {
+//     Activate,
+//     ActivateGprs,
+//     ActivateHosting,
+//     Deactivate
+// }
 public enum InsMode
 {
     [Display(Name = "null")] Null = 0,

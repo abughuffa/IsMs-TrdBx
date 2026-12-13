@@ -120,6 +120,8 @@
         try
         {
             _loading = true;
+            Query.TrackingUnitId = TrackingUnitId;
+            Query.ServiceLogId = ServiceLogId;
             Query.OrderBy = state.SortDefinitions.FirstOrDefault()?.SortBy ?? "Id";
             var sortDefinition = state.SortDefinitions.FirstOrDefault();
             Query.SortDirection = sortDefinition == null

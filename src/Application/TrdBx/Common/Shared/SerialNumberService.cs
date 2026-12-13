@@ -27,7 +27,7 @@ public  partial class SubscriptionServices
         IQueryable<string> existing, DateOnly? date = null, CancellationToken cancellationToken = default)
     {
         var day = date ?? DateOnly.FromDateTime(DateTime.Now);
-        var prefix = $"{day:yyyy-MM}-";
+        var prefix = $"{day:yyyyMM}-";
 
         // Ordering by length first keeps 1000 above 999. Ordering by the string alone
         // puts "…-999" last once the sequence overflows three digits, and the next number

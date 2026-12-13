@@ -40,28 +40,30 @@ public partial class SubscriptionServices
             return ApplyOutcome.Rejected(result.RejectReason);
 
         unit.UStatus = result.Unit.NewStatus;
-        Apply(cnx, unit, log, result.Unit.TakenActions);
+        Apply(cnx, unit, log, result.Unit.SubscriptionActions,result.Unit.WialonTaskActions);
 
         return await SaveAsync(cnx,cancellationToken);
     }
 
-    public async Task<ApplyOutcome> ApplyMergeAsync(IApplicationDbContext cnx,
+
+
+      public async Task<ApplyOutcome> ApplyMergeAsync(IApplicationDbContext cnx,
         TrackingUnit replaced, TrackingUnit selected, ServiceLog log, ReplacementResult result,
         CancellationToken cancellationToken = default)
     {
-        if (!result.IsReplacementAllowed || result.ReplacedUnit is null || result.SelectedUnit is null)
+        if (!result.ReplacedUnit.IsAllowed || !result.SelectedUnit.IsAllowed  || result.ReplacedUnit is null || result.SelectedUnit is null)
             return ApplyOutcome.Rejected(result.RejectReason ?? "The merge was rejected.");
 
         replaced.UStatus = result.ReplacedUnit.NewStatus;
-        Apply(cnx,replaced, log, result.ReplacedUnit.TakenActions);
+        Apply(cnx,replaced, log, result.ReplacedUnit.SubscriptionActions,result.ReplacedUnit.WialonTaskActions);
 
         selected.UStatus = result.SelectedUnit.NewStatus;
-        Apply(cnx, selected, log, result.SelectedUnit.TakenActions);
+        Apply(cnx, selected, log, result.SelectedUnit.SubscriptionActions,result.SelectedUnit.WialonTaskActions);
 
         return await SaveAsync(cnx,cancellationToken);
     }
 
-    private void Apply(IApplicationDbContext cnx,TrackingUnit unit, ServiceLog log, IEnumerable<TakenAction> actions)
+    private void Apply(IApplicationDbContext cnx,TrackingUnit unit, ServiceLog log, IEnumerable<SubscriptionAction> actions,IEnumerable<WialonTaskAction> wactions)
     {
         if (log.Id == 0)
             cnx.ServiceLogs.Add(log);
@@ -85,16 +87,33 @@ public partial class SubscriptionServices
                     break;
             }
         }
+
+          foreach (var action in wactions)
+        {
+            switch (action.Type)
+            {
+                case TakenActionType.Delete:
+                    break;
+
+                case TakenActionType.UpdateCurrent:
+                    break;
+
+                case TakenActionType.CreateNew:
+                case TakenActionType.Credit:
+                    unit.WialonTasks.Add(NewTask(unit, log, action));
+                    break;
+            }
+        }
     }
 
-    private static void DeletePeriod(TrackingUnit unit, TakenAction action)
+    private static void DeletePeriod(TrackingUnit unit, SubscriptionAction action)
     {
            var period = unit.Subscriptions.Find(s => s.Id == action.SubscriptionId);
         unit.Subscriptions.Remove(period!);
 
     }
 
-    private static void EndPeriod(TrackingUnit unit, TakenAction action)
+    private static void EndPeriod(TrackingUnit unit, SubscriptionAction action)
     {
         var period = unit.Subscriptions.FirstOrDefault(s => s.Id == action.TargetSubscriptionId)
             ?? throw new InvalidOperationException(
@@ -103,11 +122,20 @@ public partial class SubscriptionServices
         period.SeDate = action.SeDate ?? period.SeDate;
     }
 
+      private static WialonTask NewTask(TrackingUnit unit, ServiceLog log, WialonTaskAction action) => new()
+    {
+        TrackingUnitId = unit.Id,
+        ServiceLog = log,
+        WialonAPIAction = action.WialonAPIAction,
+        IsExecuted = false,
+        Description = action.Description ?? string.Empty,
+    };
     /// <summary>
     /// A credit line is a subscription with a negative daily fee, so it lands in the same ledger
     /// as the charge it gives back and <c>Amount</c> comes out negative on its own.
     /// </summary>
-    private static Subscription NewLine(TrackingUnit unit, ServiceLog log, TakenAction action) => new()
+    /// 
+        private static Subscription NewLine(TrackingUnit unit, ServiceLog log, SubscriptionAction action) => new()
     {
         TrackingUnitId = unit.Id,
         ServiceLog = log,
@@ -117,6 +145,7 @@ public partial class SubscriptionServices
         DailyFees = action.DailyFee ?? 0m,
         Description = action.Description ?? string.Empty,
     };
+
 
     private async Task<ApplyOutcome> SaveAsync(IApplicationDbContext cnx, CancellationToken cancellationToken)
     {
