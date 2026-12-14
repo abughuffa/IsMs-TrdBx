@@ -51,6 +51,7 @@ public partial class SubscriptionServices : ISubscriptionServices
                          or UStatus.InstalledActiveHosting
                          or UStatus.InstalledActive
                          or UStatus.InstalledInactive))
+
         return ReplacementResult.Rejected(
             $"Replaced unit {ru.Id} has status {ru.UStatus}, which cannot be replaced.");
 
@@ -61,11 +62,13 @@ public partial class SubscriptionServices : ISubscriptionServices
     var selectedOutcome = EvaluateActivation(su, targetPackage, taskDate, cprices[1],
                                              mode: XMode.Dual, ct);
 
-    selectedOutcome.Unit.WialonTaskActions = SelectedUnitWialonTask( ru, su,targetPackage );
-
     if (!selectedOutcome.IsAllowed)
         return ReplacementResult.Rejected(
             selectedOutcome.RejectReason ?? "Selected unit cannot take the target package.");
+
+    var sw_actions = SelectedUnitWialonTask(ru, su,targetPackage);
+
+    selectedOutcome.Unit.WialonTaskActions = sw_actions;
 
     var replacedRecord = new UnitRecord
     {
@@ -245,9 +248,9 @@ public partial class SubscriptionServices : ISubscriptionServices
     private static List<SubscriptionAction> DeactivationActions(
         TrackingUnit unit, DateOnly taskDate, XMode mode)
     {
-        var actions = new List<SubscriptionAction>();
+        var sactions = new List<SubscriptionAction>();
         var period = Periods.Current(unit, taskDate);
-        if (period is null) return actions;
+        if (period is null) return sactions;
 
         var rel = BillingCalendar.Relate(period.SeDate, taskDate);
         var billed = period.IsInvoiced();
@@ -260,7 +263,7 @@ public partial class SubscriptionServices : ISubscriptionServices
             // the accrued line is always unbilled). A merge replaced unit does not
             // invoice the tail.
             case DateRelation.Before when mode == XMode.Single && tailDays > 0:
-                actions.Add(AccruedLine(period, taskDate));
+                sactions.Add(AccruedLine(period, taskDate));
                 break;
 
             case DateRelation.Before:
@@ -272,7 +275,7 @@ public partial class SubscriptionServices : ISubscriptionServices
             case DateRelation.After when mode == XMode.Single:
                 if (!billed)
                 {
-                    actions.Add(new SubscriptionAction
+                    sactions.Add(new SubscriptionAction
                     {
                         Type = TakenActionType.UpdateCurrent,
                         TargetSubscriptionId = period.Id,
@@ -285,7 +288,7 @@ public partial class SubscriptionServices : ISubscriptionServices
             case DateRelation.After when mode == XMode.Dual:
                 if (!billed)
                 {
-                    actions.Add(new SubscriptionAction
+                    sactions.Add(new SubscriptionAction
                     {
                         Type = TakenActionType.Delete,
                         SubscriptionId = period.Id
@@ -293,7 +296,7 @@ public partial class SubscriptionServices : ISubscriptionServices
                 }
                 else
                 {
-                    actions.Add(new SubscriptionAction
+                    sactions.Add(new SubscriptionAction
                     {
                         Type = TakenActionType.UpdateCurrent,
                         TargetSubscriptionId = period.Id,
@@ -304,7 +307,7 @@ public partial class SubscriptionServices : ISubscriptionServices
                 break;
         }
 
-        return actions;
+        return sactions;
     }
 
 
@@ -383,7 +386,6 @@ public partial class SubscriptionServices : ISubscriptionServices
             NewStatus = newStatus,
             SubscriptionActions = sactions,
             WialonTaskActions = wactions
-
         }
     };
 
@@ -404,7 +406,13 @@ public partial class SubscriptionServices : ISubscriptionServices
                         WialonAPIAction = WialonAPIAction.AddToWialon,
                         Description = $"تسجيل الوحدة ({unit.SNo}) على منصة ويلون."
                     });
-            }
+            } else
+                    result.Add(new WialonTaskAction
+                    {
+                        Type = TakenActionType.CreateNew,
+                        WialonAPIAction = WialonAPIAction.CheckOnWialon,
+                        Description = $"تحقق من بيانات الوحدة ({unit.SNo}) على منصة ويلون."
+                    });
 
                 switch (subPackage)
                     {
@@ -465,10 +473,16 @@ public partial class SubscriptionServices : ISubscriptionServices
                                 Description = $"تحديث بيانات الوحدة ({sunit.SNo}) على منصة ويلون."
                             });
 
-                            } else if ((runit.IsOnWialon && !sunit.IsOnWialon))
+                            } else if (runit.IsOnWialon && !sunit.IsOnWialon)
                                     {
-                                       
-                                    }else if (runit.IsOnWialon && sunit.IsOnWialon)
+                                       result.Add(new WialonTaskAction
+                                            {
+                                                Type = TakenActionType.CreateNew,
+                                                WialonAPIAction = WialonAPIAction.CheckOnWialon,
+                                                Description = $"تحقق من بيانات الوحدة ({sunit.SNo}) على منصة ويلون."
+                                            });
+                                    }
+                                    else if (runit.IsOnWialon && sunit.IsOnWialon)
                                             {
                                                 result.Add(new WialonTaskAction
                                                 {
@@ -477,7 +491,6 @@ public partial class SubscriptionServices : ISubscriptionServices
                                                     Description = $"احذف بيانات الوحدة ({sunit.SNo}) بمن منصة ويلون."
                                                 });
                                             }
-
         switch (subPackage)
             {
                 case SubPackage.Active:
@@ -507,10 +520,9 @@ public partial class SubscriptionServices : ISubscriptionServices
         return result;
     }
 
- private static List<WialonTaskAction> ReplacedUnitWialonTask(TrackingUnit runit,TrackingUnit sunit)
+    private static List<WialonTaskAction> ReplacedUnitWialonTask(TrackingUnit runit,TrackingUnit sunit)
     {
         var result = new List<WialonTaskAction>();
-
             if (runit.IsOnWialon)
                 {
                  result.Add(new WialonTaskAction
@@ -520,8 +532,9 @@ public partial class SubscriptionServices : ISubscriptionServices
                                         Description = $"تحديث بيانات الوحدة ({runit.SNo}) ببيانات الوحدة ({sunit.SNo}) على منصة ويلون."
                                     });
                                     return result;
-                 }
-        return result;
+                 } 
+            else
+                return result;
     }
 }
  
