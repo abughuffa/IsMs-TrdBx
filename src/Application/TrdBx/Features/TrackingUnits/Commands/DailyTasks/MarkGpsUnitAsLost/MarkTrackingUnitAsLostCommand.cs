@@ -22,12 +22,14 @@ public class MarkTrackingUnitAsLostCommandHandler : IRequestHandler<MarkTracking
         private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly ISubscriptionServices _subscriptionServices;
     private readonly IWialonService _wialonService;
+    private readonly IWialonTaskExecutor _wialonTaskExecutor;
 
     public MarkTrackingUnitAsLostCommandHandler(
-       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, ISubscriptionServices subscriptionServices)
+       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
     {
        _dbContextFactory = dbContextFactory;
        _wialonService = wialonService;
+       _wialonTaskExecutor = wialonTaskExecutor;
        _subscriptionServices = subscriptionServices;
     }
     public async ValueTask<Result<int>> Handle(MarkTrackingUnitAsLostCommand request, CancellationToken cancellationToken)
@@ -90,7 +92,7 @@ public class MarkTrackingUnitAsLostCommandHandler : IRequestHandler<MarkTracking
 
                 if (request.ApplyChangesOnWialon)
                         {
-                            //ExcuteRegistredTasks Here
+                            await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
                             return await Result<int>.SuccessAsync(unit.Id);
                         }
                 
@@ -138,7 +140,7 @@ public class MarkTrackingUnitAsLostCommandHandler : IRequestHandler<MarkTracking
             {
                 if (request.ApplyChangesOnWialon)
                 {
-                    //ExcuteRegistredTasks Here
+                    await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
                 }
                 return await Result<int>.SuccessAsync(unit.Id);
             }

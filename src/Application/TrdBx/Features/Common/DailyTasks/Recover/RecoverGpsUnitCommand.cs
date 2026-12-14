@@ -22,12 +22,14 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
     private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly ISubscriptionServices _subscriptionServices;
     private readonly IWialonService _wialonService;
+    private readonly IWialonTaskExecutor _wialonTaskExecutor;
 
     public RecoverTrackingUnitCommandHandler(
-       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, ISubscriptionServices subscriptionServices)
+       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
     {
        _dbContextFactory = dbContextFactory;
        _wialonService = wialonService;
+       _wialonTaskExecutor = wialonTaskExecutor;
        _subscriptionServices = subscriptionServices;
     }
     public async ValueTask<Result<int>> Handle(RecoverTrackingUnitCommand request, CancellationToken cancellationToken)
@@ -87,7 +89,7 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
 
                 if (request.ApplyChangesOnWialon)
                         {
-                            //Excute Registred Tasks Here
+                            await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
                             return await Result<int>.SuccessAsync(unit.Id);
                         }
                 
@@ -98,12 +100,7 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
         } 
         else
         {
-            asset.IsAvailable = true;
-            unit.UnitName = null;
-            unit.UStatus = UStatus.Recovered;
-            unit.TrackedAssetId = null;
-            unit.InsMode = InsMode.Null;
-
+            // Checked before the status changes to Recovered below (it was checked after, so it never matched).
             if (unit.UStatus == UStatus.InstalledInactive && unit.IsOnWialon)
             {
                 serviceLog.WialonTasks.Add(new WialonTask()
@@ -116,6 +113,12 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
                 });
             }
 
+            asset.IsAvailable = true;
+            unit.UnitName = null;
+            unit.UStatus = UStatus.Recovered;
+            unit.TrackedAssetId = null;
+            unit.InsMode = InsMode.Null;
+
             serviceLog.AddDomainEvent(new ServiceLogCreatedEvent(serviceLog));
 
             context.ServiceLogs.Add(serviceLog);
@@ -126,7 +129,7 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
             {
                 if (request.ApplyChangesOnWialon)
                 {
-                    //Excute Registred Tasks Here
+                    await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
                 }
                 return await Result<int>.SuccessAsync(unit.Id);
             }

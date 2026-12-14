@@ -22,12 +22,14 @@ public class DeactivateTrackingUnitCommandHandler : IRequestHandler<DeactivateTr
     private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly ISubscriptionServices _subscriptionServices;
     private readonly IWialonService _wialonService;
+    private readonly IWialonTaskExecutor _wialonTaskExecutor;
 
     public DeactivateTrackingUnitCommandHandler(
-       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, ISubscriptionServices subscriptionServices)
+       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
     {
        _dbContextFactory = dbContextFactory;
        _wialonService = wialonService;
+       _wialonTaskExecutor = wialonTaskExecutor;
        _subscriptionServices = subscriptionServices;
     }
     public async ValueTask<Result<int>> Handle(DeactivateTrackingUnitCommand request, CancellationToken cancellationToken)
@@ -71,7 +73,7 @@ public class DeactivateTrackingUnitCommandHandler : IRequestHandler<DeactivateTr
             {
                 if (request.ApplyChangesOnWialon)
                         {
-                            //Excute Registred Tasks Here
+                            await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
                             return await Result<int>.SuccessAsync(unit.Id);
                         }
                 

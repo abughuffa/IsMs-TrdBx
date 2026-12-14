@@ -24,12 +24,12 @@ public class ExecuteWialonTaskCommandHandler :
 {
 
     private readonly IApplicationDbContextFactory _dbContextFactory;
-    private readonly IWialonService _wialonService;
+    private readonly IWialonTaskExecutor _wialonTaskExecutor;
     public ExecuteWialonTaskCommandHandler(
-        IApplicationDbContextFactory dbContextFactory,IWialonService wialonService)
+        IApplicationDbContextFactory dbContextFactory, IWialonTaskExecutor wialonTaskExecutor)
     {
         _dbContextFactory = dbContextFactory;
-        _wialonService = wialonService;
+        _wialonTaskExecutor = wialonTaskExecutor;
     }
 
 
@@ -51,201 +51,47 @@ public class ExecuteWialonTaskCommandHandler :
         if (oldItems.Count != 0) return await Result<int>.FailureAsync("For this unit, Execute the older Wialon Tasks first!");
 
 
-        //Execute Wialon Task
+        if (request.ApplyChangesToWialon)
+        {
+            // Call the Wialon API; the executor marks the task executed and updates the unit.
+            var report = await _wialonTaskExecutor.ExecuteTaskAsync(item.Id, cancellationToken);
+            return report.Succeeded
+                ? await Result<int>.SuccessAsync(report.Executed)
+                : await Result<int>.FailureAsync(report.Errors);
+        }
 
-        var APIExecuationSuccessed = false;
+        // The change was made on Wialon by hand: only record it locally.
+        var unit = await context.TrackingUnits.FirstAsync(u => u.Id == item.TrackingUnitId, cancellationToken);
 
         switch (item.WialonAPIAction)
-            {
-                case WialonAPIAction.CheckOnWialon:
-                    {
-                         APIExecuationSuccessed = true;
-                    if (request.ApplyChangesToWialon)
-                        {
-                            APIExecuationSuccessed = true;
-                        }
-                        break;
-                    }
-                case WialonAPIAction.AddToWialon:
-                    {
-                    var unit = context.TrackingUnits.Include(u => u.Customer.Parent)
-                        .Include(u=>u.TrackingUnitModel)
-                        .Where(u => u.Id == item.TrackingUnitId).FirstAsync().Result;
-                    if (request.ApplyChangesToWialon)
-                        {
-                            APIExecuationSuccessed = await AddToWialon(unit);
-                        }
-                        else
-                        {
-                            
-                            unit.IsOnWialon = true;
-                            unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
-                            APIExecuationSuccessed = true;
-                        }
-                        break;
-                    }
-                case WialonAPIAction.ActivateOnWialon:
-                    {
-                    var unit = context.TrackingUnits.Where(u => u.Id == item.TrackingUnitId).FirstAsync().Result;
-                    if (request.ApplyChangesToWialon)
-                        {
-                            APIExecuationSuccessed = await ActivateOnWialon(unit);
-                        }
-                        else
-                        {
-                            
-                            unit.WStatus = WStatus.Active;
-                            unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
-                            APIExecuationSuccessed = true;
-                        }
-                        break;
-                    }
-                case WialonAPIAction.DeactivateOnWialon:
-                    {
-                    var unit = context.TrackingUnits.Where(u => u.Id == item.TrackingUnitId).FirstAsync().Result;
-                    if (request.ApplyChangesToWialon)
-                        {
-                            APIExecuationSuccessed = await DeactivateOnWialon(unit);
-                        }
-                        else
-                        {
-                            
-                            unit.WStatus = WStatus.Inactive;
-                            unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
-                            APIExecuationSuccessed = true;
-                        }
-                        break;
-                    }
-                case WialonAPIAction.RemoveFromWialon:
-                    {
-                    var unit = context.TrackingUnits.Where(u => u.Id == item.TrackingUnitId).FirstAsync().Result;
-                    if (request.ApplyChangesToWialon)
-                        {
-                            APIExecuationSuccessed = await RemoveFromWialon(unit);
-                        }
-                        else
-                        {
-                           
-                            unit.IsOnWialon = false;
-                            unit.WStatus = null;
-                            unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
-                            APIExecuationSuccessed = true;
-                        }
-                        break;
-                    }
-                case WialonAPIAction.UpdateOnWialon:
-                {
-                    var unit = context.TrackingUnits.Include(u => u.SimCard).Where(u => u.Id == item.TrackingUnitId).FirstAsync().Result;
-                   
-                        if (request.ApplyChangesToWialon)
-                        {
-                            //unit name
-                            //unit sno
-                            //unit sim
-                            APIExecuationSuccessed = await UpdateOnWialon(unit);
-                        }
-                        else
-                        {
-                            APIExecuationSuccessed = true;
-                        }
-                        break;
-                    }
-
-                default:
-                    {
-                        APIExecuationSuccessed = false;
-                        break;
-                    }
-        }
-
-        if (APIExecuationSuccessed)
         {
-            item.IsExecuted = true;
-            item.AddDomainEvent(new WialonTaskUpdatedEvent(item));
-
-
-            var result = await context.SaveChangesAsync(cancellationToken);
-            return await Result<int>.SuccessAsync(result);
+            case WialonAPIAction.CheckOnWialon:
+            case WialonAPIAction.UpdateOnWialon:
+                break;
+            case WialonAPIAction.AddToWialon:
+                unit.IsOnWialon = true;
+                break;
+            case WialonAPIAction.ActivateOnWialon:
+                unit.WStatus = WStatus.Active;
+                break;
+            case WialonAPIAction.DeactivateOnWialon:
+                unit.WStatus = WStatus.Inactive;
+                break;
+            case WialonAPIAction.RemoveFromWialon:
+                unit.IsOnWialon = false;
+                unit.WStatus = null;
+                unit.WUnitId = null;
+                break;
+            default:
+                return await Result<int>.FailureAsync("This Registred Task has no Wialon action!");
         }
-        else
-            return await Result<int>.FailureAsync("Wialon API fiald to execute!");
 
+        unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
 
+        item.IsExecuted = true;
+        item.AddDomainEvent(new WialonTaskUpdatedEvent(item));
 
+        var result = await context.SaveChangesAsync(cancellationToken);
+        return await Result<int>.SuccessAsync(result);
     }
-
-
-    private async Task<bool> AddToWialon(TrackingUnit unit)
-    {
-        //var result = _wialonService.CreateUnit((int)unit.Customer.Parent.WUserId,unit.UnitName, unit.TrackingUnitModel.WhwTypeId, "1");
-
-        // if (result is not null) //api results
-        // {
-            unit.IsOnWialon = true;
-            //unit.WUnitId = from result
-            unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
-            return true;
-        // }
-        // else
-        //     return false;
-    }
-    private async Task<bool> ActivateOnWialon(TrackingUnit unit)
-    {
-
-        //var result = _wialonService.ActivateUnit((int)unit.WUnitId, "1");
-
-        // if (result is not null) //api results
-        // {
-            unit.WStatus = WStatus.Active;
-            unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
-            return true;
-        // }
-        // else
-        //     return false;
-    }
-    private async Task<bool> DeactivateOnWialon(TrackingUnit unit)
-    {
-       // var result = _wialonService.ActivateUnit((int)unit.WUnitId, "0");
-
-        // if (result is not null) //api results
-        // {
-            unit.WStatus = WStatus.Inactive;
-            unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
-            return true;
-        // }
-        // else
-        //     return false;
-    }
-    private async Task<bool> RemoveFromWialon(TrackingUnit unit)
-    {
-       // var result = _wialonService.DeleteItem((int)unit.WUnitId);
-
-        // if (result is not null) //api results
-        // {
-            unit.IsOnWialon = false;
-            unit.WStatus = null;
-            unit.WUnitId = null;
-            unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
-            return true;
-        // }
-        // else
-        //     return false;
-    }
-    private async Task<bool> UpdateOnWialon(TrackingUnit unit)
-    {
-
-       //var result = _wialonService.UpdateUnitDeviceTypeUniqueId((int)unit.WUnitId, 1 ,unit.SNo);
-
-       // result = _wialonService.UpdateUnitPhoneNumber((int)unit.WUnitId, unit.SimCard.SimCardNo);
-
-        // if (result is not null) //api results
-        // {
-            //Database Updated here
-            return true;
-        // }
-        // else
-        //     return false;
-    }
-
 }
-

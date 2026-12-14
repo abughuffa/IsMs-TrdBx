@@ -22,6 +22,7 @@ public static partial class DependencyInjection
     private static IServiceCollection AddSubscriptionServices(this IServiceCollection services)
     {
         services.AddScoped<ISubscriptionServices, SubscriptionServices>();
+        services.AddScoped<IWialonTaskExecutor, WialonTaskExecutor>();
         return services;
     }
 }

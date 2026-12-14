@@ -22,12 +22,14 @@ public class ActivateTrackingUnitForHostingCommandHandler : IRequestHandler<Acti
     private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly ISubscriptionServices _subscriptionServices;
     private readonly IWialonService _wialonService;
+    private readonly IWialonTaskExecutor _wialonTaskExecutor;
 
     public ActivateTrackingUnitForHostingCommandHandler(
-       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, ISubscriptionServices subscriptionServices)
+       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
     {
        _dbContextFactory = dbContextFactory;
        _wialonService = wialonService;
+       _wialonTaskExecutor = wialonTaskExecutor;
        _subscriptionServices = subscriptionServices;
     }
     public async ValueTask<Result<int>> Handle(ActivateTrackingUnitForHostingCommand request, CancellationToken cancellationToken)
@@ -73,7 +75,7 @@ public class ActivateTrackingUnitForHostingCommandHandler : IRequestHandler<Acti
             {
                 if (request.ApplyChangesOnWialon)
                         {
-                            //Excute Registred Tasks Here
+                            await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
                             return await Result<int>.SuccessAsync(unit.Id);
                         }
                 

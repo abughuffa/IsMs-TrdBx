@@ -23,12 +23,14 @@ public class ActivateTrackingUnitForGprsCommandHandler : IRequestHandler<Activat
     private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly ISubscriptionServices _subscriptionServices;
     private readonly IWialonService _wialonService;
+    private readonly IWialonTaskExecutor _wialonTaskExecutor;
 
     public ActivateTrackingUnitForGprsCommandHandler(
-       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, ISubscriptionServices subscriptionServices)
+       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
     {
        _dbContextFactory = dbContextFactory;
        _wialonService = wialonService;
+       _wialonTaskExecutor = wialonTaskExecutor;
        _subscriptionServices = subscriptionServices;
     }
     public async ValueTask<Result<int>> Handle(ActivateTrackingUnitForGprsCommand request, CancellationToken cancellationToken)
@@ -72,7 +74,7 @@ public class ActivateTrackingUnitForGprsCommandHandler : IRequestHandler<Activat
             {
                 if (request.ApplyChangesOnWialon)
                         {
-                            //Excute Registred Tasks Here
+                            await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
                             return await Result<int>.SuccessAsync(unit.Id);
                         }
                 

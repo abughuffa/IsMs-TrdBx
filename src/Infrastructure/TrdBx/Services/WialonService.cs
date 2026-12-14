@@ -605,6 +605,33 @@ public class WialonService : IWialonService, IDisposable
         string serviceName,
         object? parameters = null,
         CancellationToken cancellationToken = default)
+        => (await ExecuteCoreAsync(serviceName, parameters, cancellationToken)).Result;
+
+    /// <summary>
+    /// Executes a Wialon API request and returns the response body as JSON, for requests
+    /// whose payload is needed (search results, created item id, group members...).
+    /// </summary>
+    private async Task<JsonElement> ExecuteJsonAsync(
+        string serviceName,
+        object? parameters = null,
+        CancellationToken cancellationToken = default)
+    {
+        var (_, content) = await ExecuteCoreAsync(serviceName, parameters, cancellationToken);
+        using var doc = JsonDocument.Parse(content);
+        return doc.RootElement.Clone();
+    }
+
+    /// <summary>
+    /// Wialon errors worth retrying: 5 = error performing request, 6 = unknown error,
+    /// 10 = limit of concurrent requests. Anything else (invalid input, access denied,
+    /// duplicate unique id ...) fails the same way on every attempt.
+    /// </summary>
+    private static bool IsTransientApiError(int errorCode) => errorCode is 5 or 6 or 10;
+
+    private async Task<(WialonResponse Result, string Content)> ExecuteCoreAsync(
+        string serviceName,
+        object? parameters,
+        CancellationToken cancellationToken)
     {
         var stopwatch = Stopwatch.StartNew();
         var apiCall = new WialonApiCall { ServiceName = serviceName, Timestamp = DateTime.UtcNow };
@@ -648,8 +675,11 @@ public class WialonService : IWialonService, IDisposable
                     throw new InvalidOperationException($"Failed to deserialize response for service {serviceName}");
                 }
 
-                // Check for session expired errors and handle them
-                if (result.ErrorCode == ERROR_SESSION_EXPIRED || result.ErrorCode == ERROR_INVALID_SESSION)
+                // Error 1 = invalid session: log in again and retry.
+                // (Error 6 is "unknown error" and 7 is "access denied" on the requested item,
+                // see https://sdk.wialon.com/wiki/en/local/remoteapi2404/apiref/errors/errors,
+                // so neither means the session or the token is gone.)
+                if (result.ErrorCode == ERROR_SESSION_EXPIRED)
                 {
                     _logger.LogWarning("Session error detected (Code: {ErrorCode}), invalidating session...", result.ErrorCode);
                     _isSessionActive = false;
@@ -663,13 +693,6 @@ public class WialonService : IWialonService, IDisposable
                     }
                 }
                 
-                // Check for token expired / invalid
-                if (result.ErrorCode == ERROR_TOKEN_EXPIRED || result.ErrorCode == ERROR_INVALID_AUTH_TOKEN)
-                {
-                    MarkTokenRejected(result.ErrorCode, result.ErrorReason);
-                    throw new WialonApiException(result.ErrorCode, "Token expired or invalid. Please update your API token.");
-                }
-
                 // Update last activity timestamp
                 _lastActivity = DateTime.UtcNow;
                 result.EnsureSuccess();
@@ -683,7 +706,7 @@ public class WialonService : IWialonService, IDisposable
                 
                 _logger.LogDebug("API call {Service} completed in {Duration}ms", serviceName, stopwatch.ElapsedMilliseconds);
                 
-                return result;
+                return (result, content);
             }
             catch (HttpRequestException ex) when (attemptCount < _config.MaxRetryAttempts)
             {
@@ -701,13 +724,24 @@ public class WialonService : IWialonService, IDisposable
                 await Task.Delay(delay, cancellationToken);
                 stopwatch.Restart();
             }
-            catch (WialonApiException) when (attemptCount < _config.MaxRetryAttempts)
+            catch (WialonApiException ex)
             {
-                _logger.LogWarning("Wialon API error, attempt {Attempt} of {Max}", 
-                    attemptCount, _config.MaxRetryAttempts);
-                    
                 apiCall.IsSuccess = false;
+                apiCall.ErrorCode = ex.ErrorCode;
                 apiCall.DurationMs = stopwatch.ElapsedMilliseconds;
+
+                if (!IsTransientApiError(ex.ErrorCode) || attemptCount >= _config.MaxRetryAttempts)
+                {
+                    Interlocked.Increment(ref _totalApiCalls);
+                    Interlocked.Increment(ref _failedApiCalls);
+                    RecordApiCall(apiCall);
+                    _lastErrorMessage = $"{serviceName}: {ex.Message}";
+                    _logger.LogWarning("Wialon API call {Service} failed: {Message}", serviceName, ex.Message);
+                    throw;
+                }
+
+                _logger.LogWarning("Wialon API error {Code}, attempt {Attempt} of {Max}", 
+                    ex.ErrorCode, attemptCount, _config.MaxRetryAttempts);
                 RecordApiCall(apiCall);
                 
                 var delay = _config.RetryDelayMilliseconds * attemptCount;
@@ -1146,7 +1180,7 @@ public class WialonService : IWialonService, IDisposable
         {
             creatorId = creatorId,
             name = name,
-            dataFlags = dataFlags,
+            dataFlags = ParseFlags(dataFlags),
             skipCreatorCheck = skipCreatorCheck ? 1 : 0
         };
 
@@ -1176,7 +1210,7 @@ public class WialonService : IWialonService, IDisposable
         {
             creatorId = creatorId,
             name = name,
-            dataFlags = dataFlags
+            dataFlags = ParseFlags(dataFlags)
         };
 
         return await ExecuteRequestAsync("core/create_unit_group", param, cancellationToken);
@@ -1192,7 +1226,7 @@ public class WialonService : IWialonService, IDisposable
             creatorId = creatorId,
             name = name,
             password = password,
-            dataFlags = dataFlags
+            dataFlags = ParseFlags(dataFlags)
         };
 
         return await ExecuteRequestAsync("core/create_user", param, cancellationToken);
@@ -1208,7 +1242,7 @@ public class WialonService : IWialonService, IDisposable
             creatorId = creatorId,
             name = name,
             hwTypeId = hwTypeId,
-            dataFlags = dataFlags
+            dataFlags = ParseFlags(dataFlags)
         };
 
         return await ExecuteRequestAsync("core/create_unit", param, cancellationToken);
@@ -1222,7 +1256,8 @@ public class WialonService : IWialonService, IDisposable
         var param = new
         {
             itemId = itemId,
-            active = active
+            // Wialon expects 1 (activate) or 0 (deactivate), not a string
+            active = active.Trim() is "1" || active.Trim().Equals("true", StringComparison.OrdinalIgnoreCase) ? 1 : 0
         };
 
         return await ExecuteRequestAsync("unit/set_active", param, cancellationToken);
@@ -1299,7 +1334,8 @@ public class WialonService : IWialonService, IDisposable
     }
 
     /// <summary>
-    /// Adds or removes units from a unit group
+    /// Sets the members of a unit group. Wialon replaces the whole list: <paramref name="units"/>
+    /// must hold every unit that should stay in the group, not only the ones to add.
     /// </summary>
     public async Task<WialonResponse?> AddRemoveUnitToUnitGroup(int itemId, int[] units, CancellationToken cancellationToken = default)
     {
@@ -1311,6 +1347,167 @@ public class WialonService : IWialonService, IDisposable
 
         return await ExecuteRequestAsync("unit_group/update_units", param, cancellationToken);
     }
+
+    // ========== UNIT SYNCHRONIZATION ==========
+
+    /// <summary>Base (1) + billing (4) + advanced properties (256): name, uid, hw, phone, act, crt, bact</summary>
+    private const long UnitSyncFlags = 1 | 4 | 256;
+
+    /// <summary>Billing properties flag (4): "crt" and "bact"</summary>
+    private const long BillingFlags = 4;
+
+    /// <summary>Base flag (1) of a unit group: includes "u", the list of member unit ids</summary>
+    private const long GroupBaseFlags = 1;
+
+    // Wialon answers core/search_item with "access denied" (7) or "invalid input" (4)
+    // when the item does not exist or the session user cannot see it.
+    private static bool IsItemNotFound(int errorCode) => errorCode is 4 or 7;
+
+    /// <inheritdoc />
+    public async Task<WialonUnitInfo?> GetUnitByIdAsync(long unitId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var json = await ExecuteJsonAsync("core/search_item", new { id = unitId, flags = UnitSyncFlags }, cancellationToken);
+            return json.TryGetProperty("item", out var item) && item.ValueKind == JsonValueKind.Object
+                ? ParseUnit(item)
+                : null;
+        }
+        catch (WialonApiException ex) when (IsItemNotFound(ex.ErrorCode))
+        {
+            return null;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<WialonUnitInfo?> FindUnitByUniqueIdAsync(string uniqueId, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(uniqueId)) return null;
+
+        var param = new
+        {
+            spec = new
+            {
+                itemsType = "avl_unit",
+                propName = "sys_unique_id",
+                propValueMask = uniqueId.Trim(),
+                sortType = "sys_name"
+            },
+            force = 1,
+            flags = UnitSyncFlags,
+            from = 0,
+            to = 0
+        };
+
+        var json = await ExecuteJsonAsync("core/search_items", param, cancellationToken);
+        if (!json.TryGetProperty("items", out var items) || items.ValueKind != JsonValueKind.Array)
+            return null;
+
+        // propValueMask is a mask, so keep only an exact match
+        return items.EnumerateArray()
+            .Select(ParseUnit)
+            .FirstOrDefault(u => string.Equals(u.UniqueId?.Trim(), uniqueId.Trim(), StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <inheritdoc />
+    public async Task<long> CreateUnitAsync(long creatorId, string name, long hwTypeId, CancellationToken cancellationToken = default)
+    {
+        var json = await ExecuteJsonAsync("core/create_unit",
+            new { creatorId, name, hwTypeId, dataFlags = 1L }, cancellationToken);
+
+        if (json.TryGetProperty("item", out var item) && item.TryGetProperty("id", out var id))
+            return id.GetInt64();
+
+        throw new WialonApiException(-1, "core/create_unit did not return the id of the new unit");
+    }
+
+    /// <inheritdoc />
+    public async Task SetUnitActiveAsync(long unitId, bool active, CancellationToken cancellationToken = default)
+        => await ExecuteJsonAsync("unit/set_active", new { itemId = unitId, active = active ? 1 : 0 }, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task UpdateItemNameAsync(long itemId, string name, CancellationToken cancellationToken = default)
+        => await ExecuteJsonAsync("item/update_name", new { itemId, name }, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<long?> GetUserAccountIdAsync(long userId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var json = await ExecuteJsonAsync("core/search_item", new { id = userId, flags = BillingFlags }, cancellationToken);
+            return json.TryGetProperty("item", out var item) && TryGetLong(item, "bact", out var account) && account > 0
+                ? account
+                : null;
+        }
+        catch (WialonApiException ex) when (IsItemNotFound(ex.ErrorCode))
+        {
+            return null;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task ChangeAccountAsync(long itemId, long accountId, CancellationToken cancellationToken = default)
+        => await ExecuteJsonAsync("account/change_account", new { itemId, resourceId = accountId }, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<long>> GetUnitGroupUnitsAsync(long groupId, CancellationToken cancellationToken = default)
+    {
+        var json = await ExecuteJsonAsync("core/search_item", new { id = groupId, flags = GroupBaseFlags }, cancellationToken);
+        if (json.TryGetProperty("item", out var item)
+            && item.TryGetProperty("u", out var units)
+            && units.ValueKind == JsonValueKind.Array)
+        {
+            return units.EnumerateArray().Select(u => u.GetInt64()).ToList();
+        }
+
+        return Array.Empty<long>();
+    }
+
+    /// <inheritdoc />
+    public async Task SetUnitGroupUnitsAsync(long groupId, IEnumerable<long> unitIds, CancellationToken cancellationToken = default)
+        => await ExecuteJsonAsync("unit_group/update_units",
+            new { itemId = groupId, units = unitIds.Distinct().ToArray() }, cancellationToken);
+
+    private static WialonUnitInfo ParseUnit(JsonElement item)
+    {
+        TryGetLong(item, "id", out var id);
+        TryGetLong(item, "hw", out var hw);
+        TryGetLong(item, "act", out var act);
+        TryGetLong(item, "crt", out var crt);
+        TryGetLong(item, "bact", out var bact);
+
+        return new WialonUnitInfo
+        {
+            Id = id,
+            Name = GetString(item, "nm"),
+            UniqueId = GetString(item, "uid"),
+            HwTypeId = hw,
+            Phone = GetString(item, "ph"),
+            IsActive = act == 1,
+            CreatorId = crt,
+            AccountId = bact
+        };
+    }
+
+    private static string? GetString(JsonElement item, string name)
+        => item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+
+    private static bool TryGetLong(JsonElement item, string name, out long value)
+    {
+        value = 0;
+        if (!item.TryGetProperty(name, out var prop)) return false;
+        switch (prop.ValueKind)
+        {
+            case JsonValueKind.Number: return prop.TryGetInt64(out value);
+            case JsonValueKind.True: value = 1; return true;
+            case JsonValueKind.False: value = 0; return true;
+            case JsonValueKind.String: return long.TryParse(prop.GetString(), out value);
+            default: return false;
+        }
+    }
+
+    /// <summary>Wialon data flags are numbers; the older API methods receive them as strings.</summary>
+    private static long ParseFlags(string dataFlags) => long.TryParse(dataFlags, out var flags) ? flags : 1;
 
     // ========== DISPOSAL ==========
     

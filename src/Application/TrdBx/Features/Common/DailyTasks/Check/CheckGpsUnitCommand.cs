@@ -10,6 +10,7 @@ public class CheckTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
     [Display(Name = "CreateDeservedServices")] public bool CreateDeservedServices { get; set; } = false;
+    [Display(Name = "ApplyChangesOnWialon")] public bool ApplyChangesOnWialon { get; set; } = true;
      public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
 }
 public class CheckTrackingUnitCommandHandler : IRequestHandler<CheckTrackingUnitCommand, Result<int>>
@@ -17,12 +18,14 @@ public class CheckTrackingUnitCommandHandler : IRequestHandler<CheckTrackingUnit
     private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly ISubscriptionServices _subscriptionServices;
     private readonly IWialonService _wialonService;
+    private readonly IWialonTaskExecutor _wialonTaskExecutor;
 
     public CheckTrackingUnitCommandHandler(
-       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, ISubscriptionServices subscriptionServices)
+       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
     {
        _dbContextFactory = dbContextFactory;
        _wialonService = wialonService;
+       _wialonTaskExecutor = wialonTaskExecutor;
        _subscriptionServices = subscriptionServices;
     }
 
@@ -71,13 +74,10 @@ public class CheckTrackingUnitCommandHandler : IRequestHandler<CheckTrackingUnit
 
         if (result > 0)
         {
-            //  if (request.ApplyChangesOnWialon)
-            //             {
-            //                 //Excute Registred Tasks Here
-            //                 return await Result<int>.SuccessAsync(unit.Id);
-            //             }
-                
-                return await Result<int>.SuccessAsync(unit.Id); 
+            if (request.ApplyChangesOnWialon)
+                await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
+
+            return await Result<int>.SuccessAsync(unit.Id);
         }
         else
             return await Result<int>.FailureAsync("Check TrackingUnit Faild!");

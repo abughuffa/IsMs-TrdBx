@@ -152,7 +152,56 @@ public interface IWialonService
     Task<WialonResponse?> UpdateUnitAccessPassword(int itemId, string accessPassword, CancellationToken cancellationToken = default);
     
     /// <summary>
-    /// Adds or removes units from a unit group
+    /// Sets the members of a unit group. Wialon replaces the whole list, so pass every unit
+    /// that should be in the group, not only the ones to add.
     /// </summary>
     Task<WialonResponse?> AddRemoveUnitToUnitGroup(int itemId, int[] units, CancellationToken cancellationToken = default);
+
+    // ========== UNIT SYNCHRONIZATION ==========
+    // These throw WialonApiException when Wialon returns an error.
+
+    /// <summary>
+    /// Reads a unit (core/search_item). Returns null when it does not exist or is not visible.
+    /// </summary>
+    Task<WialonUnitInfo?> GetUnitByIdAsync(long unitId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Finds a unit by its device unique id (core/search_items on sys_unique_id). Null when none matches exactly.
+    /// </summary>
+    Task<WialonUnitInfo?> FindUnitByUniqueIdAsync(string uniqueId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Creates a unit (core/create_unit) and returns its id. The name needs at least 4 characters.
+    /// </summary>
+    Task<long> CreateUnitAsync(long creatorId, string name, long hwTypeId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Activates or deactivates a unit (unit/set_active).
+    /// </summary>
+    Task SetUnitActiveAsync(long unitId, bool active, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Renames an item (item/update_name). The name needs at least 4 characters.
+    /// </summary>
+    Task UpdateItemNameAsync(long itemId, string name, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Returns the account (billing resource) id a user belongs to, or null when the user is not found.
+    /// </summary>
+    Task<long?> GetUserAccountIdAsync(long userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Moves an item to another account (account/change_account). Wialon also changes its creator.
+    /// </summary>
+    Task ChangeAccountAsync(long itemId, long accountId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Returns the ids of the units in a unit group.
+    /// </summary>
+    Task<IReadOnlyList<long>> GetUnitGroupUnitsAsync(long groupId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Replaces the members of a unit group (unit_group/update_units).
+    /// </summary>
+    Task SetUnitGroupUnitsAsync(long groupId, IEnumerable<long> unitIds, CancellationToken cancellationToken = default);
 }

@@ -30,12 +30,14 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
     private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly ISubscriptionServices _subscriptionServices;
     private readonly IWialonService _wialonService;
+    private readonly IWialonTaskExecutor _wialonTaskExecutor;
 
     public TransferTrackingUnitCommandHandler(
-       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, ISubscriptionServices subscriptionServices)
+       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
     {
        _dbContextFactory = dbContextFactory;
        _wialonService = wialonService;
+       _wialonTaskExecutor = wialonTaskExecutor;
        _subscriptionServices = subscriptionServices;
     }
     public async ValueTask<Result<int>> Handle(TransferTrackingUnitCommand request, CancellationToken cancellationToken)
@@ -117,7 +119,7 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
         {
             if (request.ApplyChangesOnWialon)
                     {
-                        //Excute Registred Tasks Here
+                        await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
                         return await Result<int>.SuccessAsync(unit.Id);
                     }
             

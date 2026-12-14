@@ -241,7 +241,17 @@ public partial class SubscriptionServices : ISubscriptionServices
         if (unit.UStatus == UStatus.InstalledActiveGprs)
             sactions.RemoveAll(a => a.Type == TakenActionType.UpdateCurrent);
 
-        return AllowActions(UStatus.InstalledInactive, sactions,new List<WialonTaskAction>());
+        // Stop the unit on Wialon too (a GPRS-only unit is already inactive there; the executor then skips the call).
+        var wactions = new List<WialonTaskAction>();
+        if (unit.IsOnWialon)
+            wactions.Add(new WialonTaskAction
+            {
+                Type = TakenActionType.CreateNew,
+                WialonAPIAction = WialonAPIAction.DeactivateOnWialon,
+                Description = $"تعطيل الوحدة ({unit.SNo}) على منصة ويلون."
+            });
+
+        return AllowActions(UStatus.InstalledInactive, sactions, wactions);
     }
     
    
