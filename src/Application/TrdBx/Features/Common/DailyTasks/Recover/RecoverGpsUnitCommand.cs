@@ -66,8 +66,10 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
 
         if (unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveHosting || unit.UStatus == UStatus.InstalledActiveGprs)
         {
-            //await DeactivateAsync(unit, serviceLog, request.TsDate, price, cancellationToken);
             var sresult = await _subscriptionServices.DeactivateAsync(unit, request.TsDate, price, cancellationToken);
+
+            //sresult.Unit.NewStatus = UStatus.Recovered;
+
 
             result = await _subscriptionServices.ApplyAsync(context, unit, serviceLog, sresult);
 
@@ -85,7 +87,7 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
 
                 if (request.ApplyChangesOnWialon)
                         {
-                            //ExcuteRegistredTasks Here
+                            //Excute Registred Tasks Here
                             return await Result<int>.SuccessAsync(unit.Id);
                         }
                 
@@ -124,7 +126,7 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
             {
                 if (request.ApplyChangesOnWialon)
                 {
-                    //ExcuteRegistredTasks Here
+                    //Excute Registred Tasks Here
                 }
                 return await Result<int>.SuccessAsync(unit.Id);
             }

@@ -16,8 +16,6 @@ public class InstallTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
     [Display(Name = "SimCardId")] public int SimCardId { get; set; }
     [Display(Name = "TrackedAssetId")] public int TrackedAssetId { get; set; }
     [Display(Name = "CustomerId")] public int CustomerId { get; set; }
-
-    //[Display(Name = "InstallerId")] public string InstallerId { get; set; } = string.Empty;
     [Display(Name = "SubPackage")] public SubPackage SubPackage { get; set; } = SubPackage.Active;
     [Display(Name = "InsMode")] public InsMode InsMode { get; set; } = InsMode.Advanced;
     [Display(Name = "CreateDeservedServices")] public bool CreateDeservedServices { get; set; } = true;
@@ -87,7 +85,7 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
                     serviceLog.ServiceTask = ServiceTask.ReInstall;
                     serviceLog.Description = string.Format("إعادة تركيب الوحدة المستعملة ({0}) في الأصل ({1}).", unit.SNo, asset.TrackedAssetNo);
                     serviceLog.IsDeserved = request.CreateDeservedServices;
-                    serviceLog.Amount = await _subscriptionServices.ServicPriceeResolverAsync(context,ServiceTask.Check);
+                    serviceLog.Amount = await _subscriptionServices.ServicPriceeResolverAsync(context,ServiceTask.ReInstall);
 
                     unit.CustomerId = request.CustomerId;
 
@@ -108,7 +106,7 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
 
                     serviceLog.Amount = price.Price;
 
-                    unit.WryDate = request.TsDate.AddDays(365);
+                    unit.WryDate = request.TsDate.AddYears(1);
                     unit.CustomerId = request.CustomerId;
                     break;
                 }
@@ -120,7 +118,6 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
         asset.IsAvailable = false;
         asset.AddDomainEvent(new TrackedAssetUpdatedEvent(asset));
 
-        //unit.UStatus = UStatus.InstalledInactive;
         unit.UnitName = asset.TrackedAssetCode;
         unit.TrackedAssetId = request.TrackedAssetId;
         unit.SimCardId = request.SimCardId;
@@ -145,7 +142,7 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
         {
             if (request.ApplyChangesOnWialon)
                     {
-                        //ExcuteRegistredTasks Here
+                        //Excute Registred Tasks Here
                         return await Result<int>.SuccessAsync(unit.Id);
                     }
             

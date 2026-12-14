@@ -16,30 +16,10 @@ public class InstallOrReplaceSimCommand : ICacheInvalidatorRequest<Result<int>>
 
     public string CacheKey => TrackingUnitCacheKey.GetAllCacheKey;
      public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
-
-    //private class Mapping : Profile
-    //{
-    //    public Mapping()
-    //    {
-    //        CreateMap<TrackingUnitDto, ReassignTrackingUnitOwnerCommand>(MemberList.None)
-
-    //            //.ForMember(dest => dest.Id, opt => opt.Ignore())
-    //            //.ForMember(dest => dest.CustomerId, opt => opt.Ignore())
-    //            .ForMember(dest => dest.ApplyChangesOnWialon, opt => opt.Ignore());
-    //    }
-    //}
 }
 
 public class InstallOrReplaceSimCommandHandler : IRequestHandler<InstallOrReplaceSimCommand, Result<int>>
 {
-    //private readonly IApplicationDbContextFactory _dbContextFactory;
-    //private readonly IStringLocalizer<ReassignTrackingUnitOwnerCommandHandler> _localizer;
-    //public ReassignTrackingUnitOwnerCommandHandler(IApplicationDbContextFactory dbContextFactory,
-    //                                     IStringLocalizer<ReassignTrackingUnitOwnerCommandHandler> localizer)
-    //{
-    //    _dbContextFactory = dbContextFactory;
-    //    _localizer = localizer;
-    //}
 
     private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly ISubscriptionServices _subscriptionServices;
@@ -59,7 +39,7 @@ public class InstallOrReplaceSimCommandHandler : IRequestHandler<InstallOrReplac
 
         var nsim = await context.SimCards.Where(x => x.Id == request.SimCardId).FirstAsync() ?? throw new NotFoundException($"SimCard with id: [{request.SimCardId}] not found.");
 
-        if ((nsim.SStatus == SStatus.Installed || nsim.SStatus == SStatus.Recovered || nsim.SStatus == SStatus.Lost))
+        if (nsim.SStatus == SStatus.Installed || nsim.SStatus == SStatus.Recovered || nsim.SStatus == SStatus.Lost)
         {
             return await Result<int>.FailureAsync("SelectedSim Card status should be New or Used to procced");
         }
@@ -85,10 +65,7 @@ public class InstallOrReplaceSimCommandHandler : IRequestHandler<InstallOrReplac
 
         if (unit.SimCardId == null)
         {
-            //InstallSim  
-            var serviceNo = await _subscriptionServices.GetSerialNumberAsync(context, SerialFor.ServiceLog, request.TsDate);
-
-
+            //InstallSim              
             serviceLog.Description = string.Format("تركيب شريحة الاتصال ({0}) للوحدة ({1}).", nsim.SimCardNo, unit.SNo);
             serviceLog.ServiceTask = ServiceTask.InstallSimCard;
             serviceLog.Amount = await _subscriptionServices.ServicPriceeResolverAsync(context,ServiceTask.InstallSimCard);
@@ -130,11 +107,12 @@ public class InstallOrReplaceSimCommandHandler : IRequestHandler<InstallOrReplac
         context.ServiceLogs.Add(serviceLog);
 
         var result = await context.SaveChangesAsync(cancellationToken);
+        
         if (result > 0)
         {
             if (request.ApplyChangesOnWialon)
                     {
-                        //ExcuteRegistredTasks Here
+                        //Excute Registred Tasks Here
                         return await Result<int>.SuccessAsync(unit.Id);
                     }
             

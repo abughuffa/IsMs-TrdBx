@@ -1,6 +1,5 @@
 ﻿using CleanArchitecture.Blazor.Application.Common.Services;
 using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Caching;
-using CleanArchitecture.Blazor.Application.TrdBx.Services;
 using CleanArchitecture.Blazor.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 
@@ -14,7 +13,6 @@ public class TransferTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
     [Display(Name = "SimCardId")] public int SimCardId { get; set; }
     [Display(Name = "TrackedAssetId")] public int TrackedAssetId { get; set; }
     [Display(Name = "CustomerId")] public int CustomerId { get; set; }
-    //[Display(Name = "InstallerId")] public string InstallerId { get; set; } = string.Empty;
     [Display(Name = "SubPackage")] public SubPackage SubPackage { get; set; } = SubPackage.Active;
     [Display(Name = "InsMode")] public InsMode InsMode { get; set; }
     [Display(Name = "CreateDeservedServices")] public bool CreateDeservedServices { get; set; } = true;
@@ -55,7 +53,7 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
 
         var asset = await context.TrackedAssets.FindAsync(new object[] { request.TrackedAssetId }, cancellationToken) ?? throw new NotFoundException($"TrackedAsset with id: [{request.TrackedAssetId}] not found.");
 
-        var price = await _subscriptionServices.PriceResolverForCustomerAsync(context, (int)unit.CustomerId!, unit.TrackingUnitModelId);
+        var price = await _subscriptionServices.PriceResolverForCustomerAsync(context, request.CustomerId!, unit.TrackingUnitModelId);
 
         var serviceNo = await _subscriptionServices.GetSerialNumberAsync(context, SerialFor.ServiceLog, request.TsDate);
 
@@ -64,7 +62,6 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
             ServiceNo = serviceNo,
             ServiceTask = ServiceTask.Transfer,
             CustomerId = request.CustomerId,
-            //InstallerId = request.InstallerId,
             SerDate = request.TsDate,
             IsBilled = false,
             Amount = await _subscriptionServices.ServicPriceeResolverAsync(context,ServiceTask.Check),
@@ -120,7 +117,7 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
         {
             if (request.ApplyChangesOnWialon)
                     {
-                        //ExcuteRegistredTasks Here
+                        //Excute Registred Tasks Here
                         return await Result<int>.SuccessAsync(unit.Id);
                     }
             

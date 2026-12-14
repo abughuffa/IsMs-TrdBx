@@ -10,7 +10,6 @@ public class ActivateTrackingUnitForGprsCommand :  ICacheInvalidatorRequest<Resu
 {
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
-    //[Display(Name = "InstallerId")] public string InstallerId { get; set; } = string.Empty;
     [Display(Name = "ApplyChangesToDatabase")] public bool ApplyChangesToDatabase { get; set; } = true;
     [Display(Name = "ApplyChangesOnWialon")] public bool ApplyChangesOnWialon { get; set; } = true;
 
@@ -47,11 +46,6 @@ public class ActivateTrackingUnitForGprsCommandHandler : IRequestHandler<Activat
 
         var serviceNo = await _subscriptionServices.GetSerialNumberAsync(context, SerialFor.ServiceLog, request.TsDate);
 
-
-        // var price = await GetCustomPriceAsync(context, (int)unit.CustomerId!, unit.TrackingUnitModelId);
-
-        // var serviceNo = await GenerateSerialNoAsync(context, "ServiceLog", request.TsDate);
-
         var serviceLog = new ServiceLog()
         {
             Description = string.Format("تفعيل الوحدة ({0}) للتمديد .", unit.SNo),
@@ -66,37 +60,19 @@ public class ActivateTrackingUnitForGprsCommandHandler : IRequestHandler<Activat
             WialonTasks = []
         };
 
-        // await ActivateGprsAsync(unit, serviceLog, request.TsDate, price, cancellationToken);
-
-        // if (serviceLog.Subscriptions.Count == 0) serviceLog.IsDeserved = false;
-
         var sresult = await _subscriptionServices.ActivateGprsAsync(unit, request.TsDate, price, cancellationToken);
 
         if (sresult.Unit.SubscriptionActions.Count() == 0) serviceLog.IsDeserved = false;
-
-        // serviceLog.AddDomainEvent(new ServiceLogCreatedEvent(serviceLog));
-
-        // context.ServiceLogs.Add(serviceLog);
-
-        // unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
 
         if (request.ApplyChangesToDatabase)
         {
             var result = await _subscriptionServices.ApplyAsync(context, unit, serviceLog,sresult);
 
-            // serviceLog.AddDomainEvent(new ServiceLogCreatedEvent(serviceLog));
-
-            // context.ServiceLogs.Add(serviceLog);
-
-            // unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
-
-            // var result = await context.SaveChangesAsync(cancellationToken);
-
             if (result.Status == ApplyStatus.Applied)
             {
                 if (request.ApplyChangesOnWialon)
                         {
-                            //ExcuteRegistredTasks Here
+                            //Excute Registred Tasks Here
                             return await Result<int>.SuccessAsync(unit.Id);
                         }
                 

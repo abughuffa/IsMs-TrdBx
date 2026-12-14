@@ -71,15 +71,12 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
 
         var asset = await context.TrackedAssets.FindAsync(new object[] { runit.TrackedAssetId! }, cancellationToken) ?? throw new NotFoundException($"TrackedAsset with id: [{runit.TrackedAssetId}] not found.");
 
-        var sprice = await _subscriptionServices.PriceResolverForCustomerAsync(context, (int)sunit.CustomerId!, sunit.TrackingUnitModelId);
+        var sprice = await _subscriptionServices.PriceResolverForCustomerAsync(context, request.CustomerId!, sunit.TrackingUnitModelId);
 
         var rprice = await _subscriptionServices.PriceResolverForCustomerAsync(context, (int)runit.CustomerId!, runit.TrackingUnitModelId);
 
         var serviceNo = await _subscriptionServices.GetSerialNumberAsync(context, SerialFor.ServiceLog, request.TsDate);
 
-        //var rprice = await GetCustomPriceAsync(context,  (int)runit.CustomerId!, runit.TrackingUnitModelId);
-
-       // var sprice = await GetCustomPriceAsync(context,  (int)sunit.CustomerId!, sunit.TrackingUnitModelId);
 
         List<CPrice> prices = new() { rprice, sprice };
 
@@ -127,7 +124,7 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
             case UStatus.New:
                 {
                     serviceLog.Description = string.Format("استبدال الوحدة ({0}) بالوحدة الجديدة ({1}) للأصل ({2})", runit.SNo, sunit.SNo, asset.TrackedAssetNo);
-                    sunit.WryDate = newSelectedWarrenty ? request.TsDate : request.TsDate.AddDays(365);
+                    sunit.WryDate = newSelectedWarrenty ? request.TsDate : request.TsDate.AddYears(1);
 
                     serviceLog.Amount = sprice.Price;
                     break;
@@ -135,12 +132,7 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
         }
 
 
-        var rresult = await _subscriptionServices.MergeSubscriptionsAsync(runit,sunit,request.TsDate,prices,request.SubPackage,cancellationToken);
-
-
-      // MerageSubscriptions(runit, sunit, serviceLog, request.SubPackage, request.TsDate, prices, cancellationToken);
-
-
+        var rresult = await _subscriptionServices.MergeSubscriptionsAsync(runit,sunit, request.TsDate, prices, request.SubPackage, cancellationToken);
 
         if (runit.SimCardId != null && sim.Id == runit.SimCardId)
         {
@@ -148,7 +140,6 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
         }
 
         runit.UnitName = null;
-        //runit.UStatus = UStatus.Recovered;
         runit.TrackedAssetId = null;
         runit.InsMode = InsMode.Null;
         runit.WryDate = newReplacedWarrenty ? request.TsDate : runit.WryDate;
@@ -173,7 +164,7 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
         {
             if (request.ApplyChangesOnWialon)
                     {
-                        //ExcuteRegistredTasks Here
+                        //Excute Registred Tasks Here
                         return await Result<int>.SuccessAsync(sunit.Id);
                     }
             

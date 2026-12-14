@@ -44,23 +44,17 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
             return await Result<int>.FailureAsync("Selected unit Subscription greater than current period end date");
         }
 
-        var dailyFees = 0.0m;
-        var OLF = SubPackageFees.ZeroFees;
-
         var price = await _subscriptionServices.PriceResolverForCustomerAsync(context, (int)unit.CustomerId!, unit.TrackingUnitModelId);
 
         var serviceNo = await _subscriptionServices.GetSerialNumberAsync(context, SerialFor.ServiceLog, request.TsDate);
 
-
         var currentSubscription = unit.Subscriptions?.OrderBy(x => x.Id).LastOrDefault();
 
-            var startDate = currentSubscription!.SeDate.AddDays(1);
+        var startDate = currentSubscription!.SeDate.AddDays(1);
 
-            var endDate = request.CreateAnnualSub == true? currentSubscription.SeDate.AddDays(366) : DateOnly.FromDateTime(new DateTime(request.TsDate.Year, 12, 31));
+        var endDate = request.CreateAnnualSub == true? currentSubscription.SeDate.AddYears(1) : DateOnly.FromDateTime(new DateTime(request.TsDate.Year, 12, 31));
 
-            var days = (endDate.ToDateTime(TimeOnly.MinValue) - startDate.ToDateTime(TimeOnly.MinValue)).Days;
-
-            var caseCode = request.CreateAnnualSub == true ? 1 : 0;
+        var caseCode = request.CreateAnnualSub == true ? 101 : 100;
 
             if (endDate > currentSubscription.SeDate)
             {
@@ -80,74 +74,47 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
                 {
                     case UStatus.InstalledActiveGprs:
                         {
-                            OLF = SubPackageFees.GprsFees;
-                            dailyFees = Math.Round(price.Gprs / 365, 3, MidpointRounding.AwayFromZero);
                             serviceLog.Subscriptions = [ new() {
                                     CaseCode = caseCode,
-                                    LastPaidFees = OLF,
+                                    LastPaidFees = SubPackageFees.GprsFees,
                                     Description = string.Format($"دورة اشتراك تمديد جديدة من التاريخ {startDate} حتى التاريخ {endDate}."),
                                     TrackingUnitId = unit.Id,
                                     SsDate = startDate,
                                     SeDate = endDate,
-                                    DailyFees = dailyFees,
-                                    //Days = days,
-                                    //Amount = Math.Round(days * dailyFees, 3, MidpointRounding.AwayFromZero),
+                                    DailyFees = Math.Round(price.Gprs / DaysInYear(startDate.Year), 3, MidpointRounding.AwayFromZero)
                                 }];
                             serviceLog.WialonTasks = [];
                             break;
                         }
                     case UStatus.InstalledActiveHosting:
                         {
-                            OLF = SubPackageFees.HostFees;
-                            dailyFees = Math.Round(price.Host / 365, 3, MidpointRounding.AwayFromZero);
                             serviceLog.Subscriptions = [ new() {
-                                    LastPaidFees = OLF,
-                                    //SubPackageFees = SubPackageFees.GprsFees,
+                                    LastPaidFees = SubPackageFees.HostFees,
                                     Description = string.Format($"دورة اشتراك استضافة جديدة من التاريخ {startDate} حتى التاريخ {endDate}."),
                                     TrackingUnitId = unit.Id,
                                     SsDate = startDate,
                                     SeDate = endDate,
-                                    DailyFees = dailyFees
-                                    //Days = days,
-                                    //Amount = Math.Round(days * dailyFees, 3, MidpointRounding.AwayFromZero),
+                                    DailyFees = Math.Round(price.Host / DaysInYear(startDate.Year), 3, MidpointRounding.AwayFromZero)
                                 }];
                             serviceLog.WialonTasks = [];
                             break;
                         }
                     case UStatus.InstalledActive:
                         {
-                            OLF = SubPackageFees.FullFees;
-                            dailyFees = Math.Round((price.Gprs + price.Host) / 365, 3, MidpointRounding.AwayFromZero);
                             serviceLog.Subscriptions = [ new() {
-                                    LastPaidFees = OLF,
-                                    //SubPackageFees = SubPackageFees.GprsFees,
+                                    LastPaidFees = SubPackageFees.FullFees,
                                     Description = string.Format($"دورة اشتراك كامل جديدة من التاريخ {startDate} حتى التاريخ {endDate}."),
                                     TrackingUnitId = unit.Id,
                                     SsDate = startDate,
                                     SeDate = endDate,
-                                    DailyFees = dailyFees,
-                                    //Days = days,
-                                    //Amount = Math.Round(days * dailyFees, 3, MidpointRounding.AwayFromZero),
+                                    DailyFees = Math.Round((price.Gprs + price.Host) / DaysInYear(startDate.Year), 3, MidpointRounding.AwayFromZero)
                                 }];
                             serviceLog.WialonTasks = [];
                             break;
                         }
                     default:
                         {
-                            OLF = SubPackageFees.ZeroFees;
-                            dailyFees = 0.0m;
-                            serviceLog.Subscriptions = [ new() {
-                                    LastPaidFees = SubPackageFees.ZeroFees,
-                                    Description = string.Format($"دورة اشتراك صفرية"),
-                                    TrackingUnitId = unit.Id,
-                                    SsDate = startDate,
-                                    SeDate = startDate,
-                                    DailyFees = 0.0m,
-                                    //Days = 0,
-                                    //Amount = 0.0m,
-                                }];
-                            serviceLog.WialonTasks = [];
-                            break;
+                            return await Result<int>.FailureAsync("Renew Subscription Faild");
                         }
                 }
 
@@ -172,5 +139,7 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
     else
     return await Result<int>.FailureAsync("Renew Subscription Faild");
 }
+
+    private static int DaysInYear(int year) => DateTime.IsLeapYear(year) ? 366 : 365;
 }
 

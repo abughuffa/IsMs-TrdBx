@@ -13,19 +13,9 @@ public class RecoverSimCommand : ICacheInvalidatorRequest<Result<int>>
 
 
     public string CacheKey => TrackingUnitCacheKey.GetAllCacheKey;
-     public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
+    public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
 
-    //private class Mapping : Profile
-    //{
-    //    public Mapping()
-    //    {
-    //        CreateMap<TrackingUnitDto, ReassignTrackingUnitOwnerCommand>(MemberList.None)
 
-    //            //.ForMember(dest => dest.Id, opt => opt.Ignore())
-    //            //.ForMember(dest => dest.CustomerId, opt => opt.Ignore())
-    //            .ForMember(dest => dest.ApplyChangesOnWialon, opt => opt.Ignore());
-    //    }
-    //}
 }
 
 public class RecoverSimCommandHandler : IRequestHandler<RecoverSimCommand, Result<int>>
@@ -53,7 +43,7 @@ public class RecoverSimCommandHandler : IRequestHandler<RecoverSimCommand, Resul
             return await Result<int>.FailureAsync("Tracking Unit status shouldn't Installed active to procced");
         }
 
-        if ((unit.SimCardId is null))
+        if (unit.SimCardId is null)
         {
             return await Result<int>.FailureAsync("This Tracking Unit has not a Sim card installed you can recover it");
         }
@@ -73,7 +63,6 @@ public class RecoverSimCommandHandler : IRequestHandler<RecoverSimCommand, Resul
             ServiceNo = serviceNo,
             ServiceTask = ServiceTask.RecoverSimCard,
             CustomerId = (int)unit.CustomerId,
-            //InstallerId = request.InstallerId,
             SerDate = request.TsDate,
             IsDeserved = false,
             IsBilled = false,

@@ -12,7 +12,6 @@ public class ActivateTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
 {
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
-    //[Display(Name = "InstallerId")] public string InstallerId { get; set; } = string.Empty;
     [Display(Name = "ApplyChangesToDatabase")] public bool ApplyChangesToDatabase { get; set; } = true;
     [Display(Name = "ApplyChangesOnWialon")] public bool ApplyChangesOnWialon { get; set; } = true;
      public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
@@ -67,12 +66,6 @@ public class ActivateTrackingUnitCommandHandler : IRequestHandler<ActivateTracki
 
         var sresult = await _subscriptionServices.ActivateAsync(unit, request.TsDate, price, cancellationToken);
 
-        // if (sresult.Unit.TakenActions.Count() == 0) serviceLog.IsDeserved = false;
-
-        // var sresult = await _subscriptionServices.ActivateAsync(unit, serviceLog, request.TsDate, price, cancellationToken);
-
-        // if (sresult.Unit.TakenActions.Count() == 0) serviceLog.IsDeserved = false;
-
         if (request.ApplyChangesToDatabase)
         {
 
@@ -83,7 +76,7 @@ public class ActivateTrackingUnitCommandHandler : IRequestHandler<ActivateTracki
             {
                 if (request.ApplyChangesOnWialon)
                         {
-                            //ExcuteRegistredTasks Here
+                            //Excute Registred Tasks Here
                             return await Result<int>.SuccessAsync(unit.Id);
                         }
                 
