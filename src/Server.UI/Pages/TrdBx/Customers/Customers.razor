@@ -4,6 +4,7 @@
 @using CleanArchitecture.Blazor.Application.Features.Customers.Commands.Create
 @using CleanArchitecture.Blazor.Application.Features.Customers.Commands.Delete
 @using CleanArchitecture.Blazor.Application.Features.Customers.Commands.SwitchAvailability
+@using CleanArchitecture.Blazor.Application.Features.Customers.Commands.SyncToWialon
 @using CleanArchitecture.Blazor.Application.Features.Customers.Commands.Update;
 @using CleanArchitecture.Blazor.Application.Features.Customers.DTOs
 @using CleanArchitecture.Blazor.Application.Features.Customers.Queries.Export
@@ -107,6 +108,11 @@
                             <MudMenuItem OnClick="@(() => OnEdit(context.Item))">@AppStrings.Edit</MudMenuItem>
 
                             <MudMenuItem OnClick="@(() => OnSwitchAvailability(context.Item))">Switch Availability</MudMenuItem>
+
+                            <MudMenuItem OnClick="@(() => OnSyncToWialon(context.Item))"
+                                         Disabled="@(!CanSyncToWialon(context.Item))">
+                                @L["Sync to Wialon"]
+                            </MudMenuItem>
 
                             
                         }
@@ -408,6 +414,34 @@
 		{
 			_exporting = false;
 		}
+    }
+
+    // Available customers whose Wialon user was not created (or not linked) yet
+    private bool CanSyncToWialon(CustomerDto dto) => dto.IsAvailable && dto.WUserId is null && !_syncingToWialon;
+
+    private bool _syncingToWialon;
+
+    private async Task OnSyncToWialon(CustomerDto dto)
+    {
+        _syncingToWialon = true;
+        try
+        {
+            var result = await Mediator.Send(new SyncCustomerToWialonCommand() { Id = dto.Id });
+
+            if (result.Succeeded)
+            {
+                Snackbar.Add(L["Customer synced to Wialon."], MudBlazor.Severity.Info);
+                await InvokeAsync(async () => await _table.ReloadServerData());
+            }
+            else
+            {
+                Snackbar.Add(result.ErrorMessage, MudBlazor.Severity.Error);
+            }
+        }
+        finally
+        {
+            _syncingToWialon = false;
+        }
     }
 
        private async Task OnSwitchAvailability(CustomerDto dto)

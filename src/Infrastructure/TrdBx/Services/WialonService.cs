@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.WebUtilities;
 using CleanArchitecture.Blazor.Domain;
+using CleanArchitecture.Blazor.Domain.Enums;
 
 
 namespace CleanArchitecture.Blazor.Infrastructure.Services;
@@ -28,6 +29,7 @@ public class WialonService : IWialonService, IDisposable
     
     // Session state
     private string? _sessionId;
+    private long? _sessionUserId; // Wialon user the token belongs to
     private Timer? _keepAliveTimer;
     private Timer? _healthCheckTimer;
     private bool _isSessionActive;
@@ -159,6 +161,7 @@ public class WialonService : IWialonService, IDisposable
                     {
                         // Login successful - store session info
                         _sessionId = loginResponse.SessionId;
+                        _sessionUserId = loginResponse.User?.Id;
                         _isSessionActive = true;
                         _lastActivity = DateTime.UtcNow;
                         _sessionStartTime = DateTime.UtcNow;
@@ -622,11 +625,13 @@ public class WialonService : IWialonService, IDisposable
     }
 
     /// <summary>
-    /// Wialon errors worth retrying: 5 = error performing request, 6 = unknown error,
-    /// 10 = limit of concurrent requests. Anything else (invalid input, access denied,
-    /// duplicate unique id ...) fails the same way on every attempt.
+    /// Wialon errors worth retrying: 5 = error performing request, 10 = limit of concurrent
+    /// requests. Anything else (invalid input, access denied, duplicate unique id ...) fails the
+    /// same way on every attempt. 6 ("unknown error") is not retried either: Wialon also returns
+    /// it for rejected input (e.g. a password it does not accept), and repeating a create
+    /// request that may have been half done is not safe.
     /// </summary>
-    private static bool IsTransientApiError(int errorCode) => errorCode is 5 or 6 or 10;
+    private static bool IsTransientApiError(int errorCode) => errorCode is 5 or 10;
 
     private async Task<(WialonResponse Result, string Content)> ExecuteCoreAsync(
         string serviceName,
@@ -695,7 +700,13 @@ public class WialonService : IWialonService, IDisposable
                 
                 // Update last activity timestamp
                 _lastActivity = DateTime.UtcNow;
-                result.EnsureSuccess();
+                if (!result.IsSuccess)
+                {
+                    // Wialon usually sends only the code; keep the raw answer for diagnosis.
+                    _logger.LogDebug("Wialon {Service} returned error {Code}: {Content}", serviceName, result.ErrorCode, content);
+                    throw new WialonApiException(result.ErrorCode,
+                        $"{serviceName}: {result.ErrorReason ?? DescribeError(result.ErrorCode)}");
+                }
                 
                 // Record successful API call metrics
                 stopwatch.Stop();
@@ -1506,8 +1517,120 @@ public class WialonService : IWialonService, IDisposable
         }
     }
 
+    /// <summary>
+    /// Meaning of a Wialon error code (https://sdk.wialon.com/wiki/en/local/remoteapi2404/apiref/errors/errors).
+    /// </summary>
+    private static string DescribeError(int code) => code switch
+    {
+        1 => "invalid session",
+        2 => "invalid service name",
+        3 => "invalid result",
+        4 => "invalid input",
+        5 => "error performing request",
+        6 => "unknown error (for create requests this usually means missing rights: the API token must have full access, and the creator user needs \"act as given user\")",
+        7 => "access denied",
+        8 => "invalid user name or password",
+        9 => "authorization server is unavailable",
+        10 => "reached limit of concurrent requests",
+        14 => "billing error",
+        1002 => "an item with this unique property already exists, or billing restriction",
+        2006 => "cannot transfer the unit to this account",
+        2008 => "user has no access to the unit after transfer",
+        _ => $"error code {code}"
+    };
+
     /// <summary>Wialon data flags are numbers; the older API methods receive them as strings.</summary>
     private static long ParseFlags(string dataFlags) => long.TryParse(dataFlags, out var flags) ? flags : 1;
+
+    // ========== CUSTOMER PROVISIONING ==========
+
+    /// <inheritdoc />
+    public async Task<long?> GetSessionUserIdAsync(CancellationToken cancellationToken = default)
+    {
+        if (!await EnsureSessionAsync(cancellationToken))
+            return null;
+        return _sessionUserId is > 0 ? _sessionUserId : null;
+    }
+
+    /// <inheritdoc />
+    public async Task<WialonItemInfo?> FindItemByNameAsync(string itemsType, string name, long? creatorId = null, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return null;
+
+        var param = new
+        {
+            spec = new
+            {
+                itemsType,
+                propName = "sys_name",
+                propValueMask = name.Trim(),
+                sortType = "sys_name"
+            },
+            force = 1,
+            flags = 1 | 4, // base (id, nm) + billing (crt, bact)
+            from = 0,
+            to = 0
+        };
+
+        var json = await ExecuteJsonAsync("core/search_items", param, cancellationToken);
+        if (!json.TryGetProperty("items", out var items) || items.ValueKind != JsonValueKind.Array)
+            return null;
+
+        // propValueMask is a mask (it accepts * and ?), so keep exact matches only
+        var matches = items.EnumerateArray()
+            .Select(item =>
+            {
+                TryGetLong(item, "id", out var id);
+                TryGetLong(item, "crt", out var crt);
+                TryGetLong(item, "bact", out var bact);
+                return new WialonItemInfo { Id = id, Name = GetString(item, "nm"), CreatorId = crt, AccountId = bact };
+            })
+            .Where(i => string.Equals(i.Name?.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        return creatorId is long creator
+            ? matches.FirstOrDefault(i => i.CreatorId == creator)
+            : matches.FirstOrDefault();
+    }
+
+    /// <inheritdoc />
+    public Task<long> CreateUserAsync(long creatorId, string name, string password, CancellationToken cancellationToken = default)
+        => CreateItemAsync("core/create_user", new { creatorId, name, password, dataFlags = 1L }, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<long> CreateAccountAsync(long creatorId, string name, BillingPlan plan, CancellationToken cancellationToken = default)
+    {
+        // An account is a resource created on behalf of the account's user, turned into an
+        // account with a billing plan (referred to by name). See
+        // https://help.wialon.com/en/api/expert-articles/introduction-to-sdk/creation-of-accounts-and-units
+        var resourceId = await CreateItemAsync("core/create_resource",
+            new { creatorId, name, dataFlags = 1L, skipCreatorCheck = 0 }, cancellationToken);
+
+        await ExecuteJsonAsync("account/create_account",
+            new { itemId = resourceId, plan = BillingPlanName(plan) }, cancellationToken);
+
+        return resourceId;
+    }
+
+    /// <inheritdoc />
+    public Task<long> CreateUnitGroupAsync(long creatorId, string name, CancellationToken cancellationToken = default)
+        => CreateItemAsync("core/create_unit_group", new { creatorId, name, dataFlags = 1L }, cancellationToken);
+
+    /// <summary>Runs a core/create_* request and returns the id of the created item.</summary>
+    private async Task<long> CreateItemAsync(string serviceName, object parameters, CancellationToken cancellationToken)
+    {
+        var json = await ExecuteJsonAsync(serviceName, parameters, cancellationToken);
+        if (json.TryGetProperty("item", out var item) && TryGetLong(item, "id", out var id) && id > 0)
+            return id;
+
+        throw new WialonApiException(-1, $"{serviceName} did not return the id of the new item");
+    }
+
+    /// <summary>Wialon name of a billing plan, from the Wialon:BillingPlans setting; the enum name when not configured.</summary>
+    private string BillingPlanName(BillingPlan plan)
+        => _config.BillingPlans.TryGetValue(plan.ToString(), out var name) && !string.IsNullOrWhiteSpace(name)
+            ? name
+            : plan.ToString();
 
     // ========== DISPOSAL ==========
     

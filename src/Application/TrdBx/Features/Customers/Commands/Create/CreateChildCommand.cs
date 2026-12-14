@@ -47,12 +47,15 @@ public class CreateChildCommandHandler : IRequestHandler<CreateChildCommand, Res
 
           private readonly IObjectMapper _objectMapper;
         private readonly IApplicationDbContextFactory _dbContextFactory;
+        private readonly IWialonCustomerProvisioner _wialonProvisioner;
         public CreateChildCommandHandler(
             IObjectMapper objectMapper,
-            IApplicationDbContextFactory dbContextFactory)
+            IApplicationDbContextFactory dbContextFactory,
+            IWialonCustomerProvisioner wialonProvisioner)
         {
             _objectMapper = objectMapper;
             _dbContextFactory = dbContextFactory;
+            _wialonProvisioner = wialonProvisioner;
         }
 
     public async ValueTask<Result<int>> Handle(CreateChildCommand request, CancellationToken cancellationToken)
@@ -77,6 +80,12 @@ public class CreateChildCommandHandler : IRequestHandler<CreateChildCommand, Res
         item.AddDomainEvent(new CustomerCreatedEvent(item));
         context.Customers.Add(item);
         await context.SaveChangesAsync(cancellationToken);
+
+        // Create the customer's user / account / unit group on Wialon and store their ids.
+        // The customer is kept even when this fails: "Sync to Wialon" on the Customers page
+        // retries it (the provisioner logs the error).
+        await _wialonProvisioner.ProvisionAsync(item.Id, cancellationToken);
+
         return await Result<int>.SuccessAsync(item.Id);
     
     }

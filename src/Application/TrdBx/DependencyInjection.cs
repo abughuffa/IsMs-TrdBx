@@ -23,6 +23,7 @@ public static partial class DependencyInjection
     {
         services.AddScoped<ISubscriptionServices, SubscriptionServices>();
         services.AddScoped<IWialonTaskExecutor, WialonTaskExecutor>();
+        services.AddScoped<IWialonCustomerProvisioner, WialonCustomerProvisioner>();
         return services;
     }
 }

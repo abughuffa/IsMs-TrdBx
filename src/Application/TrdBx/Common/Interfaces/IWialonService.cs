@@ -1,4 +1,5 @@
 ﻿using CleanArchitecture.Blazor.Domain;
+using CleanArchitecture.Blazor.Domain.Enums;
 
 namespace CleanArchitecture.Blazor.Application.Common.Interfaces;
 
@@ -204,4 +205,36 @@ public interface IWialonService
     /// Replaces the members of a unit group (unit_group/update_units).
     /// </summary>
     Task SetUnitGroupUnitsAsync(long groupId, IEnumerable<long> unitIds, CancellationToken cancellationToken = default);
+
+    // ========== CUSTOMER PROVISIONING ==========
+
+    /// <summary>
+    /// Id of the Wialon user the API token belongs to (the creator of new customer accounts),
+    /// or null when no session can be established.
+    /// </summary>
+    Task<long?> GetSessionUserIdAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Finds an item by its exact name (core/search_items on sys_name). itemsType is a Wialon item
+    /// type: "user", "avl_resource", "avl_unit_group"... When creatorId is given, only an item
+    /// created by that user matches.
+    /// </summary>
+    Task<WialonItemInfo?> FindItemByNameAsync(string itemsType, string name, long? creatorId = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Creates a user (core/create_user) and returns its id.
+    /// </summary>
+    Task<long> CreateUserAsync(long creatorId, string name, string password, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Creates an account: a resource created on behalf of <paramref name="creatorId"/>
+    /// (core/create_resource) turned into an account with the Wialon billing plan configured for
+    /// <paramref name="plan"/> (account/create_account). Returns the account (resource) id.
+    /// </summary>
+    Task<long> CreateAccountAsync(long creatorId, string name, BillingPlan plan, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Creates a unit group (core/create_unit_group) and returns its id.
+    /// </summary>
+    Task<long> CreateUnitGroupAsync(long creatorId, string name, CancellationToken cancellationToken = default);
 }

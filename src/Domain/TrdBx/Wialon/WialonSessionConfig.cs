@@ -67,4 +67,11 @@ public class WialonSessionConfig
     /// does not hammer the CMS login endpoint.
     /// </summary>
     public int TokenRefreshCooldownMinutes { get; set; } = 10;
+
+    /// <summary>
+    /// Wialon billing plan name for each local <c>BillingPlan</c> value (key = enum name, e.g. "Basic",
+    /// "Advanced"), used when a customer account is created. Plans are referred to by name in Wialon;
+    /// when a value is missing the enum name itself is sent.
+    /// </summary>
+    public Dictionary<string, string> BillingPlans { get; set; } = new();
 }
