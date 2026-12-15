@@ -21,14 +21,12 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
 {
     private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly ISubscriptionServices _subscriptionServices;
-    private readonly IWialonService _wialonService;
     private readonly IWialonTaskExecutor _wialonTaskExecutor;
 
     public RecoverTrackingUnitCommandHandler(
-       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
+       IApplicationDbContextFactory dbContextFactory, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
     {
        _dbContextFactory = dbContextFactory;
-       _wialonService = wialonService;
        _wialonTaskExecutor = wialonTaskExecutor;
        _subscriptionServices = subscriptionServices;
     }
@@ -69,8 +67,6 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
         if (unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveHosting || unit.UStatus == UStatus.InstalledActiveGprs)
         {
             var sresult = await _subscriptionServices.DeactivateAsync(unit, request.TsDate, price, cancellationToken);
-
-            //sresult.Unit.NewStatus = UStatus.Recovered;
 
 
             result = await _subscriptionServices.ApplyAsync(context, unit, serviceLog, sresult);

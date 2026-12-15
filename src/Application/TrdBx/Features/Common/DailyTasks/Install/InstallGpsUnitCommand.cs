@@ -34,14 +34,12 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
 {
   private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly ISubscriptionServices _subscriptionServices;
-    private readonly IWialonService _wialonService;
     private readonly IWialonTaskExecutor _wialonTaskExecutor;
 
     public InstallTrackingUnitCommandHandler(
-       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
+       IApplicationDbContextFactory dbContextFactory, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
     {
        _dbContextFactory = dbContextFactory;
-       _wialonService = wialonService;
        _wialonTaskExecutor = wialonTaskExecutor;
        _subscriptionServices = subscriptionServices;
     }

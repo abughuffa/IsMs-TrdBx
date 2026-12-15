@@ -18,13 +18,12 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
 {
    private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly ISubscriptionServices _subscriptionServices;
-    private readonly IWialonService _wialonService;
+
 
     public RenewSubscriptionCommandHandler(
-       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, ISubscriptionServices subscriptionServices)
+       IApplicationDbContextFactory dbContextFactory, ISubscriptionServices subscriptionServices)
     {
        _dbContextFactory = dbContextFactory;
-       _wialonService = wialonService;
        _subscriptionServices = subscriptionServices;
     }
     public async ValueTask<Result<int>> Handle(RenewSubscriptionCommand request, CancellationToken cancellationToken)

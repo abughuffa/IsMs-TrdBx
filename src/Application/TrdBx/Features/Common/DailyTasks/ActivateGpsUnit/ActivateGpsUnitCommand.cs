@@ -20,14 +20,13 @@ public class ActivateTrackingUnitCommandHandler : IRequestHandler<ActivateTracki
 {
     private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly ISubscriptionServices _subscriptionServices;
-    private readonly IWialonService _wialonService;
+  
     private readonly IWialonTaskExecutor _wialonTaskExecutor;
 
     public ActivateTrackingUnitCommandHandler(
-       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
+       IApplicationDbContextFactory dbContextFactory, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
     {
        _dbContextFactory = dbContextFactory;
-       _wialonService = wialonService;
        _wialonTaskExecutor = wialonTaskExecutor;
        _subscriptionServices = subscriptionServices;
     }
@@ -44,9 +43,6 @@ public class ActivateTrackingUnitCommandHandler : IRequestHandler<ActivateTracki
             return await Result<int>.FailureAsync("Tracking Unit status should be InstalledInactive, InstalledActiveGprs Or InstalledActiveHosting to Activate it.");
         }
 
-        // var price = await _subscriptionServices.PriceResolverForCustomerAsync(context, (int)unit.CustomerId!, unit.TrackingUnitModelId);
-
-        // var serviceNo = await _subscriptionServices.GetSerialNumberAsync(context, SerialFor.ServiceLog, request.TsDate);
 
         var price = await _subscriptionServices.PriceResolverForCustomerAsync(context, (int)unit.CustomerId!, unit.TrackingUnitModelId);
 

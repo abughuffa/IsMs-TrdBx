@@ -20,16 +20,15 @@ public class RecoverSimCommand : ICacheInvalidatorRequest<Result<int>>
 
 public class RecoverSimCommandHandler : IRequestHandler<RecoverSimCommand, Result<int>>
 {
-        private readonly IApplicationDbContextFactory _dbContextFactory;
+    private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly ISubscriptionServices _subscriptionServices;
-    private readonly IWialonService _wialonService;
+
     private readonly IWialonTaskExecutor _wialonTaskExecutor;
 
     public RecoverSimCommandHandler(
-       IApplicationDbContextFactory dbContextFactory, IWialonService wialonService, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
+       IApplicationDbContextFactory dbContextFactory, IWialonTaskExecutor wialonTaskExecutor, ISubscriptionServices subscriptionServices)
     {
        _dbContextFactory = dbContextFactory;
-       _wialonService = wialonService;
        _wialonTaskExecutor = wialonTaskExecutor;
        _subscriptionServices = subscriptionServices;
     }
