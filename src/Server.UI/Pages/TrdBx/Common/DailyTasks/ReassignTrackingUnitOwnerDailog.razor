@@ -1,0 +1,182 @@
+﻿
+
+@using CleanArchitecture.Blazor.Application.Features.Customers.DTOs
+@using CleanArchitecture.Blazor.Application.Features.SimCards.DTOs
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.ReassignOwner
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.DTOs
+
+@inherits MudComponentBase
+@inject IValidationService Validator
+@inject IStringLocalizer<DailyTasks> L
+@inject IDropdownDataService DropdownDataService
+@attribute [Authorize(Policy = Permissions.DailyTasks.ReplaceUnit)]
+
+<MudDialog>
+    <DialogContent>
+        @if (_isLoading)
+        {
+            <div style="position: relative; min-height: 400px;">
+                <MudOverlay Visible="true" />
+                <MudProgressCircular 
+                    Class="d-flex justify-center align-center" 
+                    Style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);"
+                    Color="Color.Primary" 
+                    Size="Size.Large" />
+                <MudText Class="text-center mt-4" Style="position: absolute; bottom: 30%; left: 0; right: 0;">
+                    Loading installation data...
+                </MudText>
+            </div>
+        }
+        else
+        {
+            <MudForm Model="@_model" @ref="@_form" Validation="@(Validator.ValidateValue(_model))">
+                <MudGrid Spacing="2">
+                    <MudItem md="12">
+                        <MudText>@_contentText</MudText>
+                    </MudItem>
+
+                    <MudItem md="12">
+                        <MudSelect 
+                            For="@(() => _model.CustomerId)"
+                            Label="@L["Customer"]"
+                            Required="true"
+                            RequiredError="@L["Customer Is Required!"]"
+                            @bind-Value="_model.CustomerId"
+                            Disabled="@_isDataLoading">
+                            <MudSelectItem T="int?" Value="0">@L["Select Customer"]</MudSelectItem>
+                            @foreach (var customer in Customers)
+                            {
+                                <MudSelectItem T="int?" Value="@customer.Id">@customer.ParentChild</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                </MudGrid>
+            </MudForm>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Color="Color.Primary" DropShadow="false" OnClick="Cancel" Disabled="@_isLoading">@AppStrings.Cancel</MudButton>
+        <MudLoadingButton 
+            Color="Color.Primary" 
+            DropShadow="false" 
+            Loading="@_submitting" 
+            OnClick="Submit"
+            Disabled="_isLoading || _isDataLoading">
+            @AppStrings.Submit
+        </MudLoadingButton>
+    </DialogActions>
+</MudDialog>
+
+    @code {
+    [CascadingParameter] private UserProfile? UserProfile { get; set; }
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = default!;  
+    [EditorRequired][Parameter] public ReassignTrackingUnitOwnerCommand _model { get; set; } = default!;
+    [Parameter] public string? _contentText { get; set; } = default!;
+    
+    private MudForm? _form;
+    private bool _submitting = false;
+    private bool _isLoading = true;
+    private bool _isDataLoading = false;
+    private string? _errorMessage;
+
+
+
+
+    private IEnumerable<CustomerDto> Customers = Enumerable.Empty<CustomerDto>();
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+        await base.OnInitializedAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+
+        try
+        {
+            _isLoading = true;
+            _errorMessage = null;
+            StateHasChanged();
+
+
+            await LoadCustomersAsync(_model.CustomerId);
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Error loading data: {ex.Message}";
+            Snackbar.Add(_errorMessage, Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+
+    private async Task LoadCustomersAsync(int? id = null)
+    {
+        try
+        {
+            _isDataLoading = true;
+
+            int? customerId = id == 0 ? null : id;
+
+
+            Customers = await DropdownDataService.GetAvailableCustomersAsync(customerId);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Failed to load customers: {ex.Message}", Severity.Warning);
+        }
+        finally
+        {
+            _isDataLoading = false;
+        }
+    }
+
+
+
+
+
+    async Task Submit()
+    {
+         try
+        {
+            _submitting = true;
+            await _form.ValidateAsync();
+            if (!_form.IsValid)
+                return;
+            var result = await Mediator.Send(_model);
+            result.Match(data =>
+            {
+                DropdownDataService.ClearCustomersCacheAsync();
+                MudDialog.Close(DialogResult.Ok(true));
+                Snackbar.Add(AppStrings.SaveSuccess, MudBlazor.Severity.Info);
+            }, errors =>
+            {
+                Snackbar.Add(errors, MudBlazor.Severity.Error);
+            });
+        }
+        finally
+        {
+            _submitting = false;
+        }
+    }
+
+void Cancel()
+    {
+        if (!_submitting)
+        {
+            MudDialog.Cancel();
+        }
+    }
+
+}
+
+
+
+

@@ -199,13 +199,6 @@
             _errorMessage = null;
             StateHasChanged();
 
-            // catch SimCardIds and CustomerIds
-            @* SimCardIds = new[] { _model.SimCardId } ;
-            CustomerId = _model.CustomerId;
-
-               await     LoadSimCardsAsync(_model.SimCardId > 0 ? SimCardIds : null);
-               await     LoadTrackingUnitsAsync(_model.CustomerId > 0 ? CustomerId : null);
-               await     LoadCustomersAsync(_model.CustomerId > 0 ? CustomerId : null); *@
 
 
             await LoadSimCardsAsync(new[] { _model.SimCardId });

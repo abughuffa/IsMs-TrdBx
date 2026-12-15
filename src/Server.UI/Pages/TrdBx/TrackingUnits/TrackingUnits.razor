@@ -5,6 +5,7 @@
 @using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.Create
 @using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.MarkTrackingUnitAsDamaged
 @using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.MarkTrackingUnitAsUsed
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.ReassignOwner
 @using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.Delete
 @using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.Import
 @using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.SendConfig
@@ -16,6 +17,7 @@
 @using CleanArchitecture.Blazor.Domain.Enums
 @using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Tickets.Components
 @using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.TrackingUnits.Components
+@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Common.DailyTasks
 
 
 @inject IStringLocalizer<TrackingUnits> L
@@ -594,8 +596,30 @@
     } 
     private Task OnReassignOwner(TrackingUnitDto dto)
     {
-        Navigation.NavigateTo($"/pages/TrdBx/TrackingUnits/ReassignOwner/{dto.Id}");
-        return Task.CompletedTask;
+            var command = new ReassignTrackingUnitOwnerCommand()
+            {
+                Id = dto.Id,
+                CustomerId= dto.CustomerId is null ? 0 : (int)dto.CustomerId
+            };
+            var title = L["Reassign Owner of TrackingUnit"];
+
+            var contentText = string.Format(L["Reassign Owner of TrackingUnit {0}"], dto.SNo);
+
+             return DialogServiceHelper.ShowFormDialogAsync<ReassignTrackingUnitOwnerDailog, ReassignTrackingUnitOwnerCommand>(
+            title,
+            async (res) =>
+            {
+               // await OnExecuted(_model!.Id);
+            },
+            para =>
+			{
+				para.Add(x => x._model, command);
+                para.Add(x => x._contentText, contentText);
+			}
+            );
+
+        @* Navigation.NavigateTo($"/pages/TrdBx/TrackingUnits/ReassignOwner/{dto.Id}");
+        return Task.CompletedTask; *@
     }
     private Task OnRecoverSim(TrackingUnitDto dto)
     {
