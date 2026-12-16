@@ -1,0 +1,23 @@
+Access Rights:
+‎
+‎For Account
+‎Parent has AdminAccess to Account
+‎Cildren has UserAccess to Account
+‎
+‎For Resourses
+‎Parent has SharedReports to 0-Major
+‎Cildren has SharedReports to 0-Major
+‎
+‎For Users
+‎Parent has AdminAccess to Sub Users
+‎Cildren has NoAccess to other Sub Users
+‎
+‎For UnitGroups
+‎Parent has ReadOnly to All groups
+‎Cildren has ReadOnly to his Sub group
+‎
+‎
+‎For Units
+‎Parent has AdminAccess to All units
+‎Cildren has UserAccess to his units
+

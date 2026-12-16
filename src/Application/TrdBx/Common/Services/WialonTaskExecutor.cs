@@ -13,7 +13,8 @@ namespace CleanArchitecture.Blazor.Application.Common.Services;
 /// <item>unit unique id (uid) = <see cref="TrackingUnit.SNo"/>, device type (hw) = <see cref="TrackingUnitModel.WhwTypeId"/></item>
 /// <item>unit phone = the installed <see cref="SimCard.SimCardNo"/>, unit name = the tracked asset code</item>
 /// <item>creator / account = the Wialon user of the customer's parent (or of the customer when it has no parent)</item>
-/// <item>unit group = <see cref="Customer.WUnitGroupId"/> (or the parent's)</item>
+/// <item>unit groups (Advanced plan) = the parent's main group and the owner's sub group (<see cref="Customer.WUnitGroupId"/>)</item>
+/// <item>only InstalledActive, InstalledActiveGprs and InstalledActiveHosting units are kept on Wialon</item>
 /// </list>
 /// Tasks of one service log run in this order: removals, then the hand-over of a replaced unit's
 /// Wialon object to its replacement, then create/check/update, then activate/deactivate.
@@ -24,15 +25,18 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
 
     private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly IWialonService _wialon;
+    private readonly IWialonAccessRightsService _accessRights;
     private readonly ILogger<WialonTaskExecutor> _logger;
 
     public WialonTaskExecutor(
         IApplicationDbContextFactory dbContextFactory,
         IWialonService wialon,
+        IWialonAccessRightsService accessRights,
         ILogger<WialonTaskExecutor> logger)
     {
         _dbContextFactory = dbContextFactory;
         _wialon = wialon;
+        _accessRights = accessRights;
         _logger = logger;
     }
 
@@ -207,7 +211,7 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
                     ?? new WialonUnitInfo { Id = newId, Name = name, HwTypeId = hwTypeId, IsActive = true };
         }
 
-        await SyncAsync(unit, wunit, accountCache, ct);
+        await SyncAsync(context, unit, wunit, accountCache, ct);
         return wunit;
     }
 
@@ -220,8 +224,8 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
         var wunit = await ResolveAsync(unit, ct);
 
         if (wunit is not null)
-            await SyncAsync(unit, wunit, accountCache, ct);
-        else if (IsInstalled(unit))
+            await SyncAsync(context, unit, wunit, accountCache, ct);
+        else if (BelongsOnWialon(unit))
             await AddAsync(context, unit, accountCache, ct);
         else
             MarkNotOnWialon(unit);
@@ -233,7 +237,7 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
         var wunit = await ResolveAsync(unit, ct);
         if (wunit is not null) return wunit;
 
-        if (IsInstalled(unit))
+        if (BelongsOnWialon(unit))
             return await AddAsync(context, unit, accountCache, ct);
 
         throw new InvalidOperationException($"Unit {unit.SNo} was not found on Wialon.");
@@ -269,7 +273,7 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
         selected.IsOnWialon = true;
         selected.WStatus = wunit.IsActive ? WStatus.Active : WStatus.Inactive;
 
-        await SyncAsync(selected, wunit, accountCache, ct);
+        await SyncAsync(context, selected, wunit, accountCache, ct);
         selected.AddDomainEvent(new TrackingUnitUpdatedEvent(selected));
     }
 
@@ -302,7 +306,7 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
     }
 
     /// <summary>Writes the local device, phone, name, account and group to the Wialon unit when they differ.</summary>
-    private async Task SyncAsync(TrackingUnit unit, WialonUnitInfo wunit, Dictionary<long, long?> accountCache, CancellationToken ct)
+    private async Task SyncAsync(IApplicationDbContext context, TrackingUnit unit, WialonUnitInfo wunit, Dictionary<long, long?> accountCache, CancellationToken ct)
     {
         var itemId = checked((int)wunit.Id);
 
@@ -317,14 +321,20 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
         if (!string.IsNullOrWhiteSpace(phone) && !SamePhone(phone, wunit.Phone))
             await _wialon.UpdateUnitPhoneNumber(itemId, phone.Trim(), ct);
 
-        if (IsInstalled(unit))
+        if (BelongsOnWialon(unit))
         {
             var name = NameOf(unit);
             if (name is not null && !SameText(name, wunit.Name))
                 await _wialon.UpdateItemNameAsync(wunit.Id, name, ct);
 
             await SyncAccountAsync(unit, wunit, accountCache, ct);
-            await SyncGroupAsync(unit, wunit.Id, ct);
+            await SyncGroupsAsync(context, unit, wunit.Id, ct);
+
+            // BLogic AccessRights: parent and owner rights on the unit. Errors are logged, not
+            // thrown, so a misconfigured preset never blocks activation or other unit tasks.
+            var accessErrors = await _accessRights.ApplyUnitAsync(context, unit, wunit.Id, ct);
+            if (accessErrors.Count > 0)
+                _logger.LogWarning("Access rights of unit {SNo} were not fully set: {Errors}", unit.SNo, string.Join("; ", accessErrors));
         }
 
         unit.WUnitId = itemId;
@@ -352,15 +362,44 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
         }
     }
 
-    /// <summary>Adds the unit to the customer's unit group. Wialon replaces the member list, so the current members are kept.</summary>
-    private async Task SyncGroupAsync(TrackingUnit unit, long wialonUnitId, CancellationToken ct)
+    /// <summary>
+    /// BLogic CustomersVsAccounts: a unit of an Advanced customer is in the parent's main group
+    /// (e.g. AucGr) and in its owner's sub group (e.g. Auc.ConGr), and in no other sub group of
+    /// that parent, so a child user who no longer owns it stops seeing it. A Basic customer has
+    /// no groups. Wialon replaces a group's member list, so the other members are kept.
+    /// </summary>
+    private async Task SyncGroupsAsync(IApplicationDbContext context, TrackingUnit unit, long wialonUnitId, CancellationToken ct)
     {
-        if (GroupOf(unit) is not long groupId) return;
+        var owner = unit.Customer;
+        if (owner is null) return;
 
-        var members = await _wialon.GetUnitGroupUnitsAsync(groupId, ct);
-        if (members.Contains(wialonUnitId)) return;
+        var root = owner.Parent ?? owner;
 
-        await _wialon.SetUnitGroupUnitsAsync(groupId, members.Append(wialonUnitId), ct);
+        var wanted = new HashSet<long>();
+        if (root.WUnitGroupId is int mainGroup) wanted.Add(mainGroup);
+        if (owner.ParentId is not null && owner.WUnitGroupId is int subGroup) wanted.Add(subGroup);
+
+        var otherSubGroups = await context.Customers
+            .Where(c => c.ParentId == root.Id && c.Id != owner.Id && c.WUnitGroupId != null)
+            .Select(c => (long)c.WUnitGroupId!.Value)
+            .ToListAsync(ct);
+
+        foreach (var groupId in wanted)
+        {
+            var members = await _wialon.GetUnitGroupUnitsAsync(groupId, ct);
+            if (!members.Contains(wialonUnitId))
+                await _wialon.SetUnitGroupUnitsAsync(groupId, members.Append(wialonUnitId), ct);
+        }
+
+        foreach (var groupId in otherSubGroups.Where(g => !wanted.Contains(g)).Distinct())
+        {
+            var members = await _wialon.GetUnitGroupUnitsAsync(groupId, ct);
+            if (members.Contains(wialonUnitId))
+            {
+                _logger.LogInformation("Removing Wialon unit {UnitId} from unit group {GroupId}", wialonUnitId, groupId);
+                await _wialon.SetUnitGroupUnitsAsync(groupId, members.Where(m => m != wialonUnitId), ct);
+            }
+        }
     }
 
     // =====================================================================
@@ -405,15 +444,15 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
         && task.ServiceLog?.ServiceTask == ServiceTask.Replace
         && task.TrackingUnit?.TrackedAssetId is null;
 
-    private static bool IsInstalled(TrackingUnit unit) => unit.UStatus is
-        UStatus.InstalledActive or UStatus.InstalledActiveGprs or
-        UStatus.InstalledActiveHosting or UStatus.InstalledInactive;
+    /// <summary>
+    /// BLogic LocalStatusVsWialonStatus: only InstalledActive, InstalledActiveGprs and
+    /// InstalledActiveHosting units are on Wialon. InstalledInactive and every other status are not.
+    /// </summary>
+    private static bool BelongsOnWialon(TrackingUnit unit) => unit.UStatus is
+        UStatus.InstalledActive or UStatus.InstalledActiveGprs or UStatus.InstalledActiveHosting;
 
     private static long? CreatorOf(TrackingUnit unit) =>
         unit.Customer?.Parent?.WUserId ?? unit.Customer?.WUserId;
-
-    private static long? GroupOf(TrackingUnit unit) =>
-        unit.Customer?.WUnitGroupId ?? unit.Customer?.Parent?.WUnitGroupId;
 
     /// <summary>First candidate long enough for a Wialon name: unit name, asset code, asset number.</summary>
     private static string? NameOf(TrackingUnit unit) =>

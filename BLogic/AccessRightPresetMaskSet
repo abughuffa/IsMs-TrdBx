@@ -1,0 +1,193 @@
+
+Item types are:
+    Resource / Account, 
+    User, 
+    Unit, 
+    Unit 
+    Group,
+    Route
+
+Each has access rights list categorized as Standard access rights and Special access rights.
+
+
+below there are access rights for every Item type which should be used to set the mask of every preset
+
+
+Resource / Account access rights:
+
+    Standard access rights:
+        View object and its basic properties
+        View detailed object properties
+        Manage access to this object
+        Delete object
+        Rename object
+        View custom fields
+        Manage custom fields
+        View admin fields
+        Manage admin fields
+        Edit not mentioned properties
+        Change icon
+        Request reports and messages
+        Edit ACL-propagated objects
+        Manage object log
+        View and download files
+        Upload and delete files
+
+    Special access rights:
+        View geofences
+        Create, edit, and delete geofences
+        View jobs
+        Create, edit, and delete jobs
+        View notifications
+        Create, edit, and delete notifications
+        View drivers
+        Create, edit, and delete drivers
+        View passengers
+        Create, edit, and delete passengers
+        View trailers
+        Create, edit, and delete trailers
+        View report templates
+        Create, edit, and delete report templates
+        Manage account
+        View orders
+        Create, edit, and delete orders
+
+User access rights:
+
+    Standard access rights:
+        View object and its basic properties
+        View detailed object properties
+        Manage access to this object
+        Delete object
+        Rename object
+        View custom fields
+        Manage custom fields
+        View admin fields
+        Manage admin fields
+        Edit not mentioned properties
+        Change icon
+        Request reports and messages
+        Edit ACL-propagated objects
+        Manage object log
+        View and download files
+        Upload and delete files
+
+    Special access rights:
+        Manage user's access rights
+        Act on behalf of this user (create objects, log in, etc.)
+        Change user's general properties
+
+
+Unit access rights:
+
+    Standard access rights:
+        View object and its basic properties
+        View detailed object properties
+        Manage access to this object
+        Delete object
+        Rename object
+        View custom fields
+        Manage custom fields
+        View admin fields
+        Manage admin fields
+        Edit not mentioned properties
+        Change icon
+        Request reports and messages
+        Edit ACL-propagated objects
+        Manage object log
+        View and download files
+        Upload and delete files
+
+    Special access rights:
+        View connectivity settings (device type, unique ID, phone, access password, message validity filtering, speed parameter)
+        Edit connectivity settings (device type, unique ID, phone, access password, message validity filtering, speed parameter)
+        Create, edit, and delete sensors
+        Edit counters
+        Delete messages
+        Send commands
+        Manage events
+        View service intervals
+        Create, edit, and delete service intervals
+        Import messages
+        Export messages
+        View commands
+        Create, edit, and delete commands
+        Edit trip, driving and health check settings
+        Use unit in jobs, notifications, routes, retranslators
+
+
+Unit Group access rights:
+
+    Standard access rights:
+        View object and its basic properties
+        View detailed object properties
+        Manage access to this object
+        Delete object
+        Rename object
+        View custom fields
+        Manage custom fields
+        View admin fields
+        Manage admin fields
+        Edit not mentioned properties
+        Change icon
+        Request reports and messages
+        Edit ACL-propagated objects
+        Manage object log
+        View and download files
+        Upload and delete files
+
+    Special access rights:
+        View connectivity settings (device type, unique ID, phone, access password, message validity filtering, speed parameter)
+        Edit connectivity settings (device type, unique ID, phone, access password, message validity filtering, speed parameter)
+        Create, edit, and delete sensors
+        Edit counters
+        Delete messages
+        Send commands
+        Manage events
+        View service intervals
+        Create, edit, and delete service intervals
+        Import messages
+        Export messages
+        View commands
+        Create, edit, and delete commands
+        Edit trip, driving and health check settings
+        Use unit in jobs, notifications, routes, retranslators
+
+Route access rights:
+
+    Standard access rights:
+        View object and its basic properties
+        View detailed object properties
+        Manage access to this object
+        Delete object
+        Rename object
+        View custom fields
+        Manage custom fields
+        View admin fields
+        Manage admin fields
+        Edit not mentioned properties
+        Change icon
+        Request reports and messages
+        Edit ACL-propagated objects
+        Manage object log
+        View and download files
+        Upload and delete files
+
+    Special access rights:
+        Edit route properties
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

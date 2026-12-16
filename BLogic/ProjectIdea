@@ -1,0 +1,26 @@
+
+we have wialon server which hosts customers's tracking units on it's database, and we have implemented this local server project with postgreSQL Database to manage customers's units during daily tasks for example:
+
+1- Install Tracking unit
+2- Replace Tracking unit
+3- Transfer Tracking unit
+4- Recover Tracking unit
+5- Activate/Deactivate Subscription of tracking units
+
+... etc.
+
+these operation executed aginst the local postgreSQL database, and should be refelect these changes to Wialon server database.
+
+to achive this goal, we created WialonTasks table in local database to catch the rquired API commands which should be executed to keep wialon database syncronized with local project database.
+
+according to this wialon documentation in this link:
+
+https://help.wialon.com/en/wialon-local/2404/user-guide/sdk
+
+we have created 
+
+WialonTaskExecutor : IWialonTaskExecutor
+
+which is uses: 
+WialonService with it's IWialonService and WialonSessionBackgroundService
+

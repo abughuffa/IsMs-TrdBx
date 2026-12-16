@@ -41,39 +41,15 @@ public class MarkTrackingUnitAsDamagedCommandHandler : IRequestHandler<MarkTrack
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
 
-        if (!(unit.UStatus == UStatus.Recovered || unit.UStatus == UStatus.Used))
+        // BLogic DailyTasks: Mark As Damaged is allowed for New, Reserved and Recovered units,
+        // and produces no WialonTasks (a unit in these statuses is not on Wialon).
+        if (!(unit.UStatus == UStatus.New || unit.UStatus == UStatus.Reserved || unit.UStatus == UStatus.Recovered))
         {
-            return await Result<int>.FailureAsync("Tracking Unit status should be Recovered or used to procced");
+            return await Result<int>.FailureAsync("Tracking Unit status should be New, Reserved or Recovered to procced");
         }
 
-
-        var serviceNo = await _subscriptionServices.GetSerialNumberAsync(context, SerialFor.ServiceLog, request.TsDate);
-
-
-        var serviceLog = new ServiceLog()
-        {
-            Description = "تعيين الحالة كعاطل.",
-            ServiceNo = serviceNo,
-            ServiceTask = ServiceTask.StatusUpdate,
-            CustomerId = (int)unit.CustomerId,
-            SerDate = request.TsDate,
-            IsDeserved =false,
-            IsBilled = false,
-            Amount = 0.0m,
-            Subscriptions = new List<Subscription>(),
-            WialonTasks = new List<WialonTask>()
-        };
-
-            serviceLog.WialonTasks.Add(new WialonTask()
-            {
-                TrackingUnitId = unit.Id,
-                WialonAPIAction = WialonAPIAction.UpdateOnWialon,
-                Description = string.Format(" تحقق من الوحدة ({0}) على منصة ويلون.", unit.SNo),
-                ExcDate = request.TsDate,
-                IsExecuted = false,
-            });
         unit.UStatus = UStatus.Damaged;
 
         unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));

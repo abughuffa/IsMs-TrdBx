@@ -237,4 +237,17 @@ public interface IWialonService
     /// Creates a unit group (core/create_unit_group) and returns its id.
     /// </summary>
     Task<long> CreateUnitGroupAsync(long creatorId, string name, CancellationToken cancellationToken = default);
+
+    /// <summary>Name of the shared reports resource (Wialon:SharedReportsResourceName setting).</summary>
+    string SharedReportsResourceName { get; }
+
+    /// <summary>
+    /// Sets the access a user has to an item (user/update_item_access). A mask of 0 removes the access.
+    /// </summary>
+    Task SetItemAccessAsync(long userId, long itemId, long accessMask, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The users with access to an item and their access masks (core/check_accessors).
+    /// </summary>
+    Task<IReadOnlyDictionary<long, long>> GetItemAccessorsAsync(long itemId, CancellationToken cancellationToken = default);
 }

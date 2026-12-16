@@ -58,7 +58,9 @@
         // Define which enum values to exclude
         var excluded = new HashSet<ServiceTask> { 
             ServiceTask.TrdbxDataUpload,
-            ServiceTask.StatusUpdate
+            ServiceTask.StatusUpdate,
+            ServiceTask.SyncUnit,      // run from the Tracking Units page, not from tickets
+            ServiceTask.ReassignOwner  // run from the Tracking Units page, not from tickets
         };
 
         // Return all enum values except the excluded ones

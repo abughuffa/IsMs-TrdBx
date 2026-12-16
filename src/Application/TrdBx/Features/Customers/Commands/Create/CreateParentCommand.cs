@@ -71,9 +71,11 @@ public class CreateParentCommandHandler : IRequestHandler<CreateParentCommand, R
         // Create the customer's user / account / unit group on Wialon and store their ids.
         // The customer is kept even when this fails: "Sync to Wialon" on the Customers page
         // retries it (the provisioner logs the error).
-        await _wialonProvisioner.ProvisionAsync(item.Id, cancellationToken);
+        var wialon = await _wialonProvisioner.ProvisionAsync(item.Id, cancellationToken);
 
-        return await Result<int>.SuccessAsync(item.Id);
+        return wialon.Succeeded
+            ? Result<int>.Success(item.Id)
+            : Result<int>.SuccessWithWarnings(item.Id, [$"Customer saved, but not set up on Wialon: {wialon.ErrorMessage}"]);
 
     }
 }

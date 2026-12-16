@@ -1,0 +1,127 @@
+the system prefigured by:
+
+Resources:
+    0-Major-SharedReportsRes
+
+Access Rights Presets:
+
+    Presets of access rights for resources
+        Full access
+        Read only
+        No access
+        AccountAdmin
+        AccountUser
+        SharedReports
+
+    Presets of access rights for users
+        Full access
+        Read only
+        No access
+        AccountAdmin
+
+    Presets of access rights for units
+        Full access
+        Read only
+        No access
+        AccountAdmin
+        AccountUser
+
+    Presets of access rights for unit groups
+        Full access
+        Read only
+        No access
+
+for example:
+
+Advanced BillingPlan Customer example
+
+    AucCo account
+
+    this account has users:
+        AucCo
+        Auc.Con 
+        Auc.OD
+        Auc.SP
+        Auc.TStores
+        Auc.ZStores
+
+    has sub unitgroups:
+        AucGr
+        Auc.ConGr
+        Auc.ODGr
+        Auc.SPGr
+        Auc.TStoresGr
+        Auc.ZStoresGr
+
+    The access rights of the user AucCo
+        For Account AucCo has AccountAdmin Preset
+        For Resource 0-Major-SharedReportsRes has SharedReports Preset
+        For All Sub users has AccountAdmin Preset
+        For All units has AccountAdmin Preset
+        For All unitgroups has Read only Preset
+
+    The access rights of the user Auc.Con
+        For Account AucCo has AccountUser Preset
+        For Resource 0-Major-SharedReportsRes has SharedReports Preset
+        For All other users has No access Preset
+        For All unitgroups has No access Preset exept Auc.ConGr has AccountUser Preset
+        For All units has No access Preset exept units in Auc.ConGr has AccountUser Preset
+
+    The access rights of the user Auc.OD
+        For Account AucCo has AccountUser Preset
+        For Resource 0-Major-SharedReportsRes has SharedReports Preset
+        For All other users has No access Preset
+        For All unitgroups has No access Preset exept Auc.ODGr has AccountUser Preset
+        For All units has No access Preset exept units in Auc.ODGr has AccountUser Preset
+
+    The access rights of the user Auc.SP
+        For Account AucCo has AccountUser Preset
+        For Resource 0-Major-SharedReportsRes has SharedReports Preset
+        For All other users has No access Preset
+        For All unitgroups has No access Preset exept Auc.SPGr has AccountUser Preset
+        For All units has No access Preset exept units in Auc.SPGr has AccountUser Preset
+
+    The access rights of the user Auc.TStores
+        For Account AucCo has AccountUser Preset
+        For Resource 0-Major-SharedReportsRes has SharedReports Preset
+        For All other users has No access Preset
+        For All unitgroups has No access Preset exept Auc.TStoresGr has AccountUser Preset
+        For All units has No access Preset exept units in Auc.TStoresGr has AccountUser Preset
+
+    The access rights of the user Auc.ZStores
+        For Account AucCo has AccountUser Preset
+        For Resource 0-Major-SharedReportsRes has SharedReports Preset
+        For All other users has No access Preset
+        For All unitgroups has No access Preset exept Auc.ZStoresGr has AccountUser Preset
+        For All units has No access Preset exept units in Auc.ZStoresGr has AccountUser Preset
+
+
+Basic BillingPlan Customer example
+
+IndAc-0037 account
+
+    this account has one user:
+        IndAc-0037
+
+    has not unitgroups:
+
+    The access rights of the user IndAc-0037
+        For Account IndAc-0037 has AccountAdmin Preset
+        For Resource 0-Major-SharedReportsRes has SharedReports Preset
+        For All units has AccountAdmin Preset
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

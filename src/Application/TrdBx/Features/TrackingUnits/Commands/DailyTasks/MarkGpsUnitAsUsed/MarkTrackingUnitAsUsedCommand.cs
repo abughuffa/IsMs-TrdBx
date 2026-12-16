@@ -41,38 +41,15 @@ public class MarkTrackingUnitAsUsedCommandHandler : IRequestHandler<MarkTracking
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
 
         if (!(unit.UStatus == UStatus.Recovered || unit.UStatus == UStatus.Damaged))
         {
             return await Result<int>.FailureAsync("Tracking Unit status should be Recovered or Damaged to procced");
         }
 
-        var serviceNo = await _subscriptionServices.GetSerialNumberAsync(context, SerialFor.ServiceLog, request.TsDate);
-
-        var serviceLog = new ServiceLog()
-        {
-            Description = "تعيين الحالة كمستعمل.",
-            ServiceNo = serviceNo,
-            ServiceTask = ServiceTask.StatusUpdate,
-            CustomerId = (int)unit.CustomerId,
-            SerDate = request.TsDate,
-            IsDeserved =false,
-            IsBilled = false,
-            Amount = 0.0m,
-            Subscriptions = new List<Subscription>(),
-            WialonTasks = new List<WialonTask>()
-        };
-
-            serviceLog.WialonTasks.Add(new WialonTask()
-            {
-                TrackingUnitId = unit.Id,
-                WialonAPIAction = WialonAPIAction.UpdateOnWialon,
-                Description = string.Format(" تحقق من الوحدة ({0}) على منصة ويلون.", unit.SNo),
-                ExcDate = request.TsDate,
-                IsExecuted = false,
-            });
-
+        // BLogic DailyTasks: Mark As Used produces no WialonTasks. (A unit marked Damaged while
+        // New has no customer, so nothing here may depend on unit.CustomerId.)
         unit.UStatus = UStatus.Used;
 
         unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));

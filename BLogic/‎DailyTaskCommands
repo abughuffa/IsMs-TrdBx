@@ -1,0 +1,146 @@
+‎DailyTask Commands:
+    ‎Install unit
+    ‎Transfer unit
+    ‎Replace unit
+    ‎Recover unit 
+    ‎Activate unit
+    ‎Activate unit for gprs
+    ‎Activate unit for hosting
+    ‎Deactivate unit
+    Mark As Lost
+    Sync Unit
+    ‎Reassign Unit Owner
+    ‎Install SimCard
+    ‎Replace SimCard
+    Mark As Damaged
+    Mark As Used
+    Reserve Unit
+    Check unit
+
+‎
+
+‎DailyTask Commands:
+    ‎Install unit
+    ‎Transfer unit
+    ‎Replace unit
+    ‎Recover unit 
+    ‎Activate unit
+    ‎Activate unit for gprs
+    ‎Activate unit for hosting
+    ‎Deactivate unit
+    MarkAsLost
+    Sync Unit
+    ‎Reassign Unit Owner
+    ‎Install SimCard
+    ‎Replace SimCard
+    Mark As Damaged
+    Mark As Used
+    Reserve Unit
+    Check unit
+
+
+‎Usage of SubscriptionServices Methods in DailyTask Commands:
+    ‎Install unit
+        Depending on Target SubPackage uses on of:
+            ActivateAsync
+            ActivateGprsAsync
+            ActivateHostingAsync
+    ‎Transfer unit
+        Depending on Target SubPackage uses on of:
+            ActivateAsync
+            ActivateGprsAsync
+            ActivateHostingAsync
+    ‎Replace unit
+        MerageSubscriptionAsync
+    ‎Recover unit
+        DeactivateAsync
+    ‎Activate unit
+        ActivateAsync
+    ‎Activate unit for gprs
+        ActivateGprsAsync
+    ‎Activate unit for hosting
+        ActivateHostingAsync
+    ‎Deactivate unit
+        DeactivateAsync
+    Mark As Lost
+        DeactivateAsync
+    Sync Unit
+        Do not use any SubscriptionServices Methods
+    Reassign Unit Owner
+        Do not use any SubscriptionServices Methods
+    Install SimCard
+        Do not use any SubscriptionServices Methods
+    ‎Replace SimCard
+    ‎    Do not use any SubscriptionServices Methods‎
+    Mark As Damaged
+    ‎    Do not use any SubscriptionServices Methods‎
+    MarkAsUsed
+    ‎    Do not use any SubscriptionServices Methods‎
+    Reserve Unit
+    ‎    Do not use any SubscriptionServices Methods‎
+    Check unit
+    ‎    Do not use any SubscriptionServices Methods‎
+
+
+
+Where these Commands should be produce the following WialonTasks:
+    ‎Install unit
+        Depending on used SubscriptionServices Method
+    ‎Transfer unit
+        Depending on used SubscriptionServices Method
+    ‎Replace unit
+        Depending on used SubscriptionServices Method
+    ‎Recover unit
+        Depending on used SubscriptionServices Method
+    ‎Activate unit
+        Depending on used SubscriptionServices Method
+    ‎Activate unit for gprs
+        Depending on used SubscriptionServices Method
+    ‎Activate unit for hosting
+        Depending on used SubscriptionServices Method
+    ‎Deactivate unit
+        Depending on used SubscriptionServices Method
+    Mark As Lost
+        Depending on used SubscriptionServices Method
+    Sync Unit
+        Update unit on wialon
+    Reassign Unit Owner
+        Switch unitgroup on wialon
+    Install SimCard
+        Update unit on wialon
+    ‎Replace SimCard
+        Update unit on wialon
+    Mark As Damaged
+    ‎    Do not produce any WialonTasks Methods‎
+    Mark As Used
+    ‎    Do not produce any WialonTasks Methods‎
+    Reserve Unit
+    ‎    Do not produce any WialonTasks Methods‎
+    Check unit
+    ‎    Do not produce any WialonTasks Methods‎
+
+
+
+Code files of ‎DailyTask Commands:
+    ‎Install unit => in the file InstallTrackingUnitCommand.cs
+    ‎Transfer unit => in the file TransferTrackingUnitCommand.cs
+    ‎Replace unit => in the file ReplaceTrackingUnitCommand.cs
+    ‎Recover unit => in the file RecoverTrackingUnitCommand.cs
+    ‎Activate unit => in the file ActivateTrackingUnitCommand.cs
+    ‎Activate unit for gprs => in the file ActivateTrackingUnitForGprsCommand.cs
+    ‎Activate unit for hosting => in the file ActivateTrackingUnitForHostingCommand.cs
+    ‎Deactivate unit => in the file DeactivateTrackingUnitCommand.cs
+    Mark As Lost => in the file MarkTrackingUnitAsLostCommand.cs
+    Sync Unit => not implemented yet!
+    ‎Reassign Unit Owner => in the file ReassignTrackingUnitOwnerCommand.cs
+    ‎Install SimCard => in the file InstallOrReplaceSimCommand.cs
+    ‎Replace SimCard => in the file InstallOrReplaceSimCommand.cs
+    Mark As Damaged => in the file MarkTrackingUnitAsDamagedCommand.cs
+    Mark As Used => in the file MarkTrackingUnitAsUsedCommand.cs
+    Reserve Unit => in the file ReserveTrackingUnitCommand.cs
+
+
+
+
+
+CheckTrackingUnitCommand

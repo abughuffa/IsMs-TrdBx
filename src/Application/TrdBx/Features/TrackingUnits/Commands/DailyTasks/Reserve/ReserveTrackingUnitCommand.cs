@@ -55,14 +55,16 @@ public class ReserveTrackingUnitCommandHandler : IRequestHandler<ReserveTracking
 
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
 
-        if (!(unit.UStatus == UStatus.New || unit.UStatus == UStatus.Reserved || unit.UStatus == UStatus.Used))
+        // BLogic DailyTasks: Reserve is for New and Reserved units only.
+        // A Used unit changes customer through the Reassign Unit Owner command instead.
+        if (!(unit.UStatus == UStatus.New || unit.UStatus == UStatus.Reserved))
         {
-            return await Result<int>.FailureAsync("Tracking Unit status should be New/Reserved or used to procced");
+            return await Result<int>.FailureAsync("Tracking Unit status should be New or Reserved to procced. Use Reassign Owner for a Used unit.");
         }
 
-        if (unit.UStatus != UStatus.Used) unit.UStatus = UStatus.Reserved;
+        unit.UStatus = UStatus.Reserved;
 
         unit.CustomerId = request.CustomerId;
 

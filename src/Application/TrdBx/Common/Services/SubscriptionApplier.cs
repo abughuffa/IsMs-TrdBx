@@ -1,4 +1,4 @@
-using CleanArchitecture.Blazor.Application.Common.Results;
+﻿using CleanArchitecture.Blazor.Application.Common.Results;
 using CleanArchitecture.Blazor.Domain.Enums;
 
 namespace CleanArchitecture.Blazor.Application.Common.Services;
@@ -51,7 +51,10 @@ public partial class SubscriptionServices
         TrackingUnit replaced, TrackingUnit selected, ServiceLog log, ReplacementResult result,
         CancellationToken cancellationToken = default)
     {
-        if (!result.ReplacedUnit.IsAllowed || !result.SelectedUnit.IsAllowed  || result.ReplacedUnit is null || result.SelectedUnit is null)
+        // A rejected merge carries no unit records (ReplacementResult.Rejected), so check for
+        // null before reading IsAllowed.
+        if (result.ReplacedUnit is null || result.SelectedUnit is null
+            || !result.ReplacedUnit.IsAllowed || !result.SelectedUnit.IsAllowed)
             return ApplyOutcome.Rejected(result.RejectReason ?? "The merge was rejected.");
 
         replaced.UStatus = result.ReplacedUnit.NewStatus;

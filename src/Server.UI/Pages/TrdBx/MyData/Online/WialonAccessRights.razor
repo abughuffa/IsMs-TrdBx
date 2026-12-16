@@ -1,0 +1,439 @@
+@page "/pages/TrdBx/MyData/Online/WialonAccessRights"
+
+@using CleanArchitecture.Blazor.Application.Features.Customers.DTOs
+@using CleanArchitecture.Blazor.Application.Features.Customers.Queries.GetAvaliable
+@using CleanArchitecture.Blazor.Domain.Enums
+
+@inject IWialonAccessRightsService AccessRights
+@inject IDialogService MudDialogs
+@attribute [Authorize(Policy = Permissions.WialonSettings.View)]
+
+<PageTitle>@Title</PageTitle>
+
+<MudPaper Class="pa-4 mb-4">
+    <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
+        <MudIcon Icon="@Icons.Material.Filled.AdminPanelSettings" Size="Size.Large" />
+        <MudStack Spacing="0">
+            <MudText Typo="Typo.h6">@Title</MudText>
+            <MudText Typo="Typo.caption">
+                Which rights customers' Wialon users get on their account, shared reports resource
+                (<b>@_setup.SharedReportsResourceName</b>), sub users, unit groups and units.
+            </MudText>
+        </MudStack>
+    </MudStack>
+</MudPaper>
+
+@if (_loading)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else
+{
+    @if (_setup.Presets.Any(p => p.AccessMask is null && p.UsedByRules > 0))
+    {
+        <MudAlert Severity="Severity.Warning" Class="mb-4" Dense="true">
+            Some presets used by rules have no access mask yet, so those rules are skipped.
+            Set them on the Presets tab (tick the rights, or import them from a Wialon user who already has them).
+        </MudAlert>
+    }
+
+    <MudTabs Elevation="1" Rounded="true" ApplyEffectsToContainer="true" PanelClass="pa-4">
+
+        @* ================= RULES ================= *@
+        <MudTabPanel Text="Rules">
+            <MudSimpleTable Dense="true" Hover="true" Striped="true">
+                <thead>
+                    <tr>
+                        <th>Billing plan</th>
+                        <th>Wialon user</th>
+                        <th>Gets rights on</th>
+                        <th>Item type</th>
+                        <th style="min-width:220px">Preset</th>
+                        <th>Mask</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var rule in _setup.Rules)
+                    {
+                        var preset = _setup.Presets.FirstOrDefault(p => p.Id == rule.PresetId);
+                        <tr>
+                            <td>@rule.BillingPlan</td>
+                            <td>@Label(rule.Holder)</td>
+                            <td>@Label(rule.Target)</td>
+                            <td>@Label(rule.ItemKind)</td>
+                            <td>
+                                <MudSelect T="int?" Dense="true" Margin="Margin.Dense" Disabled="@(!_canManage)"
+                                           Value="@rule.PresetId"
+                                           ValueChanged="@(v => OnRulePresetChanged(rule, v))">
+                                    <MudSelectItem T="int?" Value="@((int?)null)">— none —</MudSelectItem>
+                                    @foreach (var p in _setup.Presets.Where(p => p.ItemKind == rule.ItemKind))
+                                    {
+                                        <MudSelectItem T="int?" Value="@((int?)p.Id)">@p.Name</MudSelectItem>
+                                    }
+                                </MudSelect>
+                            </td>
+                            <td>
+                                @if (preset is null)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text">not applied</MudChip>
+                                }
+                                else if (preset.AccessMask is null)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Warning">mask not set</MudChip>
+                                }
+                                else
+                                {
+                                    <code>@Hex(preset.AccessMask.Value)</code>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+            <MudText Typo="Typo.caption" Class="mt-2">
+                Children get no access to other children's users, groups and units. When a unit moves to
+                another child, the previous child's access to it is removed.
+            </MudText>
+        </MudTabPanel>
+
+        @* ================= PRESETS ================= *@
+        <MudTabPanel Text="Presets">
+            <MudStack Row Justify="Justify.FlexEnd" Class="mb-2">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+                           Disabled="@(!_canManage)" OnClick="NewPreset">Add preset</MudButton>
+            </MudStack>
+
+            @if (_editing is not null)
+            {
+                <MudPaper Outlined="true" Class="pa-4 mb-4">
+                    <MudText Typo="Typo.subtitle1" Class="mb-2">@(_editing.Id == 0 ? "New preset" : $"Edit preset \"{_editing.Name}\"")</MudText>
+                    <MudGrid Spacing="2">
+                        <MudItem xs="12" md="4">
+                            <MudTextField @bind-Value="_editing.Name" Label="Name" Required="true" />
+                        </MudItem>
+                        <MudItem xs="12" md="3">
+                            <MudSelect T="WialonItemKind" @bind-Value="_editing.ItemKind" Label="Item type">
+                                @foreach (var kind in Enum.GetValues<WialonItemKind>())
+                                {
+                                    <MudSelectItem T="WialonItemKind" Value="@kind">@Label(kind)</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" md="5">
+                            <MudTextField @bind-Value="_editing.Description" Label="Description" />
+                        </MudItem>
+
+                        <MudItem xs="12">
+                            <MudSwitch T="bool" Value="@(_editing.AccessMask is not null)" ValueChanged="OnMaskSetChanged"
+                                       Color="Color.Primary" Label="Access mask is set" />
+                        </MudItem>
+
+                        @if (_editing.AccessMask is long mask)
+                        {
+                            var listed = WialonAccess.ListedRightsMask(_editing.ItemKind);
+                            <MudItem xs="12">
+                                <MudStack Row Spacing="1">
+                                    <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="@(() => SetGroup(WialonAccess.StandardRights, true))">All standard</MudButton>
+                                    <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="@(() => SetGroup(WialonAccess.SpecialRights(_editing.ItemKind), true))">All special</MudButton>
+                                    <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="@(() => _editing.AccessMask = WialonAccess.AllRights)">All rights (Wialon full access)</MudButton>
+                                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error" OnClick="@(() => _editing.AccessMask = 0)">Clear</MudButton>
+                                </MudStack>
+                            </MudItem>
+                            <MudItem xs="12" md="6">
+                                <MudText Typo="Typo.subtitle2" Class="mb-1">Standard access rights</MudText>
+                                @foreach (var (flag, name) in WialonAccess.StandardRights)
+                                {
+                                    var f = flag;
+                                    <MudCheckBox T="bool" Dense="true" Size="Size.Small" Label="@name"
+                                                 Value="@((mask & f) != 0)" ValueChanged="@(on => SetFlag(f, on))" />
+                                }
+                            </MudItem>
+                            <MudItem xs="12" md="6">
+                                <MudText Typo="Typo.subtitle2" Class="mb-1">Special access rights (@Label(_editing.ItemKind))</MudText>
+                                @foreach (var (flag, name) in WialonAccess.SpecialRights(_editing.ItemKind))
+                                {
+                                    var f = flag;
+                                    <MudCheckBox T="bool" Dense="true" Size="Size.Small" Label="@name"
+                                                 Value="@((mask & f) != 0)" ValueChanged="@(on => SetFlag(f, on))" />
+                                }
+                            </MudItem>
+                            <MudItem xs="12" md="4">
+                                <MudTextField T="string" Label="Other rights, hex"
+                                              HelperText="Wialon rights not listed above (kept as they are, e.g. from an import)"
+                                              Value="@Hex(mask & ~listed)"
+                                              ValueChanged="OnOtherBitsChanged" />
+                            </MudItem>
+                            <MudItem xs="12" md="4">
+                                <MudTextField T="string" Label="Full mask, hex" Value="@Hex(mask)" ValueChanged="OnFullMaskChanged" />
+                            </MudItem>
+                        }
+
+                        <MudItem xs="12">
+                            <MudDivider Class="my-2" />
+                            <MudText Typo="Typo.body2">
+                                Import from Wialon: copy the rights an existing user has on an item of this type,
+                                e.g. user <i>Auc.Con</i> on the account resource <i>AucCo</i>.
+                            </MudText>
+                        </MudItem>
+                        <MudItem xs="12" md="4">
+                            <MudTextField @bind-Value="_importUser" Label="Wialon user name" />
+                        </MudItem>
+                        <MudItem xs="12" md="4">
+                            <MudTextField @bind-Value="_importItem" Label="@($"{Label(_editing.ItemKind)} name on Wialon")" />
+                        </MudItem>
+                        <MudItem xs="12" md="4" Class="d-flex align-center">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Secondary" StartIcon="@Icons.Material.Filled.CloudDownload"
+                                       Disabled="@(_importing || !_canManage)" OnClick="ImportMask">
+                                @(_importing ? "Reading..." : "Import")
+                            </MudButton>
+                        </MudItem>
+
+                        <MudItem xs="12">
+                            <MudStack Row Justify="Justify.FlexEnd">
+                                <MudButton OnClick="@(() => _editing = null)">Cancel</MudButton>
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!_canManage)" OnClick="SavePreset">Save</MudButton>
+                            </MudStack>
+                        </MudItem>
+                    </MudGrid>
+                </MudPaper>
+            }
+
+            <MudSimpleTable Dense="true" Hover="true" Striped="true">
+                <thead>
+                    <tr><th>Item type</th><th>Name</th><th>Mask</th><th>Used by rules</th><th>Description</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in _setup.Presets)
+                    {
+                        <tr>
+                            <td>@Label(p.ItemKind)</td>
+                            <td>@p.Name</td>
+                            <td>
+                                @if (p.AccessMask is long m)
+                                {
+                                    <code>@Hex(m)</code>
+                                }
+                                else
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="@(p.UsedByRules > 0 ? Color.Warning : Color.Default)">not set</MudChip>
+                                }
+                            </td>
+                            <td>@p.UsedByRules</td>
+                            <td>@p.Description</td>
+                            <td style="white-space:nowrap">
+                                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Disabled="@(!_canManage)" OnClick="@(() => EditPreset(p))" />
+                                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error"
+                                               Disabled="@(!_canManage || p.UsedByRules > 0)" OnClick="@(() => DeletePreset(p))" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        </MudTabPanel>
+
+        @* ================= APPLY ================= *@
+        <MudTabPanel Text="Apply">
+            <MudText Typo="Typo.body2" Class="mb-3">
+                Rights are applied automatically when a customer is set up on Wialon ("Sync to Wialon" on the
+                Customers page) and when a unit is added, synced, transferred or reassigned. To apply changed
+                rules to existing customers, pick a parent customer: its users, groups and all its units on Wialon
+                are updated.
+            </MudText>
+            <MudGrid Spacing="2">
+                <MudItem xs="12" md="6">
+                    <MudSelect T="int?" @bind-Value="_applyCustomerId" Label="Parent customer" Clearable="true">
+                        @foreach (var c in _parents)
+                        {
+                            <MudSelectItem T="int?" Value="@((int?)c.Id)">@c.Name (@c.BillingPlan)</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" md="6" Class="d-flex align-center">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PlayArrow"
+                               Disabled="@(_applying || _applyCustomerId is null || !_canManage)" OnClick="ApplyToCustomer">
+                        @(_applying ? "Applying..." : "Apply rights")
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudTabPanel>
+    </MudTabs>
+}
+
+@code {
+    private const string Title = "Wialon Access Rights";
+
+    private WialonAccessSetup _setup = new();
+    private IReadOnlyList<CustomerDto> _parents = [];
+    private WialonAccessPresetDto? _editing;
+    private string? _importUser;
+    private string? _importItem;
+    private int? _applyCustomerId;
+    private bool _loading = true;
+    private bool _importing;
+    private bool _applying;
+    private bool _canManage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _canManage = await PermissionService.HasPermissionAsync(Permissions.WialonSettings.Manage);
+        await LoadAsync();
+        _parents = (await Mediator.Send(new GetAvaliableParentsQuery())).OrderBy(c => c.Name).ToList();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            _setup = await AccessRights.GetSetupAsync();
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    // ---------- rules ----------
+
+    private async Task OnRulePresetChanged(WialonAccessRuleDto rule, int? presetId)
+    {
+        var result = await AccessRights.SetRulePresetAsync(rule.Id, presetId);
+        if (result.Succeeded)
+            Snackbar.Add(AppStrings.SaveSuccess, Severity.Info);
+        else
+            Snackbar.Add(result.ErrorMessage, Severity.Error);
+        await LoadAsync();
+    }
+
+    // ---------- presets ----------
+
+    private void NewPreset()
+    {
+        _editing = new WialonAccessPresetDto { ItemKind = WialonItemKind.Unit, AccessMask = 0 };
+        _importUser = _importItem = null;
+    }
+
+    private void EditPreset(WialonAccessPresetDto preset)
+    {
+        _editing = new WialonAccessPresetDto
+        {
+            Id = preset.Id, Name = preset.Name, ItemKind = preset.ItemKind,
+            AccessMask = preset.AccessMask, Description = preset.Description
+        };
+        _importUser = _importItem = null;
+    }
+
+    private void OnMaskSetChanged(bool isSet) => _editing!.AccessMask = isSet ? (_editing.AccessMask ?? 0) : null;
+
+    private void SetFlag(long flag, bool on)
+    {
+        var mask = _editing!.AccessMask ?? 0;
+        _editing.AccessMask = on ? mask | flag : mask & ~flag;
+    }
+
+    private void SetGroup(IReadOnlyList<(long Flag, string Name)> rights, bool on)
+    {
+        foreach (var (flag, _) in rights)
+            SetFlag(flag, on);
+    }
+
+    private void OnOtherBitsChanged(string? text)
+    {
+        if (!TryParseHex(text, out var other)) { Snackbar.Add("Enter a hex number, e.g. 0x400000.", Severity.Warning); return; }
+        var listed = WialonAccess.ListedRightsMask(_editing!.ItemKind);
+        var mask = _editing.AccessMask ?? 0;
+        _editing.AccessMask = (mask & listed) | (other & ~listed);
+    }
+
+    private void OnFullMaskChanged(string? text)
+    {
+        if (!TryParseHex(text, out var mask)) { Snackbar.Add("Enter a hex number, e.g. 0x1FFF.", Severity.Warning); return; }
+        _editing!.AccessMask = mask;
+    }
+
+    private async Task ImportMask()
+    {
+        _importing = true;
+        try
+        {
+            var result = await AccessRights.ImportMaskAsync(_editing!.ItemKind, _importUser ?? "", _importItem ?? "");
+            if (result.Succeeded)
+            {
+                _editing.AccessMask = result.Data;
+                Snackbar.Add($"Imported {Hex(result.Data)}. Check it, then Save.", Severity.Info);
+            }
+            else
+            {
+                Snackbar.Add(result.ErrorMessage, Severity.Error);
+            }
+        }
+        finally
+        {
+            _importing = false;
+        }
+    }
+
+    private async Task SavePreset()
+    {
+        var result = await AccessRights.SavePresetAsync(_editing!);
+        if (!result.Succeeded)
+        {
+            Snackbar.Add(result.ErrorMessage, Severity.Error);
+            return;
+        }
+        Snackbar.Add(AppStrings.SaveSuccess, Severity.Info);
+        _editing = null;
+        await LoadAsync();
+    }
+
+    private async Task DeletePreset(WialonAccessPresetDto preset)
+    {
+        var confirmed = await MudDialogs.ShowMessageBoxAsync("Delete preset",
+            $"Delete the {Label(preset.ItemKind)} preset \"{preset.Name}\"?", yesText: "Delete", cancelText: "Cancel");
+        if (confirmed != true) return;
+
+        var result = await AccessRights.DeletePresetAsync(preset.Id);
+        if (result.Succeeded)
+            Snackbar.Add(AppStrings.DeleteSuccess, Severity.Info);
+        else
+            Snackbar.Add(result.ErrorMessage, Severity.Error);
+        await LoadAsync();
+    }
+
+    // ---------- apply ----------
+
+    private async Task ApplyToCustomer()
+    {
+        _applying = true;
+        try
+        {
+            var result = await AccessRights.ApplyCustomerFamilyAsync(_applyCustomerId!.Value);
+            if (result.Succeeded)
+                Snackbar.Add("Access rights applied.", Severity.Success);
+            else
+                Snackbar.Add(result.ErrorMessage, Severity.Warning);
+        }
+        finally
+        {
+            _applying = false;
+        }
+    }
+
+    // ---------- helpers ----------
+
+    private static string Hex(long value) => "0x" + value.ToString("X");
+
+    private static bool TryParseHex(string? text, out long value)
+    {
+        var s = (text ?? "").Trim();
+        if (s.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) s = s[2..];
+        if (s.Length == 0) { value = 0; return true; }
+        return long.TryParse(s, System.Globalization.NumberStyles.HexNumber, null, out value) && value >= 0;
+    }
+
+    private static string Label(Enum value) =>
+        value.GetType().GetField(value.ToString())?
+            .GetCustomAttributes(typeof(System.ComponentModel.DataAnnotations.DisplayAttribute), false)
+            .OfType<System.ComponentModel.DataAnnotations.DisplayAttribute>()
+            .FirstOrDefault()?.Name ?? value.ToString();
+}

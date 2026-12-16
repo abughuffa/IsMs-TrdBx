@@ -1,0 +1,96 @@
+SubscriptionServices Methods:
+    ‎ActivateAsync
+    ‎ActivateGprsAsync
+    ‎ActivateHostinhAsync
+    ‎DeactivateAsync
+    ‎MerageSubscriptionAsync
+‎
+‎Where these methods shuld be produce the following WialonTasks:
+
+    ‎ActivateAsync
+        ‎If unit not Exist
+            Add unit to wialon
+            Activate unit on wialon
+        Else If unit is inactive
+            Activate unit on wialon
+        ‎
+    ‎ActivateGprsAsync
+        ‎If unit not Exist
+            Add unit to wialon
+            Activate unit on wialon
+        Else If unit is inactive
+            Activate unit on wialon
+    ‎
+    ‎ActivateHostinhAsync
+        ‎If unit not Exist
+            Add unit to wialon
+            Deactivate unit on wialon
+        Else If unit is active
+            Deactivate unit on wialon
+    ‎
+    ‎DeactivateAsync
+        ‎If unit Exist
+        ‎   Remove unit from wialon
+
+    ‎MerageSubscriptionAsync
+    ‎
+    in case of target SubPackage => Active
+        If runit not Exist and sunit not Exist
+            Add sunit to wialon
+            Activate* sunit on wialon
+        Else if runit not Exist and sunit Exist
+                Update sunit on wialon
+                If sunit is inactive
+                    Activate sunit on wialon
+        ‎Else If runit Exist and sunit not Exist
+                Update runit on wialon
+                Clone runit's (IsOnWialon, WStatus and WUintId) to sunit
+                If sunit is inactive
+                    Activate sunit on wialon ‎
+    ‎           Else // runit Exist and sunit Exist
+                    Remove sunit from wialon
+                    Clone runit's (IsOnWialon, WStatus and WUintId) to sunit
+                    If sunit is inactive
+                        Activate sunit on wialon
+
+    in case of target SubPackage => ActiveGprs
+        If runit not Exist and sunit not Exist
+            Add sunit to wialon
+            Activate* sunit on wialon
+        Else if runit not Exist and sunit Exist
+                Update sunit on wialon
+                If sunit is inactive
+                    Activate sunit on wialon
+        ‎Else If runit Exist and sunit not Exist
+                Update runit on wialon
+                Clone runit's (IsOnWialon, WStatus and WUintId) to sunit
+                If sunit is inactive
+                    Activate sunit on wialon ‎
+    ‎           Else // runit Exist and sunit Exist
+                    Remove sunit from wialon
+                    Clone runit's (IsOnWialon, WStatus and WUintId) to sunit
+                    If sunit is inactive
+                        Activate sunit on wialon
+
+    in case of target SubPackage => ActiveHosting
+        If runit not Exist and sunit not Exist
+            Add sunit to wialon
+            Deactivate sunit on wialon
+        Else if runit not Exist and sunit Exist
+                Update sunit on wialon
+                If sunit is active
+                    Deactivate sunit on wialon
+        ‎Else If runit Exist and sunit not Exist
+                Update runit on wialon
+                Clone runit's (IsOnWialon, WStatus and WUintId) to sunit
+                If sunit is active
+                    Deactivate sunit on wialon ‎
+    ‎           Else // runit Exist and sunit Exist
+                    Remove sunit from wialon
+                    Clone runit's (IsOnWialon, WStatus and WUintId) to sunit
+                    If sunit is active
+                        Deactivate sunit on wialon
+
+finally for all methods If Wialon API sucssed, Update fields WUnitId, IsOnWialon and WStatus of local unit's record
+‎
+‎

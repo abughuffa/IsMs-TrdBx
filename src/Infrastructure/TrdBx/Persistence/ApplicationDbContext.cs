@@ -25,6 +25,8 @@ public partial class ApplicationDbContext
     public DbSet<Subscription> Subscriptions { get; set; }
     public DbSet<WialonTask> WialonTasks { get; set; }
     public DbSet<ServicePrice> ServicePrices { get; set; }
+    public DbSet<WialonAccessPreset> WialonAccessPresets { get; set; }
+    public DbSet<WialonAccessRule> WialonAccessRules { get; set; }
     public DbSet<Ticket> Tickets { get; set; }
     public DbSet<LibyanaSimCard> LibyanaSimCards { get; set; }
     public DbSet<WialonUnit> WialonUnits { get; set; }

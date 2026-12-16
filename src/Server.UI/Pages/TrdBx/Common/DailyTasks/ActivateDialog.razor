@@ -61,6 +61,9 @@
             //var result = await Mediator.Send(_model);
 
             var result = await Mediator.Send(_model);
+            // Saved, but Wialon was not fully updated: the command succeeds and carries a warning.
+            if (result.Succeeded && result.Errors.Count > 0)
+                Snackbar.Add(result.ErrorMessage, MudBlazor.Severity.Warning);
              result.Match(
              data =>
             {

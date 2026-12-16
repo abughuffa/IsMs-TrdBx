@@ -147,7 +147,9 @@ public enum ServiceTask
     [Display(Name = "Renew unit's Subscription")] RenewUnitSub = 14,
     
     [Display(Name = "UploadedData from TrdBx")] TrdbxDataUpload = 15,
-    [Display(Name = "Status Update")] StatusUpdate = 16
+    [Display(Name = "Status Update")] StatusUpdate = 16,
+    [Display(Name = "Sync unit with Wialon")] SyncUnit = 17,
+    [Display(Name = "Reassign unit owner")] ReassignOwner = 18
 }
 
 
@@ -189,3 +191,30 @@ public enum InvoiceType
 }
 
 
+/// <summary>Kind of Wialon item an access-rights preset applies to.</summary>
+public enum WialonItemKind
+{
+    [Display(Name = "Resource / Account")] Resource = 1,
+    [Display(Name = "User")] User = 2,
+    [Display(Name = "Unit")] Unit = 3,
+    [Display(Name = "Unit group")] UnitGroup = 4,
+    [Display(Name = "Route")] Route = 5
+}
+
+/// <summary>Whose Wialon user receives the rights of a rule.</summary>
+public enum WialonAccessHolder
+{
+    [Display(Name = "Parent customer's user")] ParentUser = 1,
+    [Display(Name = "Child customer's user")] ChildUser = 2
+}
+
+/// <summary>What a rule gives rights to (BLogic AccessRights / AccessRightsPresets).</summary>
+public enum WialonAccessTarget
+{
+    [Display(Name = "Account")] Account = 1,
+    [Display(Name = "Shared reports resource")] SharedReportsResource = 2,
+    [Display(Name = "Sub users (children's users)")] SubUsers = 3,
+    [Display(Name = "All unit groups")] AllUnitGroups = 4,
+    [Display(Name = "Own unit group")] OwnUnitGroup = 5,
+    [Display(Name = "Units")] Units = 6
+}

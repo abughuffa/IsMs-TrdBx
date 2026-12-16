@@ -31,6 +31,12 @@ Task<string> GetSerialNumberAsync( IApplicationDbContext cnx, SerialFor kind, Da
         TrackingUnit unit, DateOnly taskDate,
         CPrice cprice, CancellationToken ct);
 
+    /// <summary>
+    /// Transfer of an active unit to the same package: no subscription change,
+    /// only the Wialon tasks that bring the unit in line with its new asset and customer.
+    /// </summary>
+    Task<SubscriptionResult> KeepPackageAsync(TrackingUnit unit, CancellationToken ct);
+
     // =====================================================================
     //  Merge Subscriptions public entry points
     // =====================================================================

@@ -1,0 +1,32 @@
+Local Customers table vs Accounts, Users and UnitGroups on Wialon
+
+
+take into your account that:
+All the installed Units belong to customers 
+on local database
+the units of parent customer with Billingplan.Advanced belong to his children customers,but parent customer with Billingplan.Basic belong to him directly,
+
+therefore,
+
+on Wialon database
+the units of parent account with Billingplan.Advanced belong to his Unit group and all his Sub Unit groups,but parent Account with Billingplan.Basic has not unit group,
+
+where:
+in Billingplan.Advanced
+parent account user has access rights to all units in his account which are in main group and sub groups
+parent account sub user has access rights to the units in his sub group only
+
+in Billingplan.Basic
+parent account user has access rights to all his units in his account without Groups
+
+
+ 
+
+
+
+
+
+
+
+
+

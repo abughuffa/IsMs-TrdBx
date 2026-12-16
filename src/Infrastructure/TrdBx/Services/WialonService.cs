@@ -1616,6 +1616,43 @@ public class WialonService : IWialonService, IDisposable
     public Task<long> CreateUnitGroupAsync(long creatorId, string name, CancellationToken cancellationToken = default)
         => CreateItemAsync("core/create_unit_group", new { creatorId, name, dataFlags = 1L }, cancellationToken);
 
+    /// <inheritdoc />
+    public string SharedReportsResourceName => _config.SharedReportsResourceName;
+
+    /// <inheritdoc />
+    public async Task SetItemAccessAsync(long userId, long itemId, long accessMask, CancellationToken cancellationToken = default)
+        => await ExecuteJsonAsync("user/update_item_access", new { userId, itemId, accessMask }, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<long, long>> GetItemAccessorsAsync(long itemId, CancellationToken cancellationToken = default)
+    {
+        // Response: { "<itemId>": { "<userId>": <mask> } } (or { "acl": <mask>, ... } per user with flags)
+        var json = await ExecuteJsonAsync("core/check_accessors", new { items = new[] { itemId }, flags = 0 }, cancellationToken);
+        var result = new Dictionary<long, long>();
+
+        if (json.ValueKind != JsonValueKind.Object
+            || !json.TryGetProperty(itemId.ToString(System.Globalization.CultureInfo.InvariantCulture), out var users)
+            || users.ValueKind != JsonValueKind.Object)
+            return result;
+
+        foreach (var user in users.EnumerateObject())
+        {
+            if (!long.TryParse(user.Name, out var userId)) continue;
+
+            var value = user.Value;
+            if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("acl", out var acl))
+                value = acl;
+
+            if (value.ValueKind != JsonValueKind.Number) continue;
+            if (value.TryGetInt64(out var mask))
+                result[userId] = mask;
+            else if (value.TryGetUInt64(out var umask))
+                result[userId] = unchecked((long)umask);
+        }
+
+        return result;
+    }
+
     /// <summary>Runs a core/create_* request and returns the id of the created item.</summary>
     private async Task<long> CreateItemAsync(string serviceName, object parameters, CancellationToken cancellationToken)
     {

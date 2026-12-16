@@ -37,14 +37,14 @@ public class InstallOrReplaceSimCommandHandler : IRequestHandler<InstallOrReplac
 
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var nsim = await context.SimCards.Where(x => x.Id == request.SimCardId).FirstAsync() ?? throw new NotFoundException($"SimCard with id: [{request.SimCardId}] not found.");
+        var nsim = await context.SimCards.Where(x => x.Id == request.SimCardId).FirstOrDefaultAsync() ?? throw new NotFoundException($"SimCard with id: [{request.SimCardId}] not found.");
 
         if (nsim.SStatus == SStatus.Installed || nsim.SStatus == SStatus.Recovered || nsim.SStatus == SStatus.Lost)
         {
             return await Result<int>.FailureAsync("SelectedSim Card status should be New or Used to procced");
         }
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
 
         if (!(unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveGprs 
                     || unit.UStatus == UStatus.InstalledActiveHosting || unit.UStatus == UStatus.InstalledInactive))
@@ -74,7 +74,7 @@ public class InstallOrReplaceSimCommandHandler : IRequestHandler<InstallOrReplac
         else
         {
             //ReplaceSim  
-            var osim = await context.SimCards.Where(x => x.Id == unit.SimCardId).FirstAsync() ?? throw new NotFoundException($"SimCard with id: [{request.SimCardId}] not found.");
+            var osim = await context.SimCards.Where(x => x.Id == unit.SimCardId).FirstOrDefaultAsync() ?? throw new NotFoundException($"SimCard with id: [{request.SimCardId}] not found.");
 
             osim.SStatus = SStatus.Recovered;
             osim.AddDomainEvent(new SimCardUpdatedEvent(osim));
@@ -112,8 +112,7 @@ public class InstallOrReplaceSimCommandHandler : IRequestHandler<InstallOrReplac
         {
             if (request.ApplyChangesOnWialon)
                     {
-                        await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
-                        return await Result<int>.SuccessAsync(unit.Id);
+                        return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
                     }
             
             return await Result<int>.SuccessAsync(unit.Id);

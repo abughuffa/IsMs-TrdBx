@@ -234,6 +234,28 @@ public class ServiceLog : BaseAuditableEntity
 
 
 
+/// <summary>
+/// A named Wialon access mask (e.g. AccountAdmin) for one kind of item. AccessMask is null until it
+/// is set on the Wialon Access Rights page; rules that use an unset preset are skipped.
+/// </summary>
+public class WialonAccessPreset : BaseAuditableEntity
+{
+    public string Name { get; set; } = string.Empty;
+    public WialonItemKind ItemKind { get; set; }
+    public long? AccessMask { get; set; }
+    public string? Description { get; set; }
+}
+
+/// <summary>Which preset a parent or child user gets on a kind of target, per billing plan.</summary>
+public class WialonAccessRule : BaseAuditableEntity
+{
+    public BillingPlan BillingPlan { get; set; }
+    public WialonAccessHolder Holder { get; set; }
+    public WialonAccessTarget Target { get; set; }
+    public int? PresetId { get; set; }
+    public WialonAccessPreset? Preset { get; set; }
+}
+
 public class ServicePrice : BaseAuditableEntity
 {
     public ServiceTask ServiceTask { get; set; }

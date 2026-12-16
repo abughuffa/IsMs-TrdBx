@@ -34,7 +34,7 @@ public class ActivateTrackingUnitForHostingCommandHandler : IRequestHandler<Acti
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(x => x.Subscriptions).ThenInclude(s => s.ServiceLog).FirstAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(x => x.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
 
         if (!(unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveGprs || unit.UStatus == UStatus.InstalledInactive))
         {
@@ -72,8 +72,7 @@ public class ActivateTrackingUnitForHostingCommandHandler : IRequestHandler<Acti
             {
                 if (request.ApplyChangesOnWialon)
                         {
-                            await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
-                            return await Result<int>.SuccessAsync(unit.Id);
+                            return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
                         }
                 
                 return await Result<int>.SuccessAsync(unit.Id); 

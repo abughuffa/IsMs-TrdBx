@@ -33,6 +33,9 @@ public static partial class Permissions
         [Description("Allows ReassignOwner TrackingUnit.")]
         public const string ReassignOwner = "Permissions.TrackingUnits.ReassignOwner";
 
+        [Description("Allows syncing a TrackingUnit with Wialon.")]
+        public const string SyncUnit = "Permissions.TrackingUnits.SyncUnit";
+
         [Description("Allows exporting TrackingUnit records.")]
         public const string Export = "Permissions.TrackingUnits.Export";
 
@@ -66,6 +69,7 @@ public class TrackingUnitsAccessRights
 
         public bool MarkAsLost { get; set; }
     public bool ReassignOwner { get; set; }
+    public bool SyncUnit { get; set; }
 
       public bool SyncUnitNames { get; set; }
 

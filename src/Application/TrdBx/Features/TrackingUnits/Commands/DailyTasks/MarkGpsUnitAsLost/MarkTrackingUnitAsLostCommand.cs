@@ -37,14 +37,16 @@ public class MarkTrackingUnitAsLostCommandHandler : IRequestHandler<MarkTracking
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(x => x.Subscriptions).ThenInclude(s => s.ServiceLog).FirstAsync(cancellationToken) ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(x => x.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
 
 
-        //var unit = await _context.TrackingUnits.Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        //var unit = await _context.TrackingUnits.Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
 
-        if (unit.UStatus == UStatus.New || unit.UStatus == UStatus.Reserved || unit.UStatus == UStatus.Lost)
+        // BLogic DailyTasks: Mark As Lost is allowed for installed units only.
+        if (!(unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveGprs
+              || unit.UStatus == UStatus.InstalledActiveHosting || unit.UStatus == UStatus.InstalledInactive))
         {
-            return await Result<int>.FailureAsync("Tracking Unit status should not be New, Reserved or Lost to procced");
+            return await Result<int>.FailureAsync("Tracking Unit status should be Installed to mark it as Lost.");
         }
 
         var asset = await context.TrackedAssets.Where(x => x.Id == (int)unit.TrackedAssetId).FirstAsync();
@@ -92,8 +94,7 @@ public class MarkTrackingUnitAsLostCommandHandler : IRequestHandler<MarkTracking
 
                 if (request.ApplyChangesOnWialon)
                         {
-                            await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
-                            return await Result<int>.SuccessAsync(unit.Id);
+                            return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
                         }
                 
                 return await Result<int>.SuccessAsync(unit.Id); 
@@ -120,15 +121,8 @@ public class MarkTrackingUnitAsLostCommandHandler : IRequestHandler<MarkTracking
                     ExcDate = request.TsDate,
                     IsExecuted = false,
                 });
-            } else
-                serviceLog.WialonTasks.Add(new WialonTask()
-                {
-                    TrackingUnitId = unit.Id,
-                    WialonAPIAction = WialonAPIAction.CheckOnWialon,
-                    Description = string.Format(" تحقق من الوحدة ({0}) على منصة ويلون.", unit.SNo),
-                    ExcDate = request.TsDate,
-                    IsExecuted = false,
-                });
+            }
+            // A Lost unit is not on Wialon (LocalStatusVsWialonStatus), so there is nothing to check.
 
             serviceLog.AddDomainEvent(new ServiceLogCreatedEvent(serviceLog));
 
@@ -140,7 +134,7 @@ public class MarkTrackingUnitAsLostCommandHandler : IRequestHandler<MarkTracking
             {
                 if (request.ApplyChangesOnWialon)
                 {
-                    await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
+                    return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
                 }
                 return await Result<int>.SuccessAsync(unit.Id);
             }

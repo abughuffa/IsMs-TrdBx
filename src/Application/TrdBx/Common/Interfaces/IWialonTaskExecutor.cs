@@ -28,3 +28,17 @@ public sealed record WialonSyncReport(int Executed, int Pending, IReadOnlyList<s
 
     public static WialonSyncReport Nothing { get; } = new(0, 0, Array.Empty<string>());
 }
+
+public static class WialonSyncReportExtensions
+{
+    /// <summary>
+    /// The command's result after its Wialon tasks ran: success, plus a warning when some tasks
+    /// failed. The local change is already saved, and the failed tasks stay pending so they can be
+    /// run again from "View Wialon Tasks".
+    /// </summary>
+    public static Result<int> ToResult(this WialonSyncReport report, int id) =>
+        report.Succeeded
+            ? Result<int>.Success(id)
+            : Result<int>.SuccessWithWarnings(id,
+                [$"Saved, but Wialon was not fully updated ({report.Pending} task(s) still pending): {string.Join("; ", report.Errors)}"]);
+}

@@ -47,7 +47,7 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
 
         if (!(unit.UStatus == UStatus.New || unit.UStatus == UStatus.Reserved || unit.UStatus == UStatus.Used))
         {
@@ -142,8 +142,7 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
         {
             if (request.ApplyChangesOnWialon)
                     {
-                        await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
-                        return await Result<int>.SuccessAsync(unit.Id);
+                        return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
                     }
             
             return await Result<int>.SuccessAsync(unit.Id); 

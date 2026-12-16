@@ -158,6 +158,12 @@ public class MenuService : IMenuService
                         },
                         new()
                         {
+                            Title = "Wialon Access Rights",
+                            Href = "/pages/TrdBx/MyData/Online/WialonAccessRights",
+                            PageStatus = PageStatus.Completed
+                        },
+                        new()
+                        {
                             Title = "Wialon Units",
                             Href = "/pages/TrdBx/MyData/Online/WialonUnits",
                             PageStatus = PageStatus.Completed

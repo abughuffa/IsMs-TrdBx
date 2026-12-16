@@ -31,7 +31,7 @@ public class CheckTrackingUnitCommandHandler : IRequestHandler<CheckTrackingUnit
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(x => x.Subscriptions).ThenInclude(s => s.ServiceLog).FirstAsync(cancellationToken) ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(x => x.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
 
         if (!(unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveHosting || unit.UStatus == UStatus.InstalledActiveGprs || unit.UStatus == UStatus.InstalledInactive))
         {
@@ -55,13 +55,8 @@ public class CheckTrackingUnitCommandHandler : IRequestHandler<CheckTrackingUnit
             IsDeserved = request.CreateDeservedServices,
             IsBilled = false,
             Subscriptions = [],
-            WialonTasks = [new WialonTask (){
-                TrackingUnitId = unit.Id,
-                WialonAPIAction = WialonAPIAction.CheckOnWialon,
-                Description = string.Format("تحقق من الوحدة ({0}) على منصة ويلون.", unit.SNo),
-                ExcDate = request.TsDate,
-               IsExecuted = false,
-            }]
+            // BLogic DailyTaskCommands: Check unit produces no WialonTasks (Sync Unit does).
+            WialonTasks = []
         };
 
         serviceLog.AddDomainEvent(new ServiceLogCreatedEvent(serviceLog));
@@ -71,12 +66,7 @@ public class CheckTrackingUnitCommandHandler : IRequestHandler<CheckTrackingUnit
         var result = await context.SaveChangesAsync(cancellationToken);
 
         if (result > 0)
-        {
-            if (request.ApplyChangesOnWialon)
-                await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
-
             return await Result<int>.SuccessAsync(unit.Id);
-        }
         else
             return await Result<int>.FailureAsync("Check TrackingUnit Faild!");
 

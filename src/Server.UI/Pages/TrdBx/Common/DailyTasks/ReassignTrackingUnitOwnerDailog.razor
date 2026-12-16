@@ -9,7 +9,7 @@
 @inject IValidationService Validator
 @inject IStringLocalizer<DailyTasks> L
 @inject IDropdownDataService DropdownDataService
-@attribute [Authorize(Policy = Permissions.DailyTasks.ReplaceUnit)]
+@attribute [Authorize(Policy = Permissions.TrackingUnits.ReassignOwner)]
 
 <MudDialog>
     <DialogContent>
@@ -126,7 +126,13 @@
             int? customerId = id == 0 ? null : id;
 
 
-            Customers = await DropdownDataService.GetAvailableCustomersAsync(customerId);
+            var customers = await DropdownDataService.GetAvailableCustomersAsync(customerId);
+
+            // The new owner must be under the same parent account as the current owner.
+            var current = customers.FirstOrDefault(c => c.Id == customerId);
+            Customers = current is null
+                ? customers
+                : customers.Where(c => (c.ParentId ?? c.Id) == (current.ParentId ?? current.Id) && c.Id != current.Id).ToList();
         }
         catch (Exception ex)
         {
@@ -151,6 +157,9 @@
             if (!_form.IsValid)
                 return;
             var result = await Mediator.Send(_model);
+            // Saved, but Wialon was not fully updated: the command succeeds and carries a warning.
+            if (result.Succeeded && result.Errors.Count > 0)
+                Snackbar.Add(result.ErrorMessage, MudBlazor.Severity.Warning);
             result.Match(data =>
             {
                 DropdownDataService.ClearCustomersCacheAsync();

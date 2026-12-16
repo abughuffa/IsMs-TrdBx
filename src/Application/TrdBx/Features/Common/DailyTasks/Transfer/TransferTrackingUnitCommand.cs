@@ -1,4 +1,5 @@
-﻿using CleanArchitecture.Blazor.Application.Common.Services;
+﻿using CleanArchitecture.Blazor.Application.Common.Shared;
+using CleanArchitecture.Blazor.Application.Common.Services;
 using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Caching;
 using CleanArchitecture.Blazor.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
@@ -42,9 +43,11 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstAsync(cancellationToken) ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
 
-        if (!(unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveHosting || unit.UStatus == UStatus.InstalledInactive))
+        // BLogic DailyTasks: Transfer is allowed for every installed status.
+        if (!(unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveGprs
+              || unit.UStatus == UStatus.InstalledActiveHosting || unit.UStatus == UStatus.InstalledInactive))
         {
             return await Result<int>.FailureAsync("Tracking Unit status should be Installed to Transfer it");
         }
@@ -100,7 +103,13 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
         unit.SimCardId = request.SimCardId;
         unit.InsMode = request.InsMode;
 
-        var sresult = request.SubPackage switch
+        // Keeping the same package is "Not Allowed / Nothing to do" for the Activate methods,
+        // so it must not go through them: the subscriptions stay, only Wialon is updated.
+        var keepsPackage = unit.UStatus == Packages.StatusOf(request.SubPackage);
+
+        var sresult = keepsPackage
+            ? await _subscriptionServices.KeepPackageAsync(unit, cancellationToken)
+            : request.SubPackage switch
         {
             SubPackage.Active        => await _subscriptionServices.ActivateAsync(unit, request.TsDate, price, cancellationToken),
             SubPackage.ActiveHosting => await _subscriptionServices.ActivateHostingAsync(unit, request.TsDate, price, cancellationToken),
@@ -117,14 +126,13 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
         {
             if (request.ApplyChangesOnWialon)
                     {
-                        await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
-                        return await Result<int>.SuccessAsync(unit.Id);
+                        return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
                     }
             
             return await Result<int>.SuccessAsync(unit.Id); 
         }
         else
-            return await Result<int>.FailureAsync("Transfer TrackingUnit Faild!");
+            return await Result<int>.FailureAsync(result.Reason ?? "Transfer TrackingUnit Faild!");
 
     }
 }

@@ -328,6 +328,15 @@ dotnet user-secrets set "Wialon:Password" "<cms-password>" --project src/Server.
 
 The app makes at most one renewal attempt every `Wialon:TokenRefreshCooldownMinutes` (default 10). A token changed on the page or renewed automatically is only used until the app restarts. To keep it, update `Wialon:Token`.
 
+### Wialon access rights
+
+**Online Data → Wialon Access Rights** (`/pages/TrdBx/MyData/Online/WialonAccessRights`) sets the rights customers' Wialon users get. It uses the same `WialonSettings` permissions (View to see it, Manage to change it). Apply the `WialonAccessRights` migration first; the presets and rules are seeded at startup.
+
+- **Presets** are named access masks per item type (resource/account, user, unit, unit group, route). "No access" starts at 0 and "Full access" at Wialon's all-rights value; the others start without a mask. Set a mask by ticking the item type's standard and special access rights (the lists in `BLogic/AccessRightPresetMaskSet`, with the bit values from Wialon's `core/check_items_billing` documentation), or import it with **Import from Wialon**: the rights an existing user already has on an item (for example user `Auc.Con` on the account `AucCo`).
+- **Rules** say which preset the parent's and children's users get on the account, the shared reports resource (`Wialon:SharedReportsResourceName`, default `0-Major-SharedReportsRes`), sub users, unit groups and units. A rule whose preset has no mask is skipped.
+
+The rules are applied when a customer is set up on Wialon and whenever a unit is synced to Wialon (install, transfer, replace, reassign, Sync Unit). To apply changed rules to existing customers, use the **Apply** tab.
+
 ## 🚀 Docker Setup for Blazor Server Application
 
 ### Pull the Docker Image

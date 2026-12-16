@@ -46,14 +46,14 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
     {
          await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var runit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var runit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
 
         if (!(runit.UStatus == UStatus.InstalledActive || runit.UStatus == UStatus.InstalledActiveHosting || runit.UStatus == UStatus.InstalledActiveGprs || runit.UStatus == UStatus.InstalledInactive))
         {
             return await Result<int>.FailureAsync("Tracking Unit status should be Installed to procced");
         }
 
-        var sunit = await context.TrackingUnits.Where(x => x.Id == request.SUnitId).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.SUnitId}] not found.");
+        var sunit = await context.TrackingUnits.Where(x => x.Id == request.SUnitId).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.SUnitId}] not found.");
 
         if (!(sunit.UStatus == UStatus.New || sunit.UStatus == UStatus.Reserved || sunit.UStatus == UStatus.Used))
         {
@@ -164,14 +164,13 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
         {
             if (request.ApplyChangesOnWialon)
                     {
-                        await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
-                        return await Result<int>.SuccessAsync(sunit.Id);
+                        return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(sunit.Id);
                     }
             
             return await Result<int>.SuccessAsync(sunit.Id); 
         }
         else
-            return await Result<int>.FailureAsync("Replace TrackingUnit Faild!");
+            return await Result<int>.FailureAsync(result.Reason ?? "Replace TrackingUnit Faild!");
 
     }
 }

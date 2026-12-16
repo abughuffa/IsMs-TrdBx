@@ -1,0 +1,62 @@
+
+customers creation:
+
+CreateParentCommand
+
+    create Account on wialon database with Name = CreateParentCommand.Account and User with UserName CreateParentCommand.UserName and set BillingPlan of this account to be as CreateParentCommand.BillingPlan
+
+    retrive Created User's Id from wialon database
+
+    if BillingPlan equals BillingPlan.Advanced
+    {
+        create UnitGroup with a Name = CreateParentCommand.Account + "Gr" and the creator = retrived UserId
+
+        retrive Created UnitGroup's Id from wialon database
+
+        Update the created customer and set:
+
+        WUserId retrived UserId
+        WUnitGroupId retrived UnitGroupId
+    }
+    else
+    {
+        retrive Created User's Id from wialon database
+
+        Update the created customer and set:
+
+        WUserId = retrived UserId
+    }
+
+
+
+
+CreateChildCommand
+
+    retrive Parent WUserId local database
+
+    Create User with UserName CreateChildCommand.UserName and the creator = retrived Parent WUserId
+
+    create UnitGroup with a Name = CreateChildCommand.UserName + "Gr" and the creator = retrived Parent WUserId
+
+    retrive Created User's Id from wialon database
+
+    retrive Created UnitGroup's Id from wialon database
+
+    Update the created customer and set:
+
+        WUserId = retrived UserId
+        WUnitGroupId retrived UnitGroupId
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+

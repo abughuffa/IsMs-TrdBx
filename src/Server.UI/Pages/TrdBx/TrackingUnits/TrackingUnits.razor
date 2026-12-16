@@ -6,6 +6,7 @@
 @using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.MarkTrackingUnitAsDamaged
 @using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.MarkTrackingUnitAsUsed
 @using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.ReassignOwner
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.Sync
 @using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.Delete
 @using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.Import
 @using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.SendConfig
@@ -177,6 +178,13 @@
 
                             </MudMenuItem>
                         }
+                        @if (_accessRights.SyncUnit)
+                        {
+                            <MudMenuItem OnClick="@(() => OnSyncUnit(context.Item))"
+                                         Disabled="(!((context.Item.UStatus == UStatus.InstalledActiveGprs) || (context.Item.UStatus == UStatus.InstalledActiveHosting) || (context.Item.UStatus == UStatus.InstalledActive)))">
+                                @L["Sync with Wialon"]
+                            </MudMenuItem>
+                        }
                         @if (_accessRights.Reserve)
                         {
                             <MudMenuItem OnClick="@(()=>OnReserve(context.Item))"
@@ -195,14 +203,14 @@
                         @if (_accessRights.MarkAsDamaged)
                         {
                             <MudMenuItem OnClick="@(()=>OnMarkAsDamaged(context.Item))"
-                                         Disabled="(!((context.Item.UStatus == UStatus.Recovered) || (context.Item.UStatus == UStatus.Used)))">
+                                         Disabled="(!((context.Item.UStatus == UStatus.New) || (context.Item.UStatus == UStatus.Reserved) || (context.Item.UStatus == UStatus.Recovered)))">
                                 @L["Mark as damaged"]
                             </MudMenuItem>
                         }
                         @if (_accessRights.MarkAsLost)
                         {
                             <MudMenuItem OnClick="@(()=>OnMarkAsLost(context.Item))"
-                                         Disabled="(((context.Item.UStatus == UStatus.New) || (context.Item.UStatus == UStatus.Reserved)))">
+                                         Disabled="(!((context.Item.UStatus == UStatus.InstalledActiveGprs) || (context.Item.UStatus == UStatus.InstalledActiveHosting) || (context.Item.UStatus == UStatus.InstalledActive) || (context.Item.UStatus == UStatus.InstalledInactive)))">
                                 @L["Mark as lost"]
                             </MudMenuItem>
                         }
@@ -583,6 +591,30 @@
         }
     }
 
+
+    private async Task OnSyncUnit(TrackingUnitDto dto)
+    {
+        var result = await Mediator.Send(new SyncTrackingUnitCommand() { Id = dto.Id });
+
+        if (result.Succeeded)
+        {
+            // A succeeded result can still carry a warning: saved, but Wialon was not fully updated.
+            if (result.Errors.Count > 0)
+                Snackbar.Add(result.ErrorMessage, MudBlazor.Severity.Warning);
+            else
+                Snackbar.Add(AppStrings.SaveSuccess, MudBlazor.Severity.Info);
+
+            await InvokeAsync(async () =>
+                                           {
+                                               await _table.ReloadServerData();
+                                               _selectedItems.Clear();
+                                           });
+        }
+        else
+        {
+            Snackbar.Add(result.ErrorMessage, MudBlazor.Severity.Error);
+        }
+    }
 
     private Task OnMarkAsLost(TrackingUnitDto dto)
     {

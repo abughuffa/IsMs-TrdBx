@@ -74,4 +74,10 @@ public class WialonSessionConfig
     /// when a value is missing the enum name itself is sent.
     /// </summary>
     public Dictionary<string, string> BillingPlans { get; set; } = new();
+
+    /// <summary>
+    /// Name of the Wialon resource holding the shared reports (BLogic AccessRightsPresets:
+    /// "0-Major-SharedReportsRes"). Every customer user gets the "Shared reports resource" rule on it.
+    /// </summary>
+    public string SharedReportsResourceName { get; set; } = "0-Major-SharedReportsRes";
 }

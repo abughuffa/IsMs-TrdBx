@@ -1,0 +1,186 @@
+
+in some cases of ActivateAsync matrix
+
+cases where SeDate column has:
+    Calculate by SuSeDate, SuDailyFees & Fullfee
+    where
+      SuSeDate is Selected unit's current Subscription SeDate
+      SuDailyFees is Selected unit's current Subscription DailyFees
+      Fullfee target package fees
+
+calculated as:
+
+    1- get SubFees from cprice according to targted Subscription Package.// Which is FullFee = Gprsfee + Hostfee
+    2- set newDaillySubFees = SubFees/DaysInYear
+    3- get unit's Subscription DaillyFees
+        set DaillyFees = current Subscription DaillyFees
+    4- calculate the remining days of current Subscription
+        ReminingDays = (SeDate - TaskDate)
+    5- Calculate Remining Fees
+        ReminingFees = ReminingDays * DaillyFees
+    6- calculate the ReminingDays
+        ReminingDays = ReminingFees / newDaillySubFees
+    7- calculate SeDate of unit newlly created Subscription record 
+        Set newSuSedate = TaskDate.AddDays(ReminingDays)
+
+in some cases of ActivateGprsAsync matrix
+
+cases where SeDate column has:
+    Calculate by SuSeDate, SuDailyFees & Gprsfee
+    where
+      SuSeDate is Selected unit's current Subscription SeDate
+      SuDailyFees is Selected unit's current Subscription DailyFees
+      Gprsfee target package fees
+
+calculated as:
+
+    1- get SubFees from cprice according to targted Subscription Package.// Which is Gprsfee
+    2- set newDaillySubFees = SubFees/DaysInYear
+    3- get unit's Subscription DaillyFees
+        set DaillyFees = current Subscription DaillyFees
+    4- calculate the remining days of current Subscription
+        ReminingDays = (SeDate - TaskDate)
+    5- Calculate Remining Fees
+        ReminingFees = ReminingDays * DaillyFees
+    6- calculate the ReminingDays
+        ReminingDays = ReminingFees / newDaillySubFees
+    7- calculate SeDate of unit newlly created Subscription record 
+        Set newSuSedate = TaskDate.AddDays(ReminingDays)
+
+in some cases of ActivateHostingAsync matrix
+
+cases where SeDate column has:
+    Calculate by SuSeDate, SuDailyFees & Hostfee
+    where
+      SuSeDate is Selected unit's current Subscription SeDate
+      SuDailyFees is Selected unit's current Subscription DailyFees
+      Hostfee target package fees
+
+calculated as:
+
+    1- get SubFees from cprice according to targted Subscription Package.// Which is Hostfee
+    2- set newDaillySubFees = SubFees/DaysInYear
+    3- get unit's Subscription DaillyFees
+        set DaillyFees = current Subscription DaillyFees
+    4- calculate the remining days of current Subscription
+        ReminingDays = (SeDate - TaskDate)
+    5- Calculate Remining Fees
+        ReminingFees = ReminingDays * DaillyFees
+    6- calculate the ReminingDays
+        ReminingDays = ReminingFees / newDaillySubFees
+    7- calculate SeDate of unit newlly created Subscription record 
+        Set newSuSedate = TaskDate.AddDays(ReminingDays)
+
+
+
+
+
+
+in some cases of ActivateHostingAsync matrix
+
+
+
+
+
+
+
+
+
+
+
+
+
+in some cases of ActivateAsync matrix
+
+    1- Calculate by SuSeDate, SuDailyFees & SuGprsfee
+    2- Calculate by SuSeDate, SuDailyFees & SuHostfee
+    3- Calculate by SuSeDate, SuDailyFees & SuFullfee
+
+    where
+      SuSeDate is Selected unit's current Subscription SeDate
+      SuDailyFees is Selected unit's current Subscription DailyFees
+      SuGprsfee,SuHostfee and SuFullfee is target package fees from selected unit price
+
+    calculated as:
+
+    1- get SubFees from sucprice according to targted Subscription Package. 
+    2- set newDaillySubFees = SubFees/DaysInYear
+    3- get su DaillyFeesValue
+        set suDaillyFeesValue = current su Subscription DaillyFees
+    4- calculate the remining days of su current Subscription
+        suReminingDays = (suSeDate - TaskDate)
+    5- Calculate Remining Fees
+        suReminingFees = suReminingDays * suDaillyFeesValue
+    6- calculate the suReminingDays
+        suReminingDays = suReminingFees / newDaillySubFees
+    7- calculate SeDate of su newlly created Subscription record 
+        Set newSuSedate = TaskDate.AddDays(suReminingDays)
+
+cases where SeDate column has
+
+    1- Calculate by RuSeDate, RuDailyFees & SuGprsfee
+    2- Calculate by RuSeDate, RuDailyFees & SuHostfee
+    3- Calculate by RuSeDate, RuDailyFees & SuFullfee
+
+    where
+      RuSeDate is Replaced unit's current Subscription SeDate
+      RuDailyFees is Replaced unit's current Subscription DailyFees
+      SuGprsfee,SuHostfee and SuFullfee is target package fees from selected unit price
+
+    calculated as:
+
+    1- get SubFees from sucprice according to targted Subscription Package. 
+    2- set newDaillySubFees = SubFees/DaysInYear
+    3- get ru DaillyFeesValue
+        set ruDaillyFeesValue = current ru Subscription DaillyFees
+    4- calculate the remining days of ru current Subscription
+        ruReminingDays = (ruSeDate - TaskDate)
+    5- Calculate Remining Fees
+        ruReminingFees = ruReminingDays * ruDaillyFeesValue
+    6- calculate the ruReminingDays
+        ruReminingDays = ruReminingFees / newDaillySubFees
+    7- calculate SeDate of su newlly created Subscription record 
+        Set newSuSedate = TaskDate.AddDays(ruReminingDays)
+
+cases where SeDate column has
+
+    1- Calculate by SuSeDate, SuDailyFees, RuSeDate, RuDailyFees & SuGprsfee
+    2- Calculate by SuSeDate, SuDailyFees, RuSeDate, RuDailyFees & SuHostfee
+    3- Calculate by SuSeDate, SuDailyFees, RuSeDate, RuDailyFees & SuFullfee
+
+    where
+      SuSeDate is Selected unit's current Subscription SeDate
+      SuDailyFees is Selected unit's current Subscription DailyFees
+      RuSeDate is Replaced unit's current Subscription SeDate
+      RuDailyFees is Replaced unit's current Subscription DailyFees
+      SuGprsfee,SuHostfee and SuFullfee is target package fees from selected unit price
+
+    calculated as:
+
+    1- get SubFees from sucprice according to targted Subscription Package. 
+    2- set newDaillySubFees = SubFees/DaysInYear
+    3- get ru DaillyFeesValue
+        set ruDaillyFeesValue = current ru Subscription DaillyFees
+    4- calculate the remining days of ru current Subscription
+        ruReminingDays = (ruSeDate - TaskDate)
+    5- Calculate Remining Fees
+        ruReminingFees = ruReminingDays * ruDaillyFeesValue
+    6- calculate the ruReminingDays
+        ruReminingDays = ruReminingFees / newDaillySubFees
+    7- get su DaillyFeesValue
+        set suDaillyFeesValue = current su Subscription DaillyFees
+    8- calculate the remining days of su current Subscription
+        suReminingDays = (suSeDate - TaskDate)
+    9- Calculate Remining Fees
+        suReminingFees = suReminingDays * suDaillyFeesValue
+    10- calculate the ruReminingDays
+        suReminingDays = suReminingFees / newDaillySubFees
+    11- calculate the MeragedDays of Subscriptions
+        MeragedDays = ruReminingDays + suReminingDays
+    12- calculate SeDate of su newlly created Subscription record 
+        Set newSuSedate = TaskDate.AddDays(MeragedDays)
+
+
+
+
+

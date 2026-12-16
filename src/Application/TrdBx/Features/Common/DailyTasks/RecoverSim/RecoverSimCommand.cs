@@ -37,7 +37,7 @@ public class RecoverSimCommandHandler : IRequestHandler<RecoverSimCommand, Resul
 
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
 
         if (unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveGprs || unit.UStatus == UStatus.InstalledActiveHosting)
         {
@@ -49,7 +49,7 @@ public class RecoverSimCommandHandler : IRequestHandler<RecoverSimCommand, Resul
             return await Result<int>.FailureAsync("This Tracking Unit has not a Sim card installed you can recover it");
         }
 
-        var sim = await context.SimCards.Where(x => x.Id == unit.SimCardId).FirstAsync() ?? throw new NotFoundException($"SimCard with id: [{unit.SimCardId}] not found.");
+        var sim = await context.SimCards.Where(x => x.Id == unit.SimCardId).FirstOrDefaultAsync() ?? throw new NotFoundException($"SimCard with id: [{unit.SimCardId}] not found.");
 
         sim.SStatus = SStatus.Recovered;
 
@@ -95,7 +95,7 @@ public class RecoverSimCommandHandler : IRequestHandler<RecoverSimCommand, Resul
         {
             if (request.ApplyChangesOnWialon)
             {
-                await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
+                return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
             }
             return await Result<int>.SuccessAsync(unit.Id);
         }

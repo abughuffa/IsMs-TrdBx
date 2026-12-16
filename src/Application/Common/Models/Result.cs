@@ -107,6 +107,12 @@ public class Result<T> : Result, IResult<T>
     /// </summary>
     /// <param name="data">The data to include in the result.</param>
     public static Task<Result<T>> SuccessAsync(T data) => Task.FromResult(Success(data));
+
+    /// <summary>
+    /// Creates a successful <see cref="Result{T}"/> that also carries warnings in <see cref="Result.Errors"/>:
+    /// the operation was saved, but a follow-up step (for example the Wialon update) did not complete.
+    /// </summary>
+    public static Result<T> SuccessWithWarnings(T data, IEnumerable<string> warnings) => new(true, warnings, data);
     /// <summary>
     /// Creates a failed <see cref="Result{T}"/> instance with a collection of error messages.
     /// </summary>

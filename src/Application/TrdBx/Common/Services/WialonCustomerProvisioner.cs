@@ -12,15 +12,18 @@ public sealed class WialonCustomerProvisioner : IWialonCustomerProvisioner
 
     private readonly IApplicationDbContextFactory _dbContextFactory;
     private readonly IWialonService _wialon;
+    private readonly IWialonAccessRightsService _accessRights;
     private readonly ILogger<WialonCustomerProvisioner> _logger;
 
     public WialonCustomerProvisioner(
         IApplicationDbContextFactory dbContextFactory,
         IWialonService wialon,
+        IWialonAccessRightsService accessRights,
         ILogger<WialonCustomerProvisioner> logger)
     {
         _dbContextFactory = dbContextFactory;
         _wialon = wialon;
+        _accessRights = accessRights;
         _logger = logger;
     }
 
@@ -51,7 +54,12 @@ public sealed class WialonCustomerProvisioner : IWialonCustomerProvisioner
 
             _logger.LogInformation("Customer {Customer} linked to Wialon user {UserId}, unit group {GroupId}",
                 customer.Name, userId, groupId);
-            return Result.Success();
+
+            // BLogic AccessRights: set the rights of the customer's family (parent, children, their units).
+            var access = await _accessRights.ApplyCustomerFamilyAsync(customer.Id, cancellationToken);
+            return access.Succeeded
+                ? Result.Success()
+                : Result.Failure($"Wialon access rights of customer {customer.Name} were not fully set: {access.ErrorMessage}");
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {

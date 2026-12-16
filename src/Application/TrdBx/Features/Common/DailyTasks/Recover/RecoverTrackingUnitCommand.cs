@@ -34,7 +34,7 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
 
         if (!(unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveGprs || unit.UStatus == UStatus.InstalledActiveHosting || unit.UStatus == UStatus.InstalledInactive))
         {
@@ -85,14 +85,13 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
 
                 if (request.ApplyChangesOnWialon)
                         {
-                            await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
-                            return await Result<int>.SuccessAsync(unit.Id);
+                            return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
                         }
                 
                 return await Result<int>.SuccessAsync(unit.Id); 
             }
             else
-                return await Result<int>.FailureAsync("Deactivate TrackingUnit Faild!");
+                return await Result<int>.FailureAsync(result.Reason ?? "Recover TrackingUnit Faild!");
         } 
         else
         {
@@ -125,12 +124,12 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
             {
                 if (request.ApplyChangesOnWialon)
                 {
-                    await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken);
+                    return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
                 }
                 return await Result<int>.SuccessAsync(unit.Id);
             }
             else
-                return await Result<int>.FailureAsync("Replacing Sim Card for TrackingUnit Faild!");
+                return await Result<int>.FailureAsync("Recover TrackingUnit Faild!");
 
         }
   

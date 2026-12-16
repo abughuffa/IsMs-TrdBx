@@ -62,7 +62,14 @@ public class CreateChildCommandHandler : IRequestHandler<CreateChildCommand, Res
     {
 
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
-        var parent = await context.Customers.Where(p => p.Id == request.ParentId).FirstAsync();
+        var parent = await context.Customers.Where(p => p.Id == request.ParentId).FirstOrDefaultAsync(cancellationToken);
+        if (parent is null)
+            return await Result<int>.FailureAsync($"Parent customer {request.ParentId} was not found.");
+
+        // BLogic (CustomersVsAccounts): only a parent on the Advanced billing plan has children;
+        // a Basic parent owns its units directly and has no unit groups.
+        if (parent.BillingPlan != BillingPlan.Advanced)
+            return await Result<int>.FailureAsync($"Customer {parent.Name} is on the {parent.BillingPlan} billing plan; only Advanced customers can have child customers.");
         //var item = _mapper.Map<Customer>(request);
 
         var item = _objectMapper.Map<Customer>(request);
@@ -84,9 +91,11 @@ public class CreateChildCommandHandler : IRequestHandler<CreateChildCommand, Res
         // Create the customer's user / account / unit group on Wialon and store their ids.
         // The customer is kept even when this fails: "Sync to Wialon" on the Customers page
         // retries it (the provisioner logs the error).
-        await _wialonProvisioner.ProvisionAsync(item.Id, cancellationToken);
+        var wialon = await _wialonProvisioner.ProvisionAsync(item.Id, cancellationToken);
 
-        return await Result<int>.SuccessAsync(item.Id);
+        return wialon.Succeeded
+            ? Result<int>.Success(item.Id)
+            : Result<int>.SuccessWithWarnings(item.Id, [$"Customer saved, but not set up on Wialon: {wialon.ErrorMessage}"]);
     
     }
 }
