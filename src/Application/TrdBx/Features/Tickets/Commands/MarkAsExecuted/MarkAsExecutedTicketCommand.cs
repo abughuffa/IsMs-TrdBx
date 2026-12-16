@@ -51,6 +51,8 @@ public class MarkAsExecutedTicketCommandHandler : IRequestHandler<MarkAsExecuted
 
         ticket.TicketStatus = TicketStatus.Closed;
 
+        ticket.TcDate = DateOnly.FromDateTime(DateTime.Now);
+
         ticket.AddDomainEvent(new TicketUpdatedEvent(ticket));
 
         var result = await context.SaveChangesAsync(cancellationToken);

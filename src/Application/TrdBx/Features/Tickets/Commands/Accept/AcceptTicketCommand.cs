@@ -50,6 +50,7 @@ public class AcceptTicketCommandHandler : IRequestHandler<AcceptTicketCommand, R
         }
 
         ticket.TicketStatus = TicketStatus.Accepted;
+        ticket.TaDate = DateOnly.FromDateTime(DateTime.Now);
         ticket.Note = string.Empty;
 
         ticket.AddDomainEvent(new TicketUpdatedEvent(ticket));
