@@ -89,6 +89,7 @@ public class ExecuteWialonTaskCommandHandler :
         unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
 
         item.IsExecuted = true;
+        item.ExcDate = request.ExcDate; // the date it was done on Wialon
         item.AddDomainEvent(new WialonTaskUpdatedEvent(item));
 
         var result = await context.SaveChangesAsync(cancellationToken);

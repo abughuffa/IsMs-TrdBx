@@ -97,7 +97,10 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
             {
                 await ExecuteAsync(context, task, accountCache, ct);
 
+                // Before execution ExcDate is the date the task may run from; once done it is the
+                // date it actually ran.
                 task.IsExecuted = true;
+                task.ExcDate = DateOnly.FromDateTime(DateTime.Now);
                 task.AddDomainEvent(new WialonTaskUpdatedEvent(task));
                 await context.SaveChangesAsync(ct);
                 executed++;

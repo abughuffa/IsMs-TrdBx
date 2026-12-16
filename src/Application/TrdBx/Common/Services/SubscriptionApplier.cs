@@ -76,7 +76,7 @@ public partial class SubscriptionServices
             switch (action.Type)
             {
                 case TakenActionType.Delete:
-                    DeletePeriod(unit, action);
+                    DeletePeriod(cnx, unit, action);
                     break;
 
                 case TakenActionType.UpdateCurrent:
@@ -109,11 +109,16 @@ public partial class SubscriptionServices
         }
     }
 
-    private static void DeletePeriod(TrackingUnit unit, SubscriptionAction action)
+    private static void DeletePeriod(IApplicationDbContext cnx, TrackingUnit unit, SubscriptionAction action)
     {
-           var period = unit.Subscriptions.Find(s => s.Id == action.SubscriptionId);
-        unit.Subscriptions.Remove(period!);
+        var period = unit.Subscriptions.Find(s => s.Id == action.SubscriptionId)
+            ?? throw new InvalidOperationException(
+                $"Action deletes subscription {action.SubscriptionId}, which unit {unit.Id} does not have.");
 
+        // The unit -> subscription relationship is Restrict, so taking the period out of the
+        // collection alone would fail on save: delete the row itself.
+        unit.Subscriptions.Remove(period);
+        cnx.Subscriptions.Remove(period);
     }
 
     private static void EndPeriod(TrackingUnit unit, SubscriptionAction action)
