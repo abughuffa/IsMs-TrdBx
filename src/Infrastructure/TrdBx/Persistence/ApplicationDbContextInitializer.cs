@@ -105,7 +105,7 @@ public partial class ApplicationDbContextInitializer
             // Advanced parent (AucCo)
             R(adv, parent, WialonAccessTarget.Account, WialonItemKind.Resource, "AccountAdmin"),
             R(adv, parent, WialonAccessTarget.SharedReportsResource, WialonItemKind.Resource, "SharedReports"),
-            R(adv, parent, WialonAccessTarget.SubUsers, WialonItemKind.User, "AccountAdmin"),
+            R(adv, parent, WialonAccessTarget.SubUsers, WialonItemKind.User, "Read only"),
             R(adv, parent, WialonAccessTarget.AllUnitGroups, WialonItemKind.UnitGroup, "Read only"),
             R(adv, parent, WialonAccessTarget.Units, WialonItemKind.Unit, "AccountAdmin"),
             // Advanced child (Auc.Con). Own group: AccessRights says "ReadOnly"; change it on the page if needed.

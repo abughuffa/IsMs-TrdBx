@@ -64,8 +64,8 @@ public class ReassignTrackingUnitOwnerCommandHandler : IRequestHandler<ReassignT
         unit.CustomerId = newOwnerId;
         unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
 
-        // BLogic DailyTaskCommands: "Reassign Unit Owner => Switch unitgroup on wialon". The Update
-        // task moves the unit into the new owner's sub group and out of the old one.
+        // BLogic DailyTaskCommands: "Reassign Unit Owner => Switch unitgroup on wialon". The task
+        // moves the unit into the new owner's sub group and out of the old one.
         ServiceLog? serviceLog = null;
         if (unit.IsOnWialon)
         {
@@ -86,7 +86,7 @@ public class ReassignTrackingUnitOwnerCommandHandler : IRequestHandler<ReassignT
                     new WialonTask
                     {
                         TrackingUnitId = unit.Id,
-                        WialonAPIAction = WialonAPIAction.UpdateOnWialon,
+                        WialonAPIAction = WialonAPIAction.SwitchSubUnitGroupOnWialon,
                         Description = string.Format("نقل الوحدة ({0}) إلى مجموعة الزبون ({1}) على منصة ويلون.", unit.SNo, newOwner.Name),
                         ExcDate = taskDate,
                         IsExecuted = false,

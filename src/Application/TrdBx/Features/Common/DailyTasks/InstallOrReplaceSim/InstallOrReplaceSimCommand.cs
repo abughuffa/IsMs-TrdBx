@@ -95,8 +95,8 @@ public class InstallOrReplaceSimCommandHandler : IRequestHandler<InstallOrReplac
            serviceLog.WialonTasks.Add(new WialonTask()
                     {
                         TrackingUnitId = unit.Id,
-                        WialonAPIAction = WialonAPIAction.UpdateOnWialon,
-                        Description = string.Format("حدث بيانات الوحدة ({0}) على منصة ويلون.", unit.SNo),
+                        WialonAPIAction = WialonAPIAction.UpdateUnitPhoneOnWialon,
+                        Description = string.Format("حدث رقم هاتف الوحدة ({0}) إلى ({1}) على منصة ويلون.", unit.SNo, nsim.SimCardNo),
                         ExcDate = request.TsDate,
                         IsExecuted = false,
                     });

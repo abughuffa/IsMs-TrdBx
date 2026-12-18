@@ -67,6 +67,8 @@ public class ExecuteWialonTaskCommandHandler :
         {
             case WialonAPIAction.CheckOnWialon:
             case WialonAPIAction.UpdateOnWialon:
+            case WialonAPIAction.UpdateUnitPhoneOnWialon:
+            case WialonAPIAction.SwitchSubUnitGroupOnWialon:
                 break;
             case WialonAPIAction.AddToWialon:
                 unit.IsOnWialon = true;

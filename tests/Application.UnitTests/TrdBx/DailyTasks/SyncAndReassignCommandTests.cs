@@ -254,7 +254,7 @@ public class ReassignTrackingUnitOwnerCommandTests : DailyTaskCommandTestBase
         log.CustomerId.Should().Be(3);
         log.Amount.Should().Be(0m);
         log.IsDeserved.Should().BeFalse();
-        log.WialonTasks.Should().ContainSingle().Which.WialonAPIAction.Should().Be(WialonAPIAction.UpdateOnWialon);
+        log.WialonTasks.Should().ContainSingle().Which.WialonAPIAction.Should().Be(WialonAPIAction.SwitchSubUnitGroupOnWialon);
         Executor.Verify(e => e.ExecuteServiceLogTasksAsync(log.Id, It.IsAny<CancellationToken>()), Times.Once);
     }
 

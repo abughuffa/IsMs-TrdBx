@@ -165,6 +165,14 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
                 break;
             }
 
+            case WialonAPIAction.UpdateUnitPhoneOnWialon:
+                await UpdatePhoneAsync(context, unit, accountCache, ct);
+                break;
+
+            case WialonAPIAction.SwitchSubUnitGroupOnWialon:
+                await SwitchSubGroupAsync(context, unit, ct);
+                break;
+
             case WialonAPIAction.RemoveFromWialon:
             {
                 var wunit = await ResolveAsync(unit, ct);
@@ -278,6 +286,55 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
 
         await SyncAsync(context, selected, wunit, accountCache, ct);
         selected.AddDomainEvent(new TrackingUnitUpdatedEvent(selected));
+    }
+
+    /// <summary>
+    /// Install / replace SIM: writes the installed SIM card's number to the Wialon unit. An
+    /// installed unit missing on Wialon is created (which also sets the phone).
+    /// </summary>
+    private async Task UpdatePhoneAsync(IApplicationDbContext context, TrackingUnit unit, Dictionary<long, long?> accountCache, CancellationToken ct)
+    {
+        var wunit = await ResolveAsync(unit, ct);
+        if (wunit is null)
+        {
+            if (BelongsOnWialon(unit)) await AddAsync(context, unit, accountCache, ct);
+            else MarkNotOnWialon(unit);
+            return;
+        }
+
+        var phone = unit.SimCard?.SimCardNo;
+        if (!string.IsNullOrWhiteSpace(phone) && !SamePhone(phone, wunit.Phone))
+            await _wialon.UpdateUnitPhoneNumber(checked((int)wunit.Id), phone.Trim(), ct);
+
+        unit.WUnitId = checked((int)wunit.Id);
+        unit.IsOnWialon = true;
+        unit.WStatus = wunit.IsActive ? WStatus.Active : WStatus.Inactive;
+    }
+
+    /// <summary>
+    /// Reassign owner: moves the Wialon unit into the new owner's sub group, out of the other
+    /// sub groups of the same parent, and gives the unit's access rights to the new owner only.
+    /// Runs only when the unit exists on Wialon; otherwise the owner change stays local.
+    /// </summary>
+    private async Task SwitchSubGroupAsync(IApplicationDbContext context, TrackingUnit unit, CancellationToken ct)
+    {
+        var wunit = await ResolveAsync(unit, ct);
+        if (wunit is null)
+        {
+            _logger.LogInformation("Unit {SNo} was not found on Wialon; owner changed locally only", unit.SNo);
+            MarkNotOnWialon(unit);
+            return;
+        }
+
+        await SyncGroupsAsync(context, unit, wunit.Id, ct);
+
+        var accessErrors = await _accessRights.ApplyUnitAsync(context, unit, wunit.Id, ct);
+        if (accessErrors.Count > 0)
+            _logger.LogWarning("Access rights of unit {SNo} were not fully set: {Errors}", unit.SNo, string.Join("; ", accessErrors));
+
+        unit.WUnitId = checked((int)wunit.Id);
+        unit.IsOnWialon = true;
+        unit.WStatus = wunit.IsActive ? WStatus.Active : WStatus.Inactive;
     }
 
     private static void MarkNotOnWialon(TrackingUnit unit)

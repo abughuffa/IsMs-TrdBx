@@ -3,13 +3,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CleanArchitecture.Blazor.Domain.Enums;
 
-// public enum SubscriptionAction
-// {
-//     Activate,
-//     ActivateGprs,
-//     ActivateHosting,
-//     Deactivate
-// }
 public enum InsMode
 {
     [Display(Name = "null")] Null = 0,
@@ -100,30 +93,7 @@ public enum TicketStatus
     [Display(Name = "Closed")] Closed =4
 }
 
-// public enum TicketTask
-// {
-//     [Display(Name = "Check")] Check = 10, //just created invoice
 
-//     [Display(Name = "Support")] Support_Recover = 20, //invoice in tax process
-//     [Display(Name = "Support")] Support_ReInstall = 21, //invoice in tax process
-//     [Display(Name = "Support")] Support_Transfer = 22, //invoice in tax process
-//     [Display(Name = "Support")] Support_Replace = 23, //invoice in tax process
-
-//     [Display(Name = "Support")] Support_InstallSimCard = 24, //invoice in tax process
-//     [Display(Name = "Support")] Support_RecoverSimCard = 25, //invoice in tax process
-//     [Display(Name = "Support")] Support_ReplacSimCard = 26, //invoice in tax process
-
-//     [Display(Name = "Install")] Install_New = 31, //invoice retrived from taxes
-//     [Display(Name = "Install")] ReInstall_Used = 32, //invoice retrived from taxes
-
-//     [Display(Name = "Renew")] Renew_RenewUnitSub = 41, //invoice sent to customer
-
-//     [Display(Name = "Subscription")] Subscription_ActivateUnit = 51, //invoice paid
-//     [Display(Name = "Subscription")] Subscription_ActivateUnitForGprs = 52, //invoice paid
-//     [Display(Name = "Subscription")] Subscription_ActivateUnitForHosting = 53, //invoice paid
-//     [Display(Name = "Subscription")] Subscription_DeactivateUnit = 54, //invoice paid
-
-// }
 
 public enum ServiceTask
 {
@@ -161,6 +131,8 @@ public enum WialonAPIAction
     [Display(Name = "Activate On Wialon")] ActivateOnWialon = 3,
     [Display(Name = "Deactivate On Wialon")] DeactivateOnWialon = 4,
     [Display(Name = "Remove From Wialon")] RemoveFromWialon = 5,
+    [Display(Name = "Update Unit Phone On Wialon")] UpdateUnitPhoneOnWialon = 6,
+    [Display(Name = "Switch Sub-UnitGroup On Wialon")] SwitchSubUnitGroupOnWialon = 7,
 }
 
 public enum BillingPlan
