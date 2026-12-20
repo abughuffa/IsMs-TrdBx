@@ -63,25 +63,49 @@ public class ActivateTrackingUnitForHostingCommandHandler : IRequestHandler<Acti
 
         if (sresult.Unit.SubscriptionActions.Count() == 0) serviceLog.IsDeserved = false;
 
+
         if (request.ApplyChangesToDatabase)
         {
-            var result = await _subscriptionServices.ApplyAsync(context, unit, serviceLog,sresult);
+        var result = await _subscriptionServices.ApplyAsync(context, unit, serviceLog, sresult, cancellationToken);
 
-            if (result.Status == ApplyStatus.Applied)
 
-            {
-                if (request.ApplyChangesOnWialon)
-                        {
-                            return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
-                        }
-                
-                return await Result<int>.SuccessAsync(unit.Id); 
-            }
-            else
-                return await Result<int>.FailureAsync("Activate For Hosting TrackingUnit Faild!");
+        if (result.Status == ApplyStatus.Applied)
+
+        {
+            if (request.ApplyChangesOnWialon)
+                    {
+                        return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
+                    }
+            
+            return await Result<int>.SuccessAsync(unit.Id); 
         }
         else
-            return await Result<int>.FailureAsync("Activate For Hosting TrackingUnit Faild!");
+            //return await Result<int>.FailureAsync("Install TrackingUnit Faild!");
+            return await Result<int>.FailureAsync(result.Reason ?? "Activate TrackingUnit For Hosting  Faild!");
+        }
+        else
+              return await Result<int>.SuccessAsync(unit.Id); //return report instead
+
+
+        // if (request.ApplyChangesToDatabase)
+        // {
+        //     var result = await _subscriptionServices.ApplyAsync(context, unit, serviceLog,sresult);
+
+        //     if (result.Status == ApplyStatus.Applied)
+
+        //     {
+        //         if (request.ApplyChangesOnWialon)
+        //                 {
+        //                     return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
+        //                 }
+                
+        //         return await Result<int>.SuccessAsync(unit.Id); 
+        //     }
+        //     else
+        //         return await Result<int>.FailureAsync("Activate For Hosting TrackingUnit Faild!");
+        // }
+        // else
+        //     return await Result<int>.FailureAsync("Activate For Hosting TrackingUnit Faild!");
     }
 
 }

@@ -17,6 +17,7 @@ public class TransferTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
     [Display(Name = "SubPackage")] public SubPackage SubPackage { get; set; } = SubPackage.Active;
     [Display(Name = "InsMode")] public InsMode InsMode { get; set; }
     [Display(Name = "CreateDeservedServices")] public bool CreateDeservedServices { get; set; } = true;
+    [Display(Name = "ApplyChangesToDatabase")] public bool ApplyChangesToDatabase { get; set; } = true;
     [Display(Name = "ApplyChangesOnWialon")] public bool ApplyChangesOnWialon { get; set; } = true;
 
     public string CacheKey => TrackingUnitCacheKey.GetAllCacheKey;
@@ -118,6 +119,24 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
         };
 
 
+        //var result = await _subscriptionServices.ApplyAsync(context, unit, serviceLog, sresult, cancellationToken);
+
+
+        // if (result.Status == ApplyStatus.Applied)
+
+        // {
+        //     if (request.ApplyChangesOnWialon)
+        //             {
+        //                 return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
+        //             }
+            
+        //     return await Result<int>.SuccessAsync(unit.Id); 
+        // }
+        // else
+        //     return await Result<int>.FailureAsync(result.Reason ?? "Transfer TrackingUnit Faild!");
+
+        if (request.ApplyChangesToDatabase)
+        {
         var result = await _subscriptionServices.ApplyAsync(context, unit, serviceLog, sresult, cancellationToken);
 
 
@@ -133,6 +152,9 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
         }
         else
             return await Result<int>.FailureAsync(result.Reason ?? "Transfer TrackingUnit Faild!");
+        }
+        else
+              return await Result<int>.SuccessAsync(unit.Id); //return report instead
 
     }
 }

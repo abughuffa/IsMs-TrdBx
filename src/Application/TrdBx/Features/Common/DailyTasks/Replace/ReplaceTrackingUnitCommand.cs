@@ -17,6 +17,7 @@ public class ReplaceTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
     [Display(Name = "InsMode")] public InsMode InsMode { get; set; }
     [Display(Name = "CreateDeservedServices")] public bool CreateDeservedServices { get; set; }
     [Display(Name = "IsTampred")] public bool IsTampred { get; set; }
+    [Display(Name = "ApplyChangesToDatabase")] public bool ApplyChangesToDatabase { get; set; } = true;
     [Display(Name = "ApplyChangesOnWialon")] public bool ApplyChangesOnWialon { get; set; } = true;
 
     public string CacheKey => TrackingUnitCacheKey.GetAllCacheKey;
@@ -156,6 +157,26 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
 
 
 
+        // var result = await _subscriptionServices.ApplyMergeAsync(context, runit, sunit, serviceLog, rresult, cancellationToken);
+
+
+
+        // if (result.Status == ApplyStatus.Applied)
+
+        // {
+        //     if (request.ApplyChangesOnWialon)
+        //             {
+        //                 return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(sunit.Id);
+        //             }
+            
+        //     return await Result<int>.SuccessAsync(sunit.Id); 
+        // }
+        // else
+        //     return await Result<int>.FailureAsync(result.Reason ?? "Replace TrackingUnit Faild!");
+
+
+         if (request.ApplyChangesToDatabase)
+        {
         var result = await _subscriptionServices.ApplyMergeAsync(context, runit, sunit, serviceLog, rresult, cancellationToken);
 
 
@@ -171,6 +192,10 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
         }
         else
             return await Result<int>.FailureAsync(result.Reason ?? "Replace TrackingUnit Faild!");
+            
+        }
+        else
+         return await Result<int>.SuccessAsync(sunit.Id); //return report instead
 
     }
 }

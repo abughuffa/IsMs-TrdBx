@@ -32,6 +32,24 @@
                             Required="true"
                             RequiredError="@L["TaskDate Is Required!"]"/>
                     </MudItem>
+
+
+                       <MudItem md="6">
+                        <MudCheckBox 
+                            Label="@L["Apply Changes On Wialon?"]"
+                            For="@(() => _model.ApplyChangesOnWialon)"
+                            @bind-Value="_model.ApplyChangesOnWialon">
+                        </MudCheckBox>
+                    </MudItem>
+
+                    @* <MudItem md="6">
+                        <MudCheckBox 
+                            Label="@L["Apply Changes To Database?"]"
+                            For="@(() => _model.ApplyChangesToDatabase)"
+                            @bind-Value="_model.ApplyChangesToDatabase">
+                        </MudCheckBox>
+                    </MudItem> *@
+
                 </MudGrid>
             </MudForm>
         

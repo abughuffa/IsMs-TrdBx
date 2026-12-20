@@ -19,8 +19,8 @@ public class InstallTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
     [Display(Name = "SubPackage")] public SubPackage SubPackage { get; set; } = SubPackage.Active;
     [Display(Name = "InsMode")] public InsMode InsMode { get; set; } = InsMode.Advanced;
     [Display(Name = "CreateDeservedServices")] public bool CreateDeservedServices { get; set; } = true;
+    [Display(Name = "ApplyChangesToDatabase")] public bool ApplyChangesToDatabase { get; set; } = true;
     [Display(Name = "ApplyChangesOnWialon")] public bool ApplyChangesOnWialon { get; set; } = true;
-
 
     public string CacheKey => TrackingUnitCacheKey.GetAllCacheKey;
      public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
@@ -134,6 +134,8 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
         };
 
 
+        if (request.ApplyChangesToDatabase)
+        {
         var result = await _subscriptionServices.ApplyAsync(context, unit, serviceLog, sresult, cancellationToken);
 
 
@@ -148,6 +150,10 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
             return await Result<int>.SuccessAsync(unit.Id); 
         }
         else
-            return await Result<int>.FailureAsync("Install TrackingUnit Faild!");
+            //return await Result<int>.FailureAsync("Install TrackingUnit Faild!");
+            return await Result<int>.FailureAsync(result.Reason ?? "Install TrackingUnit Faild!");
+        }
+        else
+              return await Result<int>.SuccessAsync(unit.Id); //return report instead
     }
 }

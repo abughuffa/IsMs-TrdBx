@@ -64,26 +64,53 @@ public class ActivateTrackingUnitCommandHandler : IRequestHandler<ActivateTracki
 
         var sresult = await _subscriptionServices.ActivateAsync(unit, request.TsDate, price, cancellationToken);
 
+        if (sresult.Unit.SubscriptionActions.Count() == 0) serviceLog.IsDeserved = false;
+
         if (request.ApplyChangesToDatabase)
         {
+        var result = await _subscriptionServices.ApplyAsync(context, unit, serviceLog, sresult, cancellationToken);
 
-           var result = await _subscriptionServices.ApplyAsync(context, unit, serviceLog,sresult);
 
+        if (result.Status == ApplyStatus.Applied)
 
-            if (result.Status == ApplyStatus.Applied)
-            {
-                if (request.ApplyChangesOnWialon)
-                        {
-                            return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
-                        }
-                
-                return await Result<int>.SuccessAsync(unit.Id); 
-            }
-            else
-                return await Result<int>.FailureAsync("Activate TrackingUnit Faild!");
+        {
+            if (request.ApplyChangesOnWialon)
+                    {
+                        return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
+                    }
+            
+            return await Result<int>.SuccessAsync(unit.Id); 
         }
         else
-            return await Result<int>.FailureAsync("Activate TrackingUnit Faild!");
+            //return await Result<int>.FailureAsync("Install TrackingUnit Faild!");
+            return await Result<int>.FailureAsync(result.Reason ?? "Activate TrackingUnit Faild!");
+        }
+        else
+              return await Result<int>.SuccessAsync(unit.Id); //return report instead
+
+
+
+        // if (request.ApplyChangesToDatabase)
+        // {
+
+        //    var result = await _subscriptionServices.ApplyAsync(context, unit, serviceLog,sresult);
+
+
+        //     if (result.Status == ApplyStatus.Applied)
+        //     {
+        //         if (request.ApplyChangesOnWialon)
+        //                 {
+        //                     return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
+        //                 }
+                
+        //         return await Result<int>.SuccessAsync(unit.Id); 
+        //     }
+        //     else
+
+        //         return await Result<int>.FailureAsync("Activate TrackingUnit Faild!");
+        // }
+        // else
+        //     return await Result<int>.FailureAsync("Activate TrackingUnit Faild!");
 
     }
 }
