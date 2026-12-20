@@ -31,11 +31,15 @@ public class GetAvaliableTrackingUnitsQueryHandler :
     {
         await using var _context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var cc = await _context.Customers.Where(cc => cc.Id == request.Id).FirstAsync(cancellationToken);
-        if (cc.BillingPlan == BillingPlan.Advanced)
+        var c = await _context.Customers.Where(c => c.Id == request.Id).FirstAsync(cancellationToken);
+
+        //var p = await _context.Customers.Where(p => p.Id == request.Id).FirstAsync(cancellationToken);
+
+        if (c.BillingPlan == BillingPlan.Advanced)
         {
-            var c = await _context.Customers.Where(c => c.Id == cc.ParentId).ToListAsync(cancellationToken);
-            var ids = c.Select(obj => obj.Id).ToArray();
+            var cs = await _context.Customers.Where(cs => cs.ParentId == c.ParentId).ToListAsync(cancellationToken);
+
+            var ids = cs.Select(obj => obj.Id).ToArray();
 
             var data = await _context.TrackingUnits.Include(u=>u.Subscriptions).ThenInclude(s=>s.ServiceLog).ApplySpecification(new AvaliableTrackingUnitsSpecification(ids))
                                         .ProjectToType<TrackingUnitDto>(_typeAdapterConfig)
@@ -44,7 +48,7 @@ public class GetAvaliableTrackingUnitsQueryHandler :
         }
         else
         {
-            var data = await _context.TrackingUnits.Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).ApplySpecification(new AvaliableTrackingUnitsSpecification(new int[] { (int)request.Id }))
+            var data = await _context.TrackingUnits.Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).ApplySpecification(new AvaliableTrackingUnitsSpecification(new int[] { c.Id }))
                                          .ProjectToType<TrackingUnitDto>(_typeAdapterConfig)
                                         .ToListAsync(cancellationToken);
             return data;

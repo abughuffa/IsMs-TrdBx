@@ -15,9 +15,9 @@ public class AvaliableTrackingUnitsSpecification : Specification<TrackingUnit>
         }
         else
         {
-            Query.Where(q => q.UStatus == UStatus.New ||
-     q.UStatus == UStatus.Reserved && Ids.Contains((int)q.CustomerId) ||
-     q.UStatus == UStatus.Used && Ids.Contains((int)q.CustomerId));
+            Query.Where(q => (q.UStatus == UStatus.New) ||
+     (q.UStatus == UStatus.Reserved && Ids.Contains((int)q.CustomerId)) ||
+     (q.UStatus == UStatus.Used && Ids.Contains((int)q.CustomerId)));
         }
 
 
