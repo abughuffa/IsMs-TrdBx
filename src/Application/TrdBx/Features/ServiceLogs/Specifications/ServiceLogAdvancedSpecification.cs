@@ -15,6 +15,7 @@ public class ServiceLogAdvancedSpecification : Specification<ServiceLog>
         Query.Where(q => q.Subscriptions.Any(s => s.TrackingUnitId == filter.TrackingUnitId) ||
                          q.WialonTasks.Any(w => w.TrackingUnitId == filter.TrackingUnitId), !filter.TrackingUnitId.Equals(0))
             .Where(x => x.ServiceTask == filter.ServiceTask, filter.ServiceTask is not null)
+            .Where(x => x.IsDeserved == filter.IsDeserved, filter.IsDeserved is not null)
             .Where(x => x.IsBilled == filter.IsBilled, filter.IsBilled is not null)
             .Where(x => x.CreatedAt >= todayrange.Start && x.CreatedAt < todayrange.End.AddDays(1), filter.ListView == ServiceLogListView.TODAY);
 

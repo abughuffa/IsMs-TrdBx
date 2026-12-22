@@ -10,7 +10,7 @@ public class ServiceLogsWithPaginationQuery : ServiceLogAdvancedFilter, ICacheab
     public override string ToString()
     {
         return
-            $"ListView:{ListView}, Search:{Keyword}, TrackingUnitId:{TrackingUnitId}, IsBilled: {IsBilled}, Client/Customer: {CustomerId}, ServiceTask: {ServiceTask}, SortDirection: {SortDirection}, OrderBy: {OrderBy}, {PageNumber}, {PageSize}";
+            $"ListView:{ListView}, Search:{Keyword}, TrackingUnitId:{TrackingUnitId}, IsDeserved: {IsDeserved}, IsBilled: {IsBilled}, Client/Customer: {CustomerId}, ServiceTask: {ServiceTask}, SortDirection: {SortDirection}, OrderBy: {OrderBy}, {PageNumber}, {PageSize}";
     }
     public string CacheKey => ServiceLogCacheKey.GetPaginationCacheKey($"{this}");
     public IEnumerable<string> Tags => ServiceLogCacheKey.Tags;

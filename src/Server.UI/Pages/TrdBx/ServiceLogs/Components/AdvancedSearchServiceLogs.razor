@@ -31,7 +31,17 @@ Class="mud-elevation-25 pa-2 mb-3" Text="@AppStrings.AdvancedSearch">
 
         </MudItem>
 
-        <MudItem md="4">
+        <MudItem md="2">
+            <MudCheckBox Disabled="false"
+                T="bool?" 
+                TriState ="true"
+            Label="@L["IsDeserved?"]"
+            Value ="@(TRequest.IsDeserved == null ? null : TRequest.IsDeserved)"
+            ValueChanged="OnIsDeservedChanged">
+            </MudCheckBox>
+        </MudItem>
+
+        <MudItem md="2">
             <MudCheckBox Disabled="false"
                 T="bool?" 
                 TriState ="true"
@@ -71,6 +81,13 @@ Class="mud-elevation-25 pa-2 mb-3" Text="@AppStrings.AdvancedSearch">
         TRequest.IsBilled = isBilled == null ? null : isBilled;
         await FilterChanged(isBilled == null ? "" : isBilled.ToString());
     }
+
+        private async Task OnIsDeservedChanged(bool? isDeserved)
+    {
+        TRequest.IsDeserved = isDeserved == null ? null : isDeserved;
+        await FilterChanged(isDeserved == null ? "" : isDeserved.ToString());
+    }
+
 
 }
 
