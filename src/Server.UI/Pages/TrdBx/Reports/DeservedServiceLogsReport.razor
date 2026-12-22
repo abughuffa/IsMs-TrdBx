@@ -1,0 +1,338 @@
+@page "/pages/TrdBx/Reports/DeservedServiceLogs"
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Common
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServiceLogs.Analysis
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServiceLogs.DTOs
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServiceLogs.Queries
+@using CleanArchitecture.Blazor.Domain.Enums
+@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Reports.Components
+
+@attribute [Authorize(Policy = Permissions.Reports.View)]
+@inject IStringLocalizer<DeservedServiceLogsReport> L
+@inject BlazorDownloadFileService DownloadFileService
+
+<PageTitle>@L["Deserved Service Logs"]</PageTitle>
+
+<MudPaper Class="page-card" Elevation="0">
+    <header class="page-card__header d-flex flex-column flex-sm-row align-start justify-space-between gap-4">
+        <div class="page-card__heading">
+            <div class="page-card__breadcrumb d-flex align-center">
+                <MudBreadcrumbs Items="_breadcrumbItems">
+                    <SeparatorTemplate>
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+                    </SeparatorTemplate>
+                </MudBreadcrumbs>
+            </div>
+            <MudText Typo="Typo.h4">@L["Deserved Service Logs"]</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary mt-1">
+                @L["Every deserved service log and whether it has been invoiced and paid."]
+                @if (_report?.From is { } from)
+                {
+                    <span> @L["Service dates"]: @from.ToString("yyyy-MM-dd") – @_report.To?.ToString("yyyy-MM-dd")</span>
+                }
+            </MudText>
+        </div>
+        <MudStack Row Spacing="2">
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" Disabled="_loading" OnClick="LoadAsync">
+                @L["Refresh"]
+            </MudButton>
+            @if (_accessRights.Export)
+            {
+                <MudLoadingButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Custom.FileFormats.FileExcel"
+                                  Loading="_exporting" Disabled="_loading || _report is null" OnClick="ExportAsync">
+                    @L["Export to Excel"]
+                </MudLoadingButton>
+            }
+        </MudStack>
+    </header>
+
+    @* The period reloads from the database; the other filters work on the loaded rows. *@
+    <MudGrid Spacing="2" Class="mt-2">
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="string" Label="@L["Period"]" Value="_periodKey" ValueChanged="OnPeriodChanged" Dense="true" Variant="Variant.Outlined">
+                @foreach (var (key, label) in PeriodOptions)
+                {
+                    <MudSelectItem Value="key">@L[label]</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="int?" Label="@L["Parent customer"]" @bind-Value="_parentId" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(id => id is int p ? _parents.GetValueOrDefault(p, $"#{p}") : string.Empty)">
+                @foreach (var parent in _parents.OrderBy(p => p.Value, StringComparer.CurrentCulture))
+                {
+                    <MudSelectItem T="int?" Value="parent.Key">@parent.Value</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="ServiceTask?" Label="@L["Service task"]" @bind-Value="_task" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(t => t?.GetDisplayName() ?? string.Empty)">
+                @foreach (var task in _tasks)
+                {
+                    <MudSelectItem T="ServiceTask?" Value="task">@task.GetDisplayName()</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="InvoiceState?" Label="@L["Invoice state"]" @bind-Value="_invoiceState" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(s => s?.GetDisplayName() ?? string.Empty)">
+                @foreach (var state in Enum.GetValues<InvoiceState>())
+                {
+                    <MudSelectItem T="InvoiceState?" Value="state">@state.GetDisplayName()</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="1">
+            <MudSelect T="ReportStatus?" Label="@L["Status"]" @bind-Value="_status" Clearable="true" Dense="true" Variant="Variant.Outlined">
+                @foreach (var status in Enum.GetValues<ReportStatus>().Reverse())
+                {
+                    <MudSelectItem T="ReportStatus?" Value="status">@status</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="DeservedServiceLogIssue?" Label="@L["Issue"]" @bind-Value="_issue" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(i => i is { } issue ? DeservedServiceLogIssues.Get(issue).Code : string.Empty)">
+                @foreach (var info in DeservedServiceLogIssues.All)
+                {
+                    <MudSelectItem T="DeservedServiceLogIssue?" Value="info.Issue">@info.Code — @info.Meaning</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </MudGrid>
+
+    @if (_report is not null)
+    {
+        var view = View;
+        <MudStack Row Wrap="Wrap.Wrap" Spacing="2" Class="my-4">
+            <ReportSummaryCard Label="@L["Service logs"]" Value="@view.Logs.ToString()" Detail="@Money(view.Amount)" />
+            <ReportSummaryCard Label="@L["Invoiced amount"]" Value="@Money(view.InvoicedAmount)" />
+            <ReportSummaryCard Label="@L["Paid amount"]" Value="@Money(view.PaidAmount)" Color="Color.Success" />
+            <ReportSummaryCard Label="@L["Not invoiced"]" Value="@view.NotInvoiced.ToString()" Detail="@Money(view.NotInvoicedAmount)" Color="Color.Error"
+                               OnClick="@(() => ToggleInvoiceState(InvoiceState.NotInvoiced))" />
+            <ReportSummaryCard Label="Fix" Value="@view.Fix.ToString()" Color="Color.Error" OnClick="@(() => ToggleStatus(ReportStatus.Fix))" />
+            <ReportSummaryCard Label="Review" Value="@view.Review.ToString()" Color="Color.Warning" OnClick="@(() => ToggleStatus(ReportStatus.Review))" />
+            <ReportSummaryCard Label="OK" Value="@view.Ok.ToString()" Color="Color.Success" OnClick="@(() => ToggleStatus(ReportStatus.OK))" />
+        </MudStack>
+
+        <MudStack Row Wrap="Wrap.Wrap" Spacing="1" Class="mb-3">
+            @foreach (var (info, rows) in view.IssueCounts.Where(x => x.Rows > 0))
+            {
+                <MudTooltip Text="@($"{info.Meaning}. {info.Recommendation}")">
+                    <MudChip T="string" Size="Size.Small" Color="@(info.Severity == IssueSeverity.Fix ? Color.Error : Color.Warning)"
+                             Variant="@(_issue == info.Issue ? Variant.Filled : Variant.Outlined)" OnClick="@(() => ToggleIssue(info.Issue))">
+                        @info.Code: @rows
+                    </MudChip>
+                </MudTooltip>
+            }
+        </MudStack>
+    }
+
+    <MudDataGrid T="DeservedServiceLogRowDto" Items="@(_report is null ? [] : View.Rows)" Loading="_loading"
+                 QuickFilter="QuickFilter" Dense="true" Hover="true" FixedHeader="true" Height="calc(100vh - 420px)"
+                 SortMode="SortMode.Single" RowsPerPage="50" ColumnResizeMode="ResizeMode.Column">
+        <ToolBarContent>
+            <MudText Typo="Typo.subtitle2">@L["Rows"]: @(_report is null ? 0 : View.Logs)</MudText>
+            <MudSpacer />
+            <MudTextField T="string" @bind-Value="_search" Placeholder="@L["Search service no, customer, invoice no, description"]" Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" DebounceInterval="300" Clearable="true" Class="mt-0" />
+        </ToolBarContent>
+        <Columns>
+            <HierarchyColumn T="DeservedServiceLogRowDto" />
+            <PropertyColumn Property="x => x.Status" Title="@L["Status"]">
+                <CellTemplate>
+                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@context.Item.Status</MudChip>
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.Parent" Title="@L["Parent"]" />
+            <PropertyColumn Property="x => x.Customer" Title="@L["Customer"]" />
+            <PropertyColumn Property="x => x.ServiceNo" Title="@L["Service no"]">
+                <CellTemplate>
+                    <MudLink Href="@($"/pages/TrdBx/ServiceLogs/{context.Item.ServiceLogId}/view")" Typo="Typo.body2">@context.Item.ServiceNo</MudLink>
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.ServiceTask" Title="@L["Service task"]">
+                <CellTemplate>@context.Item.ServiceTask.GetDisplayName()</CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.SerDate" Title="@L["Service date"]" Format="yyyy-MM-dd" />
+            <PropertyColumn Property="x => x.Amount" Title="@L["Amount"]" Format="N3" />
+            <PropertyColumn Property="x => x.IsBilled" Title="@L["Billed"]">
+                <CellTemplate>@(context.Item.IsBilled ? "Yes" : "No")</CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.InvoiceNo" Title="@L["Invoice no"]">
+                <CellTemplate>
+                    @if (context.Item.InvoiceId is int invoiceId)
+                    {
+                        <MudLink Href="@($"/pages/TrdBx/Invoices{invoiceId}/details")" Typo="Typo.body2">@context.Item.InvoiceNo</MudLink>
+                    }
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.InvoiceState" Title="@L["Invoice state"]">
+                <CellTemplate>@context.Item.InvoiceStateText</CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.InvoicedAmount" Title="@L["Invoiced amount"]" Format="N3" />
+            <PropertyColumn Property="x => x.IssueCodes" Title="@L["Issues"]" />
+        </Columns>
+        <ChildRowContent>
+            <MudSimpleTable Dense="true" Elevation="0" Class="ma-2">
+                <tbody>
+                    <tr><th style="width:200px">@L["Description"]</th><td><span dir="auto">@context.Item.Description</span></td></tr>
+                    @if (context.Item.InvoiceNo is not null)
+                    {
+                        <tr><th>@L["Invoice"]</th><td>@context.Item.InvoiceNo · @context.Item.InvoiceDate?.ToString("yyyy-MM-dd") · @context.Item.InvoiceType?.GetDisplayName() · @context.Item.InvoiceCustomer</td></tr>
+                    }
+                    <tr><th>@L["Notes"]</th><td>@context.Item.Notes</td></tr>
+                    <tr><th>@L["Recommendation"]</th><td>@context.Item.Recommendation</td></tr>
+                </tbody>
+            </MudSimpleTable>
+        </ChildRowContent>
+        <PagerContent>
+            <MudDataGridPager T="DeservedServiceLogRowDto" PageSizeOptions="@(new[] { 25, 50, 100, 500, 1000 })" />
+        </PagerContent>
+    </MudDataGrid>
+</MudPaper>
+
+@code {
+    private readonly List<BreadcrumbItem> _breadcrumbItems =
+    [
+        new("Home", "/"),
+        new("Reports", "/pages/TrdBx/Reports"),
+        new("Deserved Service Logs", null, true)
+    ];
+
+    private static readonly (string Key, string Label)[] PeriodOptions =
+    [
+        ("All", "All dates"),
+        (nameof(ReportPeriod.Today), "Today"),
+        (nameof(ReportPeriod.ThisWeek), "This week (Sat–Fri)"),
+        (nameof(ReportPeriod.ThisMonth), "This month"),
+        (nameof(ReportPeriod.ThisYear), "This year")
+    ];
+
+    private ReportsAccessRights _accessRights = new();
+    private DeservedServiceLogsReportDto? _report;
+    private Dictionary<int, string> _parents = new();
+    private List<ServiceTask> _tasks = [];
+    private bool _loading;
+    private bool _exporting;
+
+    private string _periodKey = "All";
+    private int? _parentId;
+    private ServiceTask? _task;
+    private InvoiceState? _invoiceState;
+    private ReportStatus? _status;
+    private DeservedServiceLogIssue? _issue;
+    private string? _search;
+
+    private ReportPeriod? Period => Enum.TryParse<ReportPeriod>(_periodKey, out var period) ? period : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _accessRights = await PermissionService.GetAccessRightsAsync<ReportsAccessRights>();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            var result = await Mediator.Send(new GetDeservedServiceLogsReportQuery { Period = Period });
+            if (result.Succeeded)
+            {
+                _report = result.Data!;
+                _parents = _report.Rows.GroupBy(r => r.ParentId).ToDictionary(g => g.Key, g => g.First().Parent);
+                _tasks = _report.Rows.Select(r => r.ServiceTask).Distinct().OrderBy(t => t).ToList();
+                if (_parentId is int p && !_parents.ContainsKey(p)) _parentId = null;
+            }
+            else
+            {
+                Snackbar.Add(result.ErrorMessage, Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"{L["Loading the report failed"]}: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task OnPeriodChanged(string key)
+    {
+        _periodKey = key;
+        await LoadAsync();
+    }
+
+    /// <summary>The loaded report narrowed by the other filters; summary figures follow it.</summary>
+    private DeservedServiceLogsReportDto View => new()
+    {
+        Today = _report!.Today,
+        Period = _report.Period,
+        From = _report.From,
+        To = _report.To,
+        Rows = _report.Rows
+            .Where(r => _parentId is null || r.ParentId == _parentId)
+            .Where(r => _task is null || r.ServiceTask == _task)
+            .Where(r => _invoiceState is null || r.InvoiceState == _invoiceState)
+            .Where(r => _status is null || r.Status == _status)
+            .Where(r => _issue is null || r.Issues.Contains(_issue.Value))
+            .ToList()
+    };
+
+    private bool QuickFilter(DeservedServiceLogRowDto row) =>
+        string.IsNullOrWhiteSpace(_search)
+        || new[] { row.ServiceNo, row.Parent, row.Customer, row.InvoiceNo, row.Description }
+            .Any(v => v?.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase) == true);
+
+    private async Task ExportAsync()
+    {
+        _exporting = true;
+        try
+        {
+            var result = await Mediator.Send(new ExportDeservedServiceLogsReportQuery
+            {
+                Period = Period,
+                ParentCustomerId = _parentId,
+                ServiceTask = _task,
+                InvoiceState = _invoiceState,
+                Status = _status,
+                Issue = _issue
+            });
+            await result.MatchAsync(
+                async file =>
+                {
+                    await DownloadFileService.DownloadFileAsync(file.FileName, file.Content, file.ContentType);
+                    Snackbar.Add(AppStrings.ExportSuccess, Severity.Info);
+                },
+                errors =>
+                {
+                    Snackbar.Add(errors, Severity.Error);
+                    return Task.CompletedTask;
+                });
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"{L["Export failed"]}: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _exporting = false;
+        }
+    }
+
+    private void ToggleIssue(DeservedServiceLogIssue issue) => _issue = _issue == issue ? null : issue;
+    private void ToggleStatus(ReportStatus status) => _status = _status == status ? null : status;
+    private void ToggleInvoiceState(InvoiceState state) => _invoiceState = _invoiceState == state ? null : state;
+
+    private static string Money(decimal value) => value.ToString("N3");
+
+    private static Color StatusColor(ReportStatus status) => status switch
+    {
+        ReportStatus.Fix => Color.Error,
+        ReportStatus.Review => Color.Warning,
+        _ => Color.Success
+    };
+}

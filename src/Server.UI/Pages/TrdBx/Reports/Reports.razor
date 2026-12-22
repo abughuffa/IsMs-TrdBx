@@ -1,0 +1,80 @@
+@page "/pages/TrdBx/Reports"
+
+@attribute [Authorize(Policy = Permissions.Reports.View)]
+@inject IStringLocalizer<Reports> L
+
+<PageTitle>@L["Reports"]</PageTitle>
+
+<MudPaper Class="page-card" Elevation="0">
+    <header class="page-card__header">
+        <div class="page-card__heading">
+            <MudText Typo="Typo.h4">@L["Reports"]</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary mt-1">
+                @L["Reports built from live data. Open a report to filter it and export it to Excel."]
+            </MudText>
+        </div>
+    </header>
+
+    <MudGrid Spacing="3" Class="mt-2">
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardHeader>
+                    <CardHeaderAvatar>
+                        <MudIcon Icon="@Icons.Material.Filled.EventRepeat" Color="Color.Primary" />
+                    </CardHeaderAvatar>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">@L["Last Subscriptions"]</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.body2">
+                        @L["The last subscription of each active unit: what expires or is due for renewal, and data problems to fix or review."]
+                    </MudText>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton Href="/pages/TrdBx/Reports/LastSubscriptions" Variant="Variant.Text" Color="Color.Primary">@L["Open"]</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardHeader>
+                    <CardHeaderAvatar>
+                        <MudIcon Icon="@Icons.Material.Filled.ReceiptLong" Color="Color.Primary" />
+                    </CardHeaderAvatar>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">@L["Deserved Service Logs"]</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.body2">
+                        @L["Every deserved service log and whether it has been invoiced and paid."]
+                    </MudText>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton Href="/pages/TrdBx/Reports/DeservedServiceLogs" Variant="Variant.Text" Color="Color.Primary">@L["Open"]</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardHeader>
+                    <CardHeaderAvatar>
+                        <MudIcon Icon="@Icons.Material.Filled.RequestQuote" Color="Color.Primary" />
+                    </CardHeaderAvatar>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">@L["Invoices"]</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.body2">
+                        @L["Every invoice with its totals, payment and what is overdue."]
+                    </MudText>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton Href="/pages/TrdBx/Reports/Invoices" Variant="Variant.Text" Color="Color.Primary">@L["Open"]</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+</MudPaper>

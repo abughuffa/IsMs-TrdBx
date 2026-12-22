@@ -279,4 +279,19 @@
     <data name="Tracking Units" xml:space="preserve">
       <value>وحدات التتبع</value>
     </data>
+    <data name="Reports" xml:space="preserve">
+      <value>التقارير</value>
+    </data>
+    <data name="All Reports" xml:space="preserve">
+      <value>كل التقارير</value>
+    </data>
+    <data name="Last Subscriptions" xml:space="preserve">
+      <value>آخر الاشتراكات</value>
+    </data>
+    <data name="Deserved Service Logs" xml:space="preserve">
+      <value>سجلات الخدمة المستحقة</value>
+    </data>
+    <data name="Invoices Report" xml:space="preserve">
+      <value>تقرير الفواتير</value>
+    </data>
 </root>

@@ -1,0 +1,18 @@
+@* A figure on a report page. When OnClick is set the card is clickable (for example to filter by status). *@
+<MudPaper Outlined="true" Class="pa-3" Style="@($"min-width:150px;cursor:{(OnClick.HasDelegate ? "pointer" : "default")}")"
+          @onclick="@(() => OnClick.InvokeAsync())">
+    <MudText Typo="Typo.caption" Class="mud-text-secondary">@Label</MudText>
+    <MudText Typo="Typo.h5" Color="Color">@Value</MudText>
+    @if (!string.IsNullOrEmpty(Detail))
+    {
+        <MudText Typo="Typo.caption">@Detail</MudText>
+    }
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Value { get; set; } = string.Empty;
+    [Parameter] public string? Detail { get; set; }
+    [Parameter] public Color Color { get; set; } = Color.Default;
+    [Parameter] public EventCallback OnClick { get; set; }
+}

@@ -172,6 +172,7 @@ public static partial class DependencyInjection
             .AddHostedService<DocumentOcrBackgroundService>()
             .AddScoped<IValidationService, ValidationService>()
             .AddScoped<IExcelService, ExcelService>()
+            .AddScoped<IReportExcelService, ReportExcelService>()
             .AddScoped<IFileUploadService, MinioFileUploadService>()
             .AddScoped<IPDFService, PDFService>()
             .AddScoped<IPermissionQueryService, PermissionQueryService>()

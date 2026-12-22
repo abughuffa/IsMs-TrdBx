@@ -94,6 +94,41 @@ public class MenuService : IMenuService
                 },
                 new()
                 {
+                    Title = "Reports",
+                    Roles = new[] { Roles.Admin },
+                    Icon = Icons.Material.Filled.Assessment,
+                    PageStatus = PageStatus.Completed,
+                    IsParent = true,
+                    MenuItems = new List<MenuSectionSubItemModel>
+                    {
+                        new()
+                        {
+                            Title = "All Reports",
+                            Href = "/pages/TrdBx/Reports",
+                            PageStatus = PageStatus.Completed
+                        },
+                        new()
+                        {
+                            Title = "Last Subscriptions",
+                            Href = "/pages/TrdBx/Reports/LastSubscriptions",
+                            PageStatus = PageStatus.Completed
+                        },
+                        new()
+                        {
+                            Title = "Deserved Service Logs",
+                            Href = "/pages/TrdBx/Reports/DeservedServiceLogs",
+                            PageStatus = PageStatus.Completed
+                        },
+                        new()
+                        {
+                            Title = "Invoices Report",
+                            Href = "/pages/TrdBx/Reports/Invoices",
+                            PageStatus = PageStatus.Completed
+                        }
+                    }
+                },
+                new()
+                {
                     Title = "Local Data",
                     Roles = new[] { Roles.Admin},
                     Icon = Icons.Material.Filled.Dataset,

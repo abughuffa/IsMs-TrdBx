@@ -1,0 +1,341 @@
+@page "/pages/TrdBx/Reports/LastSubscriptions"
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Common
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscriptions.Analysis
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscriptions.DTOs
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscriptions.Queries
+@using CleanArchitecture.Blazor.Domain.Enums
+
+@attribute [Authorize(Policy = Permissions.Reports.View)]
+@inject IStringLocalizer<LastSubscriptionsReport> L
+@inject BlazorDownloadFileService DownloadFileService
+
+<PageTitle>@L["Last Subscriptions"]</PageTitle>
+
+<MudPaper Class="page-card" Elevation="0">
+    <header class="page-card__header d-flex flex-column flex-sm-row align-start justify-space-between gap-4">
+        <div class="page-card__heading">
+            <div class="page-card__breadcrumb d-flex align-center">
+                <MudBreadcrumbs Items="_breadcrumbItems">
+                    <SeparatorTemplate>
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+                    </SeparatorTemplate>
+                </MudBreadcrumbs>
+            </div>
+            <MudText Typo="Typo.h4">@L["Last Subscriptions"]</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary mt-1">
+                @L["The last subscription of each active unit, checked for problems as of today."]
+                @if (_report is not null)
+                {
+                    <span> @L["Today"]: @_report.Today.ToString("yyyy-MM-dd") · @L["Period end"]: @_report.PeriodEnd.ToString("yyyy-MM-dd")</span>
+                }
+            </MudText>
+        </div>
+        <MudStack Row Spacing="2">
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" Disabled="_loading" OnClick="LoadAsync">
+                @L["Refresh"]
+            </MudButton>
+            @if (_accessRights.Export)
+            {
+                <MudLoadingButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Custom.FileFormats.FileExcel"
+                                  Loading="_exporting" Disabled="_loading || _report is null" OnClick="ExportAsync">
+                    @L["Export to Excel"]
+                </MudLoadingButton>
+            }
+        </MudStack>
+    </header>
+
+    @* Period and unit status reload from the database; the other filters work on the loaded rows. *@
+    <MudGrid Spacing="2" Class="mt-2">
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="ReportPeriod" Label="@L["Period"]" Value="_period" ValueChanged="OnPeriodChanged" Dense="true" Variant="Variant.Outlined">
+                @foreach (var period in Enum.GetValues<ReportPeriod>())
+                {
+                    <MudSelectItem Value="period">@L[PeriodLabel(period)]</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="UStatus" Label="@L["Unit status"]" MultiSelection="true" SelectedValues="_unitStatuses"
+                       SelectedValuesChanged="OnUnitStatusesChanged" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(s => s.GetDisplayName())">
+                @foreach (var status in LastSubscriptionsReportFilter.ActiveUnitStatuses)
+                {
+                    <MudSelectItem Value="status">@status.GetDisplayName()</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="int?" Label="@L["Parent customer"]" @bind-Value="_parentId" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(id => id is int p ? _parents.GetValueOrDefault(p, $"#{p}") : string.Empty)">
+                @foreach (var parent in _parents.OrderBy(p => p.Value, StringComparer.CurrentCulture))
+                {
+                    <MudSelectItem T="int?" Value="parent.Key">@parent.Value</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="ReportStatus?" Label="@L["Status"]" @bind-Value="_status" Clearable="true" Dense="true" Variant="Variant.Outlined">
+                @foreach (var status in Enum.GetValues<ReportStatus>().Reverse())
+                {
+                    <MudSelectItem T="ReportStatus?" Value="status">@status</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="LastSubscriptionIssue?" Label="@L["Issue"]" @bind-Value="_issue" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(i => i is LastSubscriptionIssue issue ? LastSubscriptionIssues.Get(issue).Code : string.Empty)">
+                @foreach (var info in LastSubscriptionIssues.All)
+                {
+                    <MudSelectItem T="LastSubscriptionIssue?" Value="info.Issue">@info.Code — @info.Meaning</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </MudGrid>
+
+    @if (_report is not null)
+    {
+        var view = View;
+        <MudStack Row Wrap="Wrap.Wrap" Spacing="2" Class="my-4">
+            @SummaryCard(L["Units"], view.Units, Color.Default, null)
+            @SummaryCard("Fix", view.Fix, Color.Error, ReportStatus.Fix)
+            @SummaryCard("Review", view.Review, Color.Warning, ReportStatus.Review)
+            @SummaryCard("OK", view.Ok, Color.Success, ReportStatus.OK)
+            @SummaryCard(L["Expired"], view.Expired, Color.Error, null)
+            @SummaryCard($"{L["Due"]} {ReportPeriods.Phrase(_report.Period)}", view.Due, Color.Info, null)
+            @SummaryCard($"{L["Active beyond"]} {ReportPeriods.Phrase(_report.Period)}", view.ActiveBeyond, Color.Default, null)
+        </MudStack>
+
+        @if (_report.UnitsWithoutSubscription.Count > 0)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-3">
+                @L["Units without any subscription"] (@_report.UnitsWithoutSubscription.Count): @string.Join(", ", _report.UnitsWithoutSubscription)
+            </MudAlert>
+        }
+
+        <MudStack Row Wrap="Wrap.Wrap" Spacing="1" Class="mb-3">
+            @foreach (var (info, units) in view.IssueCounts.Where(x => x.Units > 0))
+            {
+                <MudTooltip Text="@($"{info.Meaning} {info.Recommendation}")">
+                    <MudChip T="string" Size="Size.Small" Color="@SeverityColor(info.Severity)" Variant="@(_issue == info.Issue ? Variant.Filled : Variant.Outlined)"
+                             OnClick="@(() => ToggleIssue(info.Issue))">
+                        @info.Code: @units
+                    </MudChip>
+                </MudTooltip>
+            }
+        </MudStack>
+    }
+
+    <MudDataGrid T="LastSubscriptionRowDto" Items="@(_report is null ? [] : View.Rows)" Loading="_loading"
+                 QuickFilter="QuickFilter" Dense="true" Hover="true" FixedHeader="true" Height="calc(100vh - 420px)"
+                 SortMode="SortMode.Single" RowsPerPage="50" ColumnResizeMode="ResizeMode.Column">
+        <ToolBarContent>
+            <MudText Typo="Typo.subtitle2">@L["Rows"]: @(_report is null ? 0 : View.Units)</MudText>
+            <MudSpacer />
+            <MudTextField T="string" @bind-Value="_search" Placeholder="@L["Search SNo, unit, customer, service no"]" Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" DebounceInterval="300" Clearable="true" Class="mt-0" />
+        </ToolBarContent>
+        <Columns>
+            <HierarchyColumn T="LastSubscriptionRowDto" />
+            <PropertyColumn Property="x => x.Status" Title="@L["Status"]">
+                <CellTemplate>
+                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@context.Item.Status</MudChip>
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.Parent" Title="@L["Parent"]" />
+            <PropertyColumn Property="x => x.Child" Title="@L["Child"]" />
+            <PropertyColumn Property="x => x.SNo" Title="@L["SNo"]">
+                <CellTemplate>
+                    <MudLink Href="@($"/pages/TrdBx/TrackingUnits/{context.Item.UnitId}/view")" Typo="Typo.body2">@context.Item.SNo</MudLink>
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.UnitName" Title="@L["Unit name"]" />
+            <PropertyColumn Property="x => x.UnitStatus" Title="@L["Unit status"]">
+                <CellTemplate>@context.Item.UnitStatus.GetDisplayName()</CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.SsDate" Title="@L["Starts"]" Format="yyyy-MM-dd" />
+            <PropertyColumn Property="x => x.SeDate" Title="@L["Ends"]" Format="yyyy-MM-dd" />
+            <PropertyColumn Property="x => x.SubStateText" Title="@L["Sub state"]" />
+            <PropertyColumn Property="x => x.ServiceNo" Title="@L["Service no"]">
+                <CellTemplate>
+                    <MudLink Href="@($"/pages/TrdBx/ServiceLogs/{context.Item.ServiceLogId}/view")" Typo="Typo.body2">@context.Item.ServiceNo</MudLink>
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.DailyFees" Title="@L["Daily fees"]" />
+            <PropertyColumn Property="x => x.IsBilled" Title="@L["Billed"]">
+                <CellTemplate>@(context.Item.IsBilled ? "Yes" : "No")</CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.Invoiced" Title="@L["Invoiced"]">
+                <CellTemplate>@(context.Item.Invoiced ? "Yes" : "No")</CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.IssueCodes" Title="@L["Issues"]" />
+        </Columns>
+        <ChildRowContent>
+            <MudSimpleTable Dense="true" Elevation="0" Class="ma-2">
+                <tbody>
+                    <tr><th style="width:200px">@L["Service log"]</th><td>#@context.Item.ServiceLogId · @context.Item.ServiceTask.GetDisplayName() · <span dir="auto">@context.Item.ServiceLogDescription</span></td></tr>
+                    <tr><th>@L["Subscription"]</th><td>#@context.Item.SubscriptionId · <span dir="auto">@context.Item.SubscriptionDescription</span></td></tr>
+                    <tr><th>@L["Notes"]</th><td>@context.Item.Notes</td></tr>
+                    <tr><th>@L["Recommendation"]</th><td>@context.Item.Recommendation</td></tr>
+                </tbody>
+            </MudSimpleTable>
+        </ChildRowContent>
+        <PagerContent>
+            <MudDataGridPager T="LastSubscriptionRowDto" PageSizeOptions="@(new[] { 25, 50, 100, 500, 1000 })" />
+        </PagerContent>
+    </MudDataGrid>
+</MudPaper>
+
+@code {
+    private readonly List<BreadcrumbItem> _breadcrumbItems =
+    [
+        new("Home", "/"),
+        new("Reports", "/pages/TrdBx/Reports"),
+        new("Last Subscriptions", null, true)
+    ];
+
+    private ReportsAccessRights _accessRights = new();
+    private LastSubscriptionsReportDto? _report;
+    private Dictionary<int, string> _parents = new();
+    private bool _loading;
+    private bool _exporting;
+
+    private ReportPeriod _period = ReportPeriod.ThisMonth;
+    private IReadOnlyCollection<UStatus> _unitStatuses = LastSubscriptionsReportFilter.ActiveUnitStatuses;
+    private int? _parentId;
+    private ReportStatus? _status;
+    private LastSubscriptionIssue? _issue;
+    private string? _search;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _accessRights = await PermissionService.GetAccessRightsAsync<ReportsAccessRights>();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            var result = await Mediator.Send(new GetLastSubscriptionsReportQuery { Period = _period, UnitStatuses = _unitStatuses.ToList() });
+            if (result.Succeeded)
+            {
+                _report = result.Data;
+                _parents = _report!.Rows.GroupBy(r => r.ParentId).ToDictionary(g => g.Key, g => g.First().Parent);
+                if (_parentId is int p && !_parents.ContainsKey(p))
+                    _parentId = null;
+            }
+            else
+            {
+                Snackbar.Add(result.ErrorMessage, Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"{L["Loading the report failed"]}: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task OnPeriodChanged(ReportPeriod period)
+    {
+        _period = period;
+        await LoadAsync();
+    }
+
+    private async Task OnUnitStatusesChanged(IReadOnlyCollection<UStatus>? statuses)
+    {
+        _unitStatuses = statuses?.ToList() ?? [];
+        await LoadAsync();
+    }
+
+    /// <summary>The loaded report narrowed by the parent, status and issue filters; summary counts follow it.</summary>
+    private LastSubscriptionsReportDto View => new()
+    {
+        Today = _report!.Today,
+        Period = _report.Period,
+        PeriodEnd = _report.PeriodEnd,
+        UnitsWithoutSubscription = _report.UnitsWithoutSubscription,
+        Rows = _report.Rows
+            .Where(r => _parentId is null || r.ParentId == _parentId)
+            .Where(r => _status is null || r.Status == _status)
+            .Where(r => _issue is null || r.Issues.Contains(_issue.Value))
+            .ToList()
+    };
+
+    private bool QuickFilter(LastSubscriptionRowDto row) =>
+        string.IsNullOrWhiteSpace(_search)
+        || new[] { row.SNo, row.UnitName, row.Parent, row.Child, row.ServiceNo }
+            .Any(v => v?.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase) == true);
+
+    private async Task ExportAsync()
+    {
+        _exporting = true;
+        try
+        {
+            var result = await Mediator.Send(new ExportLastSubscriptionsReportQuery
+            {
+                Period = _period,
+                UnitStatuses = _unitStatuses.ToList(),
+                ParentCustomerId = _parentId,
+                Status = _status,
+                Issue = _issue
+            });
+            await result.MatchAsync(
+                async file =>
+                {
+                    await DownloadFileService.DownloadFileAsync(file.FileName, file.Content, file.ContentType);
+                    Snackbar.Add(AppStrings.ExportSuccess, Severity.Info);
+                },
+                errors =>
+                {
+                    Snackbar.Add(errors, Severity.Error);
+                    return Task.CompletedTask;
+                });
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"{L["Export failed"]}: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _exporting = false;
+        }
+    }
+
+    private void ToggleIssue(LastSubscriptionIssue issue) => _issue = _issue == issue ? null : issue;
+
+    private void ToggleStatus(ReportStatus? status) => _status = status is null || _status == status ? null : status;
+
+    private RenderFragment SummaryCard(string label, int value, Color color, ReportStatus? status) =>
+        @<MudPaper Outlined="true" Class="pa-3" Style="@($"min-width:140px;cursor:{(status is null ? "default" : "pointer")}")"
+                   @onclick="@(() => ToggleStatus(status))">
+            <MudText Typo="Typo.caption" Class="mud-text-secondary">@label</MudText>
+            <MudText Typo="Typo.h5" Color="color">@value</MudText>
+        </MudPaper>;
+
+    private static Color StatusColor(ReportStatus status) => status switch
+    {
+        ReportStatus.Fix => Color.Error,
+        ReportStatus.Review => Color.Warning,
+        _ => Color.Success
+    };
+
+    private static Color SeverityColor(IssueSeverity severity) => severity switch
+    {
+        IssueSeverity.Fix => Color.Error,
+        IssueSeverity.Review => Color.Warning,
+        _ => Color.Default
+    };
+
+    private static string PeriodLabel(ReportPeriod period) => period switch
+    {
+        ReportPeriod.Today => "Today",
+        ReportPeriod.ThisWeek => "This week (Sat–Fri)",
+        ReportPeriod.ThisMonth => "This month",
+        _ => "This year"
+    };
+}

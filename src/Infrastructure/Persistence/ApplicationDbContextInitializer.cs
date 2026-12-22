@@ -43,6 +43,7 @@ public partial class ApplicationDbContextInitializer
         {
             await SeedTenantsAsync();
             await SeedRolesAsync();
+            await EnsureAdminHasReportPermissionsAsync();
             await SeedUsersAsync();
             await SeedDataAsync();
             await SeedTrdBxAsync();
@@ -130,6 +131,28 @@ public partial class ApplicationDbContextInitializer
             {
                 await _roleManager.AddClaimAsync(userRole, claim);
             }
+        }
+    }
+
+    /// <summary>
+    /// SeedRolesAsync stops when the Admin role already exists, so permissions added later are not granted to it.
+    /// Adds any missing Reports permissions to the existing Admin role. Safe to run repeatedly.
+    /// </summary>
+    private async Task EnsureAdminHasReportPermissionsAsync()
+    {
+        var adminRole = await _roleManager.FindByNameAsync(Roles.Admin);
+        if (adminRole is null) return;
+
+        var existing = (await _roleManager.GetClaimsAsync(adminRole))
+            .Where(c => c.Type == ApplicationClaimTypes.Permission)
+            .Select(c => c.Value)
+            .ToHashSet(StringComparer.Ordinal);
+
+        foreach (var permission in GetAllPermissions().Where(p => p.StartsWith("Permissions.Reports.", StringComparison.Ordinal)))
+        {
+            if (existing.Contains(permission)) continue;
+            await _roleManager.AddClaimAsync(adminRole, new Claim(ApplicationClaimTypes.Permission, permission));
+            _logger.LogInformation("Granted {Permission} to the {Role} role", permission, Roles.Admin);
         }
     }
 
