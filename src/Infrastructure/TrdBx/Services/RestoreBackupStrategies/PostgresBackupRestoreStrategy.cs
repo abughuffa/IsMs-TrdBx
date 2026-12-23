@@ -8,273 +8,150 @@ namespace CleanArchitecture.Blazor.Infrastructure.Services.RestoreBackupStrategi
 
 public class PostgresBackupRestoreStrategy : IDatabaseBackupRestoreStrategy
 {
+    private readonly ILogger<PostgresBackupRestoreStrategy> _logger;
+
+    public PostgresBackupRestoreStrategy(ILogger<PostgresBackupRestoreStrategy> logger)
+    {
+        _logger = logger;
+    }
+
     public string BackupFileExtension => ".backup";
 
     public async Task<bool> CreateBackupAsync(string connectionString, string backupPath, string backupName)
     {
         var backupFile = Path.Combine(backupPath, $"{backupName}{BackupFileExtension}");
-
-        // Ensure the directory exists
-        Directory.CreateDirectory(Path.GetDirectoryName(backupFile) ?? string.Empty);
+        // pg_dump writes under a temporary name; the file gets its real name only when the dump is complete,
+        // so a failed or interrupted backup never appears in the list.
+        var partialFile = backupFile + ".partial";
+        Directory.CreateDirectory(backupPath);
 
         var builder = new NpgsqlConnectionStringBuilder(connectionString);
 
-        // Use pg_dump for PostgreSQL backup
         var pgDumpPath = FindExecutable("pg_dump");
         if (string.IsNullOrEmpty(pgDumpPath))
             throw new InvalidOperationException("pg_dump utility not found. Please ensure PostgreSQL client tools are installed.");
+        _logger.LogInformation("Using {Tool} from {Path}", await GetToolVersion(pgDumpPath), pgDumpPath);
 
-        // Log the version being used
-        var version = await GetToolVersion(pgDumpPath);
-        Console.WriteLine($"Using pg_dump version: {version} from {pgDumpPath}");
+        // Custom format (single file, compressed, restorable with pg_restore), including large objects.
+        var arguments = new StringBuilder();
+        arguments.Append($"-h {EscapeArgument(builder.Host)} ");
+        arguments.Append($"-p {builder.Port} ");
+        arguments.Append($"-U {EscapeArgument(builder.Username)} ");
+        arguments.Append("-F c -b ");
+        arguments.Append($"-f {EscapeArgument(partialFile)} ");
+        arguments.Append(EscapeArgument(builder.Database));
 
-        //// Build arguments safely - Use custom format (Fc) which is version-specific
-        //var arguments = new StringBuilder();
-        //arguments.Append($"-h {EscapeArgument(builder.Host)} ");
-        //arguments.Append($"-p {builder.Port} ");
-        //arguments.Append($"-U {EscapeArgument(builder.Username)} ");
-        
-        //// Use directory format for better compatibility across versions
-        //// or stick with custom format but note version compatibility
-        //arguments.Append("-F d -j 4 -v "); // Directory format with 4 parallel jobs
-        //// Alternative: arguments.Append("-F c -b -v "); // Custom format
-        
-        // arguments.Append($"-f {EscapeArgument(backupFile)} ");
-        // arguments.Append(EscapeArgument(builder.Database));
+        try
+        {
+            var (exitCode, error) = await RunAsync(pgDumpPath, arguments.ToString(), builder.Password);
+            if (exitCode != 0)
+                throw new InvalidOperationException($"PostgreSQL backup failed with exit code {exitCode}: {LastLines(error)}");
 
-        // Build arguments for custom format (single file)
-        
-var arguments = new StringBuilder();
-arguments.Append($"-h {EscapeArgument(builder.Host)} ");
-arguments.Append($"-p {builder.Port} ");
-arguments.Append($"-U {EscapeArgument(builder.Username)} ");
-arguments.Append("-F c -b -v ");   // Custom format, include blobs, verbose
-arguments.Append($"-f {EscapeArgument(backupFile)} ");
-arguments.Append(EscapeArgument(builder.Database));
+            File.Move(partialFile, backupFile, overwrite: false);
+            return true;
+        }
+        finally
+        {
+            if (File.Exists(partialFile))
+                File.Delete(partialFile);
+        }
+    }
 
+    public async Task VerifyBackupAsync(string backupPath, string backupName)
+    {
+        var backupFile = Path.Combine(backupPath, backupName);
+        if (!File.Exists(backupFile))
+            throw new FileNotFoundException($"Backup file not found: {backupName}");
+
+        var pgRestorePath = FindExecutable("pg_restore");
+        if (string.IsNullOrEmpty(pgRestorePath))
+            throw new InvalidOperationException("pg_restore utility not found. Please ensure PostgreSQL client tools are installed.");
+
+        // Reads the file's table of contents only; the database is not touched.
+        var (exitCode, error) = await RunAsync(pgRestorePath, $"--list {EscapeArgument(backupFile)}", password: null);
+        if (exitCode != 0)
+            throw new InvalidOperationException($"The backup file {backupName} cannot be read, so nothing was restored. {LastLines(error)}");
+    }
+
+    public async Task<bool> RestoreBackupAsync(string connectionString, string backupPath, string backupName)
+    {
+        var backupFile = Path.Combine(backupPath, backupName);
+        if (!File.Exists(backupFile))
+            throw new FileNotFoundException($"Backup file not found: {backupName}");
+
+        var builder = new NpgsqlConnectionStringBuilder(connectionString);
+
+        var pgRestorePath = FindExecutable("pg_restore");
+        if (string.IsNullOrEmpty(pgRestorePath))
+            throw new InvalidOperationException("pg_restore utility not found. Please ensure PostgreSQL client tools are installed.");
+
+        // Disconnect other sessions so their locks do not block the restore.
+        await TerminateConnections(connectionString, builder.Database);
+
+        // --clean --if-exists drops each object before recreating it from the backup, so tables do not need
+        // emptying first. --single-transaction with --exit-on-error makes the restore all or nothing: on any
+        // error PostgreSQL rolls everything back and the database keeps its current data.
+        var arguments = new StringBuilder();
+        arguments.Append("--no-owner --no-privileges --clean --if-exists --single-transaction --exit-on-error ");
+        arguments.Append($"-h {EscapeArgument(builder.Host)} ");
+        arguments.Append($"-p {builder.Port} ");
+        arguments.Append($"-U {EscapeArgument(builder.Username)} ");
+        arguments.Append($"-d {EscapeArgument(builder.Database)} ");
+        arguments.Append(EscapeArgument(backupFile));
+
+        var (exitCode, error) = await RunAsync(pgRestorePath, arguments.ToString(), builder.Password);
+
+        // The app's pooled connections were cut off above; drop them so the next requests open fresh ones.
+        NpgsqlConnection.ClearAllPools();
+
+        if (exitCode != 0)
+            throw new InvalidOperationException(
+                $"The restore failed and was rolled back; the database keeps its current data. pg_restore exit code {exitCode}: {LastLines(error)}");
+
+        return true;
+    }
+
+    /// <summary>Runs a PostgreSQL client tool and returns its exit code and error output.</summary>
+    private static async Task<(int ExitCode, string Error)> RunAsync(string fileName, string arguments, string? password)
+    {
         var startInfo = new ProcessStartInfo
         {
-            FileName = pgDumpPath,
-            Arguments = arguments.ToString(),
+            FileName = fileName,
+            Arguments = arguments,
             UseShellExecute = false,
             RedirectStandardError = true,
             RedirectStandardOutput = true,
             CreateNoWindow = true,
             WorkingDirectory = Path.GetTempPath()
         };
-
-        // Set password environment variable
-        startInfo.EnvironmentVariables["PGPASSWORD"] = builder.Password;
+        if (!string.IsNullOrEmpty(password))
+            startInfo.EnvironmentVariables["PGPASSWORD"] = password;
 
         using var process = new Process { StartInfo = startInfo };
-        
-        var outputBuilder = new StringBuilder();
         var errorBuilder = new StringBuilder();
-        
-        process.OutputDataReceived += (sender, e) =>
+        // Read both streams so a large output cannot fill the pipe and stall the tool.
+        process.OutputDataReceived += (_, _) => { };
+        process.ErrorDataReceived += (_, e) =>
         {
             if (!string.IsNullOrEmpty(e.Data))
-                outputBuilder.AppendLine(e.Data);
-        };
-        
-        process.ErrorDataReceived += (sender, e) =>
-        {
-            if (!string.IsNullOrEmpty(e.Data))
-                errorBuilder.AppendLine(e.Data);
+                lock (errorBuilder) errorBuilder.AppendLine(e.Data);
         };
 
-        try
-        {
-            if (!process.Start())
-                throw new InvalidOperationException("Failed to start pg_dump process.");
+        if (!process.Start())
+            throw new InvalidOperationException($"Failed to start {Path.GetFileName(fileName)}.");
 
-            process.BeginOutputReadLine();
-            process.BeginErrorReadLine();
-            
-            await process.WaitForExitAsync();
+        process.BeginOutputReadLine();
+        process.BeginErrorReadLine();
+        await process.WaitForExitAsync();
 
-            if (process.ExitCode != 0)
-            {
-                var error = errorBuilder.ToString();
-                throw new Exception($"PostgreSQL backup failed with exit code {process.ExitCode}: {error}");
-            }
-
-            return true;
-        }
-        catch (Exception ex) when (ex is not InvalidOperationException)
-        {
-            throw new Exception($"Failed to execute pg_dump: {ex.Message}", ex);
-        }
+        lock (errorBuilder) return (process.ExitCode, errorBuilder.ToString());
     }
 
-    public async Task<bool> RestoreBackupAsync(string connectionString, string backupPath, string backupName)
+    /// <summary>The last lines of a tool's error output: where the reason for a failure is.</summary>
+    private static string LastLines(string text, int count = 8)
     {
-        bool truncateTablesFirst = true;
-        var backupFile = Path.Combine(backupPath, backupName);
-
-        // Validate backup file exists
-        if (!File.Exists(backupFile))
-        {
-            throw new FileNotFoundException($"Backup file not found: {backupFile}");
-        }
-
-        var builder = new NpgsqlConnectionStringBuilder(connectionString);
-
-        // Check if backup is in directory format or custom format
-        bool isDirectoryFormat = Directory.Exists(backupFile) || 
-                                 (File.GetAttributes(backupFile) & FileAttributes.Directory) == FileAttributes.Directory;
-
-        // Use pg_restore for PostgreSQL restore
-        var pgRestorePath = FindExecutable("pg_restore");
-        if (string.IsNullOrEmpty(pgRestorePath))
-            throw new InvalidOperationException("pg_restore utility not found. Please ensure PostgreSQL client tools are installed.");
-
-        // Log the version being used
-        var restoreVersion = await GetToolVersion(pgRestorePath);
-        Console.WriteLine($"Using pg_restore version: {restoreVersion} from {pgRestorePath}");
-
-        // First, terminate all connections to the database (except ours)
-        await TerminateConnections(connectionString, builder.Database);
-
-        // Wait a moment for connections to be terminated
-        await Task.Delay(2000);
-
-        // Truncate all tables if requested
-        if (truncateTablesFirst)
-        {
-            Console.WriteLine("Truncating tables before restore...");
-            
-            // Create a new connection for truncating tables
-            var truncateConnectionString = new NpgsqlConnectionStringBuilder(connectionString)
-            {
-                Pooling = false,
-                ConnectionLifetime = 0
-            }.ToString();
-            
-            await TruncateAllTables(truncateConnectionString, builder.Database);
-        }
-
-        try
-        {
-            // Build arguments safely
-            var arguments = new StringBuilder();
-            
-            // Common restore options
-            arguments.Append("--no-owner --no-privileges --clean --if-exists ");
-            
-            // Add connection parameters
-            arguments.Append($"-h {EscapeArgument(builder.Host)} ");
-            arguments.Append($"-p {builder.Port} ");
-            arguments.Append($"-U {EscapeArgument(builder.Username)} ");
-            arguments.Append($"-d {EscapeArgument(builder.Database)} ");
-            
-            // Add performance and compatibility options
-            arguments.Append("--disable-triggers --verbose ");
-            
-            // For directory format, we need to specify the format
-            if (isDirectoryFormat)
-            {
-                arguments.Append("-F d ");
-            }
-            
-            // Add parallel jobs for better performance (if directory format)
-            if (isDirectoryFormat)
-            {
-                arguments.Append("-j 4 ");
-            }
-            
-            // Add the backup file/directory path
-            arguments.Append(EscapeArgument(backupFile));
-
-            Console.WriteLine($"Restore command: {pgRestorePath} {arguments}");
-
-            var startInfo = new ProcessStartInfo
-            {
-                FileName = pgRestorePath,
-                Arguments = arguments.ToString(),
-                UseShellExecute = false,
-                RedirectStandardError = true,
-                RedirectStandardOutput = true,
-                CreateNoWindow = true,
-                WorkingDirectory = Path.GetDirectoryName(backupFile) ?? Path.GetTempPath()
-            };
-
-            // Set password environment variable
-            if (!string.IsNullOrEmpty(builder.Password))
-            {
-                startInfo.EnvironmentVariables["PGPASSWORD"] = builder.Password;
-            }
-
-            using var process = new Process { StartInfo = startInfo };
-
-            var outputBuilder = new StringBuilder();
-            var errorBuilder = new StringBuilder();
-
-            process.OutputDataReceived += (sender, e) =>
-            {
-                if (!string.IsNullOrEmpty(e.Data))
-                {
-                    outputBuilder.AppendLine(e.Data);
-                    Console.WriteLine($"pg_restore output: {e.Data}");
-                }
-            };
-
-            process.ErrorDataReceived += (sender, e) =>
-            {
-                if (!string.IsNullOrEmpty(e.Data))
-                {
-                    errorBuilder.AppendLine(e.Data);
-                    Console.WriteLine($"pg_restore error: {e.Data}");
-                }
-            };
-
-            Console.WriteLine($"Starting restore from {backupFile} to database {builder.Database}");
-
-            if (!process.Start())
-            {
-                throw new Exception("Failed to start pg_restore process.");
-            }
-
-            process.BeginOutputReadLine();
-            process.BeginErrorReadLine();
-
-            await process.WaitForExitAsync();
-
-            var output = outputBuilder.ToString();
-            var error = errorBuilder.ToString();
-
-            if (process.ExitCode != 0)
-            {
-                // Check for version incompatibility
-                if (error.Contains("unsupported version") || error.Contains("version"))
-                {
-                    throw new Exception($"PostgreSQL version incompatibility: The backup file was created with a different version of pg_dump than the pg_restore being used. " +
-                        $"Please ensure both backup and restore use the same major version of PostgreSQL tools.\n" +
-                        $"Error: {error}");
-                }
-                
-                // Check if it's just constraint violation warnings
-                if (error.Contains("warning: errors ignored on restore") ||
-                    error.Contains("violates foreign key constraint") ||
-                    error.Contains("WARNING:"))
-                {
-                    Console.WriteLine("Warning: Some foreign key violations occurred but were ignored due to --disable-triggers");
-                    Console.WriteLine("Data restore completed with warnings.");
-                    Console.WriteLine($"Warnings: {error}");
-                    return true;
-                }
-
-                throw new Exception($"PostgreSQL restore failed with exit code {process.ExitCode}: {error}\nOutput: {output}");
-            }
-
-            Console.WriteLine("Data restore completed successfully.");
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Restore failed: {ex.Message}");
-            throw;
-        }
+        var lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return string.Join(Environment.NewLine, lines.TakeLast(count));
     }
 
     private async Task<string> GetToolVersion(string toolPath)
@@ -303,138 +180,23 @@ arguments.Append(EscapeArgument(builder.Database));
         }
     }
 
-    public async Task<List<RestoreBackupFileDto>> GetBackupsAsync(string backupPath)
+    public Task<List<RestoreBackupFileDto>> GetBackupsAsync(string backupPath)
     {
-        if (!Directory.Exists(backupPath))
-            Directory.CreateDirectory(backupPath);
+        Directory.CreateDirectory(backupPath);
 
-        var backupFiles = new List<RestoreBackupFileDto>();
-
-        // Look for both files and directories (directory format backups create directories)
-        foreach (var fileSystemEntry in Directory.GetFileSystemEntries(backupPath))
-        {
-            var isDirectory = (File.GetAttributes(fileSystemEntry) & FileAttributes.Directory) == FileAttributes.Directory;
-            
-            // Check if it's a backup file or directory
-            if ((!isDirectory && fileSystemEntry.EndsWith(BackupFileExtension)) || 
-                (isDirectory && Directory.Exists(Path.Combine(fileSystemEntry, "toc.dat")))) // Directory format backup
+        var backups = new DirectoryInfo(backupPath)
+            .GetFiles("*" + BackupFileExtension)
+            .Select(file => new RestoreBackupFileDto
             {
-                var fileInfo = new FileInfo(fileSystemEntry);
-                backupFiles.Add(new RestoreBackupFileDto
-                {
-                    Name = Path.GetFileName(fileSystemEntry),
-                    Path = fileSystemEntry,
-                    Size = isDirectory ? GetDirectorySize(fileSystemEntry) : fileInfo.Length,
-                    Created = fileInfo.CreationTime,
-                    IsDirectory = isDirectory
-                });
-            }
-        }
+                Name = file.Name,
+                Path = file.FullName,
+                Size = file.Length,
+                Created = file.CreationTime
+            })
+            .OrderByDescending(f => f.Created)
+            .ToList();
 
-        return backupFiles.OrderByDescending(f => f.Created).ToList();
-    }
-
-    private long GetDirectorySize(string directoryPath)
-    {
-        try
-        {
-            return new DirectoryInfo(directoryPath).GetFiles("*", SearchOption.AllDirectories).Sum(fi => fi.Length);
-        }
-        catch
-        {
-            return 0;
-        }
-    }
-
-    // Rest of the methods remain the same...
-    private async Task TruncateAllTables(string connectionString, string databaseName, bool preserveIdentitySequences = false)
-    {
-        // Use a new connection with retry logic
-        int maxRetries = 3;
-        int retryDelay = 2000; // 2 seconds
-        
-        for (int attempt = 1; attempt <= maxRetries; attempt++)
-        {
-            try
-            {
-                await using var connection = new NpgsqlConnection(connectionString);
-                await connection.OpenAsync();
-
-                // Disable foreign key constraints
-                await using var disableConstraintsCmd = new NpgsqlCommand(
-                    "SET CONSTRAINTS ALL DEFERRED;",
-                    connection
-                );
-                await disableConstraintsCmd.ExecuteNonQueryAsync();
-
-                List<string> tables = new List<string>();
-
-                // Query to get all tables (excluding system tables)
-                var getTablesCommand = new NpgsqlCommand(@"
-                    SELECT 
-                        quote_ident(nspname) AS schemaname,
-                        quote_ident(relname) AS tablename
-                    FROM pg_catalog.pg_class c
-                    JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-                    WHERE c.relkind IN ('r', 'p')
-                    AND n.nspname NOT IN ('pg_catalog', 'information_schema')
-                    AND n.nspname NOT LIKE 'pg_toast%'
-                    AND n.nspname NOT LIKE 'pg_temp%'
-                    AND c.relpersistence = 'p'
-                    AND c.relname NOT LIKE 'pg_%'
-                    ORDER BY nspname, relname;", connection);
-
-                await using (var reader = await getTablesCommand.ExecuteReaderAsync())
-                {
-                    while (await reader.ReadAsync())
-                    {
-                        var schemaName = reader.GetString(0);
-                        var tableName = reader.GetString(1);
-                        tables.Add($"{schemaName}.{tableName}");
-                    }
-                }
-
-                if (tables.Count == 0)
-                {
-                    Console.WriteLine("No tables found to truncate.");
-                    return;
-                }
-
-                Console.WriteLine($"Found {tables.Count} tables to truncate.");
-
-                // Build and execute truncate command
-                var truncateCommand = $"TRUNCATE TABLE {string.Join(", ", tables)}";
-
-                if (!preserveIdentitySequences)
-                {
-                    truncateCommand += " RESTART IDENTITY";
-                }
-
-                truncateCommand += " CASCADE;";
-
-                await using var truncateCmd = new NpgsqlCommand(truncateCommand, connection);
-                await truncateCmd.ExecuteNonQueryAsync();
-
-                Console.WriteLine("All tables truncated successfully.");
-                
-                // If we get here, truncation was successful
-                return;
-            }
-            catch (PostgresException ex) when (ex.SqlState == "57P01") // terminating connection due to administrator command
-            {
-                Console.WriteLine($"Attempt {attempt} failed due to connection termination. Retrying in {retryDelay}ms...");
-                if (attempt == maxRetries)
-                {
-                    throw new Exception($"Failed to truncate tables after {maxRetries} attempts due to connection issues.", ex);
-                }
-                await Task.Delay(retryDelay);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error truncating tables: {ex.Message}");
-                throw;
-            }
-        }
+        return Task.FromResult(backups);
     }
 
     private async Task TerminateConnections(string connectionString, string databaseName)
@@ -461,7 +223,7 @@ arguments.Append(EscapeArgument(builder.Database));
         command.Parameters.AddWithValue("@databaseName", databaseName);
 
         var terminatedCount = await command.ExecuteNonQueryAsync();
-        Console.WriteLine($"Terminated {terminatedCount} connections to database {databaseName}");
+        _logger.LogInformation("Terminated {Count} connections to database {Database}", terminatedCount, databaseName);
     }
 
     private string EscapeArgument(string argument)
@@ -678,5 +440,3 @@ arguments.Append(EscapeArgument(builder.Database));
         return null;
     }
 }
-
-// Update the DTO to include IsDirectory property

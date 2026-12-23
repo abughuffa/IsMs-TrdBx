@@ -296,15 +296,40 @@ Accelerate development with the Visual Studio extension:
 | PostgreSQL | `postgresql` | ✅ Fully Supported |
 | SQLite | `sqlite` | ✅ Fully Supported |
 
-Configure in `appsettings.json`:
+Set `DatabaseSettings:DBProvider` in `appsettings.json`. The connection string contains the database password, so keep it out of `appsettings.json`. The app refuses to start without one.
+
+For development, put it in user secrets:
+
+```bash
+dotnet user-secrets set "DatabaseSettings:ConnectionString" "Server=localhost;Database=TrdBxDbase;User Id=postgres;Password=<password>;Port=5432" --project src/Server.UI
+dotnet user-secrets set "Wialon:Token" "<wialon-token>" --project src/Server.UI
+```
+
+User secrets are only read when `ASPNETCORE_ENVIRONMENT` is `Development` (the default with `dotnet run`). On a server, set the environment variables `DatabaseSettings__ConnectionString` and `Wialon__Token` instead (in Docker: `DB_CONNECTION_STRING` and `WIALON_TOKEN`, see `docker-compose.yml`).
+
+### Backup and restore
+
+**Local Data → Backup & Restore** (`/pages/TrdBx/MyData/Local/RestoreBackup`) creates, restores and deletes PostgreSQL backups with `pg_dump` and `pg_restore`, which must be installed on the app server. The page needs the `Permissions.RestoreBackup.*` permissions (View, Backup, Restore, Delete), which the commands also check themselves.
+
+- A restore asks you to type the backup name, checks the file, saves a safety backup named `PreRestore-<date>-<time>`, then restores in one transaction. If anything fails, the database keeps its current data. Afterwards the cache is cleared; reload open pages.
+- A daily backup named `Daily-<date>-<time>` runs as the Hangfire job `daily-database-backup` (see `/jobs`).
+- Automatic backups (`Daily-` and `PreRestore-`) older than `RetentionDays` are deleted, always keeping the newest `KeepAtLeast`. Backups you create by hand are never deleted automatically.
+- Set `CopyToPath` to a folder on another disk or machine (a mounted network share or USB drive) to copy every new backup there. Deleting a backup on the page does not delete its copy.
+
 ```json
-{
-  "DatabaseSettings": {
-    "DBProvider": "mssql",
-    "ConnectionString": "Server=localhost;Database=YourDb;Trusted_Connection=true;"
+"DatabaseSettings": {
+  "BackupSettings": {
+    "Path": "Backups",
+    "RetentionDays": 30,
+    "KeepAtLeast": 3,
+    "CopyToPath": "",
+    "DailyBackupEnabled": true,
+    "DailyBackupCron": "0 2 * * *"
   }
 }
 ```
+
+`DailyBackupCron` is a cron expression in the server's local time (the default is every day at 02:00).
 
 ## 🔐 Authentication Providers
 
@@ -317,7 +342,7 @@ Configure OAuth providers in `appsettings.json`:
 
 ## 🛰️ Wialon Integration
 
-The `Wialon` section configures the Wialon CMS connection (`BaseUrl`, `Token`, keep-alive and retry settings). Monitor the session and change the token at runtime on **Online Data → Wialon Settings & Health** (`/pages/TrdBx/MyData/Online/WialonSettings`). That page requires the `Permissions.WialonSettings.View` permission, and changing the session or token requires `Permissions.WialonSettings.Manage`. Grant both to roles on the Roles page.
+The `Wialon` section configures the Wialon CMS connection (`BaseUrl`, `Token`, keep-alive and retry settings). Keep `Token` in user secrets or the `Wialon__Token` environment variable (see Database Support above), not in `appsettings.json`. Monitor the session and change the token at runtime on **Online Data → Wialon Settings & Health** (`/pages/TrdBx/MyData/Online/WialonSettings`). That page requires the `Permissions.WialonSettings.View` permission, and changing the session or token requires `Permissions.WialonSettings.Manage`. Grant both to roles on the Roles page.
 
 If Wialon rejects the token (for example `INVALID_AUTH_TOKEN`, error 8), the app stops retrying logins with it and alerts users who have the Manage permission. To renew the token automatically instead, set CMS credentials. Keep them in user secrets or environment variables, not in `appsettings.json`:
 
@@ -326,7 +351,7 @@ dotnet user-secrets set "Wialon:Username" "<cms-user>" --project src/Server.UI
 dotnet user-secrets set "Wialon:Password" "<cms-password>" --project src/Server.UI
 ```
 
-The app makes at most one renewal attempt every `Wialon:TokenRefreshCooldownMinutes` (default 10). A token changed on the page or renewed automatically is only used until the app restarts. To keep it, update `Wialon:Token`.
+The app makes at most one renewal attempt every `Wialon:TokenRefreshCooldownMinutes` (default 10). A token changed on the page or renewed automatically is only used until the app restarts. To keep it, update `Wialon:Token` in user secrets or the environment.
 
 ### Wialon access rights
 

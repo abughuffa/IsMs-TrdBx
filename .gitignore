@@ -251,6 +251,11 @@ Generated_Code/
 # because we have git ;-)
 _UpgradeReport_Files/
 Backup*/
+
+# Database backups and dumps (they hold real data): never commit them
+*.backup
+*.backup.partial
+*.dump
 UpgradeLog*.XML
 UpgradeLog*.htm
 ServiceFabricBackup/

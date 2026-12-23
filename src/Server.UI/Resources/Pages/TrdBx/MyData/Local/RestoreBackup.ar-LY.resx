@@ -162,4 +162,37 @@
   <data name="Size" xml:space="preserve">
     <value>الحجم</value>
   </data>
+  <data name="All current data will be replaced with the data in this backup. Everyone using the app will be disconnected." xml:space="preserve">
+    <value>سيتم استبدال جميع البيانات الحالية ببيانات هذه النسخة الاحتياطية، وسيتم قطع اتصال جميع مستخدمي النظام.</value>
+  </data>
+  <data name="A safety backup of the current data is saved first, so you can undo the restore by restoring it." xml:space="preserve">
+    <value>يتم أولاً حفظ نسخة احتياطية من البيانات الحالية، ويمكنك التراجع عن الاستعادة باستعادتها.</value>
+  </data>
+  <data name="Type the backup name to confirm:" xml:space="preserve">
+    <value>اكتب اسم النسخة الاحتياطية للتأكيد:</value>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>استعادة</value>
+  </data>
+  <data name="Restore backup" xml:space="preserve">
+    <value>استعادة نسخة احتياطية</value>
+  </data>
+  <data name="Restoring {0}. This can take a few minutes; keep this page open." xml:space="preserve">
+    <value>جارٍ استعادة {0}. قد يستغرق ذلك بضع دقائق؛ أبقِ هذه الصفحة مفتوحة.</value>
+  </data>
+  <data name="Backup created: {0}" xml:space="preserve">
+    <value>تم إنشاء النسخة الاحتياطية: {0}</value>
+  </data>
+  <data name="Restored {0}. The data before the restore was saved as {1}. Reload open pages to see the restored data." xml:space="preserve">
+    <value>تمت استعادة {0}. حُفظت البيانات السابقة للاستعادة باسم {1}. أعد تحميل الصفحات المفتوحة لرؤية البيانات المستعادة.</value>
+  </data>
+  <data name="Letters, digits, - and _ only" xml:space="preserve">
+    <value>أحرف وأرقام و - و _ فقط</value>
+  </data>
+  <data name="Automatic" xml:space="preserve">
+    <value>تلقائية</value>
+  </data>
+  <data name="Automatic backups (daily, and before each restore) are deleted after the retention period. Backups you create are kept until you delete them." xml:space="preserve">
+    <value>تُحذف النسخ الاحتياطية التلقائية (اليومية، وقبل كل استعادة) بعد انتهاء مدة الاحتفاظ. أما النسخ التي تنشئها بنفسك فتبقى حتى تحذفها.</value>
+  </data>
 </root>

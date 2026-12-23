@@ -1,0 +1,43 @@
+@* Asks the user to type the backup's name before a restore, and says what the restore will do. *@
+@inject IStringLocalizer<RestoreBackup> L
+
+<MudDialog>
+    <DialogContent>
+        <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-3">
+            @L["All current data will be replaced with the data in this backup. Everyone using the app will be disconnected."]
+        </MudAlert>
+        <MudText Typo="Typo.body2" Class="mb-3">
+            @L["A safety backup of the current data is saved first, so you can undo the restore by restoring it."]
+        </MudText>
+        <MudText Typo="Typo.body2">@L["Type the backup name to confirm:"]</MudText>
+        <MudText Typo="Typo.body1" Class="fw-bold mb-2" Style="word-break:break-all">@BackupName</MudText>
+        <MudTextField @bind-Value="_typed" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense"
+                      AutoFocus="true" Label="@L["Backup Name"]" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@AppStrings.Cancel</MudButton>
+        <MudButton OnClick="Submit" Color="Color.Error" Variant="Variant.Filled" Disabled="@(!Matches)"
+                   StartIcon="@Icons.Material.Filled.Restore">
+            @L["Restore"]
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code
+{
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [EditorRequired][Parameter] public string BackupName { get; set; } = string.Empty;
+
+    private string? _typed;
+
+    private bool Matches => string.Equals(_typed?.Trim(), BackupName, StringComparison.Ordinal);
+
+    private void Submit()
+    {
+        if (Matches)
+            MudDialog.Close(DialogResult.Ok(true));
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

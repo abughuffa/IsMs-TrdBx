@@ -16,6 +16,9 @@ public class SqliteBackupRestoreStrategy : IDatabaseBackupRestoreStrategy
         return await Task.FromResult(false);
     }
 
+    public Task VerifyBackupAsync(string backupPath, string backupName) =>
+        throw new NotSupportedException("Restore is not supported for this database provider.");
+
     public async Task<List<RestoreBackupFileDto>> GetBackupsAsync(string backupPath)
     {
         if (!Directory.Exists(backupPath))

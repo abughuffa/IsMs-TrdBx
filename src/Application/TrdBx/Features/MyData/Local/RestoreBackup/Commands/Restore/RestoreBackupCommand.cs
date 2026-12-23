@@ -1,21 +1,43 @@
-﻿namespace CleanArchitecture.Blazor.Application.TrdBx.Features.MyData.Local.RestoreBackup.Commands.Restore;
+namespace CleanArchitecture.Blazor.Application.TrdBx.Features.MyData.Local.RestoreBackup.Commands.Restore;
 
-public record RestoreBackupCommand(string BackupName) : IRequest<Result<bool>>;
+/// <summary>
+/// Restores a backup. A safety backup of the current database is taken first; the data is its file name.
+/// On failure the database keeps its current data and the error says why.
+/// </summary>
+public record RestoreBackupCommand(string BackupName) : IRequest<Result<string>>;
 
-public class RestoreBackupCommandHandler : IRequestHandler<RestoreBackupCommand, Result<bool>>
+public class RestoreBackupCommandValidator : AbstractValidator<RestoreBackupCommand>
+{
+    public RestoreBackupCommandValidator()
+    {
+        RuleFor(v => v.BackupName).NotEmpty().WithMessage("Choose a backup to restore.");
+    }
+}
+
+public class RestoreBackupCommandHandler : IRequestHandler<RestoreBackupCommand, Result<string>>
 {
     private readonly IBackupRestoreService _service;
-    public RestoreBackupCommandHandler(IBackupRestoreService service)
+    private readonly IPermissionService _permissionService;
+
+    public RestoreBackupCommandHandler(IBackupRestoreService service, IPermissionService permissionService)
     {
         _service = service;
+        _permissionService = permissionService;
     }
-    public async ValueTask<Result<bool>> Handle(RestoreBackupCommand request, CancellationToken cancellationToken)
+
+    public async ValueTask<Result<string>> Handle(RestoreBackupCommand request, CancellationToken cancellationToken)
     {
-        var result = await _service.RestoreBackupAsync(request.BackupName);
+        if (!await _permissionService.HasPermissionAsync(Permissions.RestoreBackup.Restore))
+            return await Result<string>.FailureAsync("You do not have permission to restore backups.");
 
-        return await Result<bool>.SuccessAsync(result);
-     
-
-        
+        try
+        {
+            var safetyBackup = await _service.RestoreBackupAsync(request.BackupName);
+            return await Result<string>.SuccessAsync(safetyBackup);
+        }
+        catch (Exception ex)
+        {
+            return await Result<string>.FailureAsync(ex.Message);
+        }
     }
 }

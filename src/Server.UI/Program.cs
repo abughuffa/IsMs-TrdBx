@@ -22,6 +22,9 @@ app.ConfigureServer(builder.Configuration);
 
 await app.InitializeDatabaseAsync().ConfigureAwait(false);
 
+// Daily database backup (Hangfire recurring job)
+app.ScheduleDatabaseBackups();
+
 // 3. SMS: best-effort webhook registration on startup (must be after Build())
 app.RegisterSmsWebhookOnStartup();
 

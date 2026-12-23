@@ -82,6 +82,13 @@ public static partial class DependencyInjection
     {
         var databaseSettings = configuration.GetSection("DatabaseSettings").Get<DatabaseSettings>();
 
+        // The connection string holds the database password, so it is kept out of appsettings.json.
+        if (string.IsNullOrWhiteSpace(databaseSettings?.ConnectionString))
+            throw new InvalidOperationException(
+                "DatabaseSettings:ConnectionString is not configured. Set it in user secrets " +
+                "(dotnet user-secrets set \"DatabaseSettings:ConnectionString\" \"...\" --project src/Server.UI) " +
+                "or in the environment variable DatabaseSettings__ConnectionString.");
+
         // Register the appropriate strategy based on DBProvider
         switch (databaseSettings!.DBProvider.ToLowerInvariant())
         {

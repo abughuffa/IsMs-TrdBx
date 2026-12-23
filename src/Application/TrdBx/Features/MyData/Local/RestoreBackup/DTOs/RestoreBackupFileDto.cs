@@ -5,7 +5,9 @@ public class RestoreBackupFileDto
         public required string Path { get; set; }
         public long Size { get; set; }
         public DateTime Created { get; set; }
-        public bool IsDirectory { get; set; }
+
+    /// <summary>Made by the daily job or before a restore; deleted automatically after the retention period.</summary>
+    public bool IsAutomatic => BackupNames.IsAutomatic(Name);
 
     public string FormattedSize => FormatSize(Size);
     public string FormattedDate => Created.ToString("yyyy-MM-dd HH:mm:ss");

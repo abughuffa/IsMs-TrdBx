@@ -5,6 +5,7 @@
 @using CleanArchitecture.Blazor.Application.TrdBx.Features.MyData.Local.RestoreBackup.Commands.Restore
 @using CleanArchitecture.Blazor.Application.TrdBx.Features.MyData.Local.RestoreBackup.DTOs
 @using CleanArchitecture.Blazor.Application.TrdBx.Features.MyData.Local.RestoreBackup.Queries
+@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.MyData.Local.Components
 
 @inject IStringLocalizer<RestoreBackup> L
 @attribute [Authorize(Policy = Permissions.RestoreBackup.View)]
@@ -17,7 +18,8 @@
             <MudStack Row Spacing="3" Class="flex-grow-1" Justify="Justify.SpaceBetween">
                 <MudItem xs="6" md="6">
                     <MudStack AlignItems="AlignItems.Start">
-                        <MudTextField @bind-Value="backupName" Label=@L["Backup Name"] Variant="Variant.Outlined" FullWidth />
+                        <MudTextField @bind-Value="backupName" Immediate="true" Label=@L["Backup Name"] Variant="Variant.Outlined" FullWidth
+                                      MaxLength="100" HelperText="@L["Letters, digits, - and _ only"]" />
                     </MudStack>
                 </MudItem>
                 <MudItem xs="6" md="6">
@@ -27,7 +29,7 @@
                                       Variant="Variant.Filled" 
                                       Color="Color.Primary" 
                                       OnClick="OnCreateBackup"
-                                      Disabled="@((backupName is null) && !_accessRights.Backup)" 
+                                      Disabled="@(!_accessRights.Backup || string.IsNullOrWhiteSpace(backupName) || _restoring)" 
                                       StartIcon="@Icons.Material.Filled.Backup">
                         @L["Create Backup"]
                     </MudLoadingButton>
@@ -35,13 +37,23 @@
                 </MudItem>
             </MudStack>
         </MudToolBar>
+        @if (_restoring)
+        {
+            <MudAlert Severity="Severity.Info" Class="mx-4 mt-2" Icon="@Icons.Material.Filled.HourglassTop">
+                @string.Format(L["Restoring {0}. This can take a few minutes; keep this page open."], _restoringName)
+            </MudAlert>
+            <MudProgressLinear Indeterminate="true" Color="Color.Warning" Class="mx-4" />
+        }
         <MudCardContent>
            <MudStack Spacing="5" Class="flex-grow-1" Justify="Justify.SpaceBetween">
 
                 <MudStack Row Spacing="3" Class="flex-grow-1" Justify="Justify.SpaceBetween">
                     <MudItem xs="6" md="6">
-                    <MudStack Row AlignItems="AlignItems.Start">
-                        <MudText Typo="Typo.h6" Class="mb-4">@L["Available Backups"]</MudText>
+                    <MudStack Spacing="0" AlignItems="AlignItems.Start" Class="mb-4">
+                        <MudText Typo="Typo.h6">@L["Available Backups"]</MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                            @L["Automatic backups (daily, and before each restore) are deleted after the retention period. Backups you create are kept until you delete them."]
+                        </MudText>
                     </MudStack>
                     </MudItem>
                     <MudItem xs="6" md="6">
@@ -78,15 +90,21 @@
                                     <MudTh>@L["Actions"]</MudTh>
                         </HeaderContent>
                         <RowTemplate>
-                            <MudTd>@context.Name</MudTd>
+                            <MudTd>
+                                @context.Name
+                                @if (context.IsAutomatic)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ml-2">@L["Automatic"]</MudChip>
+                                }
+                            </MudTd>
                             <MudTd>@context.FormattedSize</MudTd>
                             <MudTd>@context.FormattedDate</MudTd>
                             <MudTd>
                                 <MudIconButton Icon="@Icons.Material.Filled.Restore" Color="Color.Warning"
-                                               Disabled="@(!_accessRights.Restore)"
+                                               Disabled="@(!_accessRights.Restore || _restoring || _uploading)"
                                                OnClick="() => OnRestore(context.Name)" />
                                 <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
-                                               Disabled="@(!_accessRights.Delete)"
+                                               Disabled="@(!_accessRights.Delete || _restoring)"
                                                OnClick="() => OnDelete(context.Name)" Class="ml-2" />
                             </MudTd>
                         </RowTemplate>
@@ -115,6 +133,7 @@
     private bool _loading;
     private bool _uploading;
     private bool _restoring;
+    private string? _restoringName;
     
     protected override async Task OnInitializedAsync()
     {
@@ -158,17 +177,17 @@
         {
             _uploading = true;
  
-              var result = await Mediator.Send(new CreateBackupCommand(backupName));
+              var result = await Mediator.Send(new CreateBackupCommand(backupName ?? string.Empty));
             
             if (result.Succeeded)
             {
-                Snackbar.Add(@L["Backup file created Successfully"], MudBlazor.Severity.Info);
+                Snackbar.Add(string.Format(L["Backup created: {0}"], result.Data), MudBlazor.Severity.Success);
                 backupName = null; 
                 await LoadBackups();
             }
             else
             {
-                Snackbar.Add(result.ErrorMessage, MudBlazor.Severity.Error);
+                Snackbar.Add(string.Format(L["Backup failed: {0}"], result.ErrorMessage), MudBlazor.Severity.Error);
             }
         }
         finally
@@ -177,32 +196,41 @@
         }
     }
 
-    private async Task OnRestore(string backupName)
+    private Task OnRestore(string backupName) =>
+        DialogServiceHelper.ShowDialogAsync<RestoreConfirmationDialog>(
+            L["Restore backup"],
+            _ => RestoreAsync(backupName),
+            parameters => parameters.Add(x => x.BackupName, backupName),
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseButton = true });
+
+    private async Task RestoreAsync(string backupName)
     {
+        _restoring = true;
+        _restoringName = backupName;
+        StateHasChanged();
         try
         {
-            _uploading = true;
             var result = await Mediator.Send(new RestoreBackupCommand(backupName));
-            
             if (result.Succeeded)
             {
-                Snackbar.Add(@L["Backup file restored Successfully"], MudBlazor.Severity.Info);
-                backupName = null; 
+                Snackbar.Add(string.Format(L["Restored {0}. The data before the restore was saved as {1}. Reload open pages to see the restored data."], backupName, result.Data),
+                    MudBlazor.Severity.Success, options => options.RequireInteraction = true);
             }
             else
             {
-                Snackbar.Add(result.ErrorMessage, MudBlazor.Severity.Error);
+                Snackbar.Add(string.Format(L["Restore failed: {0}"], result.ErrorMessage),
+                    MudBlazor.Severity.Error, options => options.RequireInteraction = true);
             }
         }
         finally
         {
-            _uploading = false;
+            _restoring = false;
+            _restoringName = null;
         }
+        // The list now shows the safety backup taken before the restore.
+        await LoadBackups();
     }
 
-
-
-  
     private Task OnDelete(string backupName)
     {
         var contentText = string.Format(AppStrings.DeleteConfirmation, backupName);
