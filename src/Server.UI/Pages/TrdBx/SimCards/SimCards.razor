@@ -124,7 +124,12 @@
                 }
             </CellTemplate>
         </TemplateColumn>
-            <PropertyColumn Property="x => x.SimCardNo" Title="@L[_currentDto.GetMemberDisplayName(x=>x.SimCardNo)]" />
+            <PropertyColumn Property="x => x.SimCardNo" Title="@L[_currentDto.GetMemberDisplayName(x=>x.SimCardNo)]" >
+                <CellTemplate>
+                    <MudLink Href="@($"/pages/TrdBx/SimCards/{context.Item.Id}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")"
+                    Typo="Typo.body2">@context.Item.SimCardNo</MudLink>
+                </CellTemplate>
+            </PropertyColumn>
             <PropertyColumn Property="x => x.ICCID" Title="@L[_currentDto.GetMemberDisplayName(x=>x.ICCID)]" />
             <PropertyColumn Property="x => x.SPackage" Title="@L[_currentDto.GetMemberDisplayName(x => x.SPackage)]" />
             <PropertyColumn Property="x => x.SStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.SStatus)]" />
@@ -201,10 +206,9 @@
         Query.ListView = listview;
         await _table.ReloadServerData();
     }
-    private Task OnView(SimCardDto dto)
+    private string OnView(SimCardDto dto)
     {
-        Navigation.NavigateTo($"/pages/TrdBx/SimCards/{dto.Id}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
-        return Task.CompletedTask;
+        return $"/pages/TrdBx/SimCards/{dto.Id}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}";
     }
     private async Task OnSetAsUsed(SimCardDto dto)
     {

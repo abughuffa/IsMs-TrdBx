@@ -145,7 +145,7 @@
             <PropertyColumn Property="x => x.Child" Title="@L["Child"]" />
             <PropertyColumn Property="x => x.SNo" Title="@L["SNo"]">
                 <CellTemplate>
-                    <MudLink Href="@($"/pages/TrdBx/TrackingUnits/{context.Item.UnitId}/view")" Typo="Typo.body2">@context.Item.SNo</MudLink>
+                    <MudLink Href="@($"/pages/TrdBx/TrackingUnits/{context.Item.UnitId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")" Typo="Typo.body2">@context.Item.SNo</MudLink>
                 </CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.UnitName" Title="@L["Unit name"]" />
@@ -157,7 +157,7 @@
             <PropertyColumn Property="x => x.SubStateText" Title="@L["Sub state"]" />
             <PropertyColumn Property="x => x.ServiceNo" Title="@L["Service no"]">
                 <CellTemplate>
-                    <MudLink Href="@($"/pages/TrdBx/ServiceLogs/{context.Item.ServiceLogId}/view")" Typo="Typo.body2">@context.Item.ServiceNo</MudLink>
+                    <MudLink Href="@($"/pages/TrdBx/ServiceLogs/{context.Item.ServiceLogId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")" Typo="Typo.body2">@context.Item.ServiceNo</MudLink>
                 </CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.DailyFees" Title="@L["Daily fees"]" />

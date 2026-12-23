@@ -34,9 +34,10 @@
              MultiSelection="true"
              T="InvoiceDto"
              SelectOnRowClick="false"
-             RowClick="@(s=>OnView(s.Item))"
              @bind-SelectedItems="_selectedItems"
              Hover="true" @ref="_table">
+             
+             @* RowClick="@(s=>OnView(s.Item))" *@
 
     <ToolBarContent>
         <MudStack Row Spacing="0" Class="flex-grow-1" Justify="Justify.SpaceBetween">
@@ -105,8 +106,12 @@
             </CellTemplate>
         </TemplateColumn>
 
-
-        <PropertyColumn Property="x => x.InvoiceNo" Title="@L[_currentDto.GetMemberDisplayName(x=>x.InvoiceNo)]" />
+            <PropertyColumn Property="x => x.InvoiceNo" Title="@L["InvoiceNo"]">
+                <CellTemplate>
+                    <MudLink Href="@($"/pages/TrdBx/Invoices/{context.Item.Id}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")"
+                    Typo="Typo.body2">@context.Item.InvoiceNo</MudLink>
+                </CellTemplate>
+            </PropertyColumn>
 
         <TemplateColumn Title="@L["Previous"]" Sortable="false" headerStyle="width:180px">
             <CellTemplate>
@@ -236,11 +241,12 @@
     }
 
 
-    private Task OnView(InvoiceDto dto)
+    @* private Task OnView(InvoiceDto dto)
     {
-        Navigation.NavigateTo($"/pages/TrdBx/Invoices{dto.Id}/details");
+        Navigation.NavigateTo($"/pages/TrdBx/Invoices/{dto.Id}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
+        //Navigation.NavigateTo($"/pages/TrdBx/Invoices/{dto.Id}/view");
         return Task.CompletedTask;
-    }
+    } *@
 
     private Task OnEdit(InvoiceDto dto)
     {

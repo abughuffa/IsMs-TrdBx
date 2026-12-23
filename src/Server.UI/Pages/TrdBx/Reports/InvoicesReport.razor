@@ -146,7 +146,8 @@
             </PropertyColumn>
             <PropertyColumn Property="x => x.InvoiceNo" Title="@L["Invoice no"]">
                 <CellTemplate>
-                    <MudLink Href="@($"/pages/TrdBx/Invoices{context.Item.InvoiceId}/details")" Typo="Typo.body2">@context.Item.InvoiceNo</MudLink>
+                    <MudLink Href="@($"/pages/TrdBx/Invoices/{context.Item.InvoiceId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")" Typo="Typo.body2">@context.Item.InvoiceNo</MudLink>
+                    @* <MudLink Href="@($"/pages/TrdBx/Invoices/{context.Item.InvoiceId}/view")" Typo="Typo.body2">@context.Item.InvoiceNo</MudLink> *@
                 </CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.InvoiceDate" Title="@L["Invoice date"]" Format="yyyy-MM-dd" />

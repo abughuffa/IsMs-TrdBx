@@ -1,0 +1,87 @@
+﻿@page "/pages/TrdBx/Customers/{id:int}/view"
+@using CleanArchitecture.Blazor.Application.Features.Customers.DTOs
+@using CleanArchitecture.Blazor.Application.Features.Customers.Queries.GetById
+@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Customers.Components
+
+
+@inherits MudComponentBase
+@inject IStringLocalizer<Customers> L
+@attribute [Authorize(Policy = Permissions.Customers.View)]
+
+<PageTitle>@Title</PageTitle>
+
+<MudContainer Class="mt-3" MaxWidth="MaxWidth.Medium">
+@if (_model != null)
+{
+    <MudCard Class="pa-2">
+        <MudCardHeader>
+            <CardHeaderContent>
+                 <MudText Typo="Typo.h6">@Title</MudText>
+            </CardHeaderContent>
+        </MudCardHeader>
+        <MudCardContent>
+        @if (_model.ParentId != null)
+                {
+                    <ChildCustomerView Model="_model" />
+                }
+                else
+                {
+                    <ParentCustomerView Model="_model" />
+                }
+        </MudCardContent>
+            <MudCardActions>
+                <MudButton Color="Color.Primary" DropShadow="false" OnClick="OnGoBack">@AppStrings.GoBack</MudButton>
+            </MudCardActions>
+    </MudCard>
+ }
+</MudContainer>
+ 
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    public string? Title { get; private set; }
+    private CustomerDto _model;
+
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Title = L["Customer details"];
+
+        var result = await Mediator.Send(new GetCustomerByIdQuery() { Id = Id });
+
+        result.Map(data =>
+        {
+            _model = data;
+            return data;
+        }).Match(data =>
+        {
+        }, errors =>
+        {
+            Snackbar.Add(errors, MudBlazor.Severity.Error);
+        });
+
+    }
+
+
+
+
+    void OnGoBack()
+    {
+        ReturnBack();
+    }
+
+    void ReturnBack()
+    {
+        var target = !string.IsNullOrWhiteSpace(ReturnUrl)
+            ? ReturnUrl
+            : Navigation.ToBaseRelativePath(Navigation.Uri);
+        Navigation.NavigateTo(target);
+    }
+
+
+
+}

@@ -1,0 +1,41 @@
+﻿@using CleanArchitecture.Blazor.Application.Features.Customers.DTOs
+
+@inherits MudComponentBase
+@inject IStringLocalizer<Customers> L
+            <MudGrid Spacing="3" Class="readonly-grid">
+
+                    <MudItem md="12">
+                        <MudText Typo="Typo.h6">"@L["Parent Customer"]"</MudText>
+                    </MudItem>
+                    
+                <MudItem md="12">
+                        <ReadOnlyField Label="@L[Model.GetMemberDisplayName(x => x.Name)]" Value="Model.Name"></ReadOnlyField>
+                </MudItem> 
+                <MudItem md="4">
+                        <ReadOnlyField Label="@L[Model.GetMemberDisplayName(x => x.Account)]" Value="Model.Account"></ReadOnlyField>
+                </MudItem> 
+                    <MudItem md="4">
+                        <ReadOnlyField Label="@L[Model.GetMemberDisplayName(x => x.BillingPlan)]" Value="Model.BillingPlan"></ReadOnlyField>
+                    </MudItem>
+                    <MudItem md="4">
+                        <ReadOnlyField Label="@L[Model.GetMemberDisplayName(x => x.UserName)]" Value="Model.UserName"></ReadOnlyField>
+                </MudItem>
+                    <MudItem md="4">
+                        <ReadOnlyField Label="@L[Model.GetMemberDisplayName(x => x.IsTaxable)]" Value="Model.IsTaxable" CheckBox="true"></ReadOnlyField>
+                    </MudItem>
+                    <MudItem md="4">
+                        <ReadOnlyField Label="@L[Model.GetMemberDisplayName(x => x.IsRenewable)]" Value="Model.IsRenewable" CheckBox="true"></ReadOnlyField>
+                    </MudItem>
+                    <MudItem md="4">
+                        <ReadOnlyField Label="@L[Model.GetMemberDisplayName(x => x.IsAvailable)]" Value="Model.IsAvailable" CheckBox="true"></ReadOnlyField>
+                    </MudItem>
+
+            </MudGrid>
+
+ 
+
+@code {
+
+    [Parameter] public  CustomerDto Model {get; set;}
+
+}

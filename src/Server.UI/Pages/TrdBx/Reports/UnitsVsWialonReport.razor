@@ -149,7 +149,7 @@
                 <CellTemplate>
                     @if (context.Item.UnitId is int unitId)
                     {
-                        <MudLink Href="@($"/pages/TrdBx/TrackingUnits/{unitId}/view")" Typo="Typo.body2">@context.Item.SNo</MudLink>
+                        <MudLink Href="@($"/pages/TrdBx/TrackingUnits/{unitId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")" Typo="Typo.body2">@context.Item.SNo</MudLink>
                     }
                 </CellTemplate>
             </PropertyColumn>

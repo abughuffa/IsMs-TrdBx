@@ -1,4 +1,4 @@
-﻿@page "/pages/TrdBx/Invoices{InvoiceId:int}/details"
+﻿@page "/pages/TrdBx/Invoices/{InvoiceId:int}/view"
 @using CleanArchitecture.Blazor.Application.Features.Invoices.Queries.GetById
 @using CleanArchitecture.Blazor.Application.Features.Invoices.Commands.Delete
 @using CleanArchitecture.Blazor.Application.Features.Invoices.DTOs
@@ -199,6 +199,10 @@
     private InvoiceDto model;
     private bool _isLoading = true;
 
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -241,13 +245,21 @@
         };
     }
 
-
-
     private Task GoBack()
     {
-        Navigation.NavigateTo($"/pages/TrdBx/Invoices");
+        ReturnBack();
         return Task.CompletedTask;
+
     }
+
+    void ReturnBack()
+    {
+        var target = !string.IsNullOrWhiteSpace(ReturnUrl)
+            ? ReturnUrl
+            : Navigation.ToBaseRelativePath(Navigation.Uri);
+        Navigation.NavigateTo(target);
+    }
+
 
     private async Task PrintInvoice()
     {

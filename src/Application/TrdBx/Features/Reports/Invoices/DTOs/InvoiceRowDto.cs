@@ -7,6 +7,8 @@ namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Invoices.D
 /// <summary>One report row: an invoice, its amounts, and the result of the checks.</summary>
 public sealed class InvoiceRowDto
 {
+    
+
     public required int InvoiceId { get; init; }
     public required string InvoiceNo { get; init; }
     public required DateOnly InvoiceDate { get; init; }

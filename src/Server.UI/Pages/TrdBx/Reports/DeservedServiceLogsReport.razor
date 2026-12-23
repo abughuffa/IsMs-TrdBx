@@ -148,7 +148,7 @@
             <PropertyColumn Property="x => x.Customer" Title="@L["Customer"]" />
             <PropertyColumn Property="x => x.ServiceNo" Title="@L["Service no"]">
                 <CellTemplate>
-                    <MudLink Href="@($"/pages/TrdBx/ServiceLogs/{context.Item.ServiceLogId}/view")" Typo="Typo.body2">@context.Item.ServiceNo</MudLink>
+                    <MudLink Href="@($"/pages/TrdBx/ServiceLogs/{context.Item.ServiceLogId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")" Typo="Typo.body2">@context.Item.ServiceNo</MudLink>
                 </CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.ServiceTask" Title="@L["Service task"]">
@@ -163,7 +163,7 @@
                 <CellTemplate>
                     @if (context.Item.InvoiceId is int invoiceId)
                     {
-                        <MudLink Href="@($"/pages/TrdBx/Invoices{invoiceId}/details")" Typo="Typo.body2">@context.Item.InvoiceNo</MudLink>
+                        <MudLink Href="@($"/pages/TrdBx/Invoices/{invoiceId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")" Typo="Typo.body2">@context.Item.InvoiceNo</MudLink>
                     }
                 </CellTemplate>
             </PropertyColumn>

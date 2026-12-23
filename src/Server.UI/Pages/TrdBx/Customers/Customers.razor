@@ -136,9 +136,17 @@
                 }
             </CellTemplate>
         </TemplateColumn>
-        @* <PropertyColumn Property="x => x.ParentChild" Title="@L[_currentDto.GetMemberDisplayName(x => x.ParentChild)]" Sortable="true"/> *@
+
+        <PropertyColumn Property="x => x.Name" Title="@L[_currentDto.GetMemberDisplayName(x=>x.Name)]">
+            <CellTemplate>
+                <MudLink Href="@($"/pages/TrdBx/Customers/{context.Item.Id}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")"
+                Typo="Typo.body2">@context.Item.Name</MudLink>
+            </CellTemplate>
+        </PropertyColumn> 
+
         <PropertyColumn Property="x => x.Parent" Title="@L[_currentDto.GetMemberDisplayName(x => x.Parent)]" Sortable="false" Groupable="true"/> 
-        <PropertyColumn Property="x => x.Name" Title="@L[_currentDto.GetMemberDisplayName(x => x.Name)]" Sortable="true"/> 
+        <PropertyColumn Property="x => x.Mobile1" Title="@L[_currentDto.GetMemberDisplayName(x => x.Mobile1)]"/> 
+        <PropertyColumn Property="x => x.Email" Title="@L[_currentDto.GetMemberDisplayName(x => x.Email)]"/> 
         <PropertyColumn Property="x => x.Account" Title="@L[_currentDto.GetMemberDisplayName(x => x.Account)]" Groupable="true"/>
         <PropertyColumn Property="x => x.UserName" Title="@L[_currentDto.GetMemberDisplayName(x => x.UserName)]" />
         <PropertyColumn Property="x => x.BillingPlan" Title="@L[_currentDto.GetMemberDisplayName(x => x.BillingPlan)]" />
@@ -224,20 +232,9 @@
 
     private bool IsCusPriceViewDisabled(CustomerDto dto) => (dto.ParentId is not null) && (dto.BillingPlan == BillingPlan.Advanced) && cusprices_accessRights.View;
 
-    private Task OnView(CustomerDto dto)
+    async Task OnView(CustomerDto dto)
     {
-        if (dto.ParentId is null)
-        {
-            Navigation.NavigateTo($"/pages/TrdBx/Customers/{dto.Id}/ViewAsParent");
-            return Task.CompletedTask;
-        }
-       
-        else
-        {
-            Navigation.NavigateTo($"/pages/TrdBx/Customers/{dto.Id}/ViewAsChild");
-            return Task.CompletedTask;
-        }
-            
+        Navigation.NavigateTo($"/pages/TrdBx/Customers/{dto.Id}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");      
     }
     private Task OnCreateParent()
     {

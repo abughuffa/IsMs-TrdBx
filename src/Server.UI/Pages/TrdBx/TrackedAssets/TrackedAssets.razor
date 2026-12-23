@@ -27,9 +27,11 @@
              MultiSelection="true"
              T="TrackedAssetDto"
              SelectOnRowClick="false"
-             RowClick="@(s=>OnView(s.Item))"
+         
              @bind-SelectedItems="_selectedItems"
              Hover="true" @ref="_table">
+
+                 @* RowClick="@(s=>OnView(s.Item))" *@
 
     <ToolBarContent>
         <MudStack Row Spacing="0" Class="flex-grow-1" Justify="Justify.SpaceBetween">
@@ -123,18 +125,24 @@
                                    Color="Color.Primary">
                     </MudIconButton>
 
-                    <MudIconButton Variant="Variant.Outlined"
+                    @* <MudIconButton Variant="Variant.Outlined"
                                    OnClick="@(()=>OnViewTrackingUnit(context.Item))"
                                    Disabled="(context.Item.TrackingUnits is null && (!_accessRights.View))"
                                    Icon="@Icons.Material.Filled.Preview"
                                    Size="Size.Small"
                                    Color="Color.Primary">
-                    </MudIconButton>
+                    </MudIconButton> *@
                 </MudStack>
             </CellTemplate>
         </TemplateColumn>
 
-        <PropertyColumn Property="x => x.TrackedAssetNo" Title="@L[_currentDto.GetMemberDisplayName(x => x.TrackedAssetNo)]" />
+        <PropertyColumn Property="x => x.TrackedAssetNo" Title="@L[_currentDto.GetMemberDisplayName(x=>x.TrackedAssetNo)]">
+            <CellTemplate>
+                <MudLink Href="@($"/pages/TrdBx/TrackedAssets/{context.Item.Id}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")"
+                Typo="Typo.body2">@context.Item.TrackedAssetNo</MudLink>
+            </CellTemplate>
+        </PropertyColumn>
+
         <PropertyColumn Property="x => x.TrackedAssetCode" Title="@L[_currentDto.GetMemberDisplayName(x => x.TrackedAssetCode)]" />
         <PropertyColumn Property="x => x.VinSerNo" Title="@L[_currentDto.GetMemberDisplayName(x => x.VinSerNo)]" />
         <PropertyColumn Property="x => x.PlateNo" Title="@L[_currentDto.GetMemberDisplayName(x => x.PlateNo)]" />
@@ -220,23 +228,7 @@
     }
 
 
- 
 
-    private Task OnView(TrackedAssetDto dto)
-    {
-        Navigation.NavigateTo($"/pages/TrdBx/TrackedAssets/{dto.Id}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
-        return Task.CompletedTask;
-    }
-
-
-    async Task OnViewTrackingUnit(TrackedAssetDto dto)
-    {
-        if (!(dto.TrackingUnits is null))
-        {
-            var id = dto.TrackingUnits.FirstOrDefault()?.Id;
-            Navigation.NavigateTo($"/pages/TrdBx/TrackingUnits/{id}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
-        }
-    }
 
     #region Curd
 

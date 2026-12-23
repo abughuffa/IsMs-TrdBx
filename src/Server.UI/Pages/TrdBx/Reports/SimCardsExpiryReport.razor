@@ -138,7 +138,7 @@
             <PropertyColumn Property="x => x.Customer" Title="@L["Customer"]" />
             <PropertyColumn Property="x => x.SNo" Title="@L["SNo"]">
                 <CellTemplate>
-                    <MudLink Href="@($"/pages/TrdBx/TrackingUnits/{context.Item.UnitId}/view")" Typo="Typo.body2">@context.Item.SNo</MudLink>
+                    <MudLink Href="@($"/pages/TrdBx/TrackingUnits/{context.Item.UnitId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")" Typo="Typo.body2">@context.Item.SNo</MudLink>
                 </CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.UnitName" Title="@L["Unit name"]" />
