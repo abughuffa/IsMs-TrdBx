@@ -144,4 +144,16 @@
     <data name="Every invoice with its totals, payment and what is overdue." xml:space="preserve">
       <value>كل فاتورة مع إجمالياتها وسدادها وما تأخر سداده.</value>
     </data>
+    <data name="Units vs Wialon" xml:space="preserve">
+      <value>الوحدات مقابل ويلون</value>
+    </data>
+    <data name="Tracking units compared with live Wialon: serial number, name, phone and owner customer." xml:space="preserve">
+      <value>مقارنة وحدات التتبع مع ويلون مباشرة: الرقم التسلسلي والاسم والهاتف والعميل المالك.</value>
+    </data>
+    <data name="SIM Cards Expiry" xml:space="preserve">
+      <value>انتهاء صلاحية الشرائح</value>
+    </data>
+    <data name="SIM card expiry dates of installed units on an impulse chart, with recharge of expired SIM cards." xml:space="preserve">
+      <value>تواريخ انتهاء شرائح الوحدات المركبة على مخطط نبضي، مع شحن الشرائح المنتهية.</value>
+    </data>
 </root>

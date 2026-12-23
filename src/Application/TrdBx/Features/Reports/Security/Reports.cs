@@ -13,6 +13,12 @@ public static partial class Permissions
 
         [Description("Allows exporting reports to files.")]
         public const string Export = "Permissions.Reports.Export";
+
+        [Description("Allows recharging expired SIM cards from the SIM Cards Expiry report.")]
+        public const string RechargeSimCards = "Permissions.Reports.RechargeSimCards";
+
+        [Description("Allows updating tracking units from Wialon in the Units vs Wialon report.")]
+        public const string SyncTrackingUnits = "Permissions.Reports.SyncTrackingUnits";
     }
 }
 
@@ -20,4 +26,6 @@ public class ReportsAccessRights
 {
     public bool View { get; set; }
     public bool Export { get; set; }
+    public bool RechargeSimCards { get; set; }
+    public bool SyncTrackingUnits { get; set; }
 }

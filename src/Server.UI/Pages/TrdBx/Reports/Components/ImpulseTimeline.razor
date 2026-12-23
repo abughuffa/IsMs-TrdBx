@@ -1,0 +1,188 @@
+@using System.Globalization
+@* Impulse chart: one vertical line ("impulse") per date, its height the count on a logarithmic scale, with a
+   "Today" marker, zoom, click-to-select and first/previous/next/last navigation. Drawn after the chart on the
+   Impulse Charts page (Pages/TrdBx/MyData/Local/ImpulseCharts.razor), as a reusable component. *@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@if (Points.Count == 0)
+{
+    <MudText Typo="Typo.body2" Class="mud-text-secondary pa-4">@EmptyText</MudText>
+}
+else
+{
+    <MudStack Row AlignItems="AlignItems.Center" Class="mb-1">
+        <MudText Typo="Typo.caption" Class="mud-text-secondary">@Caption</MudText>
+        <MudSpacer />
+        <MudIconButton Icon="@Icons.Material.Filled.ZoomOut" Size="Size.Small" OnClick="@(() => Zoom(-ZoomStep))" Disabled="_zoom <= MinZoom" />
+        <MudIconButton Icon="@Icons.Material.Filled.ZoomIn" Size="Size.Small" OnClick="@(() => Zoom(ZoomStep))" Disabled="_zoom >= MaxZoom" />
+        <MudIconButton Icon="@Icons.Material.Filled.FitScreen" Size="Size.Small" OnClick="@(() => Zoom(1.0 - _zoom))" />
+        <MudIconButton Icon="@Icons.Material.Filled.FilterCenterFocus" Size="Size.Small" OnClick="@CenterSelectedAsync" Disabled="SelectedIndex < 0" />
+    </MudStack>
+
+    <div @ref="_container" style="position:relative; height:@(ChartHeight)px; width:100%; overflow-x:auto; overflow-y:hidden;">
+        <svg width="@SvgWidth" height="@ChartHeight" style="display:block;">
+            @* Y axis with a logarithmic scale *@
+            <line x1="@AxisX" y1="@Top" x2="@AxisX" y2="@Baseline" stroke="var(--mud-palette-text-secondary)" stroke-width="1" />
+            @for (var g = 0; g <= GridLines; g++)
+            {
+                var y = Baseline - g * (PlotHeight / (double)GridLines);
+                var value = _maxCount <= 1 ? (g == GridLines ? 1 : 0) : Math.Pow(10, g * Math.Log10(_maxCount) / GridLines);
+                <line x1="@AxisX" y1="@F(y)" x2="@SvgWidth" y2="@F(y)" stroke="var(--mud-palette-lines-default)" stroke-width="1" stroke-dasharray="2,3" />
+                <g><text x="@(AxisX - 6)" y="@F(y + 3)" text-anchor="end" font-size="9" fill="var(--mud-palette-text-secondary)">@value.ToString("G3", CultureInfo.InvariantCulture)</text></g>
+            }
+            <line x1="@AxisX" y1="@Baseline" x2="@SvgWidth" y2="@Baseline" stroke="var(--mud-palette-text-secondary)" stroke-width="1" />
+
+            @* Today marker *@
+            @if (TodayX is double todayX)
+            {
+                <line x1="@F(todayX)" y1="@Top" x2="@F(todayX)" y2="@Baseline" stroke="#4CAF50" stroke-width="1.5" stroke-dasharray="5,5" />
+                <rect x="@F(todayX - 24)" y="@(Top - 22)" width="48" height="18" rx="3" fill="#4CAF50" />
+                <g><text x="@F(todayX)" y="@(Top - 9)" text-anchor="middle" font-size="9" font-weight="bold" fill="white">@TodayLabel</text></g>
+            }
+
+            @* Impulses *@
+            @for (var i = 0; i < Points.Count; i++)
+            {
+                var index = i;
+                var point = Points[i];
+                var x = XOf(i);
+                var top = Baseline - HeightOf(point.Count);
+                var selected = i == SelectedIndex;
+                var newYear = i == 0 || Points[i - 1].Date.Year != point.Date.Year;
+                <g @key="point.Date" style="cursor:pointer;" @onclick="@(() => SelectAsync(index))">
+                    <title>@($"{point.Date:dd MMM yyyy} ({point.Date.DayOfWeek}): {point.Count:N0}{(point.Tooltip is null ? "" : " — " + point.Tooltip)}")</title>
+                    @* wide transparent hit area, so thin lines are easy to click *@
+                    <rect x="@F(x - Spacing / 2)" y="@Top" width="@F(Spacing)" height="@(Baseline - Top + 30)" fill="transparent" />
+                    <line x1="@F(x)" y1="@Baseline" x2="@F(x)" y2="@F(top)" stroke="@point.Color" stroke-width="@(selected ? 4 : 2)" />
+                    <circle cx="@F(x)" cy="@F(top)" r="@(selected ? 7 : 3.5)" fill="@point.Color" stroke="@(selected ? "var(--mud-palette-text-primary)" : "none")" stroke-width="1.5" />
+                    @if (selected || Spacing >= 34)
+                    {
+                        <g><text x="@F(x)" y="@F(top - 10)" text-anchor="middle" font-size="9" fill="@point.Color" font-weight="@(selected ? "bold" : "normal")">@point.Count.ToString("N0")</text></g>
+                    }
+                    <text x="@F(x)" y="@(Baseline + 14)" text-anchor="middle" font-size="9" fill="var(--mud-palette-text-secondary)" font-weight="@(selected ? "bold" : "normal")">@point.Date.ToString("dd-MM", CultureInfo.InvariantCulture)</text>
+                    @if (newYear)
+                    {
+                        <g><text x="@F(x)" y="@(Baseline + 27)" text-anchor="middle" font-size="9" font-weight="bold" fill="var(--mud-palette-text-secondary)">@point.Date.Year</text></g>
+                    }
+                </g>
+            }
+        </svg>
+    </div>
+
+    <MudStack Row Spacing="1" AlignItems="AlignItems.Center" Justify="Justify.Center" Class="mt-2" Wrap="Wrap.Wrap">
+        <MudIconButton Icon="@Icons.Material.Filled.FirstPage" Size="Size.Small" OnClick="@(() => SelectAsync(0))" Disabled="SelectedIndex <= 0" />
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="@(() => SelectAsync(SelectedIndex - 1))" Disabled="SelectedIndex <= 0" />
+        <MudSlider T="int" Min="0" Max="@(Points.Count - 1)" Value="@Math.Max(0, SelectedIndex)" ValueChanged="SelectAsync" Immediate="true" Style="width:280px" />
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="@(() => SelectAsync(SelectedIndex + 1))" Disabled="SelectedIndex >= Points.Count - 1" />
+        <MudIconButton Icon="@Icons.Material.Filled.LastPage" Size="Size.Small" OnClick="@(() => SelectAsync(Points.Count - 1))" Disabled="SelectedIndex >= Points.Count - 1" />
+    </MudStack>
+}
+
+@code {
+    /// <summary>One impulse: a date, its count, its colour and an optional tooltip line.</summary>
+    public sealed record ImpulsePoint(DateOnly Date, int Count, string Color, string? Tooltip = null);
+
+    /// <summary>The impulses, in date order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ImpulsePoint> Points { get; set; } = [];
+    /// <summary>Index of the selected impulse in <see cref="Points"/>; -1 for none.</summary>
+    [Parameter] public int SelectedIndex { get; set; } = -1;
+    [Parameter] public EventCallback<int> SelectedIndexChanged { get; set; }
+    [Parameter] public DateOnly Today { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+    [Parameter] public string TodayLabel { get; set; } = "Today";
+    [Parameter] public string Caption { get; set; } = "Logarithmic scale";
+    [Parameter] public string EmptyText { get; set; } = "No data";
+
+    private const int ChartHeight = 300;
+    private const int Top = 40;
+    private const int Baseline = 250;
+    private const int PlotHeight = 190;
+    private const int MinImpulseHeight = 10;
+    private const int AxisX = 50;
+    private const int GridLines = 5;
+    private const int BaseSpacing = 46;
+    private const double MinZoom = 0.5, MaxZoom = 3.0, ZoomStep = 0.25;
+
+    private ElementReference _container;
+    private IJSObjectReference? _module;
+    private double _zoom = 1.0;
+    private int _maxCount = 1;
+    private int _centeredIndex = -1;
+
+    private double Spacing => BaseSpacing * _zoom;
+    private double XOf(int index) => AxisX + Spacing * (index + 0.75);
+    private double SvgWidth => Math.Ceiling(XOf(Points.Count - 1) + Spacing);
+
+    protected override void OnParametersSet() => _maxCount = Points.Count == 0 ? 1 : Math.Max(1, Points.Max(p => p.Count));
+
+    /// <summary>Logarithmic height: 1 item is the minimum height, the largest count reaches the top.</summary>
+    private double HeightOf(int count)
+    {
+        if (count <= 0) return 0;
+        if (_maxCount <= 1) return PlotHeight;
+        return MinImpulseHeight + (PlotHeight - MinImpulseHeight) * Math.Log10(count) / Math.Log10(_maxCount);
+    }
+
+    /// <summary>On today's impulse, or between the impulses before and after today; null when outside the range.</summary>
+    private double? TodayX
+    {
+        get
+        {
+            var after = -1;
+            for (var i = 0; i < Points.Count; i++)
+            {
+                if (Points[i].Date == Today) return XOf(i);
+                if (Points[i].Date > Today) { after = i; break; }
+            }
+            if (after == 0) return XOf(0) - Spacing / 2;
+            if (after < 0) return XOf(Points.Count - 1) + Spacing / 2;
+            return (XOf(after - 1) + XOf(after)) / 2;
+        }
+    }
+
+    private async Task SelectAsync(int index)
+    {
+        if (Points.Count == 0) return;
+        index = Math.Clamp(index, 0, Points.Count - 1);
+        if (index == SelectedIndex) return;
+        await SelectedIndexChanged.InvokeAsync(index);
+    }
+
+    private void Zoom(double delta) => _zoom = Math.Clamp(_zoom + delta, MinZoom, MaxZoom);
+
+    private async Task CenterSelectedAsync()
+    {
+        if (SelectedIndex < 0 || SelectedIndex >= Points.Count) return;
+        try
+        {
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/impulseTimeline.js");
+            await _module.InvokeVoidAsync("centerOnX", _container, XOf(SelectedIndex));
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    /// <summary>Keeps the selected impulse in view when the selection changes from outside (slider, buttons, page).</summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (SelectedIndex >= 0 && SelectedIndex != _centeredIndex && Points.Count > 0)
+        {
+            _centeredIndex = SelectedIndex;
+            await CenterSelectedAsync();
+        }
+    }
+
+    private static string F(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_module is not null) await _module.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+}

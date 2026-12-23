@@ -124,6 +124,18 @@ public class MenuService : IMenuService
                             Title = "Invoices Report",
                             Href = "/pages/TrdBx/Reports/Invoices",
                             PageStatus = PageStatus.Completed
+                        },
+                        new()
+                        {
+                            Title = "Units vs Wialon",
+                            Href = "/pages/TrdBx/Reports/UnitsVsWialon",
+                            PageStatus = PageStatus.Completed
+                        },
+                        new()
+                        {
+                            Title = "SIM Cards Expiry",
+                            Href = "/pages/TrdBx/Reports/SimCardsExpiry",
+                            PageStatus = PageStatus.Completed
                         }
                     }
                 },

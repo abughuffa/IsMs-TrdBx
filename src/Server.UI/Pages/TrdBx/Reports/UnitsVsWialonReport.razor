@@ -1,0 +1,370 @@
+@page "/pages/TrdBx/Reports/UnitsVsWialon"
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Common
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.UnitsVsWialon.Analysis
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.UnitsVsWialon.Commands
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.UnitsVsWialon.DTOs
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.UnitsVsWialon.Queries
+@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Reports.Components
+
+@attribute [Authorize(Policy = Permissions.Reports.View)]
+@inject IStringLocalizer<UnitsVsWialonReport> L
+@inject BlazorDownloadFileService DownloadFileService
+
+<PageTitle>@L["Units vs Wialon"]</PageTitle>
+
+<MudPaper Class="page-card" Elevation="0">
+    <header class="page-card__header d-flex flex-column flex-sm-row align-start justify-space-between gap-4">
+        <div class="page-card__heading">
+            <div class="page-card__breadcrumb d-flex align-center">
+                <MudBreadcrumbs Items="_breadcrumbItems">
+                    <SeparatorTemplate>
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+                    </SeparatorTemplate>
+                </MudBreadcrumbs>
+            </div>
+            <MudText Typo="Typo.h4">@L["Units vs Wialon"]</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary mt-1">
+                @L["Tracking units compared with live Wialon: serial number, name, phone and owner customer."]
+                @if (_report is not null)
+                {
+                    <span> @L["Wialon read at"]: @_report.ReadAt.ToString("yyyy-MM-dd HH:mm") (@_report.WialonUnitsRead @L["units"])</span>
+                }
+            </MudText>
+        </div>
+        <MudStack Row Spacing="2">
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" Disabled="_loading || _syncing" OnClick="LoadAsync">
+                @L["Refresh"]
+            </MudButton>
+            @if (_accessRights.SyncTrackingUnits)
+            {
+                <MudLoadingButton Variant="Variant.Filled" Color="Color.Warning" StartIcon="@Icons.Material.Filled.CloudDownload"
+                                  Loading="_syncing" Disabled="_loading || _report is null || UpdatableInView.Count == 0" OnClick="UpdateAllFromWialonAsync">
+                    @string.Format(L["Update {0} from Wialon"], _report is null ? 0 : UpdatableInView.Count)
+                </MudLoadingButton>
+            }
+            @if (_accessRights.Export)
+            {
+                <MudLoadingButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Custom.FileFormats.FileExcel"
+                                  Loading="_exporting" Disabled="_loading || _report is null" OnClick="ExportAsync">
+                    @L["Export to Excel"]
+                </MudLoadingButton>
+            }
+        </MudStack>
+    </header>
+
+    @* Filters work on the loaded rows; Refresh reads Wialon again. *@
+    <MudGrid Spacing="2" Class="mt-2">
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="int?" Label="@L["Parent customer"]" @bind-Value="_parentId" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(id => id is int p ? _parents.GetValueOrDefault(p, $"#{p}") : string.Empty)">
+                @foreach (var parent in _parents.OrderBy(p => p.Value, StringComparer.CurrentCulture))
+                {
+                    <MudSelectItem T="int?" Value="parent.Key">@parent.Value</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="string" Label="@L["Presence"]" @bind-Value="_presence" Clearable="true" Dense="true" Variant="Variant.Outlined">
+                @foreach (var presence in new[] { "Both", "Local only", "Wialon only" })
+                {
+                    <MudSelectItem Value="presence">@L[presence]</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="ReportStatus?" Label="@L["Status"]" @bind-Value="_status" Clearable="true" Dense="true" Variant="Variant.Outlined">
+                @foreach (var status in Enum.GetValues<ReportStatus>().Reverse())
+                {
+                    <MudSelectItem T="ReportStatus?" Value="status">@status</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="UnitsVsWialonIssue?" Label="@L["Issue"]" @bind-Value="_issue" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(i => i is { } issue ? UnitsVsWialonIssues.Get(issue).Code : string.Empty)">
+                @foreach (var info in UnitsVsWialonIssues.All)
+                {
+                    <MudSelectItem T="UnitsVsWialonIssue?" Value="info.Issue">@info.Code — @info.Meaning</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </MudGrid>
+
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Class="mt-3">@_error</MudAlert>
+    }
+
+    @if (_report is not null)
+    {
+        var view = View;
+        @if (_report.WialonUnitsRead < (_report.OnBoth + _report.LocalOnly) / 2)
+        {
+            <MudAlert Severity="Severity.Warning" Class="mt-3">
+                @L["Wialon returned far fewer units than there are active local units. The Wialon token's user may not see all units; check the token on the Wialon settings page before acting on NOT-ON-WIALON rows."]
+            </MudAlert>
+        }
+        <MudStack Row Wrap="Wrap.Wrap" Spacing="2" Class="my-4">
+            <ReportSummaryCard Label="@L["Units"]" Value="@view.Units.ToString()" />
+            <ReportSummaryCard Label="@L["Both"]" Value="@view.OnBoth.ToString()" OnClick="@(() => TogglePresence("Both"))" />
+            <ReportSummaryCard Label="@L["Local only"]" Value="@view.LocalOnly.ToString()" Color="Color.Error" OnClick="@(() => TogglePresence("Local only"))" />
+            <ReportSummaryCard Label="@L["Wialon only"]" Value="@view.WialonOnly.ToString()" Color="Color.Warning" OnClick="@(() => TogglePresence("Wialon only"))" />
+            <ReportSummaryCard Label="Fix" Value="@view.Fix.ToString()" Color="Color.Error" OnClick="@(() => ToggleStatus(ReportStatus.Fix))" />
+            <ReportSummaryCard Label="Review" Value="@view.Review.ToString()" Color="Color.Warning" OnClick="@(() => ToggleStatus(ReportStatus.Review))" />
+            <ReportSummaryCard Label="OK" Value="@view.Ok.ToString()" Color="Color.Success" OnClick="@(() => ToggleStatus(ReportStatus.OK))" />
+        </MudStack>
+
+        <MudStack Row Wrap="Wrap.Wrap" Spacing="1" Class="mb-3">
+            @foreach (var (info, rows) in view.IssueCounts.Where(x => x.Rows > 0))
+            {
+                <MudTooltip Text="@($"{info.Meaning}. {info.Recommendation}")">
+                    <MudChip T="string" Size="Size.Small" Color="@(info.Severity == IssueSeverity.Fix ? Color.Error : Color.Warning)"
+                             Variant="@(_issue == info.Issue ? Variant.Filled : Variant.Outlined)" OnClick="@(() => ToggleIssue(info.Issue))">
+                        @info.Code: @rows
+                    </MudChip>
+                </MudTooltip>
+            }
+        </MudStack>
+    }
+
+    <MudDataGrid T="UnitsVsWialonRowDto" Items="@(_report is null ? [] : View.Rows)" Loading="_loading"
+                 QuickFilter="QuickFilter" Dense="true" Hover="true" FixedHeader="true" Height="calc(100vh - 420px)"
+                 SortMode="SortMode.Single" RowsPerPage="50" ColumnResizeMode="ResizeMode.Column">
+        <ToolBarContent>
+            <MudText Typo="Typo.subtitle2">@L["Rows"]: @(_report is null ? 0 : View.Units)</MudText>
+            <MudSpacer />
+            <MudTextField T="string" @bind-Value="_search" Placeholder="@L["Search SNo, name, phone, customer"]" Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" DebounceInterval="300" Clearable="true" Class="mt-0" />
+        </ToolBarContent>
+        <Columns>
+            <HierarchyColumn T="UnitsVsWialonRowDto" />
+            <PropertyColumn Property="x => x.Status" Title="@L["Status"]">
+                <CellTemplate>
+                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@context.Item.Status</MudChip>
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.Parent" Title="@L["Parent"]" />
+            <PropertyColumn Property="x => x.Customer" Title="@L["Customer"]" />
+            <PropertyColumn Property="x => x.SNo" Title="@L["SNo"]">
+                <CellTemplate>
+                    @if (context.Item.UnitId is int unitId)
+                    {
+                        <MudLink Href="@($"/pages/TrdBx/TrackingUnits/{unitId}/view")" Typo="Typo.body2">@context.Item.SNo</MudLink>
+                    }
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.WialonUniqueId" Title="@L["Wialon unique id"]" />
+            <PropertyColumn Property="x => x.ExpectedName" Title="@L["Local name"]" />
+            <PropertyColumn Property="x => x.WialonName" Title="@L["Wialon name"]" />
+            <PropertyColumn Property="x => x.LocalPhone" Title="@L["Local SIM"]" />
+            <PropertyColumn Property="x => x.WialonPhone" Title="@L["Wialon phone"]" />
+            <PropertyColumn Property="x => x.WialonActive" Title="@L["Wialon active"]">
+                <CellTemplate>@(context.Item.WialonActive is bool active ? (active ? "Yes" : "No") : "")</CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.IssueCodes" Title="@L["Issues"]" />
+            <TemplateColumn Title="@L["Update"]" Sortable="false">
+                <CellTemplate>
+                    @if (_accessRights.SyncTrackingUnits && CanUpdateFromWialon(context.Item))
+                    {
+                        <MudTooltip Text="@L["Update the local unit name, Wialon id, IsOnWialon and WStatus from Wialon"]">
+                            <MudIconButton Icon="@Icons.Material.Filled.CloudDownload" Color="Color.Warning" Size="Size.Small"
+                                           Disabled="_syncing" OnClick="@(() => UpdateOneFromWialonAsync(context.Item))" />
+                        </MudTooltip>
+                    }
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+        <ChildRowContent>
+            <MudSimpleTable Dense="true" Elevation="0" Class="ma-2">
+                <tbody>
+                    <tr><th style="width:200px">@L["Unit status"]</th><td>@context.Item.UnitStatus?.GetDisplayName()</td></tr>
+                    <tr><th>@L["Wialon id"]</th><td>@L["Local"]: @context.Item.LocalWialonId · Wialon: @context.Item.WialonId · @L["Matched by"]: @context.Item.Match</td></tr>
+                    <tr><th>@L["Account"]</th><td>@L["Expected"]: @context.Item.ExpectedAccountId · Wialon: @context.Item.WialonAccountId</td></tr>
+                    <tr><th>@L["Notes"]</th><td>@context.Item.Notes</td></tr>
+                    <tr><th>@L["Recommendation"]</th><td>@context.Item.Recommendation</td></tr>
+                </tbody>
+            </MudSimpleTable>
+        </ChildRowContent>
+        <PagerContent>
+            <MudDataGridPager T="UnitsVsWialonRowDto" PageSizeOptions="@(new[] { 25, 50, 100, 500, 1000 })" />
+        </PagerContent>
+    </MudDataGrid>
+</MudPaper>
+
+@code {
+    private readonly List<BreadcrumbItem> _breadcrumbItems =
+    [
+        new("Home", "/"),
+        new("Reports", "/pages/TrdBx/Reports"),
+        new("Units vs Wialon", null, true)
+    ];
+
+    private ReportsAccessRights _accessRights = new();
+    private UnitsVsWialonReportDto? _report;
+    private Dictionary<int, string> _parents = new();
+    private bool _loading;
+    private bool _exporting;
+    private bool _syncing;
+    private string? _error;
+
+    private int? _parentId;
+    private string? _presence;
+    private ReportStatus? _status;
+    private UnitsVsWialonIssue? _issue;
+    private string? _search;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _accessRights = await PermissionService.GetAccessRightsAsync<ReportsAccessRights>();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var result = await Mediator.Send(new GetUnitsVsWialonReportQuery());
+            if (result.Succeeded)
+            {
+                _report = result.Data!;
+                _parents = _report.Rows.GroupBy(r => r.ParentId).ToDictionary(g => g.Key, g => g.First().Parent);
+                if (_parentId is int p && !_parents.ContainsKey(p)) _parentId = null;
+            }
+            else
+            {
+                _error = result.ErrorMessage;
+            }
+        }
+        catch (Exception ex)
+        {
+            _error = $"{L["Loading the report failed"]}: {ex.Message}";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    /// <summary>The loaded report narrowed by the filters; summary figures follow it.</summary>
+    private UnitsVsWialonReportDto View => new()
+    {
+        Today = _report!.Today,
+        ReadAt = _report.ReadAt,
+        WialonUnitsRead = _report.WialonUnitsRead,
+        Rows = _report.Rows
+            .Where(r => _parentId is null || r.ParentId == _parentId)
+            .Where(r => _presence is null || r.Presence == _presence)
+            .Where(r => _status is null || r.Status == _status)
+            .Where(r => _issue is null || r.Issues.Contains(_issue.Value))
+            .ToList()
+    };
+
+    private bool QuickFilter(UnitsVsWialonRowDto row) =>
+        string.IsNullOrWhiteSpace(_search)
+        || new[] { row.SNo, row.WialonUniqueId, row.ExpectedName, row.WialonName, row.LocalPhone, row.WialonPhone, row.Parent, row.Customer }
+            .Any(v => v?.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase) == true);
+
+    private async Task ExportAsync()
+    {
+        _exporting = true;
+        try
+        {
+            // The export reads Wialon again, so the file shows the current state.
+            var result = await Mediator.Send(new ExportUnitsVsWialonReportQuery
+            {
+                ParentCustomerId = _parentId,
+                Status = _status,
+                Issue = _issue
+            });
+            await result.MatchAsync(
+                async file =>
+                {
+                    await DownloadFileService.DownloadFileAsync(file.FileName, file.Content, file.ContentType);
+                    Snackbar.Add(AppStrings.ExportSuccess, Severity.Info);
+                },
+                errors =>
+                {
+                    Snackbar.Add(errors, Severity.Error);
+                    return Task.CompletedTask;
+                });
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"{L["Export failed"]}: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _exporting = false;
+        }
+    }
+
+    /// <summary>A local unit whose name or stored Wialon id differs from Wialon: "Update from Wialon" fixes it.</summary>
+    private static bool CanUpdateFromWialon(UnitsVsWialonRowDto row) =>
+        row.UnitId is not null && row.WialonId is not null
+        && (row.Issues.Contains(UnitsVsWialonIssue.Name) || row.Issues.Contains(UnitsVsWialonIssue.WialonIdLink));
+
+    /// <summary>The rows "Update all" would update: every updatable row in the current filter.</summary>
+    private IReadOnlyList<UnitsVsWialonRowDto> UpdatableInView => View.Rows.Where(CanUpdateFromWialon).ToList();
+
+    private Task UpdateOneFromWialonAsync(UnitsVsWialonRowDto row) =>
+        DialogServiceHelper.ShowConfirmationDialogAsync(
+            L["Update from Wialon"],
+            string.Format(L["Update unit {0} from Wialon? Local name '{1}' becomes '{2}', and its Wialon id, IsOnWialon and WStatus are set from Wialon. Nothing changes on Wialon."],
+                row.SNo, row.LocalName, row.WialonName),
+            () => UpdateFromWialonAsync([row]));
+
+    private Task UpdateAllFromWialonAsync()
+    {
+        var rows = UpdatableInView;
+        return DialogServiceHelper.ShowConfirmationDialogAsync(
+            L["Update from Wialon"],
+            string.Format(L["Update {0} units from Wialon? Their local name, Wialon id, IsOnWialon and WStatus are set from Wialon. Nothing changes on Wialon."], rows.Count),
+            () => UpdateFromWialonAsync(rows));
+    }
+
+    /// <summary>Runs UpdateUnitsFromWialonCommand for the rows, then reads Wialon again.</summary>
+    private async Task UpdateFromWialonAsync(IReadOnlyList<UnitsVsWialonRowDto> rows)
+    {
+        if (!_accessRights.SyncTrackingUnits) return;
+        _syncing = true;
+        StateHasChanged();
+        try
+        {
+            var result = await Mediator.Send(new UpdateUnitsFromWialonCommand
+            {
+                TrackingUnitIds = rows.Where(r => r.UnitId is not null).Select(r => r.UnitId!.Value).ToList()
+            });
+            if (result.Succeeded && result.Data is { } summary)
+            {
+                Snackbar.Add(string.Format(L["{0} units updated from Wialon, {1} already up to date."], summary.Updated, summary.Unchanged), Severity.Success);
+                foreach (var failure in summary.Failures) Snackbar.Add(failure, Severity.Error);
+            }
+            else
+            {
+                Snackbar.Add(result.ErrorMessage, Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"{L["Update from Wialon failed"]}: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _syncing = false;
+        }
+        await LoadAsync();
+    }
+
+    private void ToggleIssue(UnitsVsWialonIssue issue) => _issue = _issue == issue ? null : issue;
+    private void ToggleStatus(ReportStatus status) => _status = _status == status ? null : status;
+    private void TogglePresence(string presence) => _presence = _presence == presence ? null : presence;
+
+    private static Color StatusColor(ReportStatus status) => status switch
+    {
+        ReportStatus.Fix => Color.Error,
+        ReportStatus.Review => Color.Warning,
+        _ => Color.Success
+    };
+}

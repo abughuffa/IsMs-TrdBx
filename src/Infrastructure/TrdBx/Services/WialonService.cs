@@ -1479,6 +1479,56 @@ public class WialonService : IWialonService, IDisposable
         => await ExecuteJsonAsync("unit_group/update_units",
             new { itemId = groupId, units = unitIds.Distinct().ToArray() }, cancellationToken);
 
+    // ========== BULK READS (reports) ==========
+
+    /// <summary>Every item of a type visible to the session user (sys_name mask "*"), in one call.</summary>
+    private async Task<IReadOnlyList<JsonElement>> SearchAllAsync(string itemsType, long flags, CancellationToken cancellationToken)
+    {
+        var param = new
+        {
+            spec = new { itemsType, propName = "sys_name", propValueMask = "*", sortType = "sys_name" },
+            force = 1,
+            flags,
+            from = 0,
+            to = 0 // 0 = no upper limit
+        };
+
+        var json = await ExecuteJsonAsync("core/search_items", param, cancellationToken);
+        return json.TryGetProperty("items", out var items) && items.ValueKind == JsonValueKind.Array
+            ? items.EnumerateArray().ToList()
+            : Array.Empty<JsonElement>();
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<WialonUnitInfo>> ListUnitsAsync(CancellationToken cancellationToken = default)
+        => (await SearchAllAsync("avl_unit", UnitSyncFlags, cancellationToken)).Select(ParseUnit).ToList();
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<long, long>> ListUserAccountsAsync(CancellationToken cancellationToken = default)
+    {
+        var accounts = new Dictionary<long, long>();
+        foreach (var item in await SearchAllAsync("user", 1 | BillingFlags, cancellationToken))
+        {
+            if (TryGetLong(item, "id", out var id) && TryGetLong(item, "bact", out var account) && account > 0)
+                accounts[id] = account;
+        }
+        return accounts;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<long, IReadOnlyList<long>>> ListUnitGroupMembersAsync(CancellationToken cancellationToken = default)
+    {
+        var groups = new Dictionary<long, IReadOnlyList<long>>();
+        foreach (var item in await SearchAllAsync("avl_unit_group", GroupBaseFlags, cancellationToken))
+        {
+            if (!TryGetLong(item, "id", out var id)) continue;
+            groups[id] = item.TryGetProperty("u", out var units) && units.ValueKind == JsonValueKind.Array
+                ? units.EnumerateArray().Select(u => u.GetInt64()).ToList()
+                : Array.Empty<long>();
+        }
+        return groups;
+    }
+
     private static WialonUnitInfo ParseUnit(JsonElement item)
     {
         TryGetLong(item, "id", out var id);

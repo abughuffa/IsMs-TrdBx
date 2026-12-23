@@ -12,6 +12,10 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServic
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Invoices.Analysis;
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Invoices.DTOs;
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Invoices.Export;
+using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.UnitsVsWialon.Analysis;
+using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.UnitsVsWialon.DTOs;
+using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.UnitsVsWialon.Export;
+using System.Collections.Generic;
 using CleanArchitecture.Blazor.Domain.Enums;
 using CleanArchitecture.Blazor.Infrastructure.Services;
 using FluentAssertions;
@@ -127,5 +131,47 @@ public class DeservedServiceLogsAndInvoicesWorkbookTests
         var byParent = xl.Worksheet("By Parent");
         byParent.Cell(2, 6).Value.GetNumber().Should().Be(1); // overdue
         byParent.Cell(3, 1).GetString().Should().Be("Total");
+    }
+
+    [Test]
+    public async Task UnitsVsWialon_WorkbookFormulasMatchTheReport()
+    {
+        LocalUnitSide Local(string sno) => new()
+        {
+            UnitId = sno.Length, SNo = sno, UnitName = "Unit " + sno, ExpectedName = "Unit " + sno, Status = UStatus.InstalledActive,
+            WUnitId = 1, SimCardNo = "925551234", CustomerId = 11, CustomerName = "Child", ParentId = 10, ParentName = "Group A",
+            RootWUserId = 33, ExpectedAccountId = 77
+        };
+        WialonUnitSide Wialon(string uid, string phone) => new()
+        {
+            Id = 1, Name = "Unit " + uid, UniqueId = uid, Phone = phone, IsActive = true, AccountId = 77, GroupIds = new HashSet<long>()
+        };
+        var report = new UnitsVsWialonReportDto
+        {
+            Today = Today,
+            ReadAt = new DateTime(2026, 12, 23, 10, 5, 0),
+            WialonUnitsRead = 3,
+            Rows =
+            [
+                UnitsVsWialonAnalyzer.Analyze(new UnitsVsWialonSource { Local = Local("A1"), Wialon = Wialon("A1", "+218925551234"), Match = UnitMatch.WialonId }),
+                UnitsVsWialonAnalyzer.Analyze(new UnitsVsWialonSource { Local = Local("A2"), Wialon = Wialon("A2", "925551234"), Match = UnitMatch.WialonId }), // PHONE
+                UnitsVsWialonAnalyzer.Analyze(new UnitsVsWialonSource { Local = Local("A3") }),                                                                // NOT-ON-WIALON
+                UnitsVsWialonAnalyzer.Analyze(new UnitsVsWialonSource { Wialon = Wialon("W9", "+218945550000") }),                                              // NOT-LOCAL
+            ]
+        };
+        UnitsVsWialonWorkbook.FileName(report).Should().Be("UnitsVsWialon-2026-12-23-1005.xlsx");
+
+        using var xl = await Render(UnitsVsWialonWorkbook.Build(report));
+        xl.Worksheets.Select(w => w.Name).Should().Equal("Summary", "By Parent", "Units");
+        xl.Worksheet("Units").Cell(3, 9).GetString().Should().Be("925551234"); // Wialon phone kept as text
+
+        var summary = xl.Worksheet("Summary");
+        Figure(summary, "Units").Should().Be(4);
+        Figure(summary, "On both").Should().Be(2);
+        Figure(summary, "Local only").Should().Be(1);
+        Figure(summary, "Wialon only").Should().Be(1);
+        Figure(summary, "Fix").Should().Be(2);
+        Figure(summary, "Review").Should().Be(1);
+        Figure(summary, "OK").Should().Be(1);
     }
 }

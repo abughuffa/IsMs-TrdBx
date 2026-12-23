@@ -294,4 +294,10 @@
     <data name="Invoices Report" xml:space="preserve">
       <value>تقرير الفواتير</value>
     </data>
+    <data name="Units vs Wialon" xml:space="preserve">
+      <value>الوحدات مقابل ويلون</value>
+    </data>
+    <data name="SIM Cards Expiry" xml:space="preserve">
+      <value>انتهاء صلاحية الشرائح</value>
+    </data>
 </root>

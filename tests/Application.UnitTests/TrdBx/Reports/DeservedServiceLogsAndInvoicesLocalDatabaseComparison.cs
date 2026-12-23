@@ -7,6 +7,8 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServic
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServiceLogs.Queries;
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Invoices.Export;
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Invoices.Queries;
+using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.SimCardsExpiry.Export;
+using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.SimCardsExpiry.Queries;
 using CleanArchitecture.Blazor.Infrastructure.Persistence;
 using CleanArchitecture.Blazor.Infrastructure.Services;
 using FluentAssertions;
@@ -85,5 +87,22 @@ public class DeservedServiceLogsAndInvoicesLocalDatabaseComparison
 
         report.Invoices.Should().BeGreaterThan(0);
         await SaveAsync(InvoicesWorkbook.Build(report, DateTime.Now), InvoicesWorkbook.FileName(report));
+    }
+
+    [Test]
+    public async Task SimCardsExpiry_PrintsCounts()
+    {
+        await using var context = CreateContext();
+        if (context is null) Assert.Ignore("Set TRDBX_REPORT_DB to a PostgreSQL connection string.");
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var report = await SimCardsExpiryReportLoader.LoadAsync(context!, new GetSimCardsExpiryReportQuery(), today, default);
+
+        TestContext.Out.WriteLine($"units={report.Units} expired={report.Expired} expiringSoon={report.ExpiringSoon} valid={report.Valid} noExpiry={report.NoExpiryDate} noSim={report.NoSimCard} rechargeable={report.Rechargeable} days={report.Days.Count}");
+        foreach (var row in report.Rows.Where(r => r.Status != Application.TrdBx.Features.Reports.Common.ReportStatus.OK && r.State != Application.TrdBx.Features.Reports.SimCardsExpiry.DTOs.SimExpiryState.ExpiringSoon))
+            TestContext.Out.WriteLine($"  {row.SNo} {row.SimCardNo} {row.IssueCodes}: {row.Notes}");
+
+        report.Units.Should().BeGreaterThan(0);
+        await SaveAsync(SimCardsExpiryWorkbook.Build(report, DateTime.Now), SimCardsExpiryWorkbook.FileName(report));
     }
 }

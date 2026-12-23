@@ -1,0 +1,383 @@
+@page "/pages/TrdBx/Reports/SimCardsExpiry"
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.MyData.Local.ImpulseCharts.Commands.Recharge
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Common
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.SimCardsExpiry.Analysis
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.SimCardsExpiry.DTOs
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.SimCardsExpiry.Queries
+@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Reports.Components
+
+@attribute [Authorize(Policy = Permissions.Reports.View)]
+@inject IStringLocalizer<SimCardsExpiryReport> L
+@inject BlazorDownloadFileService DownloadFileService
+
+<PageTitle>@L["SIM Cards Expiry"]</PageTitle>
+
+<MudPaper Class="page-card" Elevation="0">
+    <header class="page-card__header d-flex flex-column flex-sm-row align-start justify-space-between gap-4">
+        <div class="page-card__heading">
+            <div class="page-card__breadcrumb d-flex align-center">
+                <MudBreadcrumbs Items="_breadcrumbItems">
+                    <SeparatorTemplate>
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+                    </SeparatorTemplate>
+                </MudBreadcrumbs>
+            </div>
+            <MudText Typo="Typo.h4">@L["SIM Cards Expiry"]</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary mt-1">
+                @L["SIM card expiry dates of installed and active tracking units."]
+                @if (_report is not null)
+                {
+                    <span> @L["Today"]: @_report.Today.ToString("yyyy-MM-dd") · @string.Format(L["Expiring soon = within {0} days"], _report.ExpiringWithinDays)</span>
+                }
+            </MudText>
+        </div>
+        <MudStack Row Spacing="2" Wrap="Wrap.Wrap">
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" Disabled="_loading || _recharging" OnClick="LoadAsync">
+                @L["Refresh"]
+            </MudButton>
+            @if (_accessRights.RechargeSimCards)
+            {
+                <MudLoadingButton Variant="Variant.Filled" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Money"
+                                  Loading="_recharging" Disabled="_loading || RechargeableInScope.Count == 0" OnClick="RechargeAllAsync">
+                    @(SelectedDay is { } day
+                        ? string.Format(L["Recharge {0} expired ({1})"], RechargeableInScope.Count, day.Date.ToString("yyyy-MM-dd"))
+                        : string.Format(L["Recharge all {0} expired"], RechargeableInScope.Count))
+                </MudLoadingButton>
+            }
+            @if (_accessRights.Export)
+            {
+                <MudLoadingButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Custom.FileFormats.FileExcel"
+                                  Loading="_exporting" Disabled="_loading || _report is null" OnClick="ExportAsync">
+                    @L["Export to Excel"]
+                </MudLoadingButton>
+            }
+        </MudStack>
+    </header>
+
+    <MudGrid Spacing="2" Class="mt-2">
+        <MudItem xs="12" sm="6" md="4">
+            <MudSelect T="int?" Label="@L["Parent customer"]" @bind-Value="_parentId" @bind-Value:after="ClearSelection" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(id => id is int p ? _parents.GetValueOrDefault(p, $"#{p}") : string.Empty)">
+                @foreach (var parent in _parents.OrderBy(p => p.Value, StringComparer.CurrentCulture))
+                {
+                    <MudSelectItem T="int?" Value="parent.Key">@parent.Value</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="SimExpiryState?" Label="@L["State"]" @bind-Value="_state" @bind-Value:after="ClearSelection" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(s => s?.GetDisplayName() ?? string.Empty)">
+                @foreach (var state in Enum.GetValues<SimExpiryState>())
+                {
+                    <MudSelectItem T="SimExpiryState?" Value="state">@state.GetDisplayName()</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="ReportStatus?" Label="@L["Status"]" @bind-Value="_status" @bind-Value:after="ClearSelection" Clearable="true" Dense="true" Variant="Variant.Outlined">
+                @foreach (var status in Enum.GetValues<ReportStatus>().Reverse())
+                {
+                    <MudSelectItem T="ReportStatus?" Value="status">@status</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="SimCardExpiryIssue?" Label="@L["Issue"]" @bind-Value="_issue" @bind-Value:after="ClearSelection" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(i => i is { } issue ? SimCardExpiryIssues.Get(issue).Code : string.Empty)">
+                @foreach (var info in SimCardExpiryIssues.All)
+                {
+                    <MudSelectItem T="SimCardExpiryIssue?" Value="info.Issue">@info.Code — @info.Meaning</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </MudGrid>
+
+    @if (_report is not null)
+    {
+        var view = View;
+        <MudStack Row Wrap="Wrap.Wrap" Spacing="2" Class="my-4">
+            <ReportSummaryCard Label="@L["Units"]" Value="@view.Units.ToString()" />
+            <ReportSummaryCard Label="@L["Expired"]" Value="@view.Expired.ToString()" Color="Color.Error"
+                               Detail="@string.Format(L["{0} can be recharged"], view.Rechargeable)" OnClick="@(() => ToggleState(SimExpiryState.Expired))" />
+            <ReportSummaryCard Label="@L["Expiring soon"]" Value="@view.ExpiringSoon.ToString()" Color="Color.Warning" OnClick="@(() => ToggleState(SimExpiryState.ExpiringSoon))" />
+            <ReportSummaryCard Label="@L["Valid"]" Value="@view.Valid.ToString()" Color="Color.Success" OnClick="@(() => ToggleState(SimExpiryState.Valid))" />
+            <ReportSummaryCard Label="@L["No expiry date"]" Value="@view.NoExpiryDate.ToString()" OnClick="@(() => ToggleState(SimExpiryState.NoExpiryDate))" />
+            <ReportSummaryCard Label="@L["No SIM card"]" Value="@view.NoSimCard.ToString()" OnClick="@(() => ToggleState(SimExpiryState.NoSimCard))" />
+        </MudStack>
+
+        <MudCard Outlined="true" Class="mb-4">
+            <MudCardContent>
+                <ImpulseTimeline Points="_points" SelectedIndex="_selectedIndex" SelectedIndexChanged="OnSelectedIndexChanged" Today="_report.Today"
+                                 TodayLabel="@L["Today"]" EmptyText="@L["No SIM card expiry dates to show."]"
+                                 Caption="@string.Format(L["{0} expiry dates · logarithmic scale · red = expired, orange = expiring soon, blue = valid"], _points.Count)" />
+            </MudCardContent>
+        </MudCard>
+    }
+
+    <MudDataGrid T="SimCardExpiryRowDto" Items="@GridRows" Loading="_loading" QuickFilter="QuickFilter" Dense="true" Hover="true"
+                 FixedHeader="true" Height="calc(100vh - 360px)" SortMode="SortMode.Single" RowsPerPage="50" ColumnResizeMode="ResizeMode.Column">
+        <ToolBarContent>
+            <MudText Typo="Typo.subtitle2">@L["Rows"]: @GridRows.Count</MudText>
+            @if (SelectedDay is { } selectedDay)
+            {
+                <MudChip T="string" Size="Size.Small" Color="Color.Primary" Class="ml-2" OnClose="@(_ => ClearSelection())">
+                    @string.Format(L["Expiring on {0}"], selectedDay.Date.ToString("yyyy-MM-dd"))
+                </MudChip>
+            }
+            <MudSpacer />
+            <MudTextField T="string" @bind-Value="_search" Placeholder="@L["Search SNo, SIM no, unit, customer"]" Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" DebounceInterval="300" Clearable="true" Class="mt-0" />
+        </ToolBarContent>
+        <Columns>
+            <PropertyColumn Property="x => x.Status" Title="@L["Status"]">
+                <CellTemplate>
+                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@context.Item.Status</MudChip>
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.Parent" Title="@L["Parent"]" />
+            <PropertyColumn Property="x => x.Customer" Title="@L["Customer"]" />
+            <PropertyColumn Property="x => x.SNo" Title="@L["SNo"]">
+                <CellTemplate>
+                    <MudLink Href="@($"/pages/TrdBx/TrackingUnits/{context.Item.UnitId}/view")" Typo="Typo.body2">@context.Item.SNo</MudLink>
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.UnitName" Title="@L["Unit name"]" />
+            <PropertyColumn Property="x => x.SimCardNo" Title="@L["SIM card no"]" />
+            <PropertyColumn Property="x => x.ExDate" Title="@L["Expiry date"]" Format="yyyy-MM-dd" />
+            <PropertyColumn Property="x => x.DaysLeft" Title="@L["Days left"]" />
+            <PropertyColumn Property="x => x.State" Title="@L["State"]">
+                <CellTemplate>@context.Item.StateText</CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.IsOwned" Title="@L["Owned"]">
+                <CellTemplate>@(context.Item.SimCardId is null ? "" : context.Item.IsOwned ? "Yes" : "No")</CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.Notes" Title="@L["Notes"]" />
+            <TemplateColumn Title="@L["Recharge"]" Sortable="false">
+                <CellTemplate>
+                    @if (_accessRights.RechargeSimCards && context.Item.CanRecharge)
+                    {
+                        <MudTooltip Text="@L["Recharge: expiry becomes today + 360 days"]">
+                            <MudIconButton Icon="@Icons.Material.Filled.Money" Color="Color.Warning" Size="Size.Small"
+                                           Disabled="_recharging" OnClick="@(() => RechargeOneAsync(context.Item))" />
+                        </MudTooltip>
+                    }
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+        <PagerContent>
+            <MudDataGridPager T="SimCardExpiryRowDto" PageSizeOptions="@(new[] { 25, 50, 100, 500, 1000 })" />
+        </PagerContent>
+    </MudDataGrid>
+</MudPaper>
+
+@code {
+    private readonly List<BreadcrumbItem> _breadcrumbItems =
+    [
+        new("Home", "/"),
+        new("Reports", "/pages/TrdBx/Reports"),
+        new("SIM Cards Expiry", null, true)
+    ];
+
+    private ReportsAccessRights _accessRights = new();
+    private SimCardsExpiryReportDto? _report;
+    private Dictionary<int, string> _parents = new();
+    private bool _loading;
+    private bool _exporting;
+    private bool _recharging;
+
+    private int? _parentId;
+    private SimExpiryState? _state;
+    private ReportStatus? _status;
+    private SimCardExpiryIssue? _issue;
+    private string? _search;
+
+    // Chart state: rebuilt whenever the report or the filters change (see Refresh).
+    private SimCardsExpiryReportDto _view = EmptyView;
+    private IReadOnlyList<SimExpiryDay> _days = [];
+    private IReadOnlyList<ImpulseTimeline.ImpulsePoint> _points = [];
+    private int _selectedIndex = -1;
+
+    private static readonly SimCardsExpiryReportDto EmptyView = new() { Today = default, ExpiringWithinDays = 0, Rows = [] };
+
+    protected override async Task OnInitializedAsync()
+    {
+        _accessRights = await PermissionService.GetAccessRightsAsync<ReportsAccessRights>();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            var selectedDate = SelectedDay?.Date;
+            var result = await Mediator.Send(new GetSimCardsExpiryReportQuery());
+            if (result.Succeeded)
+            {
+                _report = result.Data!;
+                _parents = _report.Rows.GroupBy(r => r.ParentId).ToDictionary(g => g.Key, g => g.First().Parent);
+                if (_parentId is int p && !_parents.ContainsKey(p)) _parentId = null;
+                Refresh(selectedDate);
+            }
+            else
+            {
+                Snackbar.Add(result.ErrorMessage, Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"{L["Loading the report failed"]}: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    /// <summary>The loaded report narrowed by the filters; summary figures and the chart follow it.</summary>
+    private SimCardsExpiryReportDto View => _view;
+
+    private void Refresh(DateOnly? keepDate = null)
+    {
+        if (_report is null) return;
+        _view = new SimCardsExpiryReportDto
+        {
+            Today = _report.Today,
+            ExpiringWithinDays = _report.ExpiringWithinDays,
+            Rows = _report.Rows
+                .Where(r => _parentId is null || r.ParentId == _parentId)
+                .Where(r => _state is null || r.State == _state)
+                .Where(r => _status is null || r.Status == _status)
+                .Where(r => _issue is null || r.Issues.Contains(_issue.Value))
+                .ToList()
+        };
+        _days = _view.Days;
+        _points = _days.Select(d => new ImpulseTimeline.ImpulsePoint(d.Date, d.Count, ColorOf(d.Date, _view),
+                d.Rows.Count(r => r.CanRecharge) is var n and > 0 ? string.Format(L["{0} can be recharged"], n) : null))
+            .ToList();
+        _selectedIndex = keepDate is { } date ? IndexOfDate(date) : -1;
+    }
+
+    private int IndexOfDate(DateOnly date)
+    {
+        for (var i = 0; i < _days.Count; i++)
+            if (_days[i].Date == date) return i;
+        return -1;
+    }
+
+    private static string ColorOf(DateOnly date, SimCardsExpiryReportDto view)
+    {
+        var days = date.DayNumber - view.Today.DayNumber;
+        return days < 0 ? "#d32f2f" : days <= view.ExpiringWithinDays ? "#f57c00" : "#1976d2";
+    }
+
+    private SimExpiryDay? SelectedDay => _selectedIndex >= 0 && _selectedIndex < _days.Count ? _days[_selectedIndex] : null;
+
+    /// <summary>The selected date's SIM cards, or every row in view when no date is selected.</summary>
+    private IReadOnlyList<SimCardExpiryRowDto> GridRows => SelectedDay?.Rows ?? View.Rows;
+
+    /// <summary>The SIM cards "Recharge all" would recharge: expired and owned, in the grid's scope.</summary>
+    private IReadOnlyList<SimCardExpiryRowDto> RechargeableInScope => GridRows.Where(r => r.CanRecharge).ToList();
+
+    private void OnSelectedIndexChanged(int index) => _selectedIndex = index;
+
+    private void ClearSelection() => Refresh();
+
+    private void ToggleState(SimExpiryState state)
+    {
+        _state = _state == state ? null : state;
+        Refresh();
+    }
+
+    private bool QuickFilter(SimCardExpiryRowDto row) =>
+        string.IsNullOrWhiteSpace(_search)
+        || new[] { row.SNo, row.SimCardNo, row.UnitName, row.Parent, row.Customer }
+            .Any(v => v?.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase) == true);
+
+    private Task RechargeOneAsync(SimCardExpiryRowDto row) =>
+        DialogServiceHelper.ShowConfirmationDialogAsync(
+            L["Recharge SIM card"],
+            string.Format(L["Recharge SIM card {0} of unit {1}? Its expiry date becomes today + 360 days."], row.SimCardNo, row.SNo),
+            () => RechargeAsync([row]));
+
+    private Task RechargeAllAsync()
+    {
+        var rows = RechargeableInScope;
+        return DialogServiceHelper.ShowConfirmationDialogAsync(
+            L["Recharge expired SIM cards"],
+            string.Format(L["Recharge {0} expired SIM cards? Their expiry date becomes today + 360 days."], rows.Count),
+            () => RechargeAsync(rows));
+    }
+
+    /// <summary>Runs RechargeSimCardCommand for each SIM card, then reloads the report.</summary>
+    private async Task RechargeAsync(IReadOnlyList<SimCardExpiryRowDto> rows)
+    {
+        if (!_accessRights.RechargeSimCards) return;
+        _recharging = true;
+        StateHasChanged();
+        var done = 0;
+        var errors = new List<string>();
+        try
+        {
+            foreach (var row in rows.Where(r => r.CanRecharge))
+            {
+                var result = await Mediator.Send(new RechargeSimCardCommand { Id = row.SimCardId!.Value });
+                if (result.Succeeded) done++;
+                else errors.Add($"{row.SimCardNo}: {result.ErrorMessage}");
+            }
+        }
+        catch (Exception ex)
+        {
+            errors.Add(ex.Message);
+        }
+        finally
+        {
+            _recharging = false;
+        }
+
+        if (done > 0) Snackbar.Add(string.Format(L["{0} SIM cards recharged."], done), Severity.Success);
+        foreach (var error in errors) Snackbar.Add(error, Severity.Error);
+        await LoadAsync();
+    }
+
+    private async Task ExportAsync()
+    {
+        _exporting = true;
+        try
+        {
+            var result = await Mediator.Send(new ExportSimCardsExpiryReportQuery
+            {
+                ParentCustomerId = _parentId,
+                State = _state,
+                Status = _status,
+                Issue = _issue
+            });
+            await result.MatchAsync(
+                async file =>
+                {
+                    await DownloadFileService.DownloadFileAsync(file.FileName, file.Content, file.ContentType);
+                    Snackbar.Add(AppStrings.ExportSuccess, Severity.Info);
+                },
+                errors =>
+                {
+                    Snackbar.Add(errors, Severity.Error);
+                    return Task.CompletedTask;
+                });
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"{L["Export failed"]}: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _exporting = false;
+        }
+    }
+
+    private static Color StatusColor(ReportStatus status) => status switch
+    {
+        ReportStatus.Fix => Color.Error,
+        ReportStatus.Review => Color.Warning,
+        _ => Color.Success
+    };
+}

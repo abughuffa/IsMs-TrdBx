@@ -206,6 +206,25 @@ public interface IWialonService
     /// </summary>
     Task SetUnitGroupUnitsAsync(long groupId, IEnumerable<long> unitIds, CancellationToken cancellationToken = default);
 
+    // ========== BULK READS (reports) ==========
+
+    /// <summary>
+    /// Reads every unit the session user can see, in one core/search_items call (same properties as
+    /// <see cref="GetUnitByIdAsync"/>).
+    /// </summary>
+    Task<IReadOnlyList<WialonUnitInfo>> ListUnitsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The account (billing resource) id of every user the session user can see: user id to account id.
+    /// Users without an account are left out.
+    /// </summary>
+    Task<IReadOnlyDictionary<long, long>> ListUserAccountsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The member unit ids of every unit group the session user can see: group id to unit ids.
+    /// </summary>
+    Task<IReadOnlyDictionary<long, IReadOnlyList<long>>> ListUnitGroupMembersAsync(CancellationToken cancellationToken = default);
+
     // ========== CUSTOMER PROVISIONING ==========
 
     /// <summary>

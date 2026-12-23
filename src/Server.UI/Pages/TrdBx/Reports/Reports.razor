@@ -76,5 +76,45 @@
                 </MudCardActions>
             </MudCard>
         </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardHeader>
+                    <CardHeaderAvatar>
+                        <MudIcon Icon="@Icons.Material.Filled.CompareArrows" Color="Color.Primary" />
+                    </CardHeaderAvatar>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">@L["Units vs Wialon"]</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.body2">
+                        @L["Tracking units compared with live Wialon: serial number, name, phone and owner customer."]
+                    </MudText>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton Href="/pages/TrdBx/Reports/UnitsVsWialon" Variant="Variant.Text" Color="Color.Primary">@L["Open"]</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardHeader>
+                    <CardHeaderAvatar>
+                        <MudIcon Icon="@Icons.Material.Filled.SimCard" Color="Color.Primary" />
+                    </CardHeaderAvatar>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">@L["SIM Cards Expiry"]</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.body2">
+                        @L["SIM card expiry dates of installed units on an impulse chart, with recharge of expired SIM cards."]
+                    </MudText>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton Href="/pages/TrdBx/Reports/SimCardsExpiry" Variant="Variant.Text" Color="Color.Primary">@L["Open"]</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
     </MudGrid>
 </MudPaper>
