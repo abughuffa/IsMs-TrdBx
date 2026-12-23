@@ -1,0 +1,24 @@
+@* One total on the dashboard: a big number with a short explanation, linking to its page. *@
+
+<MudPaper Outlined="true" Class="pa-4" Style="height:100%">
+    <div class="d-flex justify-space-between align-start">
+        <div>
+            <MudText Typo="Typo.subtitle2" Class="mud-text-secondary">@Title</MudText>
+            <MudText Typo="Typo.h4" Class="mt-1">@Value</MudText>
+            <MudText Typo="Typo.caption" Class="mud-text-secondary">@Detail</MudText>
+        </div>
+        <MudAvatar Color="Color.Primary" Variant="Variant.Outlined" Rounded="true">
+            <MudIcon Icon="@Icon" />
+        </MudAvatar>
+    </div>
+    <MudButton Href="@Href" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Class="mt-2 px-0">@OpenText</MudButton>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Value { get; set; } = string.Empty;
+    [Parameter] public string? Detail { get; set; }
+    [Parameter, EditorRequired] public string Icon { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Href { get; set; } = string.Empty;
+    [Parameter] public string OpenText { get; set; } = "Open";
+}
