@@ -195,4 +195,64 @@
   <data name="Automatic backups (daily, and before each restore) are deleted after the retention period. Backups you create are kept until you delete them." xml:space="preserve">
     <value>تُحذف النسخ الاحتياطية التلقائية (اليومية، وقبل كل استعادة) بعد انتهاء مدة الاحتفاظ. أما النسخ التي تنشئها بنفسك فتبقى حتى تحذفها.</value>
   </data>
+  <data name="Save a copy of all data, or replace the current data with a saved copy." xml:space="preserve">
+    <value>احفظ نسخة من جميع البيانات، أو استبدل البيانات الحالية بنسخة محفوظة.</value>
+  </data>
+  <data name="Backups" xml:space="preserve">
+    <value>النسخ الاحتياطية</value>
+  </data>
+  <data name="{0} created by you, {1} automatic" xml:space="preserve">
+    <value>{0} أنشأتها بنفسك، {1} تلقائية</value>
+  </data>
+  <data name="Total size" xml:space="preserve">
+    <value>الحجم الإجمالي</value>
+  </data>
+  <data name="of all backup files on the server" xml:space="preserve">
+    <value>لجميع ملفات النسخ الاحتياطية على الخادم</value>
+  </data>
+  <data name="Latest backup" xml:space="preserve">
+    <value>آخر نسخة احتياطية</value>
+  </data>
+  <data name="None yet" xml:space="preserve">
+    <value>لا يوجد بعد</value>
+  </data>
+  <data name="A copy of all current data is saved on the server under this name. Backups you create are kept until you delete them." xml:space="preserve">
+    <value>تُحفظ نسخة من جميع البيانات الحالية على الخادم بهذا الاسم. تبقى النسخ التي تنشئها بنفسك حتى تحذفها.</value>
+  </data>
+  <data name="Names starting with {0}- or {1}- are kept for automatic backups." xml:space="preserve">
+    <value>الأسماء التي تبدأ بـ {0}- أو {1}- محجوزة للنسخ الاحتياطية التلقائية.</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="Daily" xml:space="preserve">
+    <value>يومية</value>
+  </data>
+  <data name="Before restore" xml:space="preserve">
+    <value>قبل الاستعادة</value>
+  </data>
+  <data name="Created by you" xml:space="preserve">
+    <value>أنشأتها بنفسك</value>
+  </data>
+  <data name="No backups yet" xml:space="preserve">
+    <value>لا توجد نسخ احتياطية بعد</value>
+  </data>
+  <data name="Enter a name and create the first backup." xml:space="preserve">
+    <value>أدخل اسمًا وأنشئ أول نسخة احتياطية.</value>
+  </data>
+  <data name="Restore this backup" xml:space="preserve">
+    <value>استعادة هذه النسخة</value>
+  </data>
+  <data name="Delete this backup" xml:space="preserve">
+    <value>حذف هذه النسخة</value>
+  </data>
+  <data name="No backups match the filter." xml:space="preserve">
+    <value>لا توجد نسخ احتياطية تطابق التصفية.</value>
+  </data>
 </root>
