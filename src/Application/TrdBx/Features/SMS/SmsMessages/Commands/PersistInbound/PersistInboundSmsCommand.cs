@@ -76,7 +76,7 @@ public class PersistInboundSmsCommandHandler : IRequestHandler<PersistInboundSms
             To = "self",
             Body = body.Length > InboundSmsAssembler.MaxBodyLength ? body[..InboundSmsAssembler.MaxBodyLength] : body,
             GatewayId = gatewayId,
-            SimSlot = s.SimSlot ?? 0,
+            SimSlot = InboundSmsAssembler.SimSlotOrZero(s.SimSlot),
             ReceivedAt = receivedAt,
             Status = SmsStatus.Received,
         };
@@ -117,7 +117,7 @@ public class PersistInboundSmsCommandHandler : IRequestHandler<PersistInboundSms
             Body = s.Body ?? string.Empty,
             GatewayId = s.GatewayId,
             Ts = s.Ts,
-            SimSlot = s.SimSlot ?? 0,
+            SimSlot = InboundSmsAssembler.SimSlotOrZero(s.SimSlot),
             CreatedAt = DateTime.UtcNow,
         });
 

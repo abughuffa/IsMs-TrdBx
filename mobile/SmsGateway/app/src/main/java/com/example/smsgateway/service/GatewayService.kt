@@ -123,7 +123,7 @@ class GatewayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 GatewayServer.start(
                     mode = GatewayServer.ConnectionMode.USB,
                     port = cfg.usbPort,
-                    apiToken = null,
+                    apiToken = cfg.usbToken,
                     bindAll = false
                 )
 

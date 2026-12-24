@@ -60,7 +60,7 @@
                             <MudGrid Spacing="2">
                                 <MudItem xs="12" sm="8">
                                     <MudTextField @bind-Value="_model.BaseUrl" For="@(() => _model.BaseUrl)" Label="@L["Base URL"]" Required="true"
-                                                  HelperText="@L["http://127.0.0.1:8081 through ADB forwarding, or http://<phone-ip>:8080 on Wi-Fi"]" />
+                                                  HelperText="@L["http://127.0.0.1:8081 through ADB forwarding, or http://<phone-ip>:8080 on Wi-Fi (turn on 'bind all' in the phone app)"]" />
                                 </MudItem>
                                 <MudItem xs="12" sm="4">
                                     <MudNumericField @bind-Value="_model.TimeoutSeconds" For="@(() => _model.TimeoutSeconds)" Label="@L["Timeout (seconds)"]" Min="1" Max="120" />
@@ -79,7 +79,7 @@
                                 <MudItem xs="12" sm="6">
                                     <MudSwitch @bind-Value="_model.EnableInboundPolling" Label="@L["Check the phone's inbox regularly"]" Color="Color.Primary" />
                                     <MudText Typo="Typo.caption" Class="mud-text-secondary d-block">
-                                        @L["Also runs the clean-up of long SMS parts. Keep it on even when the webhook is used."]
+                                        @L["Also reads send and delivery results, and runs the clean-up of long SMS parts. Keep it on even when the webhook is used."]
                                     </MudText>
                                 </MudItem>
                                 <MudItem xs="12" sm="6">

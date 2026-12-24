@@ -63,17 +63,22 @@ object HelpContent {
                or USB-adb-forward).
 
             3. Open the app's main screen and note the port the gateway
-               listens on. Default is 8080 in WiFi mode, or an ADB-forwarded
-               port in USB mode.
+               listens on. Default is 8080 in WiFi mode (turn on "Bind to
+               all interfaces", or only the phone itself can reach it), or
+               8081 in USB mode.
 
             4. On the server side, open SMS Gateway Settings and enter:
 
-                 Base URL     http://<phone-ip>:<port>
-                 API key      (leave blank for now)
-                 Webhook URL  http://<server-ip>:<server-port>/api/sms/webhook
+                 Base URL       http://<phone-ip>:8080 (Wi-Fi), or
+                                http://127.0.0.1:8081 (USB)
+                 API key        the same key as in this app's settings
+                 Webhook URL    https://<server>/api/sms/webhook (optional;
+                                must be https)
+                 Webhook secret any long random text (needed with a URL)
 
-            5. Tap "Save" in the server UI. It will call POST /webhook on
-               the phone, telling the phone where to push inbound messages.
+            5. Tap "Save" in the server UI. With a webhook URL and secret it
+               calls POST /webhook on the phone, telling the phone where to
+               push inbound messages and send results.
 
             6. Send a test SMS to the phone's SIM. It should appear in the
                server's SMS Messages list within a few seconds.
@@ -110,16 +115,18 @@ object HelpContent {
             • The phone runs an HTTP server on its LAN IP.
             • Works as long as the phone and server are on the same network.
             • Fastest to set up; no cables.
+            • Turn on "Bind to all interfaces"; otherwise the server only
+              listens on the phone itself.
             • Trade-off: anyone on the LAN can reach the API unless you
-              set an API key in the server's settings.
+              set an API key, here and in the server's settings.
 
             USB MODE
             • You connect the phone via USB and run:
 
-                  adb forward tcp:8080 tcp:8080
+                  adb forward tcp:8081 tcp:8081
 
-              on the server machine.
-            • The server talks to http://127.0.0.1:8080, which ADB tunnels
+              on the server machine (8081 is the USB port by default).
+            • The server talks to http://127.0.0.1:8081, which ADB tunnels
               to the phone.
             • No network exposure — the phone's HTTP server binds only to
               loopback and is invisible to the LAN.
@@ -137,21 +144,23 @@ object HelpContent {
 
             1. SERVER-SIDE API KEY
                Sent by the server as the X-Api-Key header on every request.
-               Set it in the server's SMS Gateway Settings page; the phone
-               rejects requests that don't carry the right value.
+               Set the same key in this app (Wi-Fi and USB settings each
+               have one) and in the server's SMS Gateway Settings page; the
+               phone answers 401 to any request without the right value.
 
                Leave it blank for initial testing. Set it before exposing
-               the phone to a shared Wi-Fi network.
+               the phone to a shared Wi-Fi network: other apps on the phone
+               can reach the server too, even in USB mode.
 
             2. WEBHOOK SIGNATURE
                Every inbound webhook POST carries an X-Signature header
                computed as HMAC-SHA256(body, secret). The server verifies
                it before processing the payload.
 
-               If the secret is empty on either side, the check is skipped.
-               Set it on both the phone and the server, and make sure they
-               match exactly — a single character difference will cause
-               every webhook to be rejected with 401.
+               The secret is set on the server's settings page; saving
+               sends it to the phone with the webhook URL. The server
+               refuses unsigned pushes, so it registers no webhook without
+               a secret.
 
             Never expose the phone's HTTP server to the public internet.
             The API has no rate-limiting and no account system.
@@ -200,7 +209,14 @@ object HelpContent {
               (Android Settings → Apps → SMS Gateway → Storage → Clear
               data) and reinstall.
 
-            OUTBOUND MESSAGES STAY "QUEUED"
+            OUTBOUND MESSAGES STAY "ACCEPTED"
+
+            • The server reads send and delivery results from GET /outbox
+              while "Check the phone's inbox regularly" is on, and from
+              the webhook. Without either it never learns them.
+
+            • Delivery reports depend on the network; some never send them.
+              Such a message stays "Sent".
 
             • Check the SIM is not PIN-locked. The gateway app cannot
               unlock a SIM; unlock it in Android's SIM settings.
@@ -215,24 +231,28 @@ object HelpContent {
             body = """
             The app stores these settings locally:
 
-              webhook.url      Where to POST inbound SMS. Set by the
-                               server's /webhook endpoint or via
-                               the app's Settings screen.
+              webhook.url      Where to POST inbound SMS and send
+                               results. Set by the server through
+                               POST /webhook.
               webhook.secret   Shared secret for HMAC-SHA256 signing.
               stat.received    Running total of inbound messages.
               stat.sent        Running total of outbound messages.
               stat.sent_failed Running total of outbound failures.
+
+            Inbox rows and send results older than 30 days are deleted.
 
             The phone's HTTP API surface (used by the server):
 
               GET    /status           Liveness, uptime, SIM state, counts
               POST   /send             Send an outbound SMS
               GET    /inbox            Pull inbound SMS since a cursor
+              GET    /outbox           Pull send / delivery results since
+                                       a cursor
               POST   /webhook          Register the webhook URL + secret
               DELETE /webhook          Clear the webhook
 
-            Every endpoint except /status requires the X-Api-Key header
-            if an API key is configured.
+            Every endpoint requires the X-Api-Key header if an API key
+            is configured.
             """.trimIndent()
         )
     )

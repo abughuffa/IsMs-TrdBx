@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224101042_SmsFixes";
+    public override string LastMigrationId => "20261224104901_SmsDeliveryReports";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1446,6 +1446,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CreatedAt")
                     .HasDatabaseName("ix_sms_messages_created_at");
+
+                b.HasIndex("Reference")
+                    .HasDatabaseName("IX_SmsMessage_Reference")
+                    .HasFilter("\"Reference\" IS NOT NULL");
 
                 b.HasIndex("RetryOfId")
                     .IsUnique()

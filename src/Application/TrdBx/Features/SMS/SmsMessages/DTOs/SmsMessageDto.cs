@@ -88,3 +88,16 @@ public sealed record SmsInboxItemDto(
     int? ConcatRef = null,
     int? PartNumber = null,
     int? TotalParts = null);
+
+/// <summary>
+/// One row from GET /outbox?since=&amp;limit=, ordered by id: a change of an outbound message's status.
+/// Mirrors: { "id": 7, "reference": "my-ref", "status": "delivered", "error": null, "ts": 1699999999999 }
+/// status is one of "queued" | "sent" | "failed" | "delivered" | "undelivered".
+/// The webhook pushes the same fields with "type": "status".
+/// </summary>
+public sealed record SmsSendEventDto(
+    long Id,
+    string Reference,
+    string Status,
+    string? Error,
+    long Ts);

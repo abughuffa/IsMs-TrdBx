@@ -96,6 +96,11 @@ public class SmsMessageConfiguration : IEntityTypeConfiguration<SmsMessage>
 
         builder.HasIndex(x => x.CreatedAt);
 
+        // Send and delivery results from the gateway find their message by reference.
+        builder.HasIndex(x => x.Reference)
+            .HasFilter("\"Reference\" IS NOT NULL")
+            .HasDatabaseName("IX_SmsMessage_Reference");
+
 
     }
 }

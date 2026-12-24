@@ -1,5 +1,6 @@
 using CleanArchitecture.Blazor.Application.Common.ExceptionHandlers;
 using CleanArchitecture.Blazor.Application.Features.SmsGatewaySettings.DTOs;
+using CleanArchitecture.Blazor.Application.Features.SmsMessages.Commands.ApplySendEvent;
 using CleanArchitecture.Blazor.Application.Features.SmsMessages.Commands.PersistSms;
 using CleanArchitecture.Blazor.Application.Features.SmsMessages.DTOs;
 using Mediator;
@@ -16,6 +17,7 @@ namespace CleanArchitecture.Blazor.Server.UI.Services;
 ///   • Poll  — every <c>PollingIntervalSeconds</c>, pull new inbound SMS from the gateway and store
 ///             them. Exponential backoff with jitter; poison-message protection; cursor checkpoint.
 ///             When idle, checks now and then whether the gateway's ids restarted (app reinstalled).
+///             Then pull the send and delivery results (GET /outbox) and apply them to sent messages.
 ///   • Sweep — every <c>SweeperIntervalSeconds</c>: (a) retry the assembly of long SMS whose parts
 ///             are all stored, (b) delete parts that never completed, (c) delete assembled parts
 ///             past retention.
@@ -23,6 +25,7 @@ namespace CleanArchitecture.Blazor.Server.UI.Services;
 public sealed class SmsInboundService : BackgroundService
 {
     private const string CursorKey = "sms.inbound.lastGatewayId";
+    private const string OutboxCursorKey = "sms.outbound.lastEventId";
     private const int InboxBatchSize = 200;
     private const int InboxMaxLimit = 1000;
     private const int MaxPoisonRetries = 3;
@@ -31,6 +34,7 @@ public sealed class SmsInboundService : BackgroundService
     private static readonly TimeSpan PollingDisabledRecheck = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan InitialSweepDelay = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan IdRestartCheckInterval = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan OutboxUnsupportedRecheck = TimeSpan.FromHours(1);
 
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ISmsGatewaySettingsCache _cache;
@@ -43,6 +47,12 @@ public sealed class SmsInboundService : BackgroundService
     private bool _cursorLoaded;
     private int _consecutiveFailures;
     private DateTime _lastIdRestartCheck = DateTime.MinValue;
+
+    private long _lastEventId;
+    private bool _outboxCursorLoaded;
+    private DateTime _lastEventIdRestartCheck = DateTime.MinValue;
+    /// <summary>Gateway versions before /outbox answer 404; they are asked again after this time.</summary>
+    private DateTime _outboxUnsupportedUntil = DateTime.MinValue;
 
     /// <summary>The settings snapshot last acted on; a new one makes both phases due at once.</summary>
     private SmsGatewaySettingsDto? _lastCfg;
@@ -118,6 +128,7 @@ public sealed class SmsInboundService : BackgroundService
                 try
                 {
                     await PollOnceAsync(stoppingToken).ConfigureAwait(false);
+                    await PollSendEventsSafeAsync(stoppingToken).ConfigureAwait(false);
 
                     if (_consecutiveFailures > 0)
                     {
@@ -205,13 +216,18 @@ public sealed class SmsInboundService : BackgroundService
         linked.Cancel();
     }
 
+    private async Task<long> LoadCursorAsync(string key, CancellationToken ct)
+    {
+        using var scope = _scopeFactory.CreateScope();
+        var store = scope.ServiceProvider.GetRequiredService<ISmsCursorStore>();
+        return await store.GetAsync(key, ct).ConfigureAwait(false);
+    }
+
     private async Task TryLoadCursorAsync(CancellationToken ct)
     {
         try
         {
-            using var scope = _scopeFactory.CreateScope();
-            var store = scope.ServiceProvider.GetRequiredService<ISmsCursorStore>();
-            _lastId = await store.GetAsync(CursorKey, ct).ConfigureAwait(false);
+            _lastId = await LoadCursorAsync(CursorKey, ct).ConfigureAwait(false);
             _cursorLoaded = true;
             _log.LogInformation("SMS inbound cursor restored at gatewayId={Last}.", _lastId);
         }
@@ -223,17 +239,19 @@ public sealed class SmsInboundService : BackgroundService
         }
     }
 
-    private async Task SaveCursorAsync(long value, CancellationToken ct)
+    private Task SaveCursorAsync(long value, CancellationToken ct) => SaveCursorAsync(CursorKey, value, ct);
+
+    private async Task SaveCursorAsync(string key, long value, CancellationToken ct)
     {
         try
         {
             using var scope = _scopeFactory.CreateScope();
             var store = scope.ServiceProvider.GetRequiredService<ISmsCursorStore>();
-            await store.SetAsync(CursorKey, value, ct).ConfigureAwait(false);
+            await store.SetAsync(key, value, ct).ConfigureAwait(false);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
-            _log.LogWarning(ex, "Could not persist SMS cursor at gatewayId={Value}.", value);
+            _log.LogWarning(ex, "Could not persist SMS cursor {Key}={Value}.", key, value);
         }
     }
 
@@ -383,6 +401,113 @@ public sealed class SmsInboundService : BackgroundService
             highest, _lastId);
         _lastId = 0;
         await SaveCursorAsync(0, ct).ConfigureAwait(false);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // Send and delivery results
+    // ─────────────────────────────────────────────────────────────────────
+
+    /// <summary>Reads GET /outbox; its failures are logged and never hold up the inbox.</summary>
+    private async Task PollSendEventsSafeAsync(CancellationToken ct)
+    {
+        if (DateTime.UtcNow < _outboxUnsupportedUntil) return;
+        try
+        {
+            await PollSendEventsAsync(ct).ConfigureAwait(false);
+        }
+        catch (SmsGatewayException notFound) when (notFound.StatusCode == 404)
+        {
+            _outboxUnsupportedUntil = DateTime.UtcNow + OutboxUnsupportedRecheck;
+            _log.LogInformation(
+                "The SMS gateway has no /outbox (an older app version), so send and delivery results are not read. Asking again in {Hours} h.",
+                OutboxUnsupportedRecheck.TotalHours);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "Reading SMS send results failed (reason={Reason}); trying again next poll.", ClassifyReason(ex));
+        }
+    }
+
+    private async Task PollSendEventsAsync(CancellationToken ct)
+    {
+        using var scope = _scopeFactory.CreateScope();
+        var sp = scope.ServiceProvider;
+        var gateway = sp.GetRequiredService<ISmsGatewayClient>();
+        var mediator = sp.GetRequiredService<IMediator>();
+
+        if (!_outboxCursorLoaded)
+        {
+            _lastEventId = await LoadCursorAsync(OutboxCursorKey, ct).ConfigureAwait(false);
+            _outboxCursorLoaded = true;
+        }
+
+        var batch = (await gateway.GetSendEventsAsync(_lastEventId, InboxBatchSize, ct).ConfigureAwait(false))
+            .OrderBy(x => x.Id)
+            .ToList();
+
+        if (batch.Count == 0)
+        {
+            await CheckForEventIdRestartAsync(gateway, ct).ConfigureAwait(false);
+            return;
+        }
+
+        var start = _lastEventId;
+        int changed = 0;
+        foreach (var e in batch)
+        {
+            if (ct.IsCancellationRequested) break;
+
+            // Applying is idempotent (statuses only move forward), so a failure is logged and passed:
+            // the webhook may already have applied it, and a stuck result must not block the rest.
+            try
+            {
+                var result = await mediator.Send(new ApplySmsSendEventCommand(e), ct).ConfigureAwait(false);
+                if (!result.Succeeded)
+                    _log.LogWarning("Applying SMS send event {Id} ({Status}, ref={Reference}) failed: {Errors}.",
+                        e.Id, e.Status, e.Reference, result.ErrorMessage);
+                else if (result.Data)
+                    changed++;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (Exception ex)
+            {
+                _log.LogError(ex, "Unexpected error applying SMS send event {Id} (ref={Reference}).", e.Id, e.Reference);
+            }
+            _lastEventId = e.Id;
+        }
+
+        if (_lastEventId > start)
+            await SaveCursorAsync(OutboxCursorKey, _lastEventId, ct).ConfigureAwait(false);
+
+        if (changed > 0)
+            _log.LogInformation("SMS send results: fetched={Fetched} applied={Applied} cursor={Cursor}.",
+                batch.Count, changed, _lastEventId);
+    }
+
+    /// <summary>Same as <see cref="CheckForIdRestartAsync"/>, for the ids of /outbox.</summary>
+    private async Task CheckForEventIdRestartAsync(ISmsGatewayClient gateway, CancellationToken ct)
+    {
+        if (_lastEventId == 0 || DateTime.UtcNow - _lastEventIdRestartCheck < IdRestartCheckInterval) return;
+        _lastEventIdRestartCheck = DateTime.UtcNow;
+
+        var all = await gateway.GetSendEventsAsync(0, InboxMaxLimit, ct).ConfigureAwait(false);
+        if (all.Count == 0 || all.Count >= InboxMaxLimit) return;
+
+        var highest = all.Max(x => x.Id);
+        if (highest >= _lastEventId) return;
+
+        _log.LogWarning(
+            "SMS gateway send-result ids restarted (highest {Highest} < cursor {Cursor}); reading them again from the start.",
+            highest, _lastEventId);
+        _lastEventId = 0;
+        await SaveCursorAsync(OutboxCursorKey, 0, ct).ConfigureAwait(false);
     }
 
     // ─────────────────────────────────────────────────────────────────────

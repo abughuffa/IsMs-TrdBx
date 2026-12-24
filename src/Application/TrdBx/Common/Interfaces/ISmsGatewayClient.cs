@@ -20,6 +20,12 @@ public interface ISmsGatewayClient
         int limit = 200,
         CancellationToken ct = default);
 
+    /// <summary>Send and delivery results after <paramref name="sinceId"/> (GET /outbox).</summary>
+    Task<IReadOnlyList<SmsSendEventDto>> GetSendEventsAsync(
+        long sinceId = 0,
+        int limit = 200,
+        CancellationToken ct = default);
+
     Task SetWebhookAsync(string url, string? secret, CancellationToken ct = default);
 
     Task ClearWebhookAsync(CancellationToken ct = default);

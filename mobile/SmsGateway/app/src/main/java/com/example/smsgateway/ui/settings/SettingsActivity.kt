@@ -46,7 +46,8 @@ class SettingsActivity : AppCompatActivity() {
                 wifiPort = it.getInt(STATE_WIFI_PORT),
                 wifiBindAll = it.getBoolean(STATE_WIFI_BIND_ALL),
                 wifiToken = it.getString(STATE_WIFI_TOKEN),
-                usbPort = it.getInt(STATE_USB_PORT)
+                usbPort = it.getInt(STATE_USB_PORT),
+                usbToken = it.getString(STATE_USB_TOKEN)
             )
         } ?: SettingsPrefs.load(this)
 
@@ -118,6 +119,7 @@ class SettingsActivity : AppCompatActivity() {
         outState.putBoolean(STATE_WIFI_BIND_ALL, initialConfig.wifiBindAll)
         outState.putString(STATE_WIFI_TOKEN, initialConfig.wifiToken)
         outState.putInt(STATE_USB_PORT, initialConfig.usbPort)
+        outState.putString(STATE_USB_TOKEN, initialConfig.usbToken)
     }
 
     private fun showFragment(mode: ConnectionMode) {
@@ -144,5 +146,6 @@ class SettingsActivity : AppCompatActivity() {
         const val STATE_WIFI_BIND_ALL = "snap_wifi_bind_all"
         const val STATE_WIFI_TOKEN = "snap_wifi_token"
         const val STATE_USB_PORT = "snap_usb_port"
+        const val STATE_USB_TOKEN = "snap_usb_token"
     }
 }

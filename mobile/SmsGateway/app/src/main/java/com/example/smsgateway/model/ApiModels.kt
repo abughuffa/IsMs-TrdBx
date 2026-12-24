@@ -28,13 +28,6 @@ data class StatusResponse(
 )
 
 @Serializable
-//data class InboxMessage(
-//    val id: Long,
-//    val from: String,
-//    val body: String,
-//    val ts: Long
-//)
-
 data class InboxMessage(
     val id: Long,
     val from: String,
@@ -45,6 +38,22 @@ data class InboxMessage(
     val partNumber: Int? = null,
     val totalParts: Int? = null
 )
+
+/**
+ * A change of an outbound message's status. status is one of
+ * "queued" | "sent" | "failed" | "delivered" | "undelivered"; reference is the /send reference.
+ */
+@Serializable
+data class SendEvent(
+    val id: Long,
+    val reference: String,
+    val status: String,
+    val error: String? = null,
+    val ts: Long
+)
+
+@Serializable
+data class OutboxResponse(val events: List<SendEvent>)
 
 
 @Serializable

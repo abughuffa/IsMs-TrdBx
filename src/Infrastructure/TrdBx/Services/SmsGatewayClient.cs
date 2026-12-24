@@ -205,6 +205,24 @@ public class SmsGatewayClient : ISmsGatewayClient
         return env?.Messages ?? (IReadOnlyList<SmsInboxItemDto>)Array.Empty<SmsInboxItemDto>();
     }
 
+    public async Task<IReadOnlyList<SmsSendEventDto>> GetSendEventsAsync(
+        long sinceId = 0, int limit = 200, CancellationToken ct = default)
+    {
+        if (limit is < 1 or > 1000)
+            throw new ArgumentOutOfRangeException(nameof(limit), limit, "limit must be 1..1000.");
+
+        await ApplyConfigAsync(ct).ConfigureAwait(false);
+
+        var url = $"/outbox?since={sinceId}&limit={limit}";
+
+        var env = await SendAsync<OutboxEnvelope>(
+            operation: "GetOutbox",
+            factory: () => _http.GetAsync(url, ct),
+            ct).ConfigureAwait(false);
+
+        return env?.Events ?? (IReadOnlyList<SmsSendEventDto>)Array.Empty<SmsSendEventDto>();
+    }
+
     public async Task SetWebhookAsync(string url, string? secret, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(url))
@@ -367,5 +385,6 @@ public class SmsGatewayClient : ISmsGatewayClient
     }
 
     private sealed record InboxEnvelope(List<SmsInboxItemDto> Messages);
+    private sealed record OutboxEnvelope(List<SmsSendEventDto> Events);
     private sealed record ErrorResponse(string? Error, string? Detail);
 }

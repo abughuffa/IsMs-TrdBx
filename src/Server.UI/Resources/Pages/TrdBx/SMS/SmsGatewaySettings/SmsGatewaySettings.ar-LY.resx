@@ -123,8 +123,8 @@
   <data name="A long SMS arrives in parts. They are joined when all have arrived within the assembly window; parts that never complete are deleted after the orphan threshold." xml:space="preserve">
     <value>تصل الرسالة الطويلة على أجزاء. تُجمع الأجزاء عندما تصل كلها خلال نافذة التجميع، وتُحذف الأجزاء التي لا تكتمل بعد انقضاء حد الأجزاء اليتيمة.</value>
   </data>
-  <data name="Also runs the clean-up of long SMS parts. Keep it on even when the webhook is used." xml:space="preserve">
-    <value>يشغّل أيضًا تنظيف أجزاء الرسائل الطويلة. أبقه مفعّلًا حتى عند استخدام الويب هوك.</value>
+  <data name="Also reads send and delivery results, and runs the clean-up of long SMS parts. Keep it on even when the webhook is used." xml:space="preserve">
+    <value>يقرأ أيضًا نتائج الإرسال والتسليم، ويشغّل تنظيف أجزاء الرسائل الطويلة. أبقه مفعّلًا حتى عند استخدام الويب هوك.</value>
   </data>
   <data name="API key" xml:space="preserve">
     <value>مفتاح API</value>
@@ -165,8 +165,8 @@
   <data name="How the app reaches the Android phone that sends and receives SMS." xml:space="preserve">
     <value>كيف يصل التطبيق إلى هاتف أندرويد الذي يرسل الرسائل القصيرة ويستقبلها.</value>
   </data>
-  <data name="http://127.0.0.1:8081 through ADB forwarding, or http://&lt;phone-ip&gt;:8080 on Wi-Fi" xml:space="preserve">
-    <value>http://127.0.0.1:8081 عبر تحويل ADB، أو http://&lt;عنوان-الهاتف&gt;:8080 عبر Wi-Fi</value>
+  <data name="http://127.0.0.1:8081 through ADB forwarding, or http://&lt;phone-ip&gt;:8080 on Wi-Fi (turn on 'bind all' in the phone app)" xml:space="preserve">
+    <value>http://127.0.0.1:8081 عبر تحويل ADB، أو http://&lt;عنوان-الهاتف&gt;:8080 عبر Wi-Fi (فعّل خيار 'bind all' في تطبيق الهاتف)</value>
   </data>
   <data name="Keep joined parts (days)" xml:space="preserve">
     <value>الاحتفاظ بالأجزاء المجمّعة (أيام)</value>

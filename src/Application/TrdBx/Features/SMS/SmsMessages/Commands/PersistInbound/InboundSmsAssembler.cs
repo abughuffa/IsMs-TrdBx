@@ -25,6 +25,12 @@ public static class InboundSmsAssembler
 
     public static DateTime ToUtc(long unixMs) => DateTimeOffset.FromUnixTimeMilliseconds(unixMs).UtcDateTime;
 
+    /// <summary>
+    /// The SIM slot an SMS arrived on (0 or 1). Older gateway versions sent -1 (unknown) or a
+    /// subscription id here; anything but 0 or 1 is stored as 0.
+    /// </summary>
+    public static int SimSlotOrZero(int? simSlot) => simSlot is 0 or 1 ? simSlot.Value : 0;
+
     public static bool IsMultipart(InboundSmsDto s) =>
         s.TotalParts is > 1 &&
         s.ConcatRef is not null &&

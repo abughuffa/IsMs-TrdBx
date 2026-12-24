@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using CleanArchitecture.Blazor.Application.Features.SmsMessages.Commands.ApplySendEvent;
 using CleanArchitecture.Blazor.Application.Features.SmsMessages.Commands.PersistSms;
 using CleanArchitecture.Blazor.Application.Features.SmsMessages.DTOs;
 using Mediator;
@@ -9,7 +10,8 @@ using Mediator;
 namespace CleanArchitecture.Blazor.Server.UI.Endpoints;
 
 /// <summary>
-/// POST /api/sms/webhook: the gateway phone pushes each inbound SMS here.
+/// POST /api/sms/webhook: the gateway phone pushes each inbound SMS here, and each change of a sent
+/// message's status (those carry "type": "status").
 /// The endpoint needs no login, so every call must carry an X-Signature header: the hex
 /// HMAC-SHA256 of the body, keyed with the webhook secret saved on the SMS Gateway Settings page.
 /// Without a saved secret the endpoint refuses every call, and inbound SMS arrive by polling only.
@@ -61,14 +63,41 @@ public static class SmsWebhookEndpoints
             }
 
             InboundPayload? payload;
+            StatusPayload? status = null;
             try
             {
-                payload = JsonSerializer.Deserialize<InboundPayload>(raw, JsonOpts);
+                using var doc = JsonDocument.Parse(raw);
+                var isStatus = doc.RootElement.ValueKind == JsonValueKind.Object
+                    && doc.RootElement.TryGetProperty("type", out var type)
+                    && type.ValueKind == JsonValueKind.String
+                    && type.GetString() == "status";
+                if (isStatus)
+                {
+                    status = doc.RootElement.Deserialize<StatusPayload>(JsonOpts);
+                    payload = null;
+                }
+                else
+                {
+                    payload = doc.RootElement.Deserialize<InboundPayload>(JsonOpts);
+                }
             }
             catch (JsonException ex)
             {
                 log.LogWarning(ex, "Bad SMS webhook payload.");
                 return Results.BadRequest();
+            }
+
+            if (status is not null)
+            {
+                if (string.IsNullOrWhiteSpace(status.Reference) || string.IsNullOrWhiteSpace(status.Status))
+                    return Results.BadRequest();
+
+                var applied = await mediator.Send(new ApplySmsSendEventCommand(
+                    new SmsSendEventDto(status.Id, status.Reference, status.Status, status.Error, status.Ts)), ct);
+
+                return applied.Succeeded
+                    ? Results.Ok(new { applied = applied.Data })
+                    : Results.StatusCode(StatusCodes.Status500InternalServerError);
             }
 
             if (payload is null || string.IsNullOrWhiteSpace(payload.From))
@@ -105,6 +134,9 @@ public static class SmsWebhookEndpoints
         catch (FormatException) { return false; }
         return CryptographicOperations.FixedTimeEquals(computed, given);
     }
+
+    /// <summary>A sent message's new status: { type: "status", id, reference, status, error?, ts }.</summary>
+    public record StatusPayload(long Id, string Reference, string Status, string? Error, long Ts);
 
     public record InboundPayload(
         long Id,

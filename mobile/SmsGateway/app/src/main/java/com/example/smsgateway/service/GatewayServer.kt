@@ -12,6 +12,7 @@ import com.example.smsgateway.db.InboxDb
 import com.example.smsgateway.log.Log
 import com.example.smsgateway.model.ErrorResponse
 import com.example.smsgateway.model.InboxResponse
+import com.example.smsgateway.model.OutboxResponse
 import com.example.smsgateway.model.SendRequest
 import com.example.smsgateway.model.SendResponse
 import com.example.smsgateway.model.StatusResponse
@@ -20,6 +21,8 @@ import com.example.smsgateway.sms.SmsSender
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
+import io.ktor.server.application.ApplicationCallPipeline
+import io.ktor.server.application.call
 import io.ktor.server.application.install
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.EmbeddedServer
@@ -41,12 +44,15 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import java.security.MessageDigest
 import java.util.UUID
 
 object GatewayServer {
 
     private const val TAG = "GatewayServer"
     private const val ACTION_USB_PERMISSION = "com.example.smsgateway.USB_PERMISSION"
+    private const val API_KEY_HEADER = "X-Api-Key"
+    private const val MAX_LIMIT = 1000
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     @Volatile private var appContext: Context? = null
     @Volatile private var db: InboxDb? = null
@@ -73,6 +79,14 @@ object GatewayServer {
         db = InboxDb.get(ctx)
         statusListener = onStatus
         registerPermissionReceiver(ctx)
+        scope.launch {
+            try {
+                val removed = InboxDb.get(ctx).prune()
+                if (removed > 0) Log.i(TAG, "Pruned $removed row(s) older than ${InboxDb.RETENTION_DAYS} days")
+            } catch (t: Throwable) {
+                Log.w(TAG, "Prune failed: ${t.message}")
+            }
+        }
         Log.i(TAG, "Configured")
     }
     fun status(): String = lastStatus
@@ -197,6 +211,22 @@ object GatewayServer {
             })
         }
         install(CallLogging)
+
+        // With an API key set, every call must carry it in X-Api-Key.
+        intercept(ApplicationCallPipeline.Plugins) {
+            val expected = apiKey ?: return@intercept
+            val given = call.request.headers[API_KEY_HEADER]
+            if (given == null || !MessageDigest.isEqual(
+                    given.toByteArray(Charsets.UTF_8), expected.toByteArray(Charsets.UTF_8))
+            ) {
+                Log.w(TAG, "Refused ${call.request.local.uri}: missing or wrong $API_KEY_HEADER")
+                call.respond(
+                    HttpStatusCode.Unauthorized,
+                    ErrorResponse("unauthorized", "Missing or wrong $API_KEY_HEADER")
+                )
+                finish()
+            }
+        }
         install(StatusPages) {
             exception<Throwable> { call, cause ->
                 Log.e(TAG, "Unhandled error", cause)
@@ -247,9 +277,17 @@ object GatewayServer {
 
             get("/inbox") {
                 val since = call.request.queryParameters["since"]?.toLongOrNull() ?: 0L
-                val limit = call.request.queryParameters["limit"]?.toIntOrNull() ?: 200
+                val limit = (call.request.queryParameters["limit"]?.toIntOrNull() ?: 200).coerceIn(1, MAX_LIMIT)
                 val list = withContext(Dispatchers.IO) { db?.since(since, limit) ?: emptyList() }
                 call.respond(InboxResponse(list))
+            }
+
+            // Status changes of sent messages, oldest first: { events: [{ id, reference, status, error?, ts }] }
+            get("/outbox") {
+                val since = call.request.queryParameters["since"]?.toLongOrNull() ?: 0L
+                val limit = (call.request.queryParameters["limit"]?.toIntOrNull() ?: 200).coerceIn(1, MAX_LIMIT)
+                val list = withContext(Dispatchers.IO) { db?.sendEventsSince(since, limit) ?: emptyList() }
+                call.respond(OutboxResponse(list))
             }
 
             post("/webhook") {

@@ -26,9 +26,11 @@ class UsbSettingsFragment : Fragment() {
 
     override fun onViewCreated(v: View, s: Bundle?) {
         val etPort = v.findViewById<EditText>(R.id.etUsbPort)
+        val etToken = v.findViewById<EditText>(R.id.etUsbToken)
         val tvStatus = v.findViewById<TextView>(R.id.tvUsbStatus)
         val cfg = vm.config.value
         etPort.setText(String.format(Locale.US, "%d", cfg.usbPort))
+        etToken.setText(cfg.usbToken ?: "")
 
         // Update in-memory config as user edits port (NO auto-save yet)
         etPort.doAfterTextChanged { text ->
@@ -36,6 +38,12 @@ class UsbSettingsFragment : Fragment() {
                 if (p in 1..65535) {
                     vm.update { it.copy(usbPort = p) }
                 }
+            }
+        }
+
+        etToken.doAfterTextChanged { text ->
+            vm.update {
+                it.copy(usbToken = text?.toString()?.takeIf { t -> t.isNotBlank() })
             }
         }
 
