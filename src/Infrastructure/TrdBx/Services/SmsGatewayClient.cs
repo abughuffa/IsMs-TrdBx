@@ -1,4 +1,3 @@
-
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -54,17 +53,21 @@ public class SmsGatewayClient : ISmsGatewayClient
     // Configuration
     // ─────────────────────────────────────────────────────────────────────────
 
-    private async Task ApplyConfigAsync(CancellationToken ct)
+    private async Task ApplyConfigAsync(CancellationToken ct, SmsGatewayConnection? connection = null)
     {
-        // Prefer the cache; fall back to the provider (which also seeds it).
-        var s = _cache.Current ?? await _provider.GetAsync(ct).ConfigureAwait(false);
-
-        if (s is null)
+        if (connection is null)
         {
-            throw new SmsGatewayException(
-                "SMS gateway settings are not configured.",
-                operation: "ApplyConfig");
+            // Prefer the cache; fall back to the provider (which also seeds it).
+            var saved = _cache.Current ?? await _provider.GetAsync(ct).ConfigureAwait(false);
+            if (saved is null)
+            {
+                throw new SmsGatewayException(
+                    "SMS gateway settings are not configured.",
+                    operation: "ApplyConfig");
+            }
+            connection = new SmsGatewayConnection(saved.BaseUrl, saved.ApiKey, saved.TimeoutSeconds);
         }
+        var s = connection;
 
         if (string.IsNullOrWhiteSpace(s.BaseUrl))
         {
@@ -96,9 +99,9 @@ public class SmsGatewayClient : ISmsGatewayClient
     // Public API
     // ─────────────────────────────────────────────────────────────────────────
 
-    public async Task<SmsGatewayStatusDto> GetStatusAsync(CancellationToken ct = default)
+    public async Task<SmsGatewayStatusDto> GetStatusAsync(SmsGatewayConnection? connection = null, CancellationToken ct = default)
     {
-        await ApplyConfigAsync(ct).ConfigureAwait(false);
+        await ApplyConfigAsync(ct, connection).ConfigureAwait(false);
 
         return await SendAsync<SmsGatewayStatusDto>(
             operation: "GetStatus",
@@ -137,8 +140,10 @@ public class SmsGatewayClient : ISmsGatewayClient
                                 or HttpStatusCode.ServiceUnavailable)
             {
                 var problem = await TryReadAsync<ErrorResponse>(resp, ct).ConfigureAwait(false);
-                var msg = problem?.Error
-                       ?? problem?.Detail
+                // 400 sends { error: "bad_request", detail: "<why>" }; 502 sends a /send
+                // response whose "error" is the reason. Prefer the detail when there is one.
+                var msg = problem?.Detail
+                       ?? problem?.Error
                        ?? $"Gateway returned {(int)resp.StatusCode}.";
 
                 _log.LogWarning(
@@ -318,7 +323,7 @@ public class SmsGatewayClient : ISmsGatewayClient
         try
         {
             var problem = await TryReadAsync<ErrorResponse>(resp, ct).ConfigureAwait(false);
-            detail = problem?.Error ?? problem?.Detail;
+            detail = problem?.Detail ?? problem?.Error;
         }
         catch (Exception ex)
         {

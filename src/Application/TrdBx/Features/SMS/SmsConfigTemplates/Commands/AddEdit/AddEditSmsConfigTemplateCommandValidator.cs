@@ -11,15 +11,17 @@
 #nullable disable warnings
 
 
+using CleanArchitecture.Blazor.Application.Features.SmsMessages.Commands.SendAndPersist;
+
 namespace CleanArchitecture.Blazor.Application.Features.SmsConfigTemplates.Commands.AddEdit;
 
 public class AddEditSmsConfigTemplateCommandValidator : AbstractValidator<AddEditSmsConfigTemplateCommand>
 {
     public AddEditSmsConfigTemplateCommandValidator()
     {
-    RuleFor(v => v.TrackingUnitModelId).NotNull();
-    RuleFor(v => v.Name).MaximumLength(50).NotEmpty(); 
-    RuleFor(v => v.SmsTemplate).MaximumLength(256); 
+        RuleFor(v => v.TrackingUnitModelId).GreaterThan(0).WithMessage("Select a tracking unit model.");
+        RuleFor(v => v.Name).NotEmpty().MaximumLength(50);
+        RuleFor(v => v.SmsTemplate).NotEmpty().MaximumLength(OutboundSmsSender.MaxBodyLength);
 
      }
 

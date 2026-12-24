@@ -20,12 +20,12 @@ public class SmsMessageConfiguration : IEntityTypeConfiguration<SmsMessage>
             .HasColumnName("To");
         
         builder.Property(x => x.From)
-            .HasMaxLength(20)
+            .HasMaxLength(32) // same as SmsInboundParts.From; alphanumeric sender names can exceed 20
             .HasColumnName("From");
 
         builder.Property(x => x.Body)
             .IsRequired()
-            .HasMaxLength(1600) // 10 concatenated parts
+            .HasMaxLength(4000) // InboundSmsAssembler.MaxBodyLength: 25 concatenated parts
             .HasColumnName("Body");
         
         builder.Property(x => x.SimSlot)
@@ -72,26 +72,29 @@ public class SmsMessageConfiguration : IEntityTypeConfiguration<SmsMessage>
                 .HasMaxLength(2000);
 
 
-        // Indexes for common queries
-        // builder.HasIndex(x => x.Direction);
-        // builder.HasIndex(x => x.Status);
+        // Inbound dedupe: the gateway's id plus the phone's timestamp, because the gateway
+        // restarts its ids after a reinstall. Outbound rows have no ReceivedAt and are not covered.
+        builder.HasIndex(x => new { x.Direction, x.GatewayId, x.ReceivedAt })
+            .IsUnique()
+            .HasFilter("\"GatewayId\" IS NOT NULL AND \"ReceivedAt\" IS NOT NULL")
+            .HasDatabaseName("UX_SmsMessage_InboundGatewayId");
 
-        // builder.HasIndex(x => x.GatewayId)
-        //     .IsUnique()
-        //     .HasFilter("\"GatewayId\" IS NOT NULL AND \"Direction\" = 1"); 
-
-
-              // Single-part dedupe: unchanged.
-        builder.HasIndex(x => new { x.Direction, x.GatewayId })
-         .IsUnique()
-        .HasFilter("\"GatewayId\" IS NOT NULL");
-
-        // Multipart assembly claim: at most one SmsMessage per
-        // (From, ConcatRef, TotalParts). Filtered so NULL never collides.
+        // Multipart assembly claim: one SmsMessage per set of parts (see InboundSmsAssembler).
         builder.HasIndex(x => x.AssemblyKey)
          .IsUnique()
          .HasFilter("\"AssemblyKey\" IS NOT NULL")
          .HasDatabaseName("UX_SmsMessage_AssemblyKey");
+
+        builder.Property(x => x.RetryOfId)
+            .HasColumnName("RetryOfId");
+
+        // A message can be retried once; the second of two simultaneous resends fails here.
+        builder.HasIndex(x => x.RetryOfId)
+            .IsUnique()
+            .HasFilter("\"RetryOfId\" IS NOT NULL")
+            .HasDatabaseName("UX_SmsMessage_RetryOfId");
+
+        builder.HasIndex(x => x.CreatedAt);
 
 
     }

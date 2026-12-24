@@ -43,7 +43,7 @@ public sealed class SmsGatewayExceptionHandler<TRequest, TResponse>
         // result object pretends everything is fine.
         if (exception is OperationCanceledException && cancellationToken.IsCancellationRequested)
         {
-            throw exception;
+            return NotHandled;
         }
 
         // ── Anything that is not a gateway problem → let Fallback handle it ───
@@ -51,8 +51,7 @@ public sealed class SmsGatewayExceptionHandler<TRequest, TResponse>
         // gives the next matching handler a chance (FallbackExceptionHandler).
         if (!IsGatewayException(exception))
         {
-            //return Unhandled();
-            throw exception;
+            return NotHandled;
         }
 
         var (userMessage, logLevel) = MapToUserMessage(exception);

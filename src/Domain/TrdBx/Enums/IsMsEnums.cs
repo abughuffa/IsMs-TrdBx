@@ -60,7 +60,11 @@ public enum SmsStatus
     [Display(Name = "Sent")]Sent = 1,
     [Display(Name = "Delivered")]Delivered = 2,
     [Display(Name = "Failed")]Failed = 3,
-    [Display(Name = "Unknown")]Unknown = 4
+    [Display(Name = "Unknown")]Unknown = 4,
+    /// <summary>An inbound message stored from the gateway.</summary>
+    [Display(Name = "Received")]Received = 5,
+    /// <summary>The gateway phone accepted the message and will send it; no delivery report yet.</summary>
+    [Display(Name = "Accepted")]Accepted = 6
     }
 
 public enum SmsDirection

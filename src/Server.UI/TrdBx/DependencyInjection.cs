@@ -5,17 +5,14 @@ using CleanArchitecture.Blazor.Server.UI.Services;
 namespace CleanArchitecture.Blazor.Server.UI;
 
 /// <summary>
-/// SMS Gateway wiring: hosted poller, webhook endpoint, and best-effort
-/// webhook registration on startup. Split out from the main
-/// DependencyInjection partial so SMS concerns stay isolated.
+/// SMS gateway wiring: the inbound background service, the webhook endpoint, and registering
+/// the webhook with the gateway phone at startup and whenever the settings change.
 /// </summary>
 public static partial class DependencyInjection
 {
-    public static IServiceCollection AddSmsGatewayServices(
-        this IServiceCollection services)
+    public static IServiceCollection AddSmsGatewayServices(this IServiceCollection services)
     {
         services.AddHostedService<SmsInboundService>();
-        // services.AddHostedService<SmsInboundPartSweeper>();
         return services;
     }
 
@@ -25,60 +22,59 @@ public static partial class DependencyInjection
         return app;
     }
 
-public static WebApplication RegisterSmsWebhookOnStartup(this WebApplication app)
-{
-    app.Lifetime.ApplicationStarted.Register(() =>
+    public static WebApplication RegisterSmsWebhookOnStartup(this WebApplication app)
     {
-        _ = Task.Run(async () =>
+        app.Lifetime.ApplicationStarted.Register(() =>
         {
-            using var scope = app.Services.CreateScope();
-            var sp    = scope.ServiceProvider;
-            var cache = sp.GetRequiredService<ISmsGatewaySettingsCache>();
-            var gw    = sp.GetRequiredService<ISmsGatewayClient>();
-            var prov  = sp.GetRequiredService<ISmsGatewaySettingsProvider>();
-            var log   = sp.GetRequiredService<ILogger<Program>>();
-
-            // Initial read to populate the cache if necessary.
-            var initial = await prov.GetAsync();
-            await TryRegisterAsync(gw, log, initial);
-
-            // Re-register on every change.
-            cache.Changed += (_, s) =>
+            _ = Task.Run(async () =>
             {
-                _ = Task.Run(async () =>
+                var log = app.Services.GetRequiredService<ILogger<SmsInboundService>>();
+                try
                 {
-                    using var innerScope = app.Services.CreateScope();
-                    var gw2 = innerScope.ServiceProvider.GetRequiredService<ISmsGatewayClient>();
-                    await TryRegisterAsync(gw2, log, s);
-                });
-            };
+                    var cache = app.Services.GetRequiredService<ISmsGatewaySettingsCache>();
+
+                    using (var scope = app.Services.CreateScope())
+                    {
+                        var settings = await scope.ServiceProvider.GetRequiredService<ISmsGatewaySettingsProvider>().GetAsync();
+                        await SyncWebhookAsync(scope.ServiceProvider.GetRequiredService<ISmsGatewayClient>(), log, settings);
+                    }
+
+                    cache.Changed += (_, s) => _ = Task.Run(async () =>
+                    {
+                        using var scope = app.Services.CreateScope();
+                        await SyncWebhookAsync(scope.ServiceProvider.GetRequiredService<ISmsGatewayClient>(), log, s);
+                    });
+                }
+                catch (Exception ex)
+                {
+                    log.LogWarning(ex, "Could not set up SMS webhook registration.");
+                }
+            });
         });
-    });
 
-    return app;
-}
+        return app;
+    }
 
-
-    private static async Task TryRegisterAsync(
-        ISmsGatewayClient gw, ILogger log, SmsGatewaySettingsDto s)
+    /// <summary>
+    /// Registers the webhook when a URL and a secret are saved, and removes it otherwise, so the
+    /// phone never pushes messages that this app would refuse, or to a URL that was cleared.
+    /// </summary>
+    private static async Task SyncWebhookAsync(ISmsGatewayClient gw, ILogger log, SmsGatewaySettingsDto s)
     {
-        if (string.IsNullOrWhiteSpace(s.WebhookPublicUrl))
-        {
-            log.LogDebug("SMS webhook URL empty; skipping registration.");
-            return;
-        }
-
         try
         {
+            if (string.IsNullOrWhiteSpace(s.WebhookPublicUrl) || string.IsNullOrWhiteSpace(s.WebhookSecret))
+            {
+                await gw.ClearWebhookAsync();
+                log.LogInformation("SMS webhook not configured (URL or secret empty); removed it from the gateway. Inbound SMS arrive by polling.");
+                return;
+            }
+
             await gw.SetWebhookAsync(s.WebhookPublicUrl, s.WebhookSecret);
-            log.LogInformation("SMS webhook registered: {Url}", s.WebhookPublicUrl);
         }
         catch (Exception ex)
         {
-            log.LogWarning(ex,
-                "Could not register SMS webhook at {Url} (phone offline?)",
-                s.WebhookPublicUrl);
+            log.LogWarning(ex, "Could not update the SMS webhook on the gateway at {BaseUrl} (phone offline?)", s.BaseUrl);
         }
     }
-
 }

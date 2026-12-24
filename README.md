@@ -362,6 +362,16 @@ The app makes at most one renewal attempt every `Wialon:TokenRefreshCooldownMinu
 
 The rules are applied when a customer is set up on Wialon and whenever a unit is synced to Wialon (install, transfer, replace, reassign, Sync Unit). To apply changed rules to existing customers, use the **Apply** tab.
 
+## 📱 SMS Gateway
+
+SMS are sent and received through an Android phone running the SMS gateway app in [`mobile/SmsGateway`](mobile/SmsGateway/README.md), which has an HTTP API (`/status`, `/send`, `/inbox`, `/webhook`). The `SmsGateway` section of `appsettings.json` only seeds the settings on first run; after that they live in the database and are changed on **SMS Gateway Settings** (`/pages/TrdBx/SmsGatewaySettings`, permission `Permissions.SmsMessages.UpdateSettings`). The API key and webhook secret are write-only there: leave a field empty to keep the saved value.
+
+- **Receiving.** With *Check the phone's inbox regularly* on, a background service polls `/inbox` and also joins the parts of long SMS. Optionally the phone can push each message to `POST /api/sms/webhook`: set *Webhook URL* to a URL of this app the phone can reach, ending in `/api/sms/webhook`, and a *Webhook secret*. The phone must sign each call with an `X-Signature` header (hex HMAC-SHA256 of the body, keyed with the secret). Calls without a valid signature are refused, and without a saved secret the webhook is not registered with the phone. The phone app (targetSdk 35, no cleartext permission) can only call an `https` URL, and it does not retry a failed call, so keep polling on as the fallback.
+- **Long SMS** are stored as parts and joined when every part has arrived within the *Assembly window*. Parts that never complete are deleted after the *Orphan threshold*, which must be at least the assembly window. Duplicates are recognised by the gateway's message id and the phone's timestamp, so a sender reusing a concatenation reference, or the gateway app being reinstalled, does not lose messages.
+- **Sending** (**SMS Messages** page, and **Send config** on Tracking Units, which texts an SMS config template to the unit's SIM) stores the message, hands it to the phone and stores the outcome. *Accepted* means the phone took the message; the gateway sends no delivery reports. A *Failed* or *Unknown* message, or one stuck in *Queued* for 10 minutes, can be resent once; the retry is a new message linked to the original.
+
+Apply the `SmsFixes` migration (PostgreSQL) before running this version. It changes the duplicate-detection indexes and marks existing inbound messages as *Received*.
+
 ## 🚀 Docker Setup for Blazor Server Application
 
 ### Pull the Docker Image

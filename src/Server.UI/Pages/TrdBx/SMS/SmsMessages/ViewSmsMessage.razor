@@ -1,9 +1,8 @@
 ﻿@page "/pages/TrdBx/SmsMessages/{id:int}/view"
 
-
 @using CleanArchitecture.Blazor.Application.Features.SmsMessages.DTOs
 @using CleanArchitecture.Blazor.Application.Features.SmsMessages.Queries.GetById
-
+@using CleanArchitecture.Blazor.Domain.Enums
 
 @inherits MudComponentBase
 @inject IStringLocalizer<SmsMessages> L
@@ -18,69 +17,79 @@
         <MudCard Class="pa-2">
             <MudCardHeader>
                 <CardHeaderContent>
-                    <MudText Typo="Typo.h6">@Title</MudText>
+                    <MudText Typo="Typo.h6">@Title #@model.Id</MudText>
+                    <MudText Typo="Typo.body2" Class="mud-text-secondary">@L[model.Direction.ToString()] · @L[model.Status.ToString()]</MudText>
                 </CardHeaderContent>
             </MudCardHeader>
             <MudCardContent>
                 <MudGrid Spacing="3" Class="readonly-grid">
-                    <MudItem md="12">
-                        <ReadOnlyField Label="@L[model.GetMemberDisplayName(x=>x.From)]" Value="model.From"></ReadOnlyField>
-                    </MudItem>
-                    <MudItem md="12">
-                        <ReadOnlyField Label="@L[model.GetMemberDisplayName(x=>x.To)]" Value="model.To"></ReadOnlyField>
-                    </MudItem>
-                    <MudItem md="12">
-                        <ReadOnlyField Label="@L[model.GetMemberDisplayName(x=>x.Body)]" Value="model.Body"></ReadOnlyField>
-                    </MudItem>
-
+                    <MudItem xs="12" sm="6"><ReadOnlyField Label="@L["From"]" Value="@model.From" /></MudItem>
+                    <MudItem xs="12" sm="6"><ReadOnlyField Label="@L["To"]" Value="@model.To" /></MudItem>
+                    <MudItem xs="12"><ReadOnlyField Label="@L["Body"]" Value="@model.Body" /></MudItem>
+                    @if (!string.IsNullOrEmpty(model.Error))
+                    {
+                        <MudItem xs="12"><ReadOnlyField Label="@L["Error"]" Value="@model.Error" /></MudItem>
+                    }
+                    @if (model.Direction == SmsDirection.Inbound)
+                    {
+                        <MudItem xs="12" sm="6"><ReadOnlyField Label="@L["Received"]" Value="@LocalTime(model.ReceivedAt)" /></MudItem>
+                    }
+                    else
+                    {
+                        <MudItem xs="12" sm="6"><ReadOnlyField Label="@L["Created"]" Value="@LocalTime(model.CreatedAt)" /></MudItem>
+                        <MudItem xs="12" sm="6"><ReadOnlyField Label="@L["Sent"]" Value="@LocalTime(model.SentAt)" /></MudItem>
+                    }
+                    <MudItem xs="12" sm="6"><ReadOnlyField Label="@L["SimSlot"]" Value="@string.Format(L["SIM {0}"], model.SimSlot + 1)" /></MudItem>
+                    <MudItem xs="12" sm="6"><ReadOnlyField Label="@L["Gateway id"]" Value="@model.GatewayId" /></MudItem>
+                    @if (model.RetryOfId is { } retryOf)
+                    {
+                        <MudItem xs="12" sm="6">
+                            <MudText Typo="Typo.caption" Class="mud-text-secondary">@L["Resend of"]</MudText>
+                            <div><MudLink Href="@($"/pages/TrdBx/SmsMessages/{retryOf}/view")">#@retryOf</MudLink></div>
+                        </MudItem>
+                    }
                 </MudGrid>
             </MudCardContent>
             <MudCardActions>
-                <MudButton OnClick="OnGoBack">@AppStrings.GoBack</MudButton>
+                <MudButton OnClick="ReturnBack">@AppStrings.GoBack</MudButton>
             </MudCardActions>
         </MudCard>
     }
 </MudContainer>
 
-
 @code {
     public string? Title { get; private set; }
-    [Parameter]
-    public int Id { get; set; }
+    [Parameter] public int Id { get; set; }
     private SmsMessageDto? model;
-
 
     [Parameter]
     [SupplyParameterFromQuery]
     public string? ReturnUrl { get; set; }
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnParametersSetAsync()
     {
         Title = L["SmsMessage"];
         var result = await Mediator.Send(new GetSmsMessageByIdQuery() { Id = Id });
-        result.Map(data =>
-        {
-            model = data;
-            return data;
-        }).Match(data =>
-        {
-        }, errors =>
-        {
-            Snackbar.Add(errors, MudBlazor.Severity.Error);
-        });
+        if (result.Succeeded)
+            model = result.Data;
+        else
+            Snackbar.Add(result.ErrorMessage, Severity.Error);
     }
 
+    private static string LocalTime(DateTime? utc) =>
+        utc is { } t ? DateTime.SpecifyKind(t, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") : "—";
 
-    void OnGoBack()
+    /// <summary>Goes back to the list, or to ReturnUrl when it points inside this app.</summary>
+    private void ReturnBack()
     {
-        ReturnBack();
-    }
-
-    void ReturnBack()
-    {
-        var target = !string.IsNullOrWhiteSpace(ReturnUrl)
-            ? ReturnUrl
-            : Navigation.ToBaseRelativePath(Navigation.Uri);
+        var target = "/pages/TrdBx/SmsMessages";
+        if (!string.IsNullOrWhiteSpace(ReturnUrl) &&
+            Uri.TryCreate(ReturnUrl, UriKind.Absolute, out var uri) &&
+            Uri.TryCreate(Navigation.BaseUri, UriKind.Absolute, out var baseUri) &&
+            uri.Scheme == baseUri.Scheme && uri.Authority == baseUri.Authority)
+        {
+            target = ReturnUrl;
+        }
         Navigation.NavigateTo(target);
     }
 }

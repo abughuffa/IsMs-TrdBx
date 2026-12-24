@@ -3,9 +3,9 @@ using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.SmsGatewaySettings.DTOs;
 
 /// <summary>
-/// Bound by the settings UI and returned by <c>ISmsGatewaySettingsProvider</c>.
-/// The <see cref="RangeAttribute"/>s protect the background service from
-/// pathological values (zero-length intervals, negative windows, etc.).
+/// The saved SMS gateway settings, returned by <c>ISmsGatewaySettingsProvider</c>.
+/// The provider hands out copies, so changing one never changes the live settings;
+/// save changes with <c>UpdateSmsGatewaySettingsCommand</c>, whose validator holds the rules.
 /// </summary>
 public class SmsGatewaySettingsDto
 {
@@ -21,7 +21,7 @@ public class SmsGatewaySettingsDto
     [Display(Name = "API key")]
     public string? ApiKey { get; set; }
 
-    [Range(5, 600)]
+    [Range(1, 120)]
     [Display(Name = "HTTP timeout (seconds)")]
     public int TimeoutSeconds { get; set; } = 30;
 
@@ -68,4 +68,6 @@ public class SmsGatewaySettingsDto
 
     public DateTime? UpdatedAt { get; set; }
     public string?   UpdatedBy { get; set; }
+
+    public SmsGatewaySettingsDto Clone() => (SmsGatewaySettingsDto)MemberwiseClone();
 }

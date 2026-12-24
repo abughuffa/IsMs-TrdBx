@@ -33,9 +33,10 @@ public sealed class SmsGatewaySettingsProvider : ISmsGatewaySettingsProvider
 
     public async Task<SmsGatewaySettingsDto> GetAsync(CancellationToken ct = default)
     {
-        // Fast path: cache hit.
+        // Fast path: cache hit. Callers get a copy: the cached object is shared by the
+        // gateway client and the background service, and must change only through UpdateAsync.
         var cached = _cache.Current;
-        if (cached is not null) return cached;
+        if (cached is not null) return cached.Clone();
 
         await using var db = await _dbFactory.CreateAsync(ct);
         var row = await db.SmsGatewaySettings.AsNoTracking()
@@ -76,7 +77,7 @@ public sealed class SmsGatewaySettingsProvider : ISmsGatewaySettingsProvider
 
         var dto = ToDto(row);
         _cache.Set(dto);
-        return dto;
+        return dto.Clone();
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -87,7 +88,7 @@ public sealed class SmsGatewaySettingsProvider : ISmsGatewaySettingsProvider
         SmsGatewaySettingsDto settings, CancellationToken ct = default)
     {
         await using var db = await _dbFactory.CreateAsync(ct);
-        var row = await db.SmsGatewaySettings.FirstOrDefaultAsync(ct);
+        var row = await db.SmsGatewaySettings.OrderBy(x => x.Id).FirstOrDefaultAsync(ct);
         if (row is null)
         {
             row = new SmsGatewaySettings();

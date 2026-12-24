@@ -26,9 +26,11 @@ public class SmsInboundPartConfiguration : IEntityTypeConfiguration<SmsInboundPa
         .IsRequired();
         
 
-        builder.HasIndex(x => new { x.From, x.ConcatRef, x.PartNumber, x.TotalParts })
+        // Dedupe by the gateway's id plus the phone's timestamp. Not by (From, ConcatRef, PartNumber):
+        // senders reuse concatenation references.
+        builder.HasIndex(x => new { x.GatewayId, x.Ts })
          .IsUnique()
-         .HasDatabaseName("UX_SmsInboundPart_Exact");
+         .HasDatabaseName("UX_SmsInboundPart_GatewayId");
 
         // Fast group lookup.
         builder.HasIndex(x => new { x.From, x.ConcatRef, x.AssembledSmsMessageId })

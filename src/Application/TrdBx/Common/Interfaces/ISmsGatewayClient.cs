@@ -5,7 +5,8 @@ namespace CleanArchitecture.Blazor.Application.Common.Interfaces;
 
 public interface ISmsGatewayClient
 {
-    Task<SmsGatewayStatusDto> GetStatusAsync(CancellationToken ct = default);
+    /// <summary>Calls /status with the saved settings, or with <paramref name="connection"/> when given.</summary>
+    Task<SmsGatewayStatusDto> GetStatusAsync(SmsGatewayConnection? connection = null, CancellationToken ct = default);
 
     Task<SendSmsResult> SendAsync(
         string to,

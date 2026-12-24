@@ -1,0 +1,255 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="{0} will be removed when you save." xml:space="preserve">
+    <value>سيُحذف {0} عند الحفظ.</value>
+  </data>
+  <data name="A long SMS arrives in parts. They are joined when all have arrived within the assembly window; parts that never complete are deleted after the orphan threshold." xml:space="preserve">
+    <value>تصل الرسالة الطويلة على أجزاء. تُجمع الأجزاء عندما تصل كلها خلال نافذة التجميع، وتُحذف الأجزاء التي لا تكتمل بعد انقضاء حد الأجزاء اليتيمة.</value>
+  </data>
+  <data name="Also runs the clean-up of long SMS parts. Keep it on even when the webhook is used." xml:space="preserve">
+    <value>يشغّل أيضًا تنظيف أجزاء الرسائل الطويلة. أبقه مفعّلًا حتى عند استخدام الويب هوك.</value>
+  </data>
+  <data name="API key" xml:space="preserve">
+    <value>مفتاح API</value>
+  </data>
+  <data name="Assembly window (minutes)" xml:space="preserve">
+    <value>نافذة التجميع (دقائق)</value>
+  </data>
+  <data name="A URL of this app the phone can reach, ending in {0}. Leave empty to rely on checking the inbox." xml:space="preserve">
+    <value>عنوان لهذا التطبيق يستطيع الهاتف الوصول إليه، ينتهي بـ {0}. اتركه فارغًا للاعتماد على فحص صندوق الوارد.</value>
+  </data>
+  <data name="Base URL" xml:space="preserve">
+    <value>العنوان الأساسي</value>
+  </data>
+  <data name="by {0}" xml:space="preserve">
+    <value>بواسطة {0}</value>
+  </data>
+  <data name="Check every (seconds)" xml:space="preserve">
+    <value>الفحص كل (ثوانٍ)</value>
+  </data>
+  <data name="Check the phone's inbox regularly" xml:space="preserve">
+    <value>فحص صندوق وارد الهاتف بانتظام</value>
+  </data>
+  <data name="Clean-up every (seconds)" xml:space="preserve">
+    <value>التنظيف كل (ثوانٍ)</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>الاتصال</value>
+  </data>
+  <data name="Could not load the settings." xml:space="preserve">
+    <value>تعذّر تحميل الإعدادات.</value>
+  </data>
+  <data name="Gateway status" xml:space="preserve">
+    <value>حالة البوابة</value>
+  </data>
+  <data name="Gateway unreachable: {0}" xml:space="preserve">
+    <value>تعذّر الوصول إلى البوابة: {0}</value>
+  </data>
+  <data name="How the app reaches the Android phone that sends and receives SMS." xml:space="preserve">
+    <value>كيف يصل التطبيق إلى هاتف أندرويد الذي يرسل الرسائل القصيرة ويستقبلها.</value>
+  </data>
+  <data name="http://127.0.0.1:8081 through ADB forwarding, or http://&lt;phone-ip&gt;:8080 on Wi-Fi" xml:space="preserve">
+    <value>http://127.0.0.1:8081 عبر تحويل ADB، أو http://&lt;عنوان-الهاتف&gt;:8080 عبر Wi-Fi</value>
+  </data>
+  <data name="Keep joined parts (days)" xml:space="preserve">
+    <value>الاحتفاظ بالأجزاء المجمّعة (أيام)</value>
+  </data>
+  <data name="Last saved {0}" xml:space="preserve">
+    <value>آخر حفظ {0}</value>
+  </data>
+  <data name="Long SMS (advanced)" xml:space="preserve">
+    <value>الرسائل الطويلة (متقدم)</value>
+  </data>
+  <data name="Messages joined per clean-up" xml:space="preserve">
+    <value>عدد الرسائل المجمّعة في كل تنظيف</value>
+  </data>
+  <data name="Mode" xml:space="preserve">
+    <value>الوضع</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>لا</value>
+  </data>
+  <data name="Orphan threshold (minutes)" xml:space="preserve">
+    <value>حد الأجزاء اليتيمة (دقائق)</value>
+  </data>
+  <data name="Press Test connection to check the values on this page, before or after saving." xml:space="preserve">
+    <value>اضغط «اختبار الاتصال» لفحص القيم في هذه الصفحة، قبل الحفظ أو بعده.</value>
+  </data>
+  <data name="Received" xml:space="preserve">
+    <value>المستلمة</value>
+  </data>
+  <data name="Receiving SMS" xml:space="preserve">
+    <value>استقبال الرسائل</value>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>إعادة التحميل</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>إزالة</value>
+  </data>
+  <data name="Required with a webhook URL. The phone signs each message with it; unsigned calls are refused." xml:space="preserve">
+    <value>مطلوب مع عنوان الويب هوك. يوقّع الهاتف كل رسالة به، وتُرفض الطلبات غير الموقّعة.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="Saved; type a new value to replace it" xml:space="preserve">
+    <value>محفوظ؛ اكتب قيمة جديدة لاستبداله</value>
+  </data>
+  <data name="Sent" xml:space="preserve">
+    <value>المرسلة</value>
+  </data>
+  <data name="Sent as the X-Api-Key header; must match the key set on the phone." xml:space="preserve">
+    <value>يُرسل في الترويسة X-Api-Key، ويجب أن يطابق المفتاح المضبوط على الهاتف.</value>
+  </data>
+  <data name="Settings saved." xml:space="preserve">
+    <value>حُفظت الإعدادات.</value>
+  </data>
+  <data name="SIM ready" xml:space="preserve">
+    <value>الشريحة جاهزة</value>
+  </data>
+  <data name="SMS Gateway Settings" xml:space="preserve">
+    <value>إعدادات بوابة الرسائل القصيرة</value>
+  </data>
+  <data name="Test connection" xml:space="preserve">
+    <value>اختبار الاتصال</value>
+  </data>
+  <data name="The gateway answered." xml:space="preserve">
+    <value>استجابت البوابة.</value>
+  </data>
+  <data name="Timeout (seconds)" xml:space="preserve">
+    <value>مهلة الانتظار (ثوانٍ)</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>تراجع</value>
+  </data>
+  <data name="Uptime" xml:space="preserve">
+    <value>مدة التشغيل</value>
+  </data>
+  <data name="Webhook secret" xml:space="preserve">
+    <value>سر الويب هوك</value>
+  </data>
+  <data name="Webhook URL (optional)" xml:space="preserve">
+    <value>عنوان الويب هوك (اختياري)</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+</root>

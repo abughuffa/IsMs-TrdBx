@@ -172,6 +172,10 @@ public class SmsMessage : BaseAuditableEntity
     public string? AssemblyKey      { get; set; }   // nullable, unique when set
     public string? PartsGatewayIds  { get; set; }   // "|124|125|126|"
 
+    // ── resend ───────────────────────────────────────────────
+    /// <summary>The failed message this one retried. Unique, so a message can be retried only once.</summary>
+    public int?    RetryOfId        { get; set; }
+
 }
 
 

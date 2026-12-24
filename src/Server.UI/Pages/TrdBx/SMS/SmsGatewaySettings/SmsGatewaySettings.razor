@@ -1,186 +1,175 @@
 @page "/pages/TrdBx/SmsGatewaySettings"
-@using CleanArchitecture.Blazor.Application.Common.Interfaces
 @using CleanArchitecture.Blazor.Application.Features.SmsGatewaySettings.Commands
 @using CleanArchitecture.Blazor.Application.Features.SmsGatewaySettings.DTOs
 @using CleanArchitecture.Blazor.Application.Features.SmsGatewaySettings.Queries
 @using CleanArchitecture.Blazor.Application.Features.SmsMessages.DTOs
-@* @inject IMediator Mediator *@
-@inject ISmsGatewayClient Gateway
-@* @inject ISnackbar Snackbar *@
+@using CleanArchitecture.Blazor.Server.UI.Endpoints
+@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.SMS.SmsGatewaySettings.Components
+@using CleanArchitecture.Blazor.Domain.Identity
+@using Microsoft.AspNetCore.Identity
+
+@inherits OwningComponentBase
+@inject IStringLocalizer<SmsGatewaySettings> L
+@inject IValidationService Validator
 @attribute [Authorize(Policy = Permissions.SmsMessages.UpdateSettings)]
 
-<PageTitle>SMS Gateway Settings</PageTitle>
+<PageTitle>@L["SMS Gateway Settings"]</PageTitle>
 
-<MudGrid>
-    <MudItem xs="12" md="8">
-        <MudPaper Class="pa-4">
-            <MudText Typo="Typo.h6" Class="mb-4">SMS Gateway Settings</MudText>
-
-            @if (_loading)
-            {
-                <MudProgressCircular Indeterminate="true" />
-            }
-            else
-            {
-                <EditForm Model="_model" OnValidSubmit="SaveAsync">
-
-     <MudGrid>
-
-        <MudItem xs="12" md="12">
-              <MudTextField @bind-Value="_model.BaseUrl"
-                Label="Base URL"
-                HelperText="http://127.0.0.1:8081 for ADB forward, or http://<phone-ip>:8080 for Wi-Fi"
-                Required="true"
-                Class="mb-3" />
-        </MudItem>
-
-        <MudItem xs="12" md="12">
-              <MudTextField @bind-Value="_model.ApiKey"
-                Label="API key (optional)"
-                HelperText="Sent as X-Api-Key header. Must match the phone's configured key."
-                Class="mb-3" />
-        </MudItem>
-
-        <MudItem xs="4" md="4">
-              <MudNumericField @bind-Value="_model.PollingIntervalSeconds"
-                Label="Polling interval (seconds)"
-                Min="5" Max="3600"
-                Class="mb-3" />
-        </MudItem>
-
-        <MudItem xs="4" md="4">
-              <MudNumericField @bind-Value="_model.TimeoutSeconds"
-                 Label="HTTP timeout (seconds)"
-                 Min="1" Max="120"
-                 Class="mb-3" />
-        </MudItem>
-
-        <MudItem xs="4" md="4">
-            <MudSwitch @bind-Value="_model.EnableInboundPolling"
-                Label="Enable inbound polling"
-                Color="Color.Primary"
-                Class="mb-3" />
-        </MudItem>
-
-        <MudItem xs="2" md="2">
-              <MudNumericField @bind-Value="_model.SweeperIntervalSeconds"
-                 Label="SweeperIntervalSeconds"
-                 Min="10" Max="3600"
-                 Class="mb-3" />
-        </MudItem>
-
-        <MudItem xs="2" md="2">
-              <MudNumericField @bind-Value="_model.AssemblyWindowMinutes"
-                 Label="AssemblyWindowMinutes"
-                 Min="1" Max="1440"
-                 Class="mb-3" />
-        </MudItem>
-
-        <MudItem xs="4" md="4">
-              <MudNumericField @bind-Value="_model.OrphanThresholdMinutes"
-                 Label="OrphanThresholdMinutes"
-                 Min="1" Max="1440"
-                 Class="mb-3" />
-        </MudItem>
-
-        <MudItem xs="2" md="2">
-              <MudNumericField @bind-Value="_model.RetentionDays"
-                 Label="RetentionDays"
-                 Min="1" Max="365"
-                 Class="mb-3" />
-        </MudItem>
-
-        <MudItem xs="2" md="2">
-              <MudNumericField @bind-Value="_model.MaxGroupsPerSweep"
-                 Label="MaxGroupsPerSweep"
-                 Min="1" Max="1000"
-                 Class="mb-3" />
-        </MudItem>
-
-        
-
-
-        <MudItem xs="12" md="12">
-            <MudTextField @bind-Value="_model.WebhookPublicUrl"
-                Label="Webhook public URL (optional)"
-                HelperText="Public URL the phone can reach; leave empty if using polling only."
-                Class="mb-3" />
-        </MudItem>
-
-        <MudItem xs="12" md="12">
-            <MudTextField @bind-Value="_model.WebhookSecret"
-                Label="Webhook secret (optional)"
-                InputType="InputType.Password"
-                Class="mb-3" />
-        </MudItem>
-
-        <MudItem xs="12" md="12">
-            <MudStack Row Spacing="2" Class="mt-4">
-                    <MudButton ButtonType="ButtonType.Submit"
-                        Variant="Variant.Filled"
-                        Color="Color.Primary"
-                        Disabled="_saving">
-                        Save
-                    </MudButton>
-                    <MudButton Variant="Variant.Outlined"
-                        OnClick="TestConnectionAsync"
-                        Disabled="_testing">
-                        Test connection
-                    </MudButton>
-                    <MudButton Variant="Variant.Text"
-                        OnClick="ReloadAsync"
-                        Disabled="_loading">
-                        Reload
-                    </MudButton>
-            </MudStack>
-        </MudItem>
-    </MudGrid>
-</EditForm>
-
-                @if (_model.UpdatedAt is not null)
+<MudPaper Class="page-card" Elevation="0">
+    <header class="page-card__header d-flex flex-column flex-sm-row align-start justify-space-between gap-4">
+        <div class="page-card__heading">
+            <MudText Typo="Typo.h4">@L["SMS Gateway Settings"]</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary mt-1">
+                @L["How the app reaches the Android phone that sends and receives SMS."]
+                @if (_saved?.UpdatedAt is { } updated)
                 {
-                    <MudText Typo="Typo.caption" Class="mt-4">
-                        Last updated @_model.UpdatedAt.Value.ToLocalTime()
-                        @if (!string.IsNullOrEmpty(_model.UpdatedBy))
-                        {
-                            <text>by @_model.UpdatedBy</text>
-                        }
-                    </MudText>
+                    <span> · @string.Format(L["Last saved {0}"], DateTime.SpecifyKind(updated, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm"))</span>
+                    @if (!string.IsNullOrEmpty(_updatedByName))
+                    {
+                        <span> @string.Format(L["by {0}"], _updatedByName)</span>
+                    }
                 }
-            }
-        </MudPaper>
-    </MudItem>
+            </MudText>
+        </div>
+        <MudStack Row Spacing="2" Wrap="Wrap.Wrap">
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" Disabled="@(_loading || _saving)" OnClick="ReloadAsync">
+                @L["Reload"]
+            </MudButton>
+            <MudLoadingButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.NetworkCheck" Loading="_testing" Disabled="@(_loading || _testing)" OnClick="TestConnectionAsync">
+                @L["Test connection"]
+            </MudLoadingButton>
+            <MudLoadingButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" Loading="_saving" Disabled="@(_loading || _saving)" OnClick="SaveAsync">
+                @L["Save"]
+            </MudLoadingButton>
+        </MudStack>
+    </header>
 
-    <MudItem xs="12" md="4">
-        <MudPaper Class="pa-4">
-            <MudText Typo="Typo.h6" Class="mb-4">Live status</MudText>
-            @if (_status is null)
-            {
-                <MudText>Press "Test connection" to fetch gateway status.</MudText>
-            }
-            else
-            {
-                <MudList T="string" Dense="true">
-                    <MudListItem T="string">Mode: <b>@_status.Mode</b></MudListItem>
-                    <MudListItem T="string">SIM ready: <b>@_status.SimReady</b></MudListItem>
-                    <MudListItem T="string">Uptime: <b>@_status.UptimeSec s</b></MudListItem>
-                    <MudListItem T="string">Sent: <b>@_status.SentCount</b></MudListItem>
-                    <MudListItem T="string">Received: <b>@_status.ReceivedCount</b></MudListItem>
-                </MudList>
-            }
-        </MudPaper>
-    </MudItem>
-</MudGrid>
+    @if (_loading && _model is null)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    }
+    else if (_model is not null)
+    {
+        <div class="pa-4 pa-sm-6">
+            <MudForm Model="_model" @ref="_form" Validation="@(Validator.ValidateValue(_model))">
+                <MudGrid Spacing="3">
+                    <MudItem xs="12" md="8">
+                        @* Connection *@
+                        <MudPaper Outlined="true" Class="pa-4 mb-3">
+                            <MudText Typo="Typo.h6" Class="mb-2">@L["Connection"]</MudText>
+                            <MudGrid Spacing="2">
+                                <MudItem xs="12" sm="8">
+                                    <MudTextField @bind-Value="_model.BaseUrl" For="@(() => _model.BaseUrl)" Label="@L["Base URL"]" Required="true"
+                                                  HelperText="@L["http://127.0.0.1:8081 through ADB forwarding, or http://<phone-ip>:8080 on Wi-Fi"]" />
+                                </MudItem>
+                                <MudItem xs="12" sm="4">
+                                    <MudNumericField @bind-Value="_model.TimeoutSeconds" For="@(() => _model.TimeoutSeconds)" Label="@L["Timeout (seconds)"]" Min="1" Max="120" />
+                                </MudItem>
+                                <MudItem xs="12">
+                                    <SecretField Label="@L["API key"]" Saved="@_model.HasSavedApiKey" @bind-Value="_model.ApiKey" @bind-Clear="_model.ClearApiKey" For="@(() => _model.ApiKey)"
+                                                 HelperText="@L["Sent as the X-Api-Key header; must match the key set on the phone."]" />
+                                </MudItem>
+                            </MudGrid>
+                        </MudPaper>
+
+                        @* Inbound *@
+                        <MudPaper Outlined="true" Class="pa-4 mb-3">
+                            <MudText Typo="Typo.h6" Class="mb-2">@L["Receiving SMS"]</MudText>
+                            <MudGrid Spacing="2">
+                                <MudItem xs="12" sm="6">
+                                    <MudSwitch @bind-Value="_model.EnableInboundPolling" Label="@L["Check the phone's inbox regularly"]" Color="Color.Primary" />
+                                    <MudText Typo="Typo.caption" Class="mud-text-secondary d-block">
+                                        @L["Also runs the clean-up of long SMS parts. Keep it on even when the webhook is used."]
+                                    </MudText>
+                                </MudItem>
+                                <MudItem xs="12" sm="6">
+                                    <MudNumericField @bind-Value="_model.PollingIntervalSeconds" For="@(() => _model.PollingIntervalSeconds)" Label="@L["Check every (seconds)"]"
+                                                     Min="5" Max="3600" Disabled="@(!_model.EnableInboundPolling)" />
+                                </MudItem>
+                                <MudItem xs="12">
+                                    <MudTextField @bind-Value="_model.WebhookPublicUrl" For="@(() => _model.WebhookPublicUrl)" Label="@L["Webhook URL (optional)"]" Clearable="true"
+                                                  HelperText="@string.Format(L["A URL of this app the phone can reach, ending in {0}. Leave empty to rely on checking the inbox."], SmsWebhookEndpoints.Path)" />
+                                </MudItem>
+                                <MudItem xs="12">
+                                    <SecretField Label="@L["Webhook secret"]" Saved="@_model.HasSavedWebhookSecret" @bind-Value="_model.WebhookSecret" @bind-Clear="_model.ClearWebhookSecret" For="@(() => _model.WebhookSecret)"
+                                                 HelperText="@L["Required with a webhook URL. The phone signs each message with it; unsigned calls are refused."]" />
+                                </MudItem>
+                            </MudGrid>
+                        </MudPaper>
+
+                        @* Long SMS *@
+                        <MudExpansionPanels Outlined="true" Elevation="0">
+                            <MudExpansionPanel Text="@L["Long SMS (advanced)"]">
+                                <MudText Typo="Typo.body2" Class="mud-text-secondary mb-3">
+                                    @L["A long SMS arrives in parts. They are joined when all have arrived within the assembly window; parts that never complete are deleted after the orphan threshold."]
+                                </MudText>
+                                <MudGrid Spacing="2">
+                                    <MudItem xs="12" sm="6" md="4">
+                                        <MudNumericField @bind-Value="_model.AssemblyWindowMinutes" For="@(() => _model.AssemblyWindowMinutes)" Label="@L["Assembly window (minutes)"]" Min="1" Max="1440" />
+                                    </MudItem>
+                                    <MudItem xs="12" sm="6" md="4">
+                                        <MudNumericField @bind-Value="_model.OrphanThresholdMinutes" For="@(() => _model.OrphanThresholdMinutes)" Label="@L["Orphan threshold (minutes)"]" Min="1" Max="1440" />
+                                    </MudItem>
+                                    <MudItem xs="12" sm="6" md="4">
+                                        <MudNumericField @bind-Value="_model.SweeperIntervalSeconds" For="@(() => _model.SweeperIntervalSeconds)" Label="@L["Clean-up every (seconds)"]" Min="10" Max="3600" />
+                                    </MudItem>
+                                    <MudItem xs="12" sm="6" md="4">
+                                        <MudNumericField @bind-Value="_model.RetentionDays" For="@(() => _model.RetentionDays)" Label="@L["Keep joined parts (days)"]" Min="1" Max="365" />
+                                    </MudItem>
+                                    <MudItem xs="12" sm="6" md="4">
+                                        <MudNumericField @bind-Value="_model.MaxGroupsPerSweep" For="@(() => _model.MaxGroupsPerSweep)" Label="@L["Messages joined per clean-up"]" Min="1" Max="1000" />
+                                    </MudItem>
+                                </MudGrid>
+                            </MudExpansionPanel>
+                        </MudExpansionPanels>
+                    </MudItem>
+
+                    @* Live status *@
+                    <MudItem xs="12" md="4">
+                        <MudPaper Outlined="true" Class="pa-4">
+                            <div class="d-flex align-center gap-2 mb-2">
+                                <MudIcon Icon="@Icons.Material.Filled.PhoneAndroid" Color="@(_status is null ? Color.Default : Color.Success)" />
+                                <MudText Typo="Typo.h6">@L["Gateway status"]</MudText>
+                            </div>
+                            @if (_status is null)
+                            {
+                                <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                                    @(_testError ?? L["Press Test connection to check the values on this page, before or after saving."])
+                                </MudText>
+                            }
+                            else
+                            {
+                                <MudSimpleTable Dense="true" Elevation="0">
+                                    <tbody>
+                                        <tr><td>@L["Mode"]</td><td><b>@_status.Mode</b></td></tr>
+                                        <tr><td>@L["SIM ready"]</td><td><b>@(_status.SimReady ? L["Yes"] : L["No"])</b></td></tr>
+                                        <tr><td>@L["Uptime"]</td><td><b>@TimeSpan.FromSeconds(_status.UptimeSec).ToString(@"d\.hh\:mm\:ss")</b></td></tr>
+                                        <tr><td>@L["Sent"]</td><td><b>@_status.SentCount</b></td></tr>
+                                        <tr><td>@L["Received"]</td><td><b>@_status.ReceivedCount</b></td></tr>
+                                    </tbody>
+                                </MudSimpleTable>
+                            }
+                        </MudPaper>
+                    </MudItem>
+                </MudGrid>
+            </MudForm>
+        </div>
+    }
+</MudPaper>
 
 @code {
-    private SmsGatewaySettingsDto _model = new();
+    private UpdateSmsGatewaySettingsCommand? _model;
+    private SmsGatewaySettingsDto? _saved;
+    private MudForm? _form;
     private SmsGatewayStatusDto? _status;
+    private string? _testError;
+    private string? _updatedByName;
 
     private bool _loading = true;
     private bool _saving;
     private bool _testing;
 
-    protected override async Task OnInitializedAsync() => await ReloadAsync();
+    protected override Task OnInitializedAsync() => ReloadAsync();
 
     private async Task ReloadAsync()
     {
@@ -188,42 +177,44 @@
         try
         {
             var result = await Mediator.Send(new GetSmsGatewaySettingsQuery());
-            if (result.Succeeded) _model = result.Data;
-            else Snackbar.Add("Failed to load settings.", Severity.Error);
+            if (result.Succeeded)
+                await ShowAsync(result.Data!);
+            else
+                Snackbar.Add(L["Could not load the settings."], Severity.Error);
         }
         finally { _loading = false; }
     }
 
+    private async Task ShowAsync(SmsGatewaySettingsDto saved)
+    {
+        _saved = saved;
+        _model = UpdateSmsGatewaySettingsCommand.From(saved);
+        _updatedByName = null;
+        if (!string.IsNullOrEmpty(saved.UpdatedBy))
+        {
+            var user = await ScopedServices.GetRequiredService<UserManager<ApplicationUser>>().FindByIdAsync(saved.UpdatedBy);
+            _updatedByName = user?.DisplayName ?? user?.UserName;
+        }
+    }
+
     private async Task SaveAsync()
     {
+        if (_model is null || _form is null) return;
+        await _form.ValidateAsync();
+        if (!_form.IsValid) return;
+
         _saving = true;
         try
         {
-            var cmd = new UpdateSmsGatewaySettingsCommand
-            {
-                BaseUrl                = _model.BaseUrl,
-                ApiKey                 = _model.ApiKey,
-                EnableInboundPolling   = _model.EnableInboundPolling,
-                PollingIntervalSeconds = _model.PollingIntervalSeconds,
-                WebhookPublicUrl       = _model.WebhookPublicUrl,
-                WebhookSecret          = _model.WebhookSecret,
-                TimeoutSeconds         = _model.TimeoutSeconds,
-                SweeperIntervalSeconds = _model.SweeperIntervalSeconds,
-                AssemblyWindowMinutes = _model.AssemblyWindowMinutes,
-                OrphanThresholdMinutes = _model.OrphanThresholdMinutes,
-                RetentionDays = _model.RetentionDays,
-                MaxGroupsPerSweep = _model.MaxGroupsPerSweep
-            };
-            var result = await Mediator.Send(cmd);
+            var result = await Mediator.Send(_model);
             if (result.Succeeded)
             {
-                _model = result.Data;
-                Snackbar.Add("Settings saved.", Severity.Success);
+                await ShowAsync(result.Data!);
+                Snackbar.Add(L["Settings saved."], Severity.Success);
             }
             else
             {
-                Snackbar.Add(string.Join("; ", result.Errors ?? new List<string>()),
-                             Severity.Error);
+                Snackbar.Add(result.ErrorMessage, Severity.Error);
             }
         }
         finally { _saving = false; }
@@ -231,16 +222,23 @@
 
     private async Task TestConnectionAsync()
     {
+        if (_model is null) return;
         _testing = true;
         try
         {
-            _status = await Gateway.GetStatusAsync();
-            Snackbar.Add("Gateway reachable.", Severity.Success);
-        }
-        catch (Exception ex)
-        {
-            _status = null;
-            Snackbar.Add($"Gateway unreachable: {ex.Message}", Severity.Error);
+            var result = await Mediator.Send(new TestSmsGatewayQuery(_model.BaseUrl, _model.ApiKey, _model.ClearApiKey, _model.TimeoutSeconds));
+            if (result.Succeeded)
+            {
+                _status = result.Data;
+                _testError = null;
+                Snackbar.Add(L["The gateway answered."], Severity.Success);
+            }
+            else
+            {
+                _status = null;
+                _testError = string.Format(L["Gateway unreachable: {0}"], result.ErrorMessage);
+                Snackbar.Add(_testError, Severity.Error);
+            }
         }
         finally { _testing = false; }
     }

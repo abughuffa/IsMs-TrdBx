@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216121150_WialonAccessRights";
+    public override string LastMigrationId => "20261224101042_SmsFixes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1111,8 +1111,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("SmsTemplate")
                     .IsRequired()
-                    .HasMaxLength(256)
-                    .HasColumnType("character varying(256)")
+                    .HasMaxLength(1600)
+                    .HasColumnType("character varying(1600)")
                     .HasColumnName("SmsTemplate");
 
                 b.Property<int>("TrackingUnitModelId")
@@ -1317,12 +1317,12 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("AssembledSmsMessageId")
                     .HasDatabaseName("ix_sms_inbound_parts_assembled_sms_message_id");
 
+                b.HasIndex("GatewayId", "Ts")
+                    .IsUnique()
+                    .HasDatabaseName("UX_SmsInboundPart_GatewayId");
+
                 b.HasIndex("From", "ConcatRef", "AssembledSmsMessageId")
                     .HasDatabaseName("IX_SmsInboundPart_Group");
-
-                b.HasIndex("From", "ConcatRef", "PartNumber", "TotalParts")
-                    .IsUnique()
-                    .HasDatabaseName("UX_SmsInboundPart_Exact");
 
                 b.ToTable("SmsInboundParts");
             });
@@ -1343,8 +1343,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Body")
                     .IsRequired()
-                    .HasMaxLength(1600)
-                    .HasColumnType("character varying(1600)")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)")
                     .HasColumnName("Body");
 
                 b.Property<int?>("ConcatRef")
@@ -1374,8 +1374,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("Error");
 
                 b.Property<string>("From")
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
                     .HasColumnName("From");
 
                 b.Property<string>("GatewayId")
@@ -1410,6 +1410,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(512)")
                     .HasColumnName("Reference");
 
+                b.Property<int?>("RetryOfId")
+                    .HasColumnType("integer")
+                    .HasColumnName("RetryOfId");
+
                 b.Property<DateTime?>("SentAt")
                     .HasColumnType("timestamp without time zone")
                     .HasColumnName("SentAt");
@@ -1440,10 +1444,18 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("UX_SmsMessage_AssemblyKey")
                     .HasFilter("\"AssemblyKey\" IS NOT NULL");
 
-                b.HasIndex("Direction", "GatewayId")
+                b.HasIndex("CreatedAt")
+                    .HasDatabaseName("ix_sms_messages_created_at");
+
+                b.HasIndex("RetryOfId")
                     .IsUnique()
-                    .HasDatabaseName("ix_sms_messages_direction_gateway_id")
-                    .HasFilter("\"GatewayId\" IS NOT NULL");
+                    .HasDatabaseName("UX_SmsMessage_RetryOfId")
+                    .HasFilter("\"RetryOfId\" IS NOT NULL");
+
+                b.HasIndex("Direction", "GatewayId", "ReceivedAt")
+                    .IsUnique()
+                    .HasDatabaseName("UX_SmsMessage_InboundGatewayId")
+                    .HasFilter("\"GatewayId\" IS NOT NULL AND \"ReceivedAt\" IS NOT NULL");
 
                 b.ToTable("SmsMessages");
             });

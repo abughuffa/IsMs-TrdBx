@@ -111,7 +111,7 @@ public class SmsConfigTemplateConfiguration : IEntityTypeConfiguration<SmsConfig
         
         builder.Property(e => e.SmsTemplate)
             .IsRequired()
-            .HasMaxLength(256)
+            .HasMaxLength(1600) // OutboundSmsSender.MaxBodyLength
             .HasColumnName("SmsTemplate");
         
         

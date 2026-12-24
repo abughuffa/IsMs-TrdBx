@@ -1,6 +1,5 @@
 ﻿using CleanArchitecture.Blazor.Application.Features.SmsMessages.Caching;
 using CleanArchitecture.Blazor.Application.Features.SmsMessages.DTOs;
-// using CleanArchitecture.Blazor.Application.Features.SmsMessages.Mappers;
 using CleanArchitecture.Blazor.Application.Features.SmsMessages.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.SmsMessages.Queries.Export;
@@ -11,7 +10,7 @@ public class ExportSmsMessagesQuery : SmsMessageAdvancedFilter, ICacheableReques
        public IEnumerable<string> Tags => SmsMessageCacheKey.Tags;
     public override string ToString()
     {
-        return $"Listview:{ListView}:-{LocalTimezoneOffset.TotalHours}, Search:{Keyword}, {OrderBy}, {SortDirection}";
+        return $"Listview:{ListView}:-{LocalTimezoneOffset.TotalHours}, Search:{Keyword}, SmsStatus:{SmsStatus}, Direction:{Direction}, {OrderBy}, {SortDirection}";
     }
     public string CacheKey => SmsMessageCacheKey.GetExportCacheKey($"{this}");
 
@@ -56,8 +55,13 @@ public class ExportSmsMessagesQueryHandler :
         var result = await _excelService.ExportAsync(data, new Dictionary<string, Func<SmsMessageDto, object?>>()
             {
                     {_localizer[_dto.GetMemberDisplayName(x=>x.Id)],item => item.Id},
+                    {_localizer[_dto.GetMemberDisplayName(x=>x.CreatedAt)],item => item.CreatedAt},
+                    {_localizer[_dto.GetMemberDisplayName(x=>x.Direction)],item => item.Direction.ToString()},
+                    {_localizer[_dto.GetMemberDisplayName(x=>x.Status)],item => item.Status.ToString()},
+                    {_localizer[_dto.GetMemberDisplayName(x=>x.From)],item => item.From},
                     {_localizer[_dto.GetMemberDisplayName(x=>x.To)],item => item.To},
                     {_localizer[_dto.GetMemberDisplayName(x=>x.Body)],item => item.Body},
+                    {_localizer[_dto.GetMemberDisplayName(x=>x.Error)],item => item.Error},
 
             }
                     , _localizer[_dto.GetClassDescription()]);

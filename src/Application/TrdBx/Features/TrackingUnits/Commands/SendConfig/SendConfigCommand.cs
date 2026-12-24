@@ -1,167 +1,86 @@
-﻿using CleanArchitecture.Blazor.Application.Features.SmsConfigTemplates.Specifications;
+using System.ComponentModel.DataAnnotations;
+using CleanArchitecture.Blazor.Application.Features.SmsConfigTemplates.Specifications;
+using CleanArchitecture.Blazor.Application.Features.SmsMessages.Caching;
+using CleanArchitecture.Blazor.Application.Features.SmsMessages.Commands.SendAndPersist;
 using CleanArchitecture.Blazor.Application.Features.SmsMessages.DTOs;
 using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Specifications;
-using CleanArchitecture.Blazor.Domain.Enums;
-
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.SendConfig;
 
-public class SendConfigCommand : IRequest<Result<SendSmsResult>>
+/// <summary>Texts an SMS config template to the SIM card installed in a tracking unit.</summary>
+public class SendConfigCommand : ICacheInvalidatorRequest<Result<SendSmsResult>>
 {
     public int Id { get; set; }
     public int SmsConfigTemplateId { get; set; }
-    public int SimSlot { get; set; } = 0;
+    [Display(Name = "SimSlot")] public int SimSlot { get; set; } = 0;
 
+    public IEnumerable<string>? Tags => SmsMessageCacheKey.Tags;
 }
 
-
-
-public class SendConfigCommandHandler
-    : IRequestHandler<SendConfigCommand, Result<SendSmsResult>>
+public class SendConfigCommandValidator : AbstractValidator<SendConfigCommand>
 {
+    public SendConfigCommandValidator()
+    {
+        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.SmsConfigTemplateId).GreaterThan(0).WithMessage("Select an SMS config template.");
+        RuleFor(x => x.SimSlot).InclusiveBetween(0, OutboundSmsSender.MaxSimSlot);
+    }
+}
+
+public class SendConfigCommandHandler : IRequestHandler<SendConfigCommand, Result<SendSmsResult>>
+{
+    /// <summary>SIM card numbers are stored without the country code.</summary>
+    private const string CountryCode = "+218";
+
     private readonly ISmsGatewayClient _gateway;
     private readonly IApplicationDbContextFactory _dbFactory;
     private readonly IApplicationHubWrapper _hub;
+    private readonly IPermissionService _permissions;
     private readonly ILogger<SendConfigCommandHandler> _log;
-
-        private readonly IObjectMapper _objectMapper;
-
 
     public SendConfigCommandHandler(
         ISmsGatewayClient gateway,
         IApplicationDbContextFactory dbFactory,
         IApplicationHubWrapper hub,
-        ILogger<SendConfigCommandHandler> log,
-                IObjectMapper objectMapper)
+        IPermissionService permissions,
+        ILogger<SendConfigCommandHandler> log)
     {
-        _gateway     = gateway;
-        _dbFactory   = dbFactory;
-        _hub         = hub;
-        _log         = log;
-        _objectMapper = objectMapper;
-
+        _gateway = gateway;
+        _dbFactory = dbFactory;
+        _hub = hub;
+        _permissions = permissions;
+        _log = log;
     }
 
-    public async ValueTask<Result<SendSmsResult>> Handle(
-        SendConfigCommand request, CancellationToken ct)
+    public async ValueTask<Result<SendSmsResult>> Handle(SendConfigCommand request, CancellationToken ct)
     {
+        if (!await _permissions.HasPermissionAsync(Permissions.TrackingUnits.SendConfig))
+            return await Result<SendSmsResult>.FailureAsync("You do not have permission to send config SMS.");
 
-    await using var db = await _dbFactory.CreateAsync(ct);
+        await using var db = await _dbFactory.CreateAsync(ct);
 
-    var unit = await db.TrackingUnits.Include(u=>u.SimCard).ApplySpecification(new TrackingUnitByIdSpecification(request.Id))
-    .FirstAsync(ct) ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await db.TrackingUnits.Include(u => u.SimCard)
+            .ApplySpecification(new TrackingUnitByIdSpecification(request.Id))
+            .FirstOrDefaultAsync(ct);
+        if (unit is null)
+            return await Result<SendSmsResult>.FailureAsync($"Tracking unit {request.Id} not found.");
+        if (unit.SimCard is null || string.IsNullOrWhiteSpace(unit.SimCard.SimCardNo))
+            return await Result<SendSmsResult>.FailureAsync("Install a SIM card in the tracking unit first.");
 
-    if (unit.SimCardId == null) 
-        return await Result<SendSmsResult>.FailureAsync("Install SimCard to the TrackingUnit first.");
+        var template = await db.SmsConfigTemplates
+            .ApplySpecification(new SmsConfigTemplateByIdSpecification(request.SmsConfigTemplateId))
+            .FirstOrDefaultAsync(ct);
+        if (template is null)
+            return await Result<SendSmsResult>.FailureAsync($"SMS config template {request.SmsConfigTemplateId} not found.");
+        if (template.TrackingUnitModelId != unit.TrackingUnitModelId)
+            return await Result<SendSmsResult>.FailureAsync("That template is for another tracking unit model.");
+        if (string.IsNullOrWhiteSpace(template.SmsTemplate))
+            return await Result<SendSmsResult>.FailureAsync($"The template '{template.Name}' has no text.");
 
-    var smsTemplate = await db.SmsConfigTemplates.ApplySpecification(new SmsConfigTemplateByIdSpecification(request.SmsConfigTemplateId))
-    .FirstAsync(ct) ?? throw new NotFoundException($"SmsConfigTemplate with id: [{request.SmsConfigTemplateId}] not found.");
+        var number = OutboundSmsSender.NormalizeNumber(unit.SimCard.SimCardNo).TrimStart('0');
+        var to = number.StartsWith('+') ? number : CountryCode + number;
 
-    var reference =  Guid.NewGuid().ToString("N");
-    var to =  $"+218{unit?.SimCard!.SimCardNo}";
-    var body = smsTemplate.SmsTemplate;
-
-
-        var entity = new SmsMessageDto
-        {
-            Direction = SmsDirection.Outbound,
-            To        = to,
-            Body      = body,
-            SimSlot   = request.SimSlot,
-            Reference = reference,
-            Status    = SmsStatus.Queued
-        };
-
-        // ── Phase 1: persist "Queued" ─────────────────────────────
-
-            if (reference is not null)
-            {
-                var dup = await db.SmsMessages
-                    .AnyAsync(x => x.Reference == reference, ct);
-                if (dup)
-                    return await Result<SendSmsResult>.FailureAsync(
-                        $"Reference '{reference}' is already in use.");
-            }
-
-            var item = _objectMapper.Map<SmsMessage>(entity);
-
-
-            item.AddDomainEvent(new SmsMessageCreatedEvent(item));
-            db.SmsMessages.Add(item);
-            await db.SaveChangesAsync(ct);
-
-        // ── Phase 2: call the gateway (no DbContext held) ─────────
-        SendSmsResult result;
-
-        try
-        {
-            result = await _gateway.SendAsync(to, body, request.SimSlot, reference, ct);
-            item.GatewayId = result.Id;
-            item.Status    = MapStatus(result.Status);
-            item.Error     = result.Error;
-            if (item.Status is SmsStatus.Sent or SmsStatus.Delivered)
-                item.SentAt = DateTime.UtcNow;
-        }
-        catch (Exception ex)
-        {
-            _log.LogError(ex, "SMS send failed for reference={Reference}", reference);
-            item.Status = SmsStatus.Failed;
-            item.Error  = ex.Message;
-
-            await PersistUpdateAsync(db, item, ct);
-            await SafeBroadcastAsync(item);
-
-            return await Result<SendSmsResult>.FailureAsync(ex.Message);
-        }
-
-        // ── Phase 3: persist the final state ──────────────────────
-        await PersistUpdateAsync(db, item, ct);
-        await SafeBroadcastAsync(item);
-
-        return await Result<SendSmsResult>.SuccessAsync(result);
+        return await OutboundSmsSender.SendAsync(db, _gateway, _hub, _log,
+            new OutboundSms(to, template.SmsTemplate, request.SimSlot), ct);
     }
-
-private async Task PersistUpdateAsync(IApplicationDbContext cnx ,SmsMessage onsentsms, CancellationToken ct)
-{
-    try
-    {
-        //var item = _objectMapper.Map<SmsMessage>(entity);
-
-        onsentsms.AddDomainEvent(new SmsMessageUpdatedEvent(onsentsms));
-        await cnx.SaveChangesAsync(ct);
-    }
-    catch (Exception ex)
-    {
-        _log.LogError(ex,
-            "Failed to persist final state for reference={Reference}", onsentsms.Reference);
-    }
-}
-
-
-    private async Task SafeBroadcastAsync(SmsMessage onsentsms)
-    {
-        try
-        {
-            await _hub.SmsStatusChanged(new SmsStatusChangedPayload(
-                Id:          onsentsms.Id,
-                Reference:   onsentsms.Reference ?? string.Empty,
-                Status:      onsentsms.Status.ToString(),
-                Error:       onsentsms.Error,
-                SentAt:      onsentsms.SentAt,
-                DeliveredAt: onsentsms.DeliveredAt));
-        }
-        catch (Exception ex)
-        {
-            _log.LogWarning(ex,
-                "Broadcast SmsStatusChanged failed for reference={Reference}", onsentsms.Reference);
-        }
-    }
-
-    private static SmsStatus MapStatus(string status) => status switch
-    {
-        "queued" => SmsStatus.Sent,
-        "sent"   => SmsStatus.Sent,
-        "failed" => SmsStatus.Failed,
-        _        => SmsStatus.Unknown
-    };
 }

@@ -3,101 +3,101 @@
 @inherits MudComponentBase
 @inject IValidationService Validator
 @inject IStringLocalizer<SmsMessages> L
-@attribute [Authorize(Policy = Permissions.SmsMessages.Send)]
 
 <MudDialog>
     <DialogContent>
         <MudForm Model="@_model" @ref="@_form" Validation="@(Validator.ValidateValue(_model))">
-                            <MudGrid Spacing="2">
-
-                    <MudItem md="9">
-                        <MudTextField Label="@L[_model.GetMemberDisplayName(x=>x.To)]" @bind-Value="_model.To" For="@(() => _model.To)" Required="false" RequiredError="@L["PhoneNumber is required!"]"></MudTextField>
-                    </MudItem>
-
-                    <MudItem md="9">
-                        <MudTextField Label="@L[_model.GetMemberDisplayName(x=>x.SimSlot)]" @bind-Value="_model.SimSlot" For="@(() => _model.SimSlot)" Required="false" RequiredError="@L["SimSlot is required!"]"></MudTextField>
-                    </MudItem>
-
-                    <MudItem md="12">
-                        <MudTextField 
-                                 Label="@L[_model.GetMemberDisplayName(x=>x.Body)]" 
-                                 @bind-Value="_model.Body" For="@(() => _model.Body)" 
-                                 Required="true" 
-                                 RequiredError="@L["Message is required!"]"
-                                 Lines="5"
-                                 Variant="Variant.Outlined">    
-                        </MudTextField>
-                    </MudItem>
-                    
-                </MudGrid>
+            <MudGrid Spacing="2">
+                <MudItem xs="12" sm="8">
+                    <MudTextField Label="@L["To"]" @bind-Value="_model.To" For="@(() => _model.To)"
+                                  Required="true" RequiredError="@L["Phone number is required."]"
+                                  HelperText="@L["Digits with an optional leading +, for example +218912345678"]"
+                                  InputType="InputType.Telephone" AutoFocus="true" />
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <MudSelect T="int" Label="@L["SimSlot"]" @bind-Value="_model.SimSlot" For="@(() => _model.SimSlot)">
+                        @for (var slot = 0; slot <= OutboundSmsSender.MaxSimSlot; slot++)
+                        {
+                            var value = slot;
+                            <MudSelectItem T="int" Value="value">@string.Format(L["SIM {0}"], value + 1)</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField Label="@L["Body"]" @bind-Value="_model.Body" For="@(() => _model.Body)"
+                                  Required="true" RequiredError="@L["Message is required."]"
+                                  Lines="5" Variant="Variant.Outlined" Immediate="true"
+                                  MaxLength="@OutboundSmsSender.MaxBodyLength" Counter="@OutboundSmsSender.MaxBodyLength" />
+                </MudItem>
+            </MudGrid>
         </MudForm>
     </DialogContent>
     <DialogActions>
-        <MudLoadingButton Loading="@_savingnew" OnClick="OnSaveAndNew">@AppStrings.SaveAndNew</MudLoadingButton>
-        <MudLoadingButton Loading="@_saving" OnClick="OnSave">@AppStrings.Save</MudLoadingButton>
-        <MudButton OnClick="Cancel">@AppStrings.Cancel</MudButton>
+        <MudButton OnClick="Cancel" Disabled="@Busy">@AppStrings.Cancel</MudButton>
+        <MudTooltip Text="@L["Sends, then keeps the message for another recipient"]">
+            <MudLoadingButton Loading="@_sendingAnother" Disabled="@Busy" OnClick="OnSendToAnother">@L["Send to another"]</MudLoadingButton>
+        </MudTooltip>
+        <MudLoadingButton Loading="@_sending" Disabled="@Busy" OnClick="OnSend" Color="Color.Primary" Variant="Variant.Filled"
+                          StartIcon="@Icons.Material.Filled.Send">@AppStrings.Send</MudLoadingButton>
     </DialogActions>
 </MudDialog>
 
 @code {
-    MudForm _form = new();
-    private bool _saving = false;
-    private bool _savingnew = false;
-    [CascadingParameter]
-    IMudDialogInstance MudDialog { get; set; } = default!;
+    private MudForm _form = new();
+    private bool _sending;
+    private bool _sendingAnother;
+    private bool Busy => _sending || _sendingAnother;
+
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
     [EditorRequired][Parameter] public SendAndPersistSmsCommand _model { get; set; } = null!;
 
+    private async Task<bool> SendAsync()
+    {
+        await _form.ValidateAsync();
+        if (!_form.IsValid)
+            return false;
 
-    async Task OnSave()
-    {
-       try
+        var result = await Mediator.Send(_model);
+        if (result.Succeeded)
         {
-            _saving = true;
-            await _form.ValidateAsync();
-            if (!_form.IsValid)
-                return;
-            var result = await Mediator.Send(_model);
-            result.Match(data =>
-            {
-                MudDialog.Close(DialogResult.Ok(true));
-                Snackbar.Add(AppStrings.SaveSuccess, MudBlazor.Severity.Info);
-            }, errors =>
-            {
-                Snackbar.Add(errors, MudBlazor.Severity.Error);
-            });
+            Snackbar.Add(string.Format(L["SMS sent to {0}."], _model.To), Severity.Success);
+            return true;
         }
-        finally
-        {
-            _saving = false;
-        }
+        Snackbar.Add(result.ErrorMessage, Severity.Error);
+        return false;
     }
-    async Task OnSaveAndNew()
+
+    private async Task OnSend()
     {
+        _sending = true;
         try
         {
-            _savingnew = true;
-            await _form.ValidateAsync();
-            if (!_form.IsValid)
-                return;
-            var result = await Mediator.Send(_model);
-            result.Match(data =>
-            { 
-                Snackbar.Add(AppStrings.SaveSuccess, MudBlazor.Severity.Info);
-
-                 Task.Delay(300);
-
-                _model = new SendAndPersistSmsCommand() {To =_model.To,SimSlot = _model.SimSlot, Body=_model.Body};
-            }, errors =>
-            {
-                Snackbar.Add(errors, MudBlazor.Severity.Error);
-            });
+            if (await SendAsync())
+                MudDialog.Close(DialogResult.Ok(true));
         }
         finally
         {
-            _savingnew = false;
+            _sending = false;
         }
-
     }
 
-    void Cancel() => MudDialog.Cancel();
+    /// <summary>Keeps the text and SIM, clears the recipient, so the same message is not sent twice to one number.</summary>
+    private async Task OnSendToAnother()
+    {
+        _sendingAnother = true;
+        try
+        {
+            if (await SendAsync())
+            {
+                _model = new SendAndPersistSmsCommand { SimSlot = _model.SimSlot, Body = _model.Body };
+                await _form.ResetValidationAsync();
+            }
+        }
+        finally
+        {
+            _sendingAnother = false;
+        }
+    }
+
+    private void Cancel() => MudDialog.Cancel();
 }

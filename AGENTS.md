@@ -10,6 +10,7 @@ This repository is a Clean Architecture Blazor Server solution. See `README.md` 
 - `src/Server.UI`: the Blazor Server host, pages, components, and UI services.
 - `src/Migrators`: EF Core migration projects for SQL Server, PostgreSQL, and SQLite.
 - `tests/`: application, domain, and infrastructure test projects.
+- `mobile/SmsGateway/`: the Android SMS gateway app (Kotlin, Gradle) that the SMS feature talks to. It is not part of the .NET solution; build it with Gradle or Android Studio.
 - `docs/superpowers/`: design notes, plans, and implementation specifications when needed.
 
 ## Working in this repository

@@ -9,7 +9,7 @@ public class SmsMessagesWithPaginationQuery : SmsMessageAdvancedFilter, ICacheab
     public override string ToString()
     {
 
-        return $"Listview:{ListView}, Search:{Keyword},SmsStatus:{SmsStatus}, SortDirection:{SortDirection}, OrderBy:{OrderBy}, {PageNumber}, {PageSize}";
+        return $"Listview:{ListView}, Search:{Keyword},SmsStatus:{SmsStatus},Direction:{Direction}, SortDirection:{SortDirection}, OrderBy:{OrderBy}, {PageNumber}, {PageSize}";
     }
     public string CacheKey => SmsMessageCacheKey.GetPaginationCacheKey($"{this}");
     public IEnumerable<string> Tags => SmsMessageCacheKey.Tags;
