@@ -369,3 +369,6 @@ src/Server.UI/appsettings.development.json
 # Graphify generated output when run from subdirectories
 src/**/graphify-out/
 /graphify-out/cache
+
+# graphify knowledge-graph output (generated)
+graphify-out/
