@@ -29,7 +29,7 @@
     <!-- Wi-Fi fragment -->
     <string name="hint_http_port">HTTP port (default 8080)</string>
     <string name="hint_api_key">API key (X-Api-Key header, optional)</string>
-    <string name="label_bind_all">Bind to all interfaces (0.0.0.0)</string>
+    <string name="label_bind_all">Bind to all interfaces (0.0.0.0) — needs an API token</string>
     <string name="label_ip_list">Local IPs:</string>
     <string name="btn_refresh_ips">Refresh IP Addresses</string>
     <string name="local_ips_block">Local IPs:\n%1$s</string>

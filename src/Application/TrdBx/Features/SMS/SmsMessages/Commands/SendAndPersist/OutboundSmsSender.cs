@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using CleanArchitecture.Blazor.Application.Common.ExceptionHandlers;
 using CleanArchitecture.Blazor.Application.Features.SmsMessages.DTOs;
 using CleanArchitecture.Blazor.Domain.Enums;
 using EntityFramework.Exceptions.Common;
@@ -69,64 +70,123 @@ public static partial class OutboundSmsSender
                 : $"Reference '{reference}' is already in use.");
         }
 
-        // Phase 2: hand it to the gateway.
+        // Phase 2: hand it to the gateway. The outcome is kept in locals, not on the tracked row:
+        // Phase 3 writes it only if no send/delivery report got there first.
         SendSmsResult? result = null;
+        string? gatewayId = null;
+        SmsStatus status;
+        string? error;
+        DateTime? sentAt = null;
         try
         {
             result = await gateway.SendAsync(to, sms.Body, sms.SimSlot, reference, ct);
-            item.GatewayId = string.IsNullOrWhiteSpace(result.Id) ? null : result.Id;
-            item.Status = MapStatus(result.Status);
-            item.Error = item.Status == SmsStatus.Failed
+            gatewayId = string.IsNullOrWhiteSpace(result.Id) ? null : result.Id;
+            status = MapStatus(result.Status);
+            error = status == SmsStatus.Failed
                 ? result.Error ?? "The gateway refused the message."
                 : result.Error;
-            if (item.Status is SmsStatus.Accepted or SmsStatus.Sent)
-                item.SentAt = DateTime.UtcNow;
+            if (status is SmsStatus.Accepted or SmsStatus.Sent)
+                sentAt = DateTime.UtcNow;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             // We cannot tell whether the phone got it; Unknown can be checked and resent.
-            item.Status = SmsStatus.Unknown;
-            item.Error = "Cancelled while sending; check the gateway before resending.";
+            status = SmsStatus.Unknown;
+            error = "Cancelled while sending; check the gateway before resending.";
+        }
+        catch (Exception ex) when (MayHaveReachedThePhone(ex))
+        {
+            // A timeout or an unreadable reply: the phone may well have taken the message.
+            // Unknown, not Failed, so its later sent/delivered report still applies.
+            log.LogWarning("SMS send outcome unknown for reference={Reference}: {Error}", reference, ex.Message);
+            status = SmsStatus.Unknown;
+            error = $"{ex.Message} The phone may have sent it; check before resending.";
+        }
+        catch (SmsGatewayException ex)
+        {
+            // Gateway down, slow or refusing: the message says it all, no stack trace.
+            log.LogWarning("SMS send failed for reference={Reference}: {Error}", reference, ex.Message);
+            status = SmsStatus.Failed;
+            error = ex.Message;
         }
         catch (Exception ex)
         {
             log.LogError(ex, "SMS send failed for reference={Reference}", reference);
-            item.Status = SmsStatus.Failed;
-            item.Error = ex.Message;
+            status = SmsStatus.Failed;
+            error = ex.Message;
         }
 
-        if (item.Error?.Length > 1024)
-            item.Error = item.Error[..1024];
+        if (error?.Length > 1024)
+            error = error[..1024];
 
-        // Phase 3: store the outcome. Not cancellable: the gateway has already been called.
+        // Phase 3: store the outcome, but only while the row is still Queued. A send/delivery
+        // report (webhook or /outbox) may have been applied in the meantime by another DbContext;
+        // it is newer than the /send reply and must not be overwritten. Not cancellable: the
+        // gateway has already been called.
+        var final = new Outcome(status, error, gatewayId);
         try
         {
-            item.AddDomainEvent(new SmsMessageUpdatedEvent(item));
-            await db.SaveChangesAsync(CancellationToken.None);
+            var now = DateTime.UtcNow;
+            var stored = await db.SmsMessages
+                .Where(x => x.Id == item.Id && x.Status == SmsStatus.Queued)
+                .ExecuteUpdateAsync(u => u
+                    .SetProperty(x => x.Status, status)
+                    .SetProperty(x => x.Error, error)
+                    .SetProperty(x => x.GatewayId, gatewayId)
+                    .SetProperty(x => x.SentAt, sentAt)
+                    .SetProperty(x => x.LastModifiedAt, now), CancellationToken.None);
+
+            if (stored == 0)
+            {
+                // A report got there first: keep its status, only fill in the gateway id.
+                if (gatewayId is not null)
+                {
+                    await db.SmsMessages
+                        .Where(x => x.Id == item.Id && x.GatewayId == null)
+                        .ExecuteUpdateAsync(u => u.SetProperty(x => x.GatewayId, gatewayId), CancellationToken.None);
+                }
+                final = await db.SmsMessages.AsNoTracking()
+                    .Where(x => x.Id == item.Id)
+                    .Select(x => new Outcome(x.Status, x.Error, x.GatewayId))
+                    .FirstAsync(CancellationToken.None);
+                log.LogInformation("SMS reference={Reference} was already {Status} when its /send reply was stored; kept that.",
+                    reference, final.Status);
+            }
         }
         catch (Exception ex)
         {
             // The row stays Queued; Resend allows a Queued row once it is old enough.
-            log.LogError(ex, "Failed to store the outcome ({Status}) of SMS reference={Reference}", item.Status, reference);
+            log.LogError(ex, "Failed to store the outcome ({Status}) of SMS reference={Reference}", status, reference);
         }
 
         try
         {
-            await hub.SmsStatusChanged(new SmsStatusChangedPayload(item.Id, item.Status.ToString()));
+            await hub.SmsStatusChanged(new SmsStatusChangedPayload(item.Id, final.Status.ToString()));
         }
         catch (Exception ex)
         {
             log.LogWarning(ex, "Broadcast SmsStatusChanged failed for SMS id={Id}", item.Id);
         }
 
-        return item.Status switch
+        return final.Status switch
         {
-            SmsStatus.Accepted or SmsStatus.Sent => await Result<SendSmsResult>.SuccessAsync(result!),
-            SmsStatus.Failed => await Result<SendSmsResult>.FailureAsync($"SMS not sent: {item.Error}"),
-            _ => await Result<SendSmsResult>.FailureAsync(
-                $"The gateway gave an unexpected status ({result?.Status ?? "none"}). Check the phone before resending."),
+            SmsStatus.Accepted or SmsStatus.Sent or SmsStatus.Delivered => await Result<SendSmsResult>.SuccessAsync(
+                result ?? new SendSmsResult(final.GatewayId ?? reference, final.Status.ToString().ToLowerInvariant(), reference, null)),
+            SmsStatus.Failed => await Result<SendSmsResult>.FailureAsync($"SMS not sent: {final.Error}"),
+            _ => await Result<SendSmsResult>.FailureAsync(final.Error is { Length: > 0 }
+                ? $"SMS outcome unknown: {final.Error}"
+                : $"The gateway gave an unexpected status ({result?.Status ?? "none"}). Check the phone before resending."),
         };
     }
+
+    private sealed record Outcome(SmsStatus Status, string? Error, string? GatewayId);
+
+    /// <summary>
+    /// True when the request may have reached the phone even though no usable reply came back:
+    /// the HTTP timeout fired, or the phone answered with a body we could not read.
+    /// </summary>
+    private static bool MayHaveReachedThePhone(Exception ex) =>
+        ex is SmsGatewayException { InnerException: OperationCanceledException or System.Text.Json.JsonException };
 
     /// <summary>The gateway's "queued" means the phone accepted the message; there are no delivery reports yet.</summary>
     public static SmsStatus MapStatus(string? status) => status?.ToLowerInvariant() switch

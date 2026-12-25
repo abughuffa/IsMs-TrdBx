@@ -60,7 +60,7 @@
                             <MudGrid Spacing="2">
                                 <MudItem xs="12" sm="8">
                                     <MudTextField @bind-Value="_model.BaseUrl" For="@(() => _model.BaseUrl)" Label="@L["Base URL"]" Required="true"
-                                                  HelperText="@L["http://127.0.0.1:8081 through ADB forwarding, or http://<phone-ip>:8080 on Wi-Fi (turn on 'bind all' in the phone app)"]" />
+                                                  HelperText="@L["http://127.0.0.1:8081 through ADB forwarding, or http://<phone-ip>:8080 on Wi-Fi (turn on 'bind all' and set an API token in the phone app; enter it as the API key below)"]" />
                                 </MudItem>
                                 <MudItem xs="12" sm="4">
                                     <MudNumericField @bind-Value="_model.TimeoutSeconds" For="@(() => _model.TimeoutSeconds)" Label="@L["Timeout (seconds)"]" Min="1" Max="120" />

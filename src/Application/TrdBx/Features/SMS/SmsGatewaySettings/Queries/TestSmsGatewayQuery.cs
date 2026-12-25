@@ -15,12 +15,18 @@ public class TestSmsGatewayQueryHandler : IRequestHandler<TestSmsGatewayQuery, R
     private readonly ISmsGatewayClient _gateway;
     private readonly ISmsGatewaySettingsProvider _provider;
     private readonly IPermissionService _permissions;
+    private readonly ILogger<TestSmsGatewayQueryHandler> _logger;
 
-    public TestSmsGatewayQueryHandler(ISmsGatewayClient gateway, ISmsGatewaySettingsProvider provider, IPermissionService permissions)
+    public TestSmsGatewayQueryHandler(
+        ISmsGatewayClient gateway,
+        ISmsGatewaySettingsProvider provider,
+        IPermissionService permissions,
+        ILogger<TestSmsGatewayQueryHandler> logger)
     {
         _gateway = gateway;
         _provider = provider;
         _permissions = permissions;
+        _logger = logger;
     }
 
     public async ValueTask<Result<SmsGatewayStatusDto>> Handle(TestSmsGatewayQuery req, CancellationToken ct)
@@ -37,8 +43,28 @@ public class TestSmsGatewayQueryHandler : IRequestHandler<TestSmsGatewayQuery, R
             : string.IsNullOrWhiteSpace(req.ApiKey) ? saved.ApiKey
             : req.ApiKey.Trim();
 
-        var status = await _gateway.GetStatusAsync(
-            new SmsGatewayConnection(uri.ToString(), apiKey, Math.Clamp(req.TimeoutSeconds, 1, 120)), ct);
-        return await Result<SmsGatewayStatusDto>.SuccessAsync(status);
+        try
+        {
+            var status = await _gateway.GetStatusAsync(
+                new SmsGatewayConnection(uri.ToString(), apiKey, Math.Clamp(req.TimeoutSeconds, 1, 120)), ct);
+            return await Result<SmsGatewayStatusDto>.SuccessAsync(status);
+        }
+        catch (SmsGatewayException ex)
+        {
+            // An unreachable or failing gateway is an expected outcome of a test:
+            // return it as a result the page shows, not an exception.
+            // Gateway down, slow or refusing: the message says it all, no stack trace.
+            _logger.LogWarning("SMS gateway test failed for {BaseUrl}: {Reason}",
+                uri.GetLeftPart(UriPartial.Authority), Describe(ex));
+            return await Result<SmsGatewayStatusDto>.FailureAsync(Describe(ex));
+        }
     }
+
+    private static string Describe(SmsGatewayException ex) => ex.StatusCode switch
+    {
+        401 or 403 => "the gateway rejected the API key.",
+        404 => "the gateway has no /status endpoint at this URL. Check the base URL.",
+        _ when ex.InnerException is HttpRequestException http => http.Message,
+        _ => ex.Message
+    };
 }

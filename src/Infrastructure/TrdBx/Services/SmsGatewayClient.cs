@@ -19,10 +19,15 @@ namespace CleanArchitecture.Blazor.Infrastructure.Services;
 /// Exception contract:
 ///   • Non-success HTTP status       → SmsGatewayException (with StatusCode + Operation)
 ///   • Transport failure (DNS/TLS)   → SmsGatewayException (wrapping HttpRequestException)
-///   • HttpClient timeout            → SmsGatewayException (wrapping TaskCanceledException)
+///   • Timeout (per request)         → SmsGatewayException (wrapping OperationCanceledException)
 ///   • Malformed JSON response       → SmsGatewayException (wrapping JsonException)
 ///   • Caller-initiated cancellation → OperationCanceledException (rethrown untouched)
 ///   • Business-level "failed" reply → SendSmsResult with Status="failed" (not an exception)
+///
+/// The shared <see cref="HttpClient"/> is never changed: HttpClient refuses new BaseAddress /
+/// Timeout values after its first request, and its default headers are not thread-safe. Each call
+/// builds its own request with an absolute URI and its own X-Api-Key header, and applies the
+/// configured timeout with a linked CancellationTokenSource.
 /// </summary>
 public class SmsGatewayClient : ISmsGatewayClient
 {
@@ -53,7 +58,21 @@ public class SmsGatewayClient : ISmsGatewayClient
     // Configuration
     // ─────────────────────────────────────────────────────────────────────────
 
-    private async Task ApplyConfigAsync(CancellationToken ct, SmsGatewayConnection? connection = null)
+    /// <summary>Where and how to call the gateway for one request.</summary>
+    private sealed record Target(Uri BaseUri, string? ApiKey, TimeSpan Timeout)
+    {
+        public HttpRequestMessage Request(HttpMethod method, string path, object? json = null)
+        {
+            var req = new HttpRequestMessage(method, new Uri(BaseUri, path));
+            if (!string.IsNullOrWhiteSpace(ApiKey))
+                req.Headers.Add("X-Api-Key", ApiKey);
+            if (json is not null)
+                req.Content = JsonContent.Create(json, options: JsonOpts);
+            return req;
+        }
+    }
+
+    private async Task<Target> ResolveAsync(CancellationToken ct, SmsGatewayConnection? connection = null)
     {
         if (connection is null)
         {
@@ -83,16 +102,16 @@ public class SmsGatewayClient : ISmsGatewayClient
                 operation: "ApplyConfig");
         }
 
-        if (_http.BaseAddress != baseUri)
-            _http.BaseAddress = baseUri;
-
         var timeout = TimeSpan.FromSeconds(s.TimeoutSeconds > 0 ? s.TimeoutSeconds : 30);
-        if (_http.Timeout != timeout)
-            _http.Timeout = timeout;
+        return new Target(baseUri, s.ApiKey, timeout);
+    }
 
-        _http.DefaultRequestHeaders.Remove("X-Api-Key");
-        if (!string.IsNullOrWhiteSpace(s.ApiKey))
-            _http.DefaultRequestHeaders.Add("X-Api-Key", s.ApiKey);
+    /// <summary>A token that fires when the caller cancels or the configured timeout passes.</summary>
+    private static CancellationTokenSource TimeoutSource(Target target, CancellationToken ct)
+    {
+        var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        cts.CancelAfter(target.Timeout);
+        return cts;
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -101,11 +120,12 @@ public class SmsGatewayClient : ISmsGatewayClient
 
     public async Task<SmsGatewayStatusDto> GetStatusAsync(SmsGatewayConnection? connection = null, CancellationToken ct = default)
     {
-        await ApplyConfigAsync(ct, connection).ConfigureAwait(false);
+        var target = await ResolveAsync(ct, connection).ConfigureAwait(false);
 
         return await SendAsync<SmsGatewayStatusDto>(
+            target,
             operation: "GetStatus",
-            factory: () => _http.GetAsync("/status", ct),
+            request: () => target.Request(HttpMethod.Get, "/status"),
             ct).ConfigureAwait(false);
     }
 
@@ -117,7 +137,7 @@ public class SmsGatewayClient : ISmsGatewayClient
         if (string.IsNullOrWhiteSpace(body))
             throw new ArgumentException("Message body is required.", nameof(body));
 
-        await ApplyConfigAsync(ct).ConfigureAwait(false);
+        var target = await ResolveAsync(ct).ConfigureAwait(false);
 
         var payload = new
         {
@@ -127,11 +147,12 @@ public class SmsGatewayClient : ISmsGatewayClient
             reference = string.IsNullOrWhiteSpace(reference) ? null : reference,
         };
 
+        using var cts = TimeoutSource(target, ct);
+        var token = cts.Token;
         try
         {
-            using var resp = await _http
-                .PostAsJsonAsync("/send", payload, JsonOpts, ct)
-                .ConfigureAwait(false);
+            using var req = target.Request(HttpMethod.Post, "/send", payload);
+            using var resp = await _http.SendAsync(req, token).ConfigureAwait(false);
 
             // Business-level rejection: the gateway understood us but refused.
             // These are *not* transport errors — return a result, don't throw.
@@ -139,7 +160,7 @@ public class SmsGatewayClient : ISmsGatewayClient
                                 or HttpStatusCode.BadGateway
                                 or HttpStatusCode.ServiceUnavailable)
             {
-                var problem = await TryReadAsync<ErrorResponse>(resp, ct).ConfigureAwait(false);
+                var problem = await TryReadAsync<ErrorResponse>(resp, token).ConfigureAwait(false);
                 // 400 sends { error: "bad_request", detail: "<why>" }; 502 sends a /send
                 // response whose "error" is the reason. Prefer the detail when there is one.
                 var msg = problem?.Detail
@@ -153,10 +174,10 @@ public class SmsGatewayClient : ISmsGatewayClient
                 return new SendSmsResult(reference ?? string.Empty, "failed", reference, msg);
             }
 
-            await EnsureSuccessAsync(resp, "/send", "SendSms", ct).ConfigureAwait(false);
+            await EnsureSuccessAsync(resp, "/send", "SendSms", token).ConfigureAwait(false);
 
             var result = await resp.Content
-                .ReadFromJsonAsync<SendSmsResult>(JsonOpts, ct)
+                .ReadFromJsonAsync<SendSmsResult>(JsonOpts, token)
                 .ConfigureAwait(false);
 
             return result ?? new SendSmsResult(reference ?? string.Empty, "queued", reference, null);
@@ -171,7 +192,7 @@ public class SmsGatewayClient : ISmsGatewayClient
                 statusCode: (int?)ex.StatusCode,
                 innerException: ex);
         }
-        catch (TaskCanceledException ex)
+        catch (OperationCanceledException ex)
         {
             throw new SmsGatewayException(
                 "SMS gateway timed out sending the message.",
@@ -193,13 +214,14 @@ public class SmsGatewayClient : ISmsGatewayClient
         if (limit is < 1 or > 1000)
             throw new ArgumentOutOfRangeException(nameof(limit), limit, "limit must be 1..1000.");
 
-        await ApplyConfigAsync(ct).ConfigureAwait(false);
+        var target = await ResolveAsync(ct).ConfigureAwait(false);
 
         var url = $"/inbox?since={sinceId}&limit={limit}";
 
         var env = await SendAsync<InboxEnvelope>(
+            target,
             operation: "GetInbox",
-            factory: () => _http.GetAsync(url, ct),
+            request: () => target.Request(HttpMethod.Get, url),
             ct).ConfigureAwait(false);
 
         return env?.Messages ?? (IReadOnlyList<SmsInboxItemDto>)Array.Empty<SmsInboxItemDto>();
@@ -211,13 +233,14 @@ public class SmsGatewayClient : ISmsGatewayClient
         if (limit is < 1 or > 1000)
             throw new ArgumentOutOfRangeException(nameof(limit), limit, "limit must be 1..1000.");
 
-        await ApplyConfigAsync(ct).ConfigureAwait(false);
+        var target = await ResolveAsync(ct).ConfigureAwait(false);
 
         var url = $"/outbox?since={sinceId}&limit={limit}";
 
         var env = await SendAsync<OutboxEnvelope>(
+            target,
             operation: "GetOutbox",
-            factory: () => _http.GetAsync(url, ct),
+            request: () => target.Request(HttpMethod.Get, url),
             ct).ConfigureAwait(false);
 
         return env?.Events ?? (IReadOnlyList<SmsSendEventDto>)Array.Empty<SmsSendEventDto>();
@@ -228,28 +251,32 @@ public class SmsGatewayClient : ISmsGatewayClient
         if (string.IsNullOrWhiteSpace(url))
             throw new ArgumentException("Webhook URL is required.", nameof(url));
 
-        await ApplyConfigAsync(ct).ConfigureAwait(false);
+        var target = await ResolveAsync(ct).ConfigureAwait(false);
 
         await SendAsync<object?>(
+            target,
             operation: "SetWebhook",
-            factory: () => _http.PostAsJsonAsync("/webhook", new { url, secret }, JsonOpts, ct),
+            request: () => target.Request(HttpMethod.Post, "/webhook", new { url, secret }),
             ct).ConfigureAwait(false);
 
-        _log.LogInformation("SMS webhook registered: {Url}", url);
+        _log.LogDebug("SMS webhook registered: {Url}", url);
     }
 
     public async Task ClearWebhookAsync(CancellationToken ct = default)
     {
-        await ApplyConfigAsync(ct).ConfigureAwait(false);
+        var target = await ResolveAsync(ct).ConfigureAwait(false);
 
+        using var cts = TimeoutSource(target, ct);
+        var token = cts.Token;
         try
         {
-            using var resp = await _http.DeleteAsync("/webhook", ct).ConfigureAwait(false);
+            using var req = target.Request(HttpMethod.Delete, "/webhook");
+            using var resp = await _http.SendAsync(req, token).ConfigureAwait(false);
 
             // Idempotent delete: 404 means it's already gone.
             if (resp.StatusCode == HttpStatusCode.NotFound) return;
 
-            await EnsureSuccessAsync(resp, "DELETE /webhook", "ClearWebhook", ct).ConfigureAwait(false);
+            await EnsureSuccessAsync(resp, "DELETE /webhook", "ClearWebhook", token).ConfigureAwait(false);
         }
         catch (SmsGatewayException) { throw; }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
@@ -261,7 +288,7 @@ public class SmsGatewayClient : ISmsGatewayClient
                 statusCode: (int?)ex.StatusCode,
                 innerException: ex);
         }
-        catch (TaskCanceledException ex)
+        catch (OperationCanceledException ex)
         {
             throw new SmsGatewayException(
                 "SMS gateway timed out clearing the webhook.",
@@ -275,26 +302,30 @@ public class SmsGatewayClient : ISmsGatewayClient
     // ─────────────────────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Sends a request via <paramref name="factory"/>, normalises every failure
+    /// Sends the request built by <paramref name="request"/>, normalises every failure
     /// mode into <see cref="SmsGatewayException"/>, and deserialises the JSON
     /// body into <typeparamref name="T"/>.
     /// </summary>
     private async Task<T> SendAsync<T>(
+        Target target,
         string operation,
-        Func<Task<HttpResponseMessage>> factory,
+        Func<HttpRequestMessage> request,
         CancellationToken ct)
     {
+        using var cts = TimeoutSource(target, ct);
+        var token = cts.Token;
         try
         {
-            using var resp = await factory().ConfigureAwait(false);
-            await EnsureSuccessAsync(resp, operation, operation, ct).ConfigureAwait(false);
+            using var req = request();
+            using var resp = await _http.SendAsync(req, token).ConfigureAwait(false);
+            await EnsureSuccessAsync(resp, operation, operation, token).ConfigureAwait(false);
 
             // For fire-and-forget operations (SetWebhook), the body may be empty.
             if (typeof(T) == typeof(object))
                 return default!;
 
             var payload = await resp.Content
-                .ReadFromJsonAsync<T>(JsonOpts, ct)
+                .ReadFromJsonAsync<T>(JsonOpts, token)
                 .ConfigureAwait(false);
 
             return payload
@@ -313,7 +344,7 @@ public class SmsGatewayClient : ISmsGatewayClient
                 statusCode: (int?)ex.StatusCode,
                 innerException: ex);
         }
-        catch (TaskCanceledException ex)
+        catch (OperationCanceledException ex)
         {
             throw new SmsGatewayException(
                 $"SMS gateway timed out for '{operation}'.",

@@ -123,8 +123,9 @@ public static partial class DependencyInjection
         // Scoped provider does DB reads/writes and publishes to the cache.
         services.AddScoped<ISmsGatewaySettingsProvider, SmsGatewaySettingsProvider>();
 
-        // Typed HTTP client — no config lambda needed; the client reads from cache.
-        services.AddHttpClient<ISmsGatewayClient, SmsGatewayClient>();
+        // Typed HTTP client; it reads its settings from the cache on every call.
+        // The client applies the configured timeout per request; HttpClient.Timeout must not cut it short.
+        services.AddHttpClient<ISmsGatewayClient, SmsGatewayClient>(c => c.Timeout = Timeout.InfiniteTimeSpan);
 
         services.AddScoped<ISmsCursorStore, EfSmsCursorStore>();
 

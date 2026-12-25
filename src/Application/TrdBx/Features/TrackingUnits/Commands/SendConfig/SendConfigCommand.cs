@@ -31,6 +31,8 @@ public class SendConfigCommandHandler : IRequestHandler<SendConfigCommand, Resul
 {
     /// <summary>SIM card numbers are stored without the country code.</summary>
     private const string CountryCode = "+218";
+    private const string CountryDigits = "218";
+    private const int NationalLength = 9; // 91x xxx xxx without the leading 0
 
     private readonly ISmsGatewayClient _gateway;
     private readonly IApplicationDbContextFactory _dbFactory;
@@ -77,10 +79,46 @@ public class SendConfigCommandHandler : IRequestHandler<SendConfigCommand, Resul
         if (string.IsNullOrWhiteSpace(template.SmsTemplate))
             return await Result<SendSmsResult>.FailureAsync($"The template '{template.Name}' has no text.");
 
-        var number = OutboundSmsSender.NormalizeNumber(unit.SimCard.SimCardNo).TrimStart('0');
-        var to = number.StartsWith('+') ? number : CountryCode + number;
+        var to = ToInternational(unit.SimCard.SimCardNo);
+        if (to is null)
+            return await Result<SendSmsResult>.FailureAsync(
+                $"The SIM card number '{unit.SimCard.SimCardNo}' is not a valid Libyan mobile number.");
 
         return await OutboundSmsSender.SendAsync(db, _gateway, _hub, _log,
             new OutboundSms(to, template.SmsTemplate, request.SimSlot), ct);
     }
+
+    /// <summary>
+    /// The SIM card number in international form (+218 and 9 digits), or null when it is not one.
+    /// Accepts the forms SIM numbers are stored in: 0912345678, 912345678, 218912345678,
+    /// 00218912345678 and +218912345678, with or without spaces and dashes. Numbers with another
+    /// country code (+ or 00 followed by something other than 218) are passed on unchanged.
+    /// </summary>
+    public static string? ToInternational(string? simCardNo)
+    {
+        var number = OutboundSmsSender.NormalizeNumber(simCardNo);
+        if (number.StartsWith('+'))
+            number = number[1..];
+        else if (number.StartsWith("00"))
+            number = number[2..];
+        else
+        {
+            number = number.TrimStart('0');
+            // Stored with the country code but without + or 00.
+            if (!(number.Length == CountryDigits.Length + NationalLength && number.StartsWith(CountryDigits)))
+                number = CountryDigits + number;
+        }
+
+        if (number.StartsWith(CountryDigits))
+        {
+            var national = number[CountryDigits.Length..].TrimStart('0'); // +2180912... → +218912...
+            return national.Length == NationalLength && national.All(char.IsAsciiDigit)
+                ? CountryCode + national
+                : null;
+        }
+
+        var international = "+" + number;
+        return OutboundSmsSender.IsValidNumber(international) ? international : null;
+    }
+
 }

@@ -42,6 +42,7 @@ public sealed class SmsInboundService : BackgroundService
 
     private readonly SemaphoreSlim _wake = new(0, 1); // settings-change signal
     private readonly Dictionary<long, int> _poisonCounters = new();
+    private readonly Dictionary<long, int> _eventPoisonCounters = new();
 
     private long _lastId;
     private bool _cursorLoaded;
@@ -146,8 +147,13 @@ public sealed class SmsInboundService : BackgroundService
                 {
                     _consecutiveFailures++;
                     var backoff = ComputeBackoff(_consecutiveFailures);
-                    _log.LogWarning(ex, "SMS poll failed (attempt {N}, reason={Reason}). Backing off {Backoff}s.",
-                        _consecutiveFailures, ClassifyReason(ex), backoff.TotalSeconds);
+                    if (ex is SmsGatewayException)
+                        // Gateway down, slow or refusing: the message says it all, no stack trace.
+                        _log.LogWarning("SMS poll failed (attempt {N}): {Error} Backing off {Backoff}s.",
+                            _consecutiveFailures, ex.Message, backoff.TotalSeconds);
+                    else
+                        _log.LogWarning(ex, "SMS poll failed (attempt {N}, reason={Reason}). Backing off {Backoff}s.",
+                            _consecutiveFailures, ClassifyReason(ex), backoff.TotalSeconds);
                     nextPollAt = DateTime.UtcNow + backoff;
                 }
             }
@@ -279,16 +285,18 @@ public sealed class SmsInboundService : BackgroundService
     };
 
     /// <summary>Counts a failure; true when the message has failed too often and should be skipped.</summary>
-    private bool IsPoison(long gatewayId)
+    private bool IsPoison(long gatewayId) => IsPoison(_poisonCounters, gatewayId, "Inbound SMS gatewayId");
+
+    private bool IsPoison(Dictionary<long, int> counters, long id, string what)
     {
-        var next = (_poisonCounters.TryGetValue(gatewayId, out var n) ? n : 0) + 1;
+        var next = (counters.TryGetValue(id, out var n) ? n : 0) + 1;
         if (next < MaxPoisonRetries)
         {
-            _poisonCounters[gatewayId] = next;
+            counters[id] = next;
             return false;
         }
-        _poisonCounters.Remove(gatewayId);
-        _log.LogError("Inbound SMS gatewayId={Id} failed {N} times; skipping it.", gatewayId, MaxPoisonRetries);
+        counters.Remove(id);
+        _log.LogError("{What}={Id} failed {N} times; skipping it.", what, id, MaxPoisonRetries);
         return true;
     }
 
@@ -426,6 +434,10 @@ public sealed class SmsInboundService : BackgroundService
         {
             throw;
         }
+        catch (SmsGatewayException ex)
+        {
+            _log.LogWarning("Reading SMS send results failed: {Error} Trying again next poll.", ex.Message);
+        }
         catch (Exception ex)
         {
             _log.LogWarning(ex, "Reading SMS send results failed (reason={Reason}); trying again next poll.", ClassifyReason(ex));
@@ -461,12 +473,16 @@ public sealed class SmsInboundService : BackgroundService
         {
             if (ct.IsCancellationRequested) break;
 
-            // Applying is idempotent (statuses only move forward), so a failure is logged and passed:
-            // the webhook may already have applied it, and a stuck result must not block the rest.
+            // A failed event (often a passing DB error) stops the batch and is read again next poll:
+            // the phone sends each event to the webhook only once, so moving past it would lose it.
+            // Applying is idempotent (statuses only move forward), so replaying is safe. After
+            // MaxPoisonRetries failures the event is skipped, so one bad event cannot block the rest.
+            bool applied;
             try
             {
                 var result = await mediator.Send(new ApplySmsSendEventCommand(e), ct).ConfigureAwait(false);
-                if (!result.Succeeded)
+                applied = result.Succeeded;
+                if (!applied)
                     _log.LogWarning("Applying SMS send event {Id} ({Status}, ref={Reference}) failed: {Errors}.",
                         e.Id, e.Status, e.Reference, result.ErrorMessage);
                 else if (result.Data)
@@ -479,7 +495,13 @@ public sealed class SmsInboundService : BackgroundService
             catch (Exception ex)
             {
                 _log.LogError(ex, "Unexpected error applying SMS send event {Id} (ref={Reference}).", e.Id, e.Reference);
+                applied = false;
             }
+
+            if (applied)
+                _eventPoisonCounters.Remove(e.Id);
+            else if (!IsPoison(_eventPoisonCounters, e.Id, "SMS send event id"))
+                break; // retry from this event on the next poll
             _lastEventId = e.Id;
         }
 

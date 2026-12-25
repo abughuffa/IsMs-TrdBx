@@ -2,9 +2,13 @@ package com.example.smsgateway
 
 import android.Manifest
 import android.content.Intent
+import android.content.ActivityNotFoundException
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -33,6 +37,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnViewLog: Button
 
     private var isServiceRunning = false
+    private var askedBatteryExemption = false
 
     private val permLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -174,6 +179,28 @@ class MainActivity : AppCompatActivity() {
         isServiceRunning = true
         updateUI()
         LogBuffer.i("Main", "Starting GatewayService")
+        askForBatteryExemption()
+    }
+
+    /**
+     * Asks Android (once per app launch) to leave the gateway out of battery optimisation, so it is
+     * not put to sleep in the background. Vendor power managers such as XOS's Phone Master have
+     * their own settings on top of this, which only the user can change.
+     */
+    private fun askForBatteryExemption() {
+        if (askedBatteryExemption) return
+        val pm = getSystemService(POWER_SERVICE) as PowerManager
+        if (pm.isIgnoringBatteryOptimizations(packageName)) return
+        askedBatteryExemption = true
+        try {
+            startActivity(
+                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                    .setData(Uri.parse("package:$packageName"))
+            )
+            LogBuffer.i("Main", "Asked to ignore battery optimisation")
+        } catch (e: ActivityNotFoundException) {
+            LogBuffer.w("Main", "This phone has no battery-optimisation prompt: ${e.message}")
+        }
     }
 
     private fun stopGatewayService() {

@@ -3,12 +3,15 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using CleanArchitecture.Blazor.Application.Common.ExceptionHandlers;
 using CleanArchitecture.Blazor.Application.Common.Interfaces;
 using CleanArchitecture.Blazor.Application.Features.SmsGatewaySettings.DTOs;
+using CleanArchitecture.Blazor.Application.Features.SmsMessages.Commands.ApplySendEvent;
 using CleanArchitecture.Blazor.Application.Features.SmsMessages.Commands.PersistSms;
 using CleanArchitecture.Blazor.Application.Features.SmsMessages.Commands.Resend;
 using CleanArchitecture.Blazor.Application.Features.SmsMessages.Commands.SendAndPersist;
 using CleanArchitecture.Blazor.Application.Features.SmsMessages.DTOs;
+using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.SendConfig;
 using CleanArchitecture.Blazor.Domain.Entities;
 using CleanArchitecture.Blazor.Domain.Enums;
 using CleanArchitecture.Blazor.Infrastructure.Persistence;
@@ -320,6 +323,73 @@ public class SmsSendTests
         ResendSmsCommandHandler.CanResend(SmsDirection.Inbound, SmsStatus.Failed, now, now).Should().BeFalse();
         ResendSmsCommandHandler.CanResend(SmsDirection.Outbound, SmsStatus.Accepted, now.AddDays(-1), now).Should().BeFalse();
     }
+
+    private ApplySmsSendEventCommandHandler EventHandler() =>
+        new(_db.Factory.Object, _hub.Object, NullLogger<ApplySmsSendEventCommandHandler>.Instance);
+
+    [Test]
+    public async Task A_report_that_arrives_before_the_send_reply_is_not_overwritten()
+    {
+        // The phone reports the failure (webhook, own DbContext) before /send has returned.
+        _gateway.Setup(g => g.SendAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .Returns(async (string _, string _, int _, string? reference, CancellationToken _) =>
+            {
+                var ts = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                await EventHandler().Handle(new ApplySmsSendEventCommand(
+                    new SmsSendEventDto(1, reference!, "failed", "radio off", ts)), CancellationToken.None);
+                return new SendSmsResult("gw-" + reference, "queued", reference, null);
+            });
+
+        var result = await Send();
+
+        result.Succeeded.Should().BeFalse();
+        var sms = (await Messages()).Single();
+        sms.Status.Should().Be(SmsStatus.Failed);
+        sms.Error.Should().Be("radio off");
+        sms.GatewayId.Should().StartWith("gw-");
+    }
+
+    [Test]
+    public async Task A_send_that_times_out_is_Unknown_and_its_later_reports_still_apply()
+    {
+        _gateway.Setup(g => g.SendAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new SmsGatewayException("SMS gateway timed out sending the message.", "SendSms",
+                innerException: new TaskCanceledException()));
+
+        (await Send()).Succeeded.Should().BeFalse();
+        var sms = (await Messages()).Single();
+        sms.Status.Should().Be(SmsStatus.Unknown);
+
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        (await EventHandler().Handle(new ApplySmsSendEventCommand(new SmsSendEventDto(1, sms.Reference!, "sent", null, ts)), CancellationToken.None))
+            .Data.Should().BeTrue();
+        (await Messages()).Single().Status.Should().Be(SmsStatus.Sent);
+    }
+
+    [Test]
+    public async Task A_refused_connection_is_still_Failed()
+    {
+        _gateway.Setup(g => g.SendAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new SmsGatewayException("HTTP failure", "SendSms",
+                innerException: new System.Net.Http.HttpRequestException("Connection refused")));
+
+        (await Send()).Succeeded.Should().BeFalse();
+        (await Messages()).Single().Status.Should().Be(SmsStatus.Failed);
+    }
+
+    [TestCase("0912345678", "+218912345678")]
+    [TestCase("912345678", "+218912345678")]
+    [TestCase("218912345678", "+218912345678")]
+    [TestCase("00218912345678", "+218912345678")]
+    [TestCase("+218912345678", "+218912345678")]
+    [TestCase("+218 091-234-5678", "+218912345678")]
+    [TestCase("091 234 5678", "+218912345678")]
+    [TestCase("+201001234567", "+201001234567")]
+    [TestCase("0021891234", null)]
+    [TestCase("12345", null)]
+    [TestCase("", null)]
+    public void Sim_card_numbers_get_the_country_code_once(string stored, string? expected) =>
+        SendConfigCommandHandler.ToInternational(stored).Should().Be(expected);
 }
 
 [TestFixture]

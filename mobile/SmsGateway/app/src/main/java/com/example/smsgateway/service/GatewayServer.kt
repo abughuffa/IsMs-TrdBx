@@ -40,7 +40,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -53,6 +52,7 @@ object GatewayServer {
     private const val ACTION_USB_PERMISSION = "com.example.smsgateway.USB_PERMISSION"
     private const val API_KEY_HEADER = "X-Api-Key"
     private const val MAX_LIMIT = 1000
+    // Lives as long as the process: this object outlives each GatewayService, so it is never cancelled.
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     @Volatile private var appContext: Context? = null
     @Volatile private var db: InboxDb? = null
@@ -91,6 +91,11 @@ object GatewayServer {
     }
     fun status(): String = lastStatus
 
+    // start / stop / shutdown are synchronized and stop waits for the server to release its port,
+    // so a start right after a stop (a restart, a settings change) can bind the same port again.
+    // Callers run them off the main thread (GatewayService uses its IO scope).
+
+    @Synchronized
     fun start(mode: ConnectionMode, port: Int, apiToken: String? = null, bindAll: Boolean = false) {
         if (running) {
             Log.w(TAG, "start() ignored — already running")
@@ -102,8 +107,17 @@ object GatewayServer {
             return
         }
 
+        val key = apiToken?.takeIf { it.isNotBlank() }
+        if (bindAll && key == null) {
+            // Listening on every interface with no key would let anyone on the network send SMS,
+            // read the inbox and redirect incoming SMS to their own webhook.
+            Log.w(TAG, "Refused to listen on all interfaces without an API token")
+            setStatus("Error: set an API token before listening on all interfaces")
+            return
+        }
+
         running = true
-        apiKey = apiToken?.takeIf { it.isNotBlank() }
+        apiKey = key
 
         when (mode) {
             ConnectionMode.WIFI -> startWifi(port, bindAll)
@@ -111,6 +125,7 @@ object GatewayServer {
         }
     }
 
+    @Synchronized
     fun stop() {
         val wasRunning = running
         running = false
@@ -128,6 +143,7 @@ object GatewayServer {
         }
     }
 
+    @Synchronized
     fun shutdown() {
         stop()
         permissionReceiver?.let {
@@ -138,7 +154,6 @@ object GatewayServer {
         }
         permissionReceiver = null
         statusListener = null
-        scope.cancel()
         Log.i(TAG, "Gateway shut down")
     }
 
@@ -187,19 +202,16 @@ object GatewayServer {
         }
     }
 
+    /** Stops the server and returns only once it has let go of its port. Blocks for up to ~1.5 s. */
     private fun stopHttpServer() {
         val s = httpServer ?: return
         httpServer = null
         serverStartedAt = 0L
 
-        scope.launch {
-            withContext(Dispatchers.IO) {
-                try {
-                    s.stop(500, 1000)
-                } catch (t: Throwable) {
-                    Log.w(TAG, "Stop error", t)
-                }
-            }
+        try {
+            s.stop(500, 1000)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Stop error", t)
         }
     }
 

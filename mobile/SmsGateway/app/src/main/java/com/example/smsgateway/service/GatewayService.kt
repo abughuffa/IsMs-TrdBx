@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import com.example.smsgateway.MainActivity
 import com.example.smsgateway.R
@@ -20,6 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 
 class GatewayService : Service(), SharedPreferences.OnSharedPreferenceChangeListener {
@@ -34,6 +36,7 @@ class GatewayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     private var lastConfig: ConnectionConfig = ConnectionConfig()
     private var restartJob: Job? = null
+    private var wakeLock: PowerManager.WakeLock? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -56,12 +59,31 @@ class GatewayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             buildNotification(getString(R.string.running))
         )
 
-        restartJob?.cancel()
-        restartJob = workScope.launch {
-            startGatewayWithConfig(cfg)
-        }
+        acquireWakeLock()
+        restartGateway(cfg)
 
         return START_STICKY
+    }
+
+    /**
+     * Holds the CPU awake while the gateway runs, so requests and polls are answered with the
+     * screen off. Some vendor power managers (e.g. Transsion XOS) also leave apps holding one
+     * unfrozen. Released in onDestroy.
+     */
+    private fun acquireWakeLock() {
+        if (wakeLock?.isHeld == true) return
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "SmsGateway::Gateway").apply {
+            setReferenceCounted(false)
+            acquire()
+        }
+        LogBuffer.i("GatewayService", "Wake lock acquired")
+    }
+
+    private fun releaseWakeLock() {
+        wakeLock?.let { if (it.isHeld) it.release() }
+        wakeLock = null
+        LogBuffer.i("GatewayService", "Wake lock released")
     }
 
     override fun onSharedPreferenceChanged(prefs: SharedPreferences?, key: String?) {
@@ -80,9 +102,14 @@ class GatewayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         lastConfig = newConfig
     }
 
+    /**
+     * Restarts run one at a time, in order: each waits for the previous one to finish (its blocking
+     * stop/start cannot be cancelled), so the last config saved is the one that ends up running.
+     */
     private fun restartGateway(cfg: ConnectionConfig) {
-        restartJob?.cancel()
+        val previous = restartJob
         restartJob = workScope.launch {
+            previous?.cancelAndJoin()
             try {
                 startGatewayWithConfig(cfg)
             } catch (e: Exception) {
@@ -140,9 +167,13 @@ class GatewayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         val prefs = getSharedPreferences("connection_prefs", Context.MODE_PRIVATE)
         prefs.unregisterOnSharedPreferenceChangeListener(this)
 
-        restartJob?.cancel()
+        val previous = restartJob
+        restartJob = null
+
+        releaseWakeLock()
 
         workScope.launch {
+            previous?.cancelAndJoin()
             try {
                 GatewayServer.stop()
             } catch (_: Throwable) {
