@@ -1,0 +1,26 @@
+@* Generates a report on request. Shows "Generate" until the report has been generated for the current
+   parameters, then "Refresh" and when the shown result was generated (in the user's time zone). *@
+@inject IStringLocalizer<ReportGenerateButton> L
+
+<MudStack Row AlignItems="AlignItems.Center" Spacing="2">
+    @if (GeneratedAtUtc is DateTime generated)
+    {
+        <MudText Typo="Typo.caption" Class="mud-text-secondary">
+            @L["Generated"]: @(((DateTime?)generated).ToLocalTime(UserProfileState.Value?.LocalTimeOffset, "yyyy-MM-dd HH:mm"))
+        </MudText>
+    }
+    <MudLoadingButton Variant="@(GeneratedAtUtc is null ? Variant.Filled : Variant.Outlined)"
+                      Color="@(GeneratedAtUtc is null ? Color.Primary : Color.Default)"
+                      StartIcon="@(GeneratedAtUtc is null ? Icons.Material.Filled.PlayArrow : Icons.Material.Filled.Refresh)"
+                      Loading="Loading" Disabled="Disabled" OnClick="OnClick">
+        @(GeneratedAtUtc is null ? L["Generate"] : L["Refresh"])
+    </MudLoadingButton>
+</MudStack>
+
+@code {
+    /// <summary>When the shown result was generated; null when there is none yet.</summary>
+    [Parameter] public DateTime? GeneratedAtUtc { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+}

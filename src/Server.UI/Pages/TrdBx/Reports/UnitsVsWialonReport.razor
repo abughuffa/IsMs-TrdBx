@@ -9,6 +9,7 @@
 @attribute [Authorize(Policy = Permissions.Reports.View)]
 @inject IStringLocalizer<UnitsVsWialonReport> L
 @inject BlazorDownloadFileService DownloadFileService
+@inject ReportResultCache ReportCache
 
 <PageTitle>@L["Units vs Wialon"]</PageTitle>
 
@@ -25,16 +26,19 @@
             <MudText Typo="Typo.h4">@L["Units vs Wialon"]</MudText>
             <MudText Typo="Typo.body2" Class="mud-text-secondary mt-1">
                 @L["Tracking units compared with live Wialon: serial number, name, phone and owner customer."]
-                @if (_report is not null)
+                @if (_report is null && !_loading && _error is null)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" Class="my-4">@L["This report has not been generated yet. Press Generate to build it."]</MudAlert>
+    }
+
+    @if (_report is not null)
                 {
                     <span> @L["Wialon read at"]: @_report.ReadAt.ToString("yyyy-MM-dd HH:mm") (@_report.WialonUnitsRead @L["units"])</span>
                 }
             </MudText>
         </div>
         <MudStack Row Spacing="2">
-            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" Disabled="_loading || _syncing" OnClick="LoadAsync">
-                @L["Refresh"]
-            </MudButton>
+            <ReportGenerateButton GeneratedAtUtc="_generatedAtUtc" Loading="_loading" Disabled="_syncing" OnClick="LoadAsync" />
             @if (_accessRights.SyncTrackingUnits)
             {
                 <MudLoadingButton Variant="Variant.Filled" Color="Color.Warning" StartIcon="@Icons.Material.Filled.CloudDownload"
@@ -201,6 +205,7 @@
 
     private ReportsAccessRights _accessRights = new();
     private UnitsVsWialonReportDto? _report;
+    private DateTime? _generatedAtUtc;
     private Dictionary<int, string> _parents = new();
     private bool _loading;
     private bool _exporting;
@@ -216,9 +221,29 @@
     protected override async Task OnInitializedAsync()
     {
         _accessRights = await PermissionService.GetAccessRightsAsync<ReportsAccessRights>();
-        await LoadAsync();
+        ShowCached();
     }
 
+    /// <summary>The report has no database parameters, so it has a single cached result.</summary>
+    private string CacheParameters => "";
+
+    /// <summary>Shows the cached result for the current settings, or nothing until it is generated.</summary>
+    private void ShowCached()
+    {
+        var cached = ReportCache.Get<UnitsVsWialonReportDto>(CacheParameters);
+        _generatedAtUtc = cached?.GeneratedAtUtc;
+        if (cached is null) _report = null;
+        else Apply(cached.Report);
+    }
+
+    private void Apply(UnitsVsWialonReportDto report)
+    {
+        _report = report;
+        _parents = _report.Rows.GroupBy(r => r.ParentId).ToDictionary(g => g.Key, g => g.First().Parent);
+        if (_parentId is int p && !_parents.ContainsKey(p)) _parentId = null;
+    }
+
+    /// <summary>Generates the report from the database and caches it.</summary>
     private async Task LoadAsync()
     {
         _loading = true;
@@ -228,9 +253,9 @@
             var result = await Mediator.Send(new GetUnitsVsWialonReportQuery());
             if (result.Succeeded)
             {
-                _report = result.Data!;
-                _parents = _report.Rows.GroupBy(r => r.ParentId).ToDictionary(g => g.Key, g => g.First().Parent);
-                if (_parentId is int p && !_parents.ContainsKey(p)) _parentId = null;
+                var cached = ReportCache.Set(CacheParameters, result.Data!);
+                _generatedAtUtc = cached.GeneratedAtUtc;
+                Apply(cached.Report);
             }
             else
             {

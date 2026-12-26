@@ -9,6 +9,7 @@
 @attribute [Authorize(Policy = Permissions.Reports.View)]
 @inject IStringLocalizer<DeservedServiceLogsReport> L
 @inject BlazorDownloadFileService DownloadFileService
+@inject ReportResultCache ReportCache
 
 <PageTitle>@L["Deserved Service Logs"]</PageTitle>
 
@@ -32,9 +33,7 @@
             </MudText>
         </div>
         <MudStack Row Spacing="2">
-            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" Disabled="_loading" OnClick="LoadAsync">
-                @L["Refresh"]
-            </MudButton>
+            <ReportGenerateButton GeneratedAtUtc="_generatedAtUtc" Loading="_loading" OnClick="LoadAsync" />
             @if (_accessRights.Export)
             {
                 <MudLoadingButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Custom.FileFormats.FileExcel"
@@ -45,7 +44,7 @@
         </MudStack>
     </header>
 
-    @* The period reloads from the database; the other filters work on the loaded rows. *@
+    @* The period is applied when the report is generated (each period is cached separately); the other filters work on the loaded rows. *@
     <MudGrid Spacing="2" Class="mt-2">
         <MudItem xs="12" sm="6" md="2">
             <MudSelect T="string" Label="@L["Period"]" Value="_periodKey" ValueChanged="OnPeriodChanged" Dense="true" Variant="Variant.Outlined">
@@ -100,6 +99,11 @@
             </MudSelect>
         </MudItem>
     </MudGrid>
+
+    @if (_report is null && !_loading)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" Class="my-4">@L["This report has not been generated for these settings yet. Press Generate to build it."]</MudAlert>
+    }
 
     @if (_report is not null)
     {
@@ -211,6 +215,7 @@
 
     private ReportsAccessRights _accessRights = new();
     private DeservedServiceLogsReportDto? _report;
+    private DateTime? _generatedAtUtc;
     private Dictionary<int, string> _parents = new();
     private List<ServiceTask> _tasks = [];
     private bool _loading;
@@ -229,9 +234,30 @@
     protected override async Task OnInitializedAsync()
     {
         _accessRights = await PermissionService.GetAccessRightsAsync<ReportsAccessRights>();
-        await LoadAsync();
+        ShowCached();
     }
 
+    /// <summary>The period is applied in the database, so each period has its own cached result.</summary>
+    private string CacheParameters => _periodKey;
+
+    /// <summary>Shows the cached result for the current settings, or nothing until it is generated.</summary>
+    private void ShowCached()
+    {
+        var cached = ReportCache.Get<DeservedServiceLogsReportDto>(CacheParameters);
+        _generatedAtUtc = cached?.GeneratedAtUtc;
+        if (cached is null) _report = null;
+        else Apply(cached.Report);
+    }
+
+    private void Apply(DeservedServiceLogsReportDto report)
+    {
+        _report = report;
+        _parents = _report.Rows.GroupBy(r => r.ParentId).ToDictionary(g => g.Key, g => g.First().Parent);
+        _tasks = _report.Rows.Select(r => r.ServiceTask).Distinct().OrderBy(t => t).ToList();
+        if (_parentId is int p && !_parents.ContainsKey(p)) _parentId = null;
+    }
+
+    /// <summary>Generates the report from the database and caches it.</summary>
     private async Task LoadAsync()
     {
         _loading = true;
@@ -240,10 +266,9 @@
             var result = await Mediator.Send(new GetDeservedServiceLogsReportQuery { Period = Period });
             if (result.Succeeded)
             {
-                _report = result.Data!;
-                _parents = _report.Rows.GroupBy(r => r.ParentId).ToDictionary(g => g.Key, g => g.First().Parent);
-                _tasks = _report.Rows.Select(r => r.ServiceTask).Distinct().OrderBy(t => t).ToList();
-                if (_parentId is int p && !_parents.ContainsKey(p)) _parentId = null;
+                var cached = ReportCache.Set(CacheParameters, result.Data!);
+                _generatedAtUtc = cached.GeneratedAtUtc;
+                Apply(cached.Report);
             }
             else
             {
@@ -260,10 +285,10 @@
         }
     }
 
-    private async Task OnPeriodChanged(string key)
+    private void OnPeriodChanged(string key)
     {
         _periodKey = key;
-        await LoadAsync();
+        ShowCached();
     }
 
     /// <summary>The loaded report narrowed by the other filters; summary figures follow it.</summary>

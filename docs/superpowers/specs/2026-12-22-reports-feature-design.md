@@ -130,7 +130,8 @@ Reports/
 - Filters: period (required, default This month), unit status (default all three active statuses), parent customer, status and issue code (each optional).
 - "Today" comes from the existing date-time service, not `DateTime.Now`, so tests can fix the date.
 - The query handlers use `IApplicationDbContextFactory` with `AsNoTracking`, like the existing queries.
-- **No caching.** Reports must show live data. Do not implement `ICacheableRequest` on these queries.
+- **No caching in the queries.** Do not implement `ICacheableRequest` on these queries: they always read live data when they run.
+- **Manual generation (changed 2026-12-25).** The report pages no longer run their query when opened. They run it only when the user presses **Generate** (or **Refresh** once a result exists). The result is kept in `ReportResultCache` (Server.UI, in memory, shared by all users), keyed by the report and the parameters applied in the database (the period, and for Last Subscriptions the unit statuses). Opening the page or changing those parameters shows the cached result and its generated time, or a prompt to generate. An entry lasts until it is refreshed, the app restarts, or it goes unused for a day. Recharging SIM cards and updating units from Wialon regenerate their report. Export still runs its own query, so it reflects the database at the time of export.
 
 ### Data access
 
@@ -153,8 +154,9 @@ Alternative, if this turns out slow: a database view `vw_UnitLastSubscription` m
 
 - `Reports.razor` (`/pages/TrdBx/Reports`, following the existing TrdBx routes): a list of the available reports with a short description of each.
 - `LastSubscriptionsReport.razor` (`/pages/TrdBx/Reports/LastSubscriptions`):
-  - a filter bar: period (Today / This week / This month / This year), unit status, parent customer, status, issue. Period and unit status reload from the database; parent, status and issue filter the loaded rows (and are passed to the export), so the summary cards follow them
+  - a filter bar: period (Today / This week / This month / This year), unit status, parent customer, status, issue. Period and unit status are applied when the report is generated (see Manual generation); parent, status and issue filter the loaded rows (and are passed to the export), so the summary cards follow them
   - summary cards: units, Fix, Review, OK, Expired, Due in period, Active beyond period
+  - an impulse chart (`Components/ImpulseTimeline.razor`, as on the SIM Cards Expiry report, added 2026-12-25): one impulse per subscription end date, its height the number of units, red = expired, orange = due in the period, blue = active beyond. It follows the parent, status and issue filters; clicking a date narrows the grid to that date (a chip clears it). The export does not use the selected date.
   - a `MudDataGrid` of rows with a Status chip and the issues
   - an **Export Excel** button, shown only with `Reports.Export`
   - row links to the existing tracking unit and service log view pages; an expandable row shows both descriptions, the notes and the recommendation

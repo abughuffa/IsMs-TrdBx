@@ -91,6 +91,7 @@ public static partial class DependencyInjection
         services.AddHealthChecks();
 
         services.AddScoped<LocalTimeOffset>();
+        services.AddSingleton<ReportResultCache>();
         services.AddScoped<IHubConnectionFactory, HubConnectionFactory>()
             .AddScoped<HubClient>();
         services

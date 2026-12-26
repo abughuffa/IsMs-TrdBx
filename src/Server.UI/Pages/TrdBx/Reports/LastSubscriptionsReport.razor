@@ -4,10 +4,12 @@
 @using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscriptions.DTOs
 @using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscriptions.Queries
 @using CleanArchitecture.Blazor.Domain.Enums
+@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Reports.Components
 
 @attribute [Authorize(Policy = Permissions.Reports.View)]
 @inject IStringLocalizer<LastSubscriptionsReport> L
 @inject BlazorDownloadFileService DownloadFileService
+@inject ReportResultCache ReportCache
 
 <PageTitle>@L["Last Subscriptions"]</PageTitle>
 
@@ -31,9 +33,7 @@
             </MudText>
         </div>
         <MudStack Row Spacing="2">
-            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" Disabled="_loading" OnClick="LoadAsync">
-                @L["Refresh"]
-            </MudButton>
+            <ReportGenerateButton GeneratedAtUtc="_generatedAtUtc" Loading="_loading" OnClick="LoadAsync" />
             @if (_accessRights.Export)
             {
                 <MudLoadingButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Custom.FileFormats.FileExcel"
@@ -44,7 +44,7 @@
         </MudStack>
     </header>
 
-    @* Period and unit status reload from the database; the other filters work on the loaded rows. *@
+    @* Period and unit status are applied when the report is generated (each set is cached separately); the other filters work on the loaded rows. *@
     <MudGrid Spacing="2" Class="mt-2">
         <MudItem xs="12" sm="6" md="2">
             <MudSelect T="ReportPeriod" Label="@L["Period"]" Value="_period" ValueChanged="OnPeriodChanged" Dense="true" Variant="Variant.Outlined">
@@ -92,9 +92,15 @@
         </MudItem>
     </MudGrid>
 
+    @if (_report is null && !_loading)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" Class="my-4">@L["This report has not been generated for these settings yet. Press Generate to build it."]</MudAlert>
+    }
+
     @if (_report is not null)
     {
         var view = View;
+        UpdateChart(view);
         <MudStack Row Wrap="Wrap.Wrap" Spacing="2" Class="my-4">
             @SummaryCard(L["Units"], view.Units, Color.Default, null)
             @SummaryCard("Fix", view.Fix, Color.Error, ReportStatus.Fix)
@@ -123,13 +129,27 @@
                 </MudTooltip>
             }
         </MudStack>
+
+        <MudCard Outlined="true" Class="mb-4">
+            <MudCardContent>
+                <ImpulseTimeline Points="_points" SelectedIndex="_selectedIndex" SelectedIndexChanged="OnSelectedIndexChanged" Today="_report.Today"
+                                 TodayLabel="@L["Today"]" EmptyText="@L["No subscription end dates to show."]"
+                                 Caption="@string.Format(L["{0} end dates · logarithmic scale · red = expired, orange = due {1}, blue = active beyond"], _points.Count, ReportPeriods.Phrase(_report.Period))" />
+            </MudCardContent>
+        </MudCard>
     }
 
-    <MudDataGrid T="LastSubscriptionRowDto" Items="@(_report is null ? [] : View.Rows)" Loading="_loading"
+    <MudDataGrid T="LastSubscriptionRowDto" Items="@GridRows" Loading="_loading"
                  QuickFilter="QuickFilter" Dense="true" Hover="true" FixedHeader="true" Height="calc(100vh - 420px)"
                  SortMode="SortMode.Single" RowsPerPage="50" ColumnResizeMode="ResizeMode.Column">
         <ToolBarContent>
-            <MudText Typo="Typo.subtitle2">@L["Rows"]: @(_report is null ? 0 : View.Units)</MudText>
+            <MudText Typo="Typo.subtitle2">@L["Rows"]: @GridRows.Count</MudText>
+            @if (SelectedDay is { } selectedDay)
+            {
+                <MudChip T="string" Size="Size.Small" Color="Color.Primary" Class="ml-2" OnClose="@(_ => ClearSelection())">
+                    @string.Format(L["Ending on {0}"], selectedDay.Date.ToString("yyyy-MM-dd"))
+                </MudChip>
+            }
             <MudSpacer />
             <MudTextField T="string" @bind-Value="_search" Placeholder="@L["Search SNo, unit, customer, service no"]" Adornment="Adornment.Start"
                           AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" DebounceInterval="300" Clearable="true" Class="mt-0" />
@@ -195,6 +215,7 @@
 
     private ReportsAccessRights _accessRights = new();
     private LastSubscriptionsReportDto? _report;
+    private DateTime? _generatedAtUtc;
     private Dictionary<int, string> _parents = new();
     private bool _loading;
     private bool _exporting;
@@ -209,9 +230,30 @@
     protected override async Task OnInitializedAsync()
     {
         _accessRights = await PermissionService.GetAccessRightsAsync<ReportsAccessRights>();
-        await LoadAsync();
+        ShowCached();
     }
 
+    /// <summary>The period and unit statuses are applied in the database, so each set has its own cached result.</summary>
+    private string CacheParameters => $"{_period}|{string.Join(",", _unitStatuses.OrderBy(s => s))}";
+
+    /// <summary>Shows the cached result for the current settings, or nothing until it is generated.</summary>
+    private void ShowCached()
+    {
+        var cached = ReportCache.Get<LastSubscriptionsReportDto>(CacheParameters);
+        _generatedAtUtc = cached?.GeneratedAtUtc;
+        if (cached is null) _report = null;
+        else Apply(cached.Report);
+    }
+
+    private void Apply(LastSubscriptionsReportDto report)
+    {
+        _report = report;
+        _parents = report.Rows.GroupBy(r => r.ParentId).ToDictionary(g => g.Key, g => g.First().Parent);
+        if (_parentId is int p && !_parents.ContainsKey(p))
+            _parentId = null;
+    }
+
+    /// <summary>Generates the report from the database and caches it.</summary>
     private async Task LoadAsync()
     {
         _loading = true;
@@ -220,10 +262,9 @@
             var result = await Mediator.Send(new GetLastSubscriptionsReportQuery { Period = _period, UnitStatuses = _unitStatuses.ToList() });
             if (result.Succeeded)
             {
-                _report = result.Data;
-                _parents = _report!.Rows.GroupBy(r => r.ParentId).ToDictionary(g => g.Key, g => g.First().Parent);
-                if (_parentId is int p && !_parents.ContainsKey(p))
-                    _parentId = null;
+                var cached = ReportCache.Set(CacheParameters, result.Data!);
+                _generatedAtUtc = cached.GeneratedAtUtc;
+                Apply(cached.Report);
             }
             else
             {
@@ -240,16 +281,16 @@
         }
     }
 
-    private async Task OnPeriodChanged(ReportPeriod period)
+    private void OnPeriodChanged(ReportPeriod period)
     {
         _period = period;
-        await LoadAsync();
+        ShowCached();
     }
 
-    private async Task OnUnitStatusesChanged(IReadOnlyCollection<UStatus>? statuses)
+    private void OnUnitStatusesChanged(IReadOnlyCollection<UStatus>? statuses)
     {
         _unitStatuses = statuses?.ToList() ?? [];
-        await LoadAsync();
+        ShowCached();
     }
 
     /// <summary>The loaded report narrowed by the parent, status and issue filters; summary counts follow it.</summary>
@@ -265,6 +306,54 @@
             .Where(r => _issue is null || r.Issues.Contains(_issue.Value))
             .ToList()
     };
+
+    // Chart state, rebuilt only when the report or a filter changes (see UpdateChart).
+    private (LastSubscriptionsReportDto? Report, int? ParentId, ReportStatus? Status, LastSubscriptionIssue? Issue) _chartKey;
+    private IReadOnlyList<LastSubscriptionDay> _days = [];
+    private IReadOnlyList<ImpulseTimeline.ImpulsePoint> _points = [];
+    private int _selectedIndex = -1;
+
+    /// <summary>
+    /// Builds the chart from the filtered rows: one impulse per subscription end date. Keeps the selected
+    /// date selected while it is still on the chart.
+    /// </summary>
+    private void UpdateChart(LastSubscriptionsReportDto view)
+    {
+        var key = (_report, _parentId, _status, _issue);
+        if (key == _chartKey) return;
+        _chartKey = key;
+
+        var keepDate = SelectedDay?.Date;
+        _days = view.Days;
+        _points = _days.Select(d => new ImpulseTimeline.ImpulsePoint(d.Date, d.Count, ColorOf(d.Rows[0].SubState),
+                d.Rows.Count(r => r.Status == ReportStatus.Fix) is var n and > 0 ? string.Format(L["{0} to fix"], n) : null))
+            .ToList();
+        _selectedIndex = keepDate is { } date ? IndexOfDate(date) : -1;
+    }
+
+    private int IndexOfDate(DateOnly date)
+    {
+        for (var i = 0; i < _days.Count; i++)
+            if (_days[i].Date == date) return i;
+        return -1;
+    }
+
+    /// <summary>All rows of one date share a state, because the state follows from the end date.</summary>
+    private static string ColorOf(SubState state) => state switch
+    {
+        SubState.Expired => "#d32f2f",
+        SubState.Due => "#f57c00",
+        _ => "#1976d2"
+    };
+
+    private LastSubscriptionDay? SelectedDay => _selectedIndex >= 0 && _selectedIndex < _days.Count ? _days[_selectedIndex] : null;
+
+    /// <summary>The selected date's units, or every row in view when no date is selected.</summary>
+    private IReadOnlyList<LastSubscriptionRowDto> GridRows => _report is null ? [] : SelectedDay?.Rows ?? View.Rows;
+
+    private void OnSelectedIndexChanged(int index) => _selectedIndex = index;
+
+    private void ClearSelection() => _selectedIndex = -1;
 
     private bool QuickFilter(LastSubscriptionRowDto row) =>
         string.IsNullOrWhiteSpace(_search)
