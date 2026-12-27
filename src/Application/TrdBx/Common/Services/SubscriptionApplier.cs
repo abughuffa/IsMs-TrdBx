@@ -128,7 +128,12 @@ public partial class SubscriptionServices
             ?? throw new InvalidOperationException(
                 $"Action targets subscription {action.TargetSubscriptionId}, which unit {unit.Id} does not have.");
 
-        period.SeDate = action.SeDate ?? period.SeDate;
+        if (action.SeDate is { } seDate)
+        {
+            period.SeDate = seDate;
+            // The period now stops on the task date, the day the next one starts.
+            period.EndDateIncluded = false;
+        }
 
         if (action.DescriptionKey is { } key)
         {

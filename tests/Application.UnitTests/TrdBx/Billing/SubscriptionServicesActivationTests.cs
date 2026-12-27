@@ -72,7 +72,7 @@ public class SubscriptionServicesActivationTests
     [Test]
     public async Task LeapYear_DividesTheFeeBy366()
     {
-        var result = await _sut.ActivateAsync(Unit(UStatus.New), D(2024, 3, 1), Price(gprs: 100m, host: 266m), CancellationToken.None);
+        var result = await _sut.ActivateAsync(Unit(UStatus.InstalledInactive), D(2024, 3, 1), Price(gprs: 100m, host: 266m), CancellationToken.None);
 
         result.Unit!.SubscriptionActions.Single().DailyFee.Should().Be(1m);
     }

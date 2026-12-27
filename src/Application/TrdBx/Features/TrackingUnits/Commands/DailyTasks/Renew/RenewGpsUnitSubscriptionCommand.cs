@@ -81,9 +81,7 @@ public class RenewTrackingUnitSubscriptionCommandHandler : IRequestHandler<Renew
 
             var startDate = currentSubscription.SeDate.AddDays(1);
 
-            var endDate = request.CreateAnnualSub == true? currentSubscription.SeDate.AddDays(366) : DateOnly.FromDateTime(new DateTime(request.TsDate.Year, 12, 31));
-
-            var days = (endDate.ToDateTime(TimeOnly.MinValue) - startDate.ToDateTime(TimeOnly.MinValue)).Days;
+            var endDate = BillingCalendar.RenewalEnd(currentSubscription.SeDate, request.TsDate, request.CreateAnnualSub);
 
             var caseCode = request.CreateAnnualSub == true ? 1 : 0;
 
@@ -108,7 +106,7 @@ public class RenewTrackingUnitSubscriptionCommandHandler : IRequestHandler<Renew
                     case UStatus.InstalledActiveGprs:
                         {
                             OLF = SubPackageFees.GprsFees;
-                            dailyFees = Math.Round(price.Gprs / 365, 3, MidpointRounding.AwayFromZero);
+                            dailyFees = BillingCalendar.RenewalRate(price.Gprs, startDate, endDate, request.CreateAnnualSub);
                             serviceLog.Subscriptions = [ new() {
                                     CaseCode = caseCode,
                                     LastPaidFees = OLF,
@@ -117,6 +115,7 @@ public class RenewTrackingUnitSubscriptionCommandHandler : IRequestHandler<Renew
                                     TrackingUnitId = item.Id,
                                     SsDate = startDate,
                                     SeDate = endDate,
+                                    EndDateIncluded = true,
                                     DailyFees = dailyFees,
                                     //Days = days,
                                     //Amount = Math.Round(days * dailyFees, 3, MidpointRounding.AwayFromZero),
@@ -127,7 +126,7 @@ public class RenewTrackingUnitSubscriptionCommandHandler : IRequestHandler<Renew
                     case UStatus.InstalledActiveHosting:
                         {
                             OLF = SubPackageFees.HostFees;
-                            dailyFees = Math.Round(price.Host / 365, 3, MidpointRounding.AwayFromZero);
+                            dailyFees = BillingCalendar.RenewalRate(price.Host, startDate, endDate, request.CreateAnnualSub);
                             serviceLog.Subscriptions = [ new() {
                                     LastPaidFees = OLF,
                                     //SubPackageFees = SubPackageFees.GprsFees,
@@ -136,6 +135,7 @@ public class RenewTrackingUnitSubscriptionCommandHandler : IRequestHandler<Renew
                                     TrackingUnitId = item.Id,
                                     SsDate = startDate,
                                     SeDate = endDate,
+                                    EndDateIncluded = true,
                                     DailyFees = dailyFees,
                                     //Days = days,
                                     //Amount = Math.Round(days * dailyFees, 3, MidpointRounding.AwayFromZero),
@@ -146,7 +146,7 @@ public class RenewTrackingUnitSubscriptionCommandHandler : IRequestHandler<Renew
                     case UStatus.InstalledActive:
                         {
                             OLF = SubPackageFees.FullFees;
-                            dailyFees = Math.Round((price.Gprs + price.Host) / 365, 3, MidpointRounding.AwayFromZero);
+                            dailyFees = BillingCalendar.RenewalRate(price.Gprs + price.Host, startDate, endDate, request.CreateAnnualSub);
                             serviceLog.Subscriptions = [ new() {
                                     LastPaidFees = OLF,
                                     //SubPackageFees = SubPackageFees.GprsFees,
@@ -155,6 +155,7 @@ public class RenewTrackingUnitSubscriptionCommandHandler : IRequestHandler<Renew
                                     TrackingUnitId = item.Id,
                                     SsDate = startDate,
                                     SeDate = endDate,
+                                    EndDateIncluded = true,
                                     DailyFees = dailyFees,
                                     //Days = days,
                                     //Amount = Math.Round(days * dailyFees, 3, MidpointRounding.AwayFromZero),

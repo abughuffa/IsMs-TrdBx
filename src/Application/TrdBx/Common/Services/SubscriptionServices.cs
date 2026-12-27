@@ -119,7 +119,7 @@ public partial class SubscriptionServices : ISubscriptionServices
             // An active unit first pays for the days between its period end and the task date.
             if (Packages.IsActive(status)
                 && period is not null
-                && BillingCalendar.DaysBetween(period.SeDate, taskDate) > 0)
+                && BillingCalendar.DaysBetween(period.PaidUntil(), taskDate) > 0)
             {
                 sactions.Add(AccruedLine(period, taskDate));
             }
@@ -203,7 +203,7 @@ public partial class SubscriptionServices : ISubscriptionServices
 
         var rel = BillingCalendar.Relate(period.SeDate, taskDate);
         var billed = period.IsInvoiced();
-        var tailDays = BillingCalendar.DaysBetween(period.SeDate, taskDate);
+        var tailDays = BillingCalendar.DaysBetween(period.PaidUntil(), taskDate);
 
         switch (rel)
         {
@@ -267,7 +267,8 @@ public partial class SubscriptionServices : ISubscriptionServices
     {
         Type = TakenActionType.CreateNew,
         LastPaidFees = Packages.FeesOf(target),
-        DailyFee = BillingCalendar.DailyRate(FeeFor(target, cprice), taskDate.Year),
+        // By the real number of days, so the year costs the annual fee also when it includes 29 February.
+        DailyFee = BillingCalendar.DailyRateForSpan(FeeFor(target, cprice), taskDate, taskDate.AddYears(1)),
         SsDate = taskDate,
         SeDate = taskDate.AddYears(1),
         DescriptionKey = SubscriptionDescriptions.FirstYear(target),
@@ -292,7 +293,7 @@ public partial class SubscriptionServices : ISubscriptionServices
         Type = TakenActionType.CreateNew,
         LastPaidFees = period.LastPaidFees,
         DailyFee = period.DailyFees,
-        SsDate = period.SeDate,
+        SsDate = period.PaidUntil(),
         SeDate = taskDate,
         DescriptionKey = SubscriptionDescriptions.Accrued(Packages.FromFees(period.LastPaidFees)),
         ServiceLogIsBilled = false
@@ -309,7 +310,7 @@ public partial class SubscriptionServices : ISubscriptionServices
         if (daily <= 0)
             return BillingCalendar.LastDayOfYear(taskDate);
 
-        var unusedDays = BillingCalendar.DaysBetween(taskDate, period.SeDate);
+        var unusedDays = BillingCalendar.DaysBetween(taskDate, period.PaidUntil());
         if (unusedDays <= 0 && carriedCredit <= 0)
             return taskDate;
 
@@ -320,7 +321,8 @@ public partial class SubscriptionServices : ISubscriptionServices
     /// <summary>TaskDate + credit / daily fee, rounded down to whole days, at least one day.</summary>
     private static DateOnly CreditEnd(DateOnly taskDate, decimal credit, decimal daily)
     {
-        var daysCovered = (int)Math.Floor(credit / daily);
+        // Stored daily fees are rounded to 8 decimals: 182.99999 days of credit are 183 days.
+        var daysCovered = (int)Math.Floor(credit / daily + 0.001m);
         if (daysCovered < 1)
             daysCovered = 1;
 
@@ -339,7 +341,7 @@ public partial class SubscriptionServices : ISubscriptionServices
             || !period.IsInvoiced())
             return default;
 
-        return new Carried(BillingCalendar.DaysBetween(taskDate, period.SeDate) * period.DailyFees, period);
+        return new Carried(BillingCalendar.DaysBetween(taskDate, period.PaidUntil()) * period.DailyFees, period);
     }
 
     /// <summary>A new line whose end date is set by a carried credit instead of its usual end.</summary>

@@ -52,7 +52,7 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
 
         var startDate = currentSubscription!.SeDate.AddDays(1);
 
-        var endDate = request.CreateAnnualSub == true? currentSubscription.SeDate.AddYears(1) : DateOnly.FromDateTime(new DateTime(request.TsDate.Year, 12, 31));
+        var endDate = BillingCalendar.RenewalEnd(currentSubscription.SeDate, request.TsDate, request.CreateAnnualSub);
 
         var caseCode = request.CreateAnnualSub == true ? 101 : 100;
 
@@ -82,7 +82,8 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
                                     TrackingUnitId = unit.Id,
                                     SsDate = startDate,
                                     SeDate = endDate,
-                                    DailyFees = Math.Round(price.Gprs / DaysInYear(startDate.Year), 3, MidpointRounding.AwayFromZero)
+                                    EndDateIncluded = true,
+                                    DailyFees = BillingCalendar.RenewalRate(price.Gprs, startDate, endDate, request.CreateAnnualSub)
                                 }];
                             serviceLog.WialonTasks = [];
                             break;
@@ -96,7 +97,8 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
                                     TrackingUnitId = unit.Id,
                                     SsDate = startDate,
                                     SeDate = endDate,
-                                    DailyFees = Math.Round(price.Host / DaysInYear(startDate.Year), 3, MidpointRounding.AwayFromZero)
+                                    EndDateIncluded = true,
+                                    DailyFees = BillingCalendar.RenewalRate(price.Host, startDate, endDate, request.CreateAnnualSub)
                                 }];
                             serviceLog.WialonTasks = [];
                             break;
@@ -110,7 +112,8 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
                                     TrackingUnitId = unit.Id,
                                     SsDate = startDate,
                                     SeDate = endDate,
-                                    DailyFees = Math.Round((price.Gprs + price.Host) / DaysInYear(startDate.Year), 3, MidpointRounding.AwayFromZero)
+                                    EndDateIncluded = true,
+                                    DailyFees = BillingCalendar.RenewalRate(price.Gprs + price.Host, startDate, endDate, request.CreateAnnualSub)
                                 }];
                             serviceLog.WialonTasks = [];
                             break;
@@ -142,7 +145,5 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
     else
     return await Result<int>.FailureAsync("Renew Subscription Faild");
 }
-
-    private static int DaysInYear(int year) => DateTime.IsLeapYear(year) ? 366 : 365;
 }
 

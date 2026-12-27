@@ -180,7 +180,7 @@
                     <MudLink Href="@($"/pages/TrdBx/ServiceLogs/{context.Item.ServiceLogId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")" Typo="Typo.body2">@context.Item.ServiceNo</MudLink>
                 </CellTemplate>
             </PropertyColumn>
-            <PropertyColumn Property="x => x.DailyFees" Title="@L["Daily fees"]" />
+            <PropertyColumn Property="x => x.DailyFees" Format="0.000" Title="@L["Daily fees"]" />
             <PropertyColumn Property="x => x.IsBilled" Title="@L["Billed"]">
                 <CellTemplate>@(context.Item.IsBilled ? "Yes" : "No")</CellTemplate>
             </PropertyColumn>

@@ -88,6 +88,8 @@ public class ImportSubscriptionsCommandHandler :
                 {
                     //var item = _mapper.Map<Subscription>(dto);
                     var item = _objectMapper.Map<Subscription>(dto);
+                    // The file has no column for it, but Days shows whether the end date was counted.
+                    item.EndDateIncluded = dto.Days == dto.SeDate.DayNumber - dto.SsDate.DayNumber + 1;
                     // add create domain events if this entity implement the IHasDomainEvent interface
                     // item.AddDomainEvent(new SubscriptionCreatedEvent(item));
                     await context.Subscriptions.AddAsync(item, cancellationToken);

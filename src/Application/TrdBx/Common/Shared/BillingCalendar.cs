@@ -26,6 +26,17 @@ public static class BillingCalendar
         if (days <= 0) throw new ArgumentOutOfRangeException(nameof(end), end, "A period must cover at least one day.");
         return annualFee / days;
     }
+
+    /// <summary>Last paid day of a renewal: a year after the last period, or the end of the task date's year.</summary>
+    public static DateOnly RenewalEnd(DateOnly lastPeriodEnd, DateOnly taskDate, bool annual) =>
+        annual ? lastPeriodEnd.AddYears(1) : LastDayOfYear(taskDate);
+
+    /// <summary>
+    /// Daily fee of a renewal, whose end date is a paid day. An annual renewal costs exactly the annual
+    /// fee, also when it includes 29 February.
+    /// </summary>
+    public static decimal RenewalRate(decimal annualFee, DateOnly start, DateOnly end, bool annual) =>
+        annual ? DailyRateForSpan(annualFee, start, end.AddDays(1)) : DailyRate(annualFee, start.Year);
 }
 
 public static class Packages
@@ -103,5 +114,6 @@ public static class Periods
     }
 
     public static bool IsInvoiced(this Subscription s) => s.ServiceLog?.IsBilled ?? false;
-    public static int Days(Subscription s) => BillingCalendar.DaysBetween(s.SsDate, s.SeDate);
+    /// <summary>The first day after the paid days of the period.</summary>
+    public static DateOnly PaidUntil(this Subscription s) => s.EndDateIncluded ? s.SeDate.AddDays(1) : s.SeDate;
 }

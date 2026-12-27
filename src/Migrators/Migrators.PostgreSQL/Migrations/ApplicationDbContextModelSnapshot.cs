@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227082657_SubscriptionDescriptionKey";
+    public override string LastMigrationId => "20261227095134_AnnualFeePrecision";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1478,8 +1478,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("CaseCode");
 
                 b.Property<decimal>("DailyFees")
-                    .HasPrecision(7, 3)
-                    .HasColumnType("numeric(7,3)")
+                    .HasPrecision(12, 8)
+                    .HasColumnType("numeric(12,8)")
                     .HasColumnName("DailyFees");
 
                 b.Property<string>("Description")
@@ -1492,6 +1492,12 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(64)
                     .HasColumnType("character varying(64)")
                     .HasColumnName("DescriptionKey");
+
+                b.Property<bool>("EndDateIncluded")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false)
+                    .HasColumnName("EndDateIncluded");
 
                 b.Property<int>("LastPaidFees")
                     .HasColumnType("integer")

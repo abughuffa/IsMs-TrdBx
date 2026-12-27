@@ -46,6 +46,7 @@ public class RenewSubscriptionCommandTests : DailyTaskCommandTestBase
         await using var context = Db.CreateContext();
         var renewal = await context.Subscriptions.SingleAsync(s => s.Id != 10);
         renewal.DescriptionKey.Should().Be(key);
+        renewal.Days.Should().Be(365);
         renewal.Description.Should().Be($"تجديد اشتراك {label} بدءًا بـ (01-01-2026) وانتهاءً بـ (31-12-2026).");
     }
 

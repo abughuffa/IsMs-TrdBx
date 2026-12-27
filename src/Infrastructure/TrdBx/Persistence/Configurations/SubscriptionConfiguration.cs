@@ -59,8 +59,14 @@ public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
         
         builder.Property(e => e.DailyFees)
             .IsRequired()
-            .HasPrecision(7, 3)
+            // An annual fee / 365 needs more than 3 decimals, or a year does not add up to the annual fee.
+            .HasPrecision(12, 8)
             .HasColumnName("DailyFees");
+        
+        builder.Property(e => e.EndDateIncluded)
+            .IsRequired()
+            .HasDefaultValue(false)
+            .HasColumnName("EndDateIncluded");
         
 
 

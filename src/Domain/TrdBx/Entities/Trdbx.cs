@@ -280,9 +280,14 @@ public class Subscription : BaseEntity
     public DateOnly SsDate { get; set; }
     public DateOnly SeDate { get; set; }
     public decimal DailyFees { get; set; } = 0.0m;
+    /// <summary>
+    /// True when SeDate itself is a paid day (renewals, which start the day after the last period).
+    /// False when the period stops on SeDate, the day the next one starts.
+    /// </summary>
+    public bool EndDateIncluded { get; set; }
     
     // Computed Properties - Not Mapped to Database
-    public int Days => (int)(SeDate.ToDateTime(TimeOnly.MinValue) - SsDate.ToDateTime(TimeOnly.MinValue)).TotalDays;
+    public int Days => SeDate.DayNumber - SsDate.DayNumber + (EndDateIncluded ? 1 : 0);
     public decimal Amount => Math.Round(Days * DailyFees, 3, MidpointRounding.AwayFromZero);
     
     // Navigation Properties
