@@ -16,6 +16,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Npgsql;
 using NUnit.Framework;
 using Respawn;
 using Respawn.Graph;
@@ -41,9 +42,11 @@ public class Testing
         var builder = new ConfigurationBuilder()
             .SetBasePath(Directory.GetCurrentDirectory())
             .AddJsonFile("appsettings.json", true, true)
-            .AddEnvironmentVariables();
+            // Own prefix: the app's DatabaseSettings__ConnectionString points at the real database.
+            .AddEnvironmentVariables("TRDBX_TEST_");
 
         _configuration = builder.Build();
+        RequireTestDatabase(_configuration["DatabaseSettings:ConnectionString"]);
 
         //var startup = new Startup(_configuration);
 
@@ -99,6 +102,8 @@ public class Testing
                 connection,
                 new RespawnerOptions
                 {
+                    DbAdapter = DbAdapter.Postgres,
+                    SchemasToInclude = new[] { "public" },
                     TablesToIgnore = new Table[] { "__EFMigrationsHistory" }
                 });
         }
@@ -108,6 +113,15 @@ public class Testing
         }
 
         
+    }
+
+    /// <summary>These tests delete every row, so they only run on a database named "..._test".</summary>
+    private static void RequireTestDatabase(string connectionString)
+    {
+        var database = new NpgsqlConnectionStringBuilder(connectionString).Database;
+        if (database?.EndsWith("_test", StringComparison.OrdinalIgnoreCase) != true)
+            throw new InvalidOperationException(
+                $"Integration tests wipe their database and '{database}' does not end with '_test'.");
     }
 
     private static void EnsureDatabase()

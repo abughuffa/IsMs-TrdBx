@@ -307,6 +307,17 @@ dotnet user-secrets set "Wialon:Token" "<wialon-token>" --project src/Server.UI
 
 User secrets are only read when `ASPNETCORE_ENVIRONMENT` is `Development` (the default with `dotnet run`). On a server, set the environment variables `DatabaseSettings__ConnectionString` and `Wialon__Token` instead (in Docker: `DB_CONNECTION_STRING` and `WIALON_TOKEN`, see `docker-compose.yml`).
 
+### Integration tests
+
+`tests/Application.IntegrationTests` needs a PostgreSQL server and **deletes every row in its database between tests**. It only runs on a database whose name ends with `_test`. Create the test login once; the tests create and migrate the database themselves:
+
+```bash
+sudo -u postgres psql -c "CREATE ROLE trdbx_test LOGIN CREATEDB PASSWORD 'trdbx_test'"
+dotnet test tests/Application.IntegrationTests
+```
+
+To use another server, set `TRDBX_TEST_DatabaseSettings__ConnectionString`. The tests ignore the app's own `DatabaseSettings__ConnectionString`.
+
 ### Backup and restore
 
 **Local Data → Backup & Restore** (`/pages/TrdBx/MyData/Local/RestoreBackup`) creates, restores and deletes PostgreSQL backups with `pg_dump` and `pg_restore`, which must be installed on the app server. The page needs the `Permissions.RestoreBackup.*` permissions (View, Backup, Restore, Delete), which the commands also check themselves.
