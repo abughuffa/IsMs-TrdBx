@@ -3,19 +3,20 @@ using System.Text.RegularExpressions;
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscriptions.Analysis;
 
 /// <summary>
-/// Reads the start and end dates written in a subscription description. Two formats are used in the data:
-/// "من (dd-mm-yyyy) حتى (dd-mm-yyyy)" and "من [التاريخ] m/d/yyyy حتى [التاريخ] m/d/yyyy".
+/// Reads the start and end dates written in a subscription description. Three formats are used in the data:
+/// "من (dd-mm-yyyy) حتى (dd-mm-yyyy)", "من [التاريخ] m/d/yyyy حتى [التاريخ] m/d/yyyy"
+/// and "بدءًا بـ (dd-mm-yyyy) وانتهاءً بـ (dd-mm-yyyy)" (SubscriptionDescriptions).
 /// Other formats are not read.
 /// </summary>
 public static partial class DescriptionDates
 {
-    [GeneratedRegex(@"من \((\d{2})-(\d{2})-(\d{4})\)")]
+    [GeneratedRegex(@"(?:من|بدءًا بـ) \((\d{2})-(\d{2})-(\d{4})\)")]
     private static partial Regex StartDayMonthYear();
 
     [GeneratedRegex(@"من (?:التاريخ )?(\d{1,2})/(\d{1,2})/(\d{4})")]
     private static partial Regex StartMonthDayYear();
 
-    [GeneratedRegex(@"حتى \((\d{2})-(\d{2})-(\d{4})\)")]
+    [GeneratedRegex(@"(?:حتى|وانتهاءً بـ) \((\d{2})-(\d{2})-(\d{4})\)")]
     private static partial Regex EndDayMonthYear();
 
     [GeneratedRegex(@"حتى (?:التاريخ )?(\d{1,2})/(\d{1,2})/(\d{4})")]

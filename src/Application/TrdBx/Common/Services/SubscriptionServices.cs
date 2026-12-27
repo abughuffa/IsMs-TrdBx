@@ -62,7 +62,7 @@ public partial class SubscriptionServices : ISubscriptionServices
     // BLogic formula.txt / Merge matrix: the paid days the replaced unit still has
     // ("Calculate by RuSeDate, RuDailyFees & Su...fee") move to the selected unit.
     var selectedOutcome = EvaluateActivation(su, targetPackage, taskDate, cprices[1],
-                                             mode: XMode.Dual, ct, carriedCredit: CarriedCredit(ru, taskDate));
+                                             mode: XMode.Dual, ct, carried: CarriedValue(ru, taskDate));
 
     if (!selectedOutcome.IsAllowed)
         return ReplacementResult.Rejected(
@@ -93,7 +93,7 @@ public partial class SubscriptionServices : ISubscriptionServices
     // =====================================================================
         private static SubscriptionResult EvaluateActivation(
         TrackingUnit unit, SubPackage target, DateOnly taskDate,
-        CPrice cprice, XMode mode, CancellationToken ct, decimal carriedCredit = 0m)
+        CPrice cprice, XMode mode, CancellationToken ct, Carried carried = default)
     {
         ct.ThrowIfCancellationRequested();
         var status = unit.UStatus;
@@ -105,7 +105,7 @@ public partial class SubscriptionServices : ISubscriptionServices
 
         if (status is UStatus.New or UStatus.Reserved)
         {
-          var sactions = new List<SubscriptionAction> {WithCarriedCredit(FirstYearLine(target, taskDate, cprice), taskDate, carriedCredit)};
+          var sactions = new List<SubscriptionAction> {WithCarriedCredit(FirstYearLine(target, taskDate, cprice), taskDate, target, carried)};
           return AllowActions(Packages.StatusOf(target),sactions , wactions);
         }
             
@@ -126,7 +126,7 @@ public partial class SubscriptionServices : ISubscriptionServices
 
             // Then the new package runs from the task date to the end of the year
             // (BLogic method matrices: "Create new subscription record ... LastDayOf TaskDate").
-            sactions.Add(WithCarriedCredit(PartialLine(target, taskDate, cprice), taskDate, carriedCredit));
+            sactions.Add(WithCarriedCredit(PartialLine(target, taskDate, cprice), taskDate, target, carried));
 
             return AllowActions(Packages.StatusOf(target), sactions, wactions);
         }
@@ -146,7 +146,7 @@ public partial class SubscriptionServices : ISubscriptionServices
                 Type = TakenActionType.UpdateCurrent,
                 TargetSubscriptionId = period.Id,
                 SeDate = taskDate,
-                Description = Descriptions.Truncated(target)
+                DescriptionKey = SubscriptionDescriptions.Ended(PackageOf(period, target), period.IsInvoiced())
             },
             new()
             {
@@ -154,8 +154,8 @@ public partial class SubscriptionServices : ISubscriptionServices
                 LastPaidFees = Packages.FeesOf(target),
                 DailyFee = BillingCalendar.DailyRate(FeeFor(target, cprice), taskDate.Year),
                 SsDate = taskDate,
-                SeDate = SettlementEnd(period, taskDate, target, cprice, carriedCredit),
-                Description = Descriptions.FromSettlement(target),
+                SeDate = SettlementEnd(period, taskDate, target, cprice, carried.Credit),
+                DescriptionKey = SettlementKey(period, target, cprice, carried),
                 ServiceLogIsBilled = settlementBilled
             }
         };
@@ -229,7 +229,7 @@ public partial class SubscriptionServices : ISubscriptionServices
                         Type = TakenActionType.UpdateCurrent,
                         TargetSubscriptionId = period.Id,
                         SeDate = taskDate,
-                        Description = Descriptions.Truncated(Packages.FromFees(period.LastPaidFees))
+                        DescriptionKey = SubscriptionDescriptions.Ended(Packages.FromFees(period.LastPaidFees), billed: false)
                     });
                 }
                 break;
@@ -250,7 +250,10 @@ public partial class SubscriptionServices : ISubscriptionServices
                         Type = TakenActionType.UpdateCurrent,
                         TargetSubscriptionId = period.Id,
                         SeDate = taskDate,
-                        Description = Descriptions.Truncated(Packages.FromFees(period.LastPaidFees))
+                        // A free period has no value to move, so it is simply ended.
+                        DescriptionKey = period.DailyFees > 0
+                            ? SubscriptionDescriptions.RemainderMoved(Packages.FromFees(period.LastPaidFees))
+                            : SubscriptionDescriptions.Ended(Packages.FromFees(period.LastPaidFees), billed: true)
                     });
                 }
                 break;
@@ -267,7 +270,7 @@ public partial class SubscriptionServices : ISubscriptionServices
         DailyFee = BillingCalendar.DailyRate(FeeFor(target, cprice), taskDate.Year),
         SsDate = taskDate,
         SeDate = taskDate.AddYears(1),
-        Description = Descriptions.FirstYear(target),
+        DescriptionKey = SubscriptionDescriptions.FirstYear(target),
         ServiceLogIsBilled = false
     };
 
@@ -279,7 +282,7 @@ public partial class SubscriptionServices : ISubscriptionServices
         DailyFee = BillingCalendar.DailyRate(FeeFor(target, cprice), taskDate.Year),
         SsDate = taskDate,
         SeDate = BillingCalendar.LastDayOfYear(taskDate),
-        Description = Descriptions.Partial(target),
+        DescriptionKey = SubscriptionDescriptions.ToYearEnd(target),
         ServiceLogIsBilled = false
     };
 
@@ -291,7 +294,7 @@ public partial class SubscriptionServices : ISubscriptionServices
         DailyFee = period.DailyFees,
         SsDate = period.SeDate,
         SeDate = taskDate,
-        Description = Descriptions.Accrued(Packages.FromFees(period.LastPaidFees)),
+        DescriptionKey = SubscriptionDescriptions.Accrued(Packages.FromFees(period.LastPaidFees)),
         ServiceLogIsBilled = false
     };
 
@@ -328,21 +331,21 @@ public partial class SubscriptionServices : ISubscriptionServices
     /// Value a replaced unit hands to its replacement: only a billed (paid) period that runs past
     /// the task date carries over; an unbilled one is deleted and carries nothing.
     /// </summary>
-    private static decimal CarriedCredit(TrackingUnit replaced, DateOnly taskDate)
+    private static Carried CarriedValue(TrackingUnit replaced, DateOnly taskDate)
     {
         var period = Periods.Current(replaced, taskDate);
         if (period is null
             || BillingCalendar.Relate(period.SeDate, taskDate) != DateRelation.After
             || !period.IsInvoiced())
-            return 0m;
+            return default;
 
-        return BillingCalendar.DaysBetween(taskDate, period.SeDate) * period.DailyFees;
+        return new Carried(BillingCalendar.DaysBetween(taskDate, period.SeDate) * period.DailyFees, period);
     }
 
     /// <summary>A new line whose end date is set by a carried credit instead of its usual end.</summary>
-    private static SubscriptionAction WithCarriedCredit(SubscriptionAction line, DateOnly taskDate, decimal carriedCredit)
+    private static SubscriptionAction WithCarriedCredit(SubscriptionAction line, DateOnly taskDate, SubPackage target, Carried carried)
     {
-        if (carriedCredit <= 0 || line.DailyFee is not decimal daily || daily <= 0)
+        if (carried.Credit <= 0 || line.DailyFee is not decimal daily || daily <= 0)
             return line;
 
         return new SubscriptionAction
@@ -352,12 +355,32 @@ public partial class SubscriptionServices : ISubscriptionServices
             LastPaidFees = line.LastPaidFees,
             DailyFee = line.DailyFee,
             SsDate = line.SsDate,
-            SeDate = CreditEnd(taskDate, carriedCredit, daily),
-            Description = line.Description,
+            SeDate = CreditEnd(taskDate, carried.Credit, daily),
+            DescriptionKey = SubscriptionDescriptions.Transferred(PackageOf(carried.Period!, target), target),
             ServiceLogIsBilled = line.ServiceLogIsBilled,
             TargetSubscriptionId = line.TargetSubscriptionId
         };
     }
+
+    /// <summary>Paid value moved from a replaced unit, and the period it comes from.</summary>
+    private readonly record struct Carried(decimal Credit, Subscription? Period);
+
+    /// <summary>The template that matches how <see cref="SettlementEnd"/> found the end date.</summary>
+    private static string SettlementKey(Subscription period, SubPackage target, CPrice cprice, Carried carried)
+    {
+        if (FeeFor(target, cprice) <= 0)
+            return SubscriptionDescriptions.ToYearEnd(target);
+        if (carried.Credit <= 0)
+            return SubscriptionDescriptions.Settlement(target);
+
+        return period.DailyFees > 0
+            ? SubscriptionDescriptions.Merged(target)
+            : SubscriptionDescriptions.Transferred(PackageOf(carried.Period!, target), target);
+    }
+
+    /// <summary>The package a period was paid for; a zero-fee period has none, so it takes the fallback.</summary>
+    private static SubPackage PackageOf(Subscription period, SubPackage fallback) =>
+        period.LastPaidFees == SubPackageFees.ZeroFees ? fallback : Packages.FromFees(period.LastPaidFees);
 
     private static decimal FeeFor(SubPackage p, CPrice cprice) => Packages.FeeFor(cprice, p);
 

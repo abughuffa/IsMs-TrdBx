@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using CleanArchitecture.Blazor.Application.Common.Shared;
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Common;
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscriptions.Analysis;
 using FluentAssertions;
@@ -65,6 +66,16 @@ public class DescriptionDatesTests
         var (start, end) = DescriptionDates.Parse("دورة اشتراك كامل من تاريخ العملية حتى آخر يوم بالسنة الحالية للفترة من 2/25/2026 حتى 12/31/2026.");
         start.Should().Be(new DateOnly(2026, 2, 25));
         end.Should().Be(new DateOnly(2026, 12, 31));
+    }
+
+    [Test]
+    public void ReadsEverySubscriptionDescriptionTemplate()
+    {
+        foreach (var key in SubscriptionDescriptions.Keys)
+        {
+            var text = SubscriptionDescriptions.Render(key, new DateOnly(2026, 2, 9), new DateOnly(2026, 12, 31));
+            DescriptionDates.Parse(text).Should().Be((new DateOnly(2026, 2, 9), new DateOnly(2026, 12, 31)), key);
+        }
     }
 
     [TestCase("قيمة اشتراك ف3 مستحق حتى تاريخ التنفيذ.")]

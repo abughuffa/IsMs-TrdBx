@@ -274,6 +274,8 @@ public class Subscription : BaseEntity
     public int TrackingUnitId { get; set; }
     public int CaseCode { get; set; }
     public SubPackageFees LastPaidFees { get; set; }
+    /// <summary>Key of the template <see cref="Description"/> was filled in from; null for free text.</summary>
+    public string? DescriptionKey { get; set; }
     public string Description { get; set; } = string.Empty;
     public DateOnly SsDate { get; set; }
     public DateOnly SeDate { get; set; }

@@ -40,6 +40,10 @@ public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
             // .HasConversion<string>()
             .HasColumnName("LastPaidFees");
         
+        builder.Property(e => e.DescriptionKey)
+            .HasMaxLength(64)
+            .HasColumnName("DescriptionKey");
+        
         builder.Property(e => e.Description)
             .IsRequired()
             .HasMaxLength(256)

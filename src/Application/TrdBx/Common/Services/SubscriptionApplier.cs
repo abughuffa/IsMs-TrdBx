@@ -1,4 +1,5 @@
 ﻿using CleanArchitecture.Blazor.Application.Common.Results;
+using CleanArchitecture.Blazor.Application.Common.Shared;
 using CleanArchitecture.Blazor.Domain.Enums;
 
 namespace CleanArchitecture.Blazor.Application.Common.Services;
@@ -128,6 +129,12 @@ public partial class SubscriptionServices
                 $"Action targets subscription {action.TargetSubscriptionId}, which unit {unit.Id} does not have.");
 
         period.SeDate = action.SeDate ?? period.SeDate;
+
+        if (action.DescriptionKey is { } key)
+        {
+            period.DescriptionKey = key;
+            period.Description = SubscriptionDescriptions.Render(key, period.SsDate, period.SeDate);
+        }
     }
 
       private static WialonTask NewTask(TrackingUnit unit, ServiceLog log, WialonTaskAction action) => new()
@@ -143,16 +150,25 @@ public partial class SubscriptionServices
     /// as the charge it gives back and <c>Amount</c> comes out negative on its own.
     /// </summary>
     /// 
-        private static Subscription NewLine(TrackingUnit unit, ServiceLog log, SubscriptionAction action) => new()
+    private static Subscription NewLine(TrackingUnit unit, ServiceLog log, SubscriptionAction action)
     {
-        TrackingUnitId = unit.Id,
-        ServiceLog = log,
-        LastPaidFees = action.LastPaidFees ?? SubPackageFees.FullFees,
-        SsDate = action.SsDate ?? throw new InvalidOperationException("A created line needs a start date."),
-        SeDate = action.SeDate ?? throw new InvalidOperationException("A created line needs an end date."),
-        DailyFees = action.DailyFee ?? 0m,
-        Description = action.Description ?? string.Empty,
-    };
+        var ssDate = action.SsDate ?? throw new InvalidOperationException("A created line needs a start date.");
+        var seDate = action.SeDate ?? throw new InvalidOperationException("A created line needs an end date.");
+
+        return new Subscription
+        {
+            TrackingUnitId = unit.Id,
+            ServiceLog = log,
+            LastPaidFees = action.LastPaidFees ?? SubPackageFees.FullFees,
+            SsDate = ssDate,
+            SeDate = seDate,
+            DailyFees = action.DailyFee ?? 0m,
+            DescriptionKey = action.DescriptionKey,
+            Description = action.DescriptionKey is { } key
+                ? SubscriptionDescriptions.Render(key, ssDate, seDate)
+                : string.Empty,
+        };
+    }
 
 
     private async Task<ApplyOutcome> SaveAsync(IApplicationDbContext cnx, CancellationToken cancellationToken)

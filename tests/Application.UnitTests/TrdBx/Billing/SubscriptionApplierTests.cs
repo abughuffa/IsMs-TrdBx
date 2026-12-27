@@ -67,6 +67,8 @@ public class SubscriptionApplierTests
         period.SeDate.Should().Be(D(2026, 7, 1));
         period.DailyFees.Should().Be(1m);
         period.LastPaidFees.Should().Be(SubPackageFees.FullFees);
+        period.DescriptionKey.Should().Be("FirstYear.F3");
+        period.Description.Should().Be("دورة أول اشتراك ف3 لسنة واحدة من تاريخ التركيب بدءًا بـ (01-07-2025) وانتهاءً بـ (01-07-2026).");
 
         saved.WialonTasks.Select(t => t.WialonAPIAction).Should()
             .Equal(WialonAPIAction.AddToWialon, WialonAPIAction.ActivateOnWialon);
@@ -122,6 +124,9 @@ public class SubscriptionApplierTests
         var saved = await check.TrackingUnits.Include(u => u.Subscriptions).Include(u => u.WialonTasks).SingleAsync();
         saved.UStatus.Should().Be(UStatus.InstalledInactive);
         saved.Subscriptions.Single().SeDate.Should().Be(TaskDate);
+        saved.Subscriptions.Single().DescriptionKey.Should().Be("EndedUnpaid.F3");
+        saved.Subscriptions.Single().Description.Should()
+            .Be("إنهاء اشتراك ف3 غير مسدد بتاريخ التنفيذ لتصبح بدءًا بـ (01-01-2025) وانتهاءً بـ (01-07-2025).");
         saved.WialonTasks.Single().WialonAPIAction.Should().Be(WialonAPIAction.RemoveFromWialon);
     }
 

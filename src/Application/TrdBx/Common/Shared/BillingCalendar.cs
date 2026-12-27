@@ -28,15 +28,6 @@ public static class BillingCalendar
     }
 }
 
-public static class Descriptions
-{
-    public static string FirstYear(SubPackage p)  => $"دورة أول اشتراك {Packages.Label(p)} لمدة سنة من تاريخ التركيب.";
-    public static string Partial(SubPackage p)    => $"دورة اشتراك {Packages.Label(p)} جزئية من تاريخ التنفيد حتى اخر يوم بالسنة الحالية.";
-    public static string FromSettlement(SubPackage p) => $"دورة اشتراك {Packages.Label(p)} من تاريخ التنفيذ حتى تاريخ معالجة القيمة.";
-    public static string Accrued(SubPackage p)    => $"قيمة اشتراك {Packages.Label(p)} مستحق حتى تاريخ التنفيذ.";
-    public static string Truncated(SubPackage p)  => $"إنهاء اشتراك {Packages.Label(p)} غير مسدد بتاريخ التنفيذ.";
-}
-
 public static class Packages
 {
     public static bool IsActive(UStatus s) =>

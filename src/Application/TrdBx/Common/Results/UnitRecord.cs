@@ -20,7 +20,8 @@ public sealed class SubscriptionAction
     public decimal? DailyFee { get; init; }
     public DateOnly? SsDate { get; init; }
     public DateOnly? SeDate { get; init; }
-    public string? Description { get; init; }
+    /// <summary>Key of a <see cref="Shared.SubscriptionDescriptions"/> template; the applier fills in the dates.</summary>
+    public string? DescriptionKey { get; init; }
     public bool ServiceLogIsBilled { get; init; }
     public int? TargetSubscriptionId { get; init; }
 }
