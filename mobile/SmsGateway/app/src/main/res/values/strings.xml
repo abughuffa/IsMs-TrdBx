@@ -43,10 +43,10 @@
     <string name="usb_test_triggered">USB test triggered</string>
 
     <!-- Log fragment -->
-    <string name="d">D</string>
-    <string name="i">I</string>
-    <string name="w">W</string>
-    <string name="e">E</string>
+    <string name="d" translatable="false">D</string>
+    <string name="i" translatable="false">I</string>
+    <string name="w" translatable="false">W</string>
+    <string name="e" translatable="false">E</string>
 
     <string name="hide_log">Hide Log</string>
 
@@ -58,6 +58,15 @@
     <string name="view_log">View Log</string>
 
     <string name="saved">Saved!</string>
+
+    <!-- Service notification and log sharing -->
+    <string name="status_offline">Offline</string>
+    <string name="status_error">Error: %1$s</string>
+    <string name="status_needs_token">Error: set an API token before listening on all interfaces</string>
+    <string name="status_listening">Listening on %1$s</string>
+    <string name="status_usb_ready">Ready. On PC run: %1$s</string>
+    <string name="log_share_subject">SMS Gateway log</string>
+    <string name="log_share_title">Share log</string>
 
     <string name="help">Help</string>
 

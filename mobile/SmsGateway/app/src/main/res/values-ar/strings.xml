@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">بوابة الرسائل القصيرة</string>
+    <string name="start">تشغيل</string>
+    <string name="stop">إيقاف</string>
+    <string name="service_no_mode">لم يتم اختيار وضع</string>
+    <string name="settings">الإعدادات</string>
+    <string name="connection_type">نوع الاتصال</string>
+    <string name="save_and_apply">حفظ وتطبيق</string>
+    <string name="cancel">إلغاء</string>
+    <string name="service">الخدمة:</string>
+    <string name="running">تعمل</string>
+    <string name="stopped">متوقفة</string>
+    <string name="status_formated">الحالة: %1$s</string>
+    <string name="disconnected">غير متصل</string>
+    <string name="hint_http_port">منفذ HTTP (الافتراضي 8080)</string>
+    <string name="hint_api_key">مفتاح API (ترويسة X-Api-Key، اختياري)</string>
+    <string name="label_bind_all">الاستماع على جميع الواجهات (0.0.0.0) — يتطلب رمز API</string>
+    <string name="label_ip_list">عناوين IP المحلية:</string>
+    <string name="btn_refresh_ips">تحديث عناوين IP</string>
+    <string name="local_ips_block">عناوين IP المحلية:\n%1$s</string>
+    <string name="local_ips_none">(لا يوجد)</string>
+    <string name="api_example">مثال على API:\nPOST http://&lt;phone-ip&gt;:8080/send\n{"to":"+123","body":"hi"}</string>
+    <string name="hint_usb_port">منفذ USB</string>
+    <string name="rb_adb">توجيه ADB</string>
+    <string name="btn_usb_test">اختبار USB</string>
+    <string name="usb_test_triggered">بدأ اختبار USB</string>
+    <string name="hide_log">إخفاء السجل</string>
+    <string name="activity_log">سجل النشاط</string>
+    <string name="log_filter_hint">تصفية (بالوسم أو النص)</string>
+    <string name="auto_scroll">تمرير تلقائي</string>
+    <string name="share">مشاركة</string>
+    <string name="clear">مسح</string>
+    <string name="view_log">عرض السجل</string>
+    <string name="saved">تم الحفظ!</string>
+    <string name="status_offline">غير متصل</string>
+    <string name="status_error">خطأ: %1$s</string>
+    <string name="status_needs_token">خطأ: عيّن رمز API قبل الاستماع على جميع الواجهات</string>
+    <string name="status_listening">يستمع على %1$s</string>
+    <string name="status_usb_ready">جاهز. نفّذ على الكمبيوتر: %1$s</string>
+    <string name="log_share_subject">سجل بوابة الرسائل القصيرة</string>
+    <string name="log_share_title">مشاركة السجل</string>
+    <string name="help">المساعدة</string>
+</resources>

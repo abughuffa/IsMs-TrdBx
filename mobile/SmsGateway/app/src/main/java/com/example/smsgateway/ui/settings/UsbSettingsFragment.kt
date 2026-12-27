@@ -48,7 +48,7 @@ class UsbSettingsFragment : Fragment() {
         }
 
         v.findViewById<Button>(R.id.btnUsbTest).setOnClickListener {
-            tvStatus.text = getString(R.string.status_formated, vm.usbStatus.value)
+            tvStatus.text = getString(R.string.status_formated, getString(vm.usbStatus.value))
             Toast.makeText(
                 requireContext(),
                 R.string.usb_test_triggered,
@@ -58,7 +58,7 @@ class UsbSettingsFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             vm.usbStatus.collect {
-                tvStatus.text = getString(R.string.status_formated, it)
+                tvStatus.text = getString(R.string.status_formated, getString(it))
             }
         }
     }

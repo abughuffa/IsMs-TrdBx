@@ -75,7 +75,7 @@ class WifiSettingsFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             vm.wifiStatus.collect {
-                tvStatus.text = getString(R.string.status_formated, it)
+                tvStatus.text = getString(R.string.status_formated, getString(it))
             }
         }
     }

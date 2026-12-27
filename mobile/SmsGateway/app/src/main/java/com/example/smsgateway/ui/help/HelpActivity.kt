@@ -25,11 +25,11 @@ class HelpActivity : AppCompatActivity() {
         toolbar.setNavigationOnClickListener { finish() }
 
         // ── Content ──────────────────────────────────────────────────────
-        tvIntro.text  = HelpContent.intro()
-        tvFooter.text = HelpContent.footer(appVersionName())
+        tvIntro.text  = HelpContent.intro(this)
+        tvFooter.text = HelpContent.footer(this, appVersionName())
 
         rvSections.layoutManager = LinearLayoutManager(this)
-        rvSections.adapter = HelpSectionAdapter(HelpContent.sections())
+        rvSections.adapter = HelpSectionAdapter(HelpContent.sections(this))
         rvSections.setHasFixedSize(false)
     }
 

@@ -2,6 +2,7 @@ package com.example.smsgateway.ui.settings
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
+import com.example.smsgateway.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -10,11 +11,11 @@ class SettingsViewModel : ViewModel() {
     private val _config = MutableStateFlow(ConnectionConfig())
     val config: StateFlow<ConnectionConfig> = _config
 
-    private val _wifiStatus = MutableStateFlow("Offline")
-    val wifiStatus: StateFlow<String> = _wifiStatus
+    private val _wifiStatus = MutableStateFlow(R.string.status_offline)
+    val wifiStatus: StateFlow<Int> = _wifiStatus
 
-    private val _usbStatus = MutableStateFlow("Offline")
-    val usbStatus: StateFlow<String> = _usbStatus
+    private val _usbStatus = MutableStateFlow(R.string.status_offline)
+    val usbStatus: StateFlow<Int> = _usbStatus
 
     fun loadConfig(context: Context) {
         _config.value = SettingsPrefs.load(context)

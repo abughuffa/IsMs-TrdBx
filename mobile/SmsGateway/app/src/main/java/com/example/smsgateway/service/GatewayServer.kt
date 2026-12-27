@@ -1,5 +1,7 @@
 package com.example.smsgateway.service
 
+import com.example.smsgateway.R
+import androidx.annotation.StringRes
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -112,7 +114,7 @@ object GatewayServer {
             // Listening on every interface with no key would let anyone on the network send SMS,
             // read the inbox and redirect incoming SMS to their own webhook.
             Log.w(TAG, "Refused to listen on all interfaces without an API token")
-            setStatus("Error: set an API token before listening on all interfaces")
+            setStatus(ctx.getString(R.string.status_needs_token))
             return
         }
 
@@ -136,7 +138,7 @@ object GatewayServer {
         usbIoJob = null
 
         currentMode = null
-        setStatus("Disconnected")
+        setStatus(text(R.string.disconnected))
 
         if (wasRunning) {
             Log.i(TAG, "Gateway stopped")
@@ -171,11 +173,11 @@ object GatewayServer {
 
             httpServer = s
             serverStartedAt = System.currentTimeMillis()
-            setStatus("Listening on $host:$port")
+            setStatus(text(R.string.status_listening, "$host:$port"))
             Log.i(TAG, "HTTP server started on $host:$port")
         } catch (t: Throwable) {
             Log.e(TAG, "Failed to start HTTP server", t)
-            setStatus("Error: ${t.message}")
+            setStatus(text(R.string.status_error, t.message))
             running = false
         }
     }
@@ -193,11 +195,11 @@ object GatewayServer {
 
             httpServer = s
             serverStartedAt = System.currentTimeMillis()
-            setStatus("Ready. On PC run: adb forward tcp:$port tcp:$port")
+            setStatus(text(R.string.status_usb_ready, "adb forward tcp:$port tcp:$port"))
             Log.i(TAG, "USB ADB active on $host:$port")
         } catch (t: Throwable) {
             Log.e(TAG, "USB ADB start failed", t)
-            setStatus("Error: ${t.message}")
+            setStatus(text(R.string.status_error, t.message))
             running = false
         }
     }
@@ -371,6 +373,9 @@ object GatewayServer {
         )
         permissionReceiver = receiver
     }
+
+    /** The status is shown in the service notification, so it is in the phone's language. */
+    private fun text(@StringRes id: Int, vararg args: Any?): String = appContext?.getString(id, *args).orEmpty()
 
     private fun setStatus(s: String) {
         lastStatus = s

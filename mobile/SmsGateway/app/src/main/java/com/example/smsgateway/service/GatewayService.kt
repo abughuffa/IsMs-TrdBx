@@ -114,7 +114,7 @@ class GatewayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 startGatewayWithConfig(cfg)
             } catch (e: Exception) {
                 LogBuffer.e("GatewayService", "Error restarting gateway: ${e.message}", e)
-                updateNotification("Error: ${e.message}")
+                updateNotification(getString(R.string.status_error, e.message))
             }
         }
     }

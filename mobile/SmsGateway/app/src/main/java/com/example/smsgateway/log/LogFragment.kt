@@ -83,10 +83,10 @@ class LogFragment : Fragment(R.layout.fragment_log) {
             val dump = LogBuffer.dump()
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "SMS Gateway log")
+                putExtra(Intent.EXTRA_SUBJECT, getString(R.string.log_share_subject))
                 putExtra(Intent.EXTRA_TEXT, dump)
             }
-            startActivity(Intent.createChooser(intent, "Share log"))
+            startActivity(Intent.createChooser(intent, getString(R.string.log_share_title)))
         }
     }
 
