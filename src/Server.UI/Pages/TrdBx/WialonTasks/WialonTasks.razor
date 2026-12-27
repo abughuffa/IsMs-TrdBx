@@ -155,6 +155,7 @@
 
         var command = ObjectMapper.Map<ExecuteWialonTaskCommand>(dto);
   
+        command.ExcDate = DateOnly.FromDateTime(DateTime.Now);
         var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
 
         await DialogServiceHelper.ShowDialogAsync<WialonTaskExecuteDialog>(

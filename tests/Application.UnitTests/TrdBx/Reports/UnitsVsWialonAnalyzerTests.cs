@@ -166,5 +166,9 @@ public class UnitsVsWialonAnalyzerTests
     {
         WialonPhone.Expected("925551234").Should().Be("+218925551234");
         WialonPhone.Expected("  ").Should().BeNull();
+        WialonPhone.Expected("0925551234").Should().Be("+218925551234");
+        WialonPhone.Expected("218925551234").Should().Be("+218925551234");
+        WialonPhone.Expected("+218 925551234").Should().Be("+218925551234");
+        WialonPhone.Expected("00218925551234").Should().Be("+218925551234");
     }
 }

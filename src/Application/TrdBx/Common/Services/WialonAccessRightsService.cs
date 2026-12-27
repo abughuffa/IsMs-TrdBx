@@ -189,6 +189,7 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
             .ToListAsync(cancellationToken);
 
         var errors = new List<string>();
+        var granted = new List<Grant>();
 
         var accountId = await TryAsync(() => _wialon.GetUserAccountIdAsync(rootUserId, cancellationToken), errors, "Find the account");
         var sharedResource = await TryAsync(
@@ -198,21 +199,28 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
             _logger.LogWarning("Shared reports resource {Name} was not found on Wialon", _wialon.SharedReportsResourceName);
 
         // Parent user
-        await GrantAsync(rules, WialonAccessHolder.ParentUser, WialonAccessTarget.Account, rootUserId, accountId, errors, cancellationToken);
-        await GrantAsync(rules, WialonAccessHolder.ParentUser, WialonAccessTarget.SharedReportsResource, rootUserId, sharedResource?.Id, errors, cancellationToken);
+        await GrantAsync(rules, WialonAccessHolder.ParentUser, WialonAccessTarget.Account, rootUserId, accountId, granted, errors, cancellationToken);
+        await GrantAsync(rules, WialonAccessHolder.ParentUser, WialonAccessTarget.SharedReportsResource, rootUserId, sharedResource?.Id, granted, errors, cancellationToken);
         foreach (var child in children)
-            await GrantAsync(rules, WialonAccessHolder.ParentUser, WialonAccessTarget.SubUsers, rootUserId, child.WUserId, errors, cancellationToken);
+            await GrantAsync(rules, WialonAccessHolder.ParentUser, WialonAccessTarget.SubUsers, rootUserId, child.WUserId, granted, errors, cancellationToken);
 
         var groups = children.Select(c => c.WUnitGroupId).Prepend(root.WUnitGroupId);
         foreach (var group in groups.Where(g => g is not null).Distinct())
-            await GrantAsync(rules, WialonAccessHolder.ParentUser, WialonAccessTarget.AllUnitGroups, rootUserId, group, errors, cancellationToken);
+            await GrantAsync(rules, WialonAccessHolder.ParentUser, WialonAccessTarget.AllUnitGroups, rootUserId, group, granted, errors, cancellationToken);
 
         // Child users
         foreach (var child in children.Where(c => c.WUserId is not null))
         {
-            await GrantAsync(rules, WialonAccessHolder.ChildUser, WialonAccessTarget.Account, child.WUserId, accountId, errors, cancellationToken);
-            await GrantAsync(rules, WialonAccessHolder.ChildUser, WialonAccessTarget.SharedReportsResource, child.WUserId, sharedResource?.Id, errors, cancellationToken);
-            await GrantAsync(rules, WialonAccessHolder.ChildUser, WialonAccessTarget.OwnUnitGroup, child.WUserId, child.WUnitGroupId, errors, cancellationToken);
+            await GrantAsync(rules, WialonAccessHolder.ChildUser, WialonAccessTarget.Account, child.WUserId, accountId, granted, errors, cancellationToken);
+            await GrantAsync(rules, WialonAccessHolder.ChildUser, WialonAccessTarget.SharedReportsResource, child.WUserId, sharedResource?.Id, granted, errors, cancellationToken);
+            await GrantAsync(rules, WialonAccessHolder.ChildUser, WialonAccessTarget.OwnUnitGroup, child.WUserId, child.WUnitGroupId, granted, errors, cancellationToken);
+        }
+
+        // Read the account, group, sub user and shared resource rights back.
+        foreach (var item in granted.GroupBy(g => g.ItemId))
+        {
+            var actual = await TryAsync(() => _wialon.GetItemAccessDetailsAsync(item.Key, cancellationToken), errors, $"Check access on item {item.Key}");
+            if (actual is not null) CheckGrants(item, actual, errors);
         }
 
         // Units of the family that are on Wialon
@@ -238,28 +246,52 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
 
         var root = owner.Parent ?? owner;
         var rules = await RulesAsync(context, root.BillingPlan, cancellationToken);
-        if (rules.Count == 0) return errors;
 
-        await GrantAsync(rules, WialonAccessHolder.ParentUser, WialonAccessTarget.Units, root.WUserId, wialonUnitId, errors, cancellationToken);
+        var holders = new List<(WialonAccessHolder Holder, Customer Customer)> { (WialonAccessHolder.ParentUser, root) };
+        if (owner.ParentId is not null) holders.Add((WialonAccessHolder.ChildUser, owner));
 
-        if (owner.ParentId is not null)
+        var granted = new List<Grant>();
+        foreach (var (holder, customer) in holders)
         {
-            await GrantAsync(rules, WialonAccessHolder.ChildUser, WialonAccessTarget.Units, owner.WUserId, wialonUnitId, errors, cancellationToken);
-
-            // A child sees only its own units: remove the access of the parent's other children
-            // (after a transfer or reassign the previous owner keeps none).
-            if (rules.ContainsKey((WialonAccessHolder.ChildUser, WialonAccessTarget.Units)))
-            {
-                var otherUsers = await context.Customers.AsNoTracking()
-                    .Where(c => c.ParentId == root.Id && c.Id != owner.Id && c.WUserId != null)
-                    .Select(c => c.WUserId!.Value)
-                    .ToListAsync(cancellationToken);
-
-                var accessors = await TryAsync(() => _wialon.GetItemAccessorsAsync(wialonUnitId, cancellationToken), errors, "Read unit access");
-                foreach (var userId in otherUsers.Where(u => accessors is not null && accessors.TryGetValue(u, out var m) && m != 0))
-                    await SetAsync(userId, wialonUnitId, 0, errors, cancellationToken);
-            }
+            if (customer.WUserId is not > 0)
+                errors.Add($"Customer {customer.Name} has no Wialon user, so it was given no access to the unit");
+            else if (!rules.TryGetValue((holder, WialonAccessTarget.Units), out var mask))
+                errors.Add($"No unit access preset is set for {customer.Name} ({root.BillingPlan} plan, {holder}) on the Wialon Access Rights page");
+            else if (await SetAsync(customer.WUserId.Value, wialonUnitId, mask, errors, cancellationToken))
+                granted.Add(new Grant(customer.WUserId.Value, wialonUnitId, mask, WialonItemKind.Unit));
         }
+
+        // Only the unit's own customers may see it: every other customer's user loses its access,
+        // whatever its parent. Users that are not customers (staff, API) are left alone.
+        var allowedUsers = holders.Select(h => (long?)h.Customer.WUserId).ToHashSet();
+        var sessionUserId = await TryAsync(() => _wialon.GetSessionUserIdAsync(cancellationToken), errors, "Find the API user");
+        var otherUsers = (await context.Customers.AsNoTracking()
+                .Where(c => c.WUserId != null)
+                .Select(c => (long)c.WUserId!.Value)
+                .ToListAsync(cancellationToken))
+            .Where(u => !allowedUsers.Contains(u) && u != sessionUserId)
+            .ToHashSet();
+
+        var before = await TryAsync(() => _wialon.GetItemAccessDetailsAsync(wialonUnitId, cancellationToken), errors, "Read unit access");
+        if (before is null) return errors;
+
+        var removed = new HashSet<long>();
+        foreach (var userId in otherUsers.Where(u => before.GetValueOrDefault(u).Any != 0))
+        {
+            if (await SetAsync(userId, wialonUnitId, 0, errors, cancellationToken))
+                removed.Add(userId);
+        }
+
+        // Read the rights back: Wialon drops rights the API user does not hold itself, and a user
+        // may still reach the unit through a group.
+        var after = removed.Count == 0
+            ? before
+            : await TryAsync(() => _wialon.GetItemAccessDetailsAsync(wialonUnitId, cancellationToken), errors, "Check unit access");
+        if (after is null) return errors;
+
+        CheckGrants(granted, after, errors);
+        foreach (var userId in removed.Where(u => after.GetValueOrDefault(u).Any != 0))
+            errors.Add($"Wialon user {userId} still has access to unit {wialonUnitId}, although it belongs to another customer");
 
         return errors;
     }
@@ -267,6 +299,22 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
     // =====================================================================
     //  Helpers
     // =====================================================================
+
+    /// <summary>Rights sent to Wialon and accepted by it, still to be read back.</summary>
+    private sealed record Grant(long UserId, long ItemId, long Mask, WialonItemKind Kind);
+
+    /// <summary>Reports the rights that were sent but that Wialon does not show as given directly to the user.</summary>
+    private static void CheckGrants(IEnumerable<Grant> grants, IReadOnlyDictionary<long, WialonItemAccess> actual, List<string> errors)
+    {
+        foreach (var grant in grants)
+        {
+            var saved = actual.GetValueOrDefault(grant.UserId).Granted;
+            var missing = grant.Mask & WialonAccess.ListedRightsMask(grant.Kind) & ~saved;
+            if (missing != 0)
+                errors.Add($"Wialon did not save all the rights of user {grant.UserId} on {grant.Kind} {grant.ItemId}: "
+                           + $"sent 0x{grant.Mask:X}, saved 0x{saved:X}, missing 0x{missing:X}");
+        }
+    }
 
     /// <summary>The configured rules of a plan: only those whose preset has a mask.</summary>
     private static async Task<Dictionary<(WialonAccessHolder, WialonAccessTarget), long>> RulesAsync(
@@ -283,24 +331,27 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
     private async Task GrantAsync(
         Dictionary<(WialonAccessHolder, WialonAccessTarget), long> rules,
         WialonAccessHolder holder, WialonAccessTarget target,
-        long? userId, long? itemId, List<string> errors, CancellationToken ct)
+        long? userId, long? itemId, List<Grant> granted, List<string> errors, CancellationToken ct)
     {
         if (userId is not long user || itemId is not long item || user <= 0 || item <= 0) return;
         if (!rules.TryGetValue((holder, target), out var mask)) return;
 
-        await SetAsync(user, item, mask, errors, ct);
+        if (await SetAsync(user, item, mask, errors, ct))
+            granted.Add(new Grant(user, item, mask, WialonAccess.KindOf(target)));
     }
 
-    private async Task SetAsync(long userId, long itemId, long mask, List<string> errors, CancellationToken ct)
+    private async Task<bool> SetAsync(long userId, long itemId, long mask, List<string> errors, CancellationToken ct)
     {
         try
         {
             await _wialon.SetItemAccessAsync(userId, itemId, mask, ct);
+            return true;
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "Setting access {Mask:X} of Wialon user {UserId} on item {ItemId} failed", mask, userId, itemId);
             errors.Add($"Access of user {userId} on item {itemId}: {ex.Message}");
+            return false;
         }
     }
 

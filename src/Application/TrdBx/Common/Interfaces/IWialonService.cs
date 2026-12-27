@@ -5,6 +5,19 @@ namespace CleanArchitecture.Blazor.Application.Common.Interfaces;
 
 
 /// <summary>
+/// Rights of one user on one item. <paramref name="Direct"/> is null when Wialon did not report the
+/// direct rights separately.
+/// </summary>
+public readonly record struct WialonItemAccess(long? Direct, long Combined)
+{
+    /// <summary>The rights set on the item for this user, as far as Wialon tells.</summary>
+    public long Granted => Direct ?? Combined;
+
+    /// <summary>Every right the user has, wherever it comes from.</summary>
+    public long Any => Combined | (Direct ?? 0);
+}
+
+/// <summary>
 /// Main interface for Wialon API service operations
 /// </summary>
 public interface IWialonService
@@ -269,4 +282,10 @@ public interface IWialonService
     /// The users with access to an item and their access masks (core/check_accessors).
     /// </summary>
     Task<IReadOnlyDictionary<long, long>> GetItemAccessorsAsync(long itemId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The users with access to an item, with the rights given to each one directly told apart from
+    /// those received through a group. Used to check what Wialon really saved.
+    /// </summary>
+    Task<IReadOnlyDictionary<long, WialonItemAccess>> GetItemAccessDetailsAsync(long itemId, CancellationToken cancellationToken = default);
 }

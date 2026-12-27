@@ -1,5 +1,6 @@
 using CleanArchitecture.Blazor.Domain;
 using CleanArchitecture.Blazor.Domain.Enums;
+using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.UnitsVsWialon.Analysis;
 
 namespace CleanArchitecture.Blazor.Application.Common.Services;
 
@@ -11,7 +12,7 @@ namespace CleanArchitecture.Blazor.Application.Common.Services;
 /// <para>How the local data maps to Wialon:</para>
 /// <list type="bullet">
 /// <item>unit unique id (uid) = <see cref="TrackingUnit.SNo"/>, device type (hw) = <see cref="TrackingUnitModel.WhwTypeId"/></item>
-/// <item>unit phone = the installed <see cref="SimCard.SimCardNo"/>, unit name = the tracked asset code</item>
+/// <item>unit phone = "+218" and the installed <see cref="SimCard.SimCardNo"/>, unit name = <see cref="TrackingUnit.UnitName"/></item>
 /// <item>creator / account = the Wialon user of the customer's parent (or of the customer when it has no parent)</item>
 /// <item>unit groups (Advanced plan) = the parent's main group and the owner's sub group (<see cref="Customer.WUnitGroupId"/>)</item>
 /// <item>only InstalledActive, InstalledActiveGprs and InstalledActiveHosting units are kept on Wialon</item>
@@ -209,7 +210,7 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
                 throw new InvalidOperationException(
                     $"Model of unit {unit.SNo} has no Wialon device type (WhwTypeId).");
 
-            var name = NameOf(unit) ?? $"Unit {unit.SNo}";
+            var name = NameOf(unit);
             var newId = await _wialon.CreateUnitAsync(creatorId, name, hwTypeId, ct);
 
             // Save the id at once: if a later step fails, retrying must not create a second unit.
@@ -275,6 +276,14 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
 
         if (wunit is null)
         {
+            // A first run may have handed the object over and then failed at a later step: finish it.
+            if (selected.IsOnWialon)
+            {
+                await CheckAsync(context, selected, accountCache, ct);
+                selected.AddDomainEvent(new TrackingUnitUpdatedEvent(selected));
+                return;
+            }
+
             // Nothing to hand over; the replacement unit's own Check task creates it if needed.
             _logger.LogInformation("Replaced unit {SNo} was not found on Wialon; nothing to hand over", replaced.SNo);
             return;
@@ -302,9 +311,7 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
             return;
         }
 
-        var phone = unit.SimCard?.SimCardNo;
-        if (!string.IsNullOrWhiteSpace(phone) && !SamePhone(phone, wunit.Phone))
-            await _wialon.UpdateUnitPhoneNumber(checked((int)wunit.Id), phone.Trim(), ct);
+        await SyncPhoneAsync(unit, wunit, ct);
 
         unit.WUnitId = checked((int)wunit.Id);
         unit.IsOnWialon = true;
@@ -326,15 +333,13 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
             return;
         }
 
-        await SyncGroupsAsync(context, unit, wunit.Id, ct);
-
-        var accessErrors = await _accessRights.ApplyUnitAsync(context, unit, wunit.Id, ct);
-        if (accessErrors.Count > 0)
-            _logger.LogWarning("Access rights of unit {SNo} were not fully set: {Errors}", unit.SNo, string.Join("; ", accessErrors));
+        var errors = new List<string>();
+        await SyncOwnershipAsync(context, unit, wunit, errors, ct);
 
         unit.WUnitId = checked((int)wunit.Id);
         unit.IsOnWialon = true;
         unit.WStatus = wunit.IsActive ? WStatus.Active : WStatus.Inactive;
+        ThrowIfAny(unit, errors);
     }
 
     private static void MarkNotOnWialon(TrackingUnit unit)
@@ -365,41 +370,88 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
         return byUid;
     }
 
-    /// <summary>Writes the local device, phone, name, account and group to the Wialon unit when they differ.</summary>
+    /// <summary>
+    /// Writes the local device, phone, name, account, groups and access rights to the Wialon unit.
+    /// A step Wialon rejects does not stop the others; the task then fails with every error, so it
+    /// stays pending and can be run again.
+    /// </summary>
     private async Task SyncAsync(IApplicationDbContext context, TrackingUnit unit, WialonUnitInfo wunit, Dictionary<long, long?> accountCache, CancellationToken ct)
     {
         var itemId = checked((int)wunit.Id);
+        var errors = new List<string>();
 
-        // Device type + unique id
-        var hwTypeId = unit.TrackingUnitModel?.WhwTypeId ?? 0;
-        if (hwTypeId <= 0) hwTypeId = (int)wunit.HwTypeId;
-        if (!SameText(wunit.UniqueId, unit.SNo) || (hwTypeId > 0 && wunit.HwTypeId != hwTypeId))
-            await _wialon.UpdateUnitDeviceTypeUniqueId(itemId, hwTypeId, unit.SNo, ct);
+        await StepAsync(errors, "Device", async () =>
+        {
+            var hwTypeId = unit.TrackingUnitModel?.WhwTypeId ?? 0;
+            if (hwTypeId <= 0) hwTypeId = (int)wunit.HwTypeId;
+            if (!SameText(wunit.UniqueId, unit.SNo) || (hwTypeId > 0 && wunit.HwTypeId != hwTypeId))
+                await _wialon.UpdateUnitDeviceTypeUniqueId(itemId, hwTypeId, unit.SNo, ct);
+        });
 
-        // Phone number of the installed SIM card
-        var phone = unit.SimCard?.SimCardNo;
-        if (!string.IsNullOrWhiteSpace(phone) && !SamePhone(phone, wunit.Phone))
-            await _wialon.UpdateUnitPhoneNumber(itemId, phone.Trim(), ct);
+        await StepAsync(errors, "Phone", () => SyncPhoneAsync(unit, wunit, ct));
 
         if (BelongsOnWialon(unit))
         {
-            var name = NameOf(unit);
-            if (name is not null && !SameText(name, wunit.Name))
-                await _wialon.UpdateItemNameAsync(wunit.Id, name, ct);
+            await StepAsync(errors, "Name", async () =>
+            {
+                var name = NameOf(unit);
+                if (!string.Equals(name, wunit.Name, StringComparison.Ordinal))
+                    await _wialon.UpdateItemNameAsync(wunit.Id, name, ct);
+            });
 
-            await SyncAccountAsync(unit, wunit, accountCache, ct);
-            await SyncGroupsAsync(context, unit, wunit.Id, ct);
-
-            // BLogic AccessRights: parent and owner rights on the unit. Errors are logged, not
-            // thrown, so a misconfigured preset never blocks activation or other unit tasks.
-            var accessErrors = await _accessRights.ApplyUnitAsync(context, unit, wunit.Id, ct);
-            if (accessErrors.Count > 0)
-                _logger.LogWarning("Access rights of unit {SNo} were not fully set: {Errors}", unit.SNo, string.Join("; ", accessErrors));
+            await StepAsync(errors, "Account", () => SyncAccountAsync(unit, wunit, accountCache, ct));
+            await SyncOwnershipAsync(context, unit, wunit, errors, ct);
         }
 
         unit.WUnitId = itemId;
         unit.IsOnWialon = true;
         unit.WStatus = wunit.IsActive ? WStatus.Active : WStatus.Inactive;
+        ThrowIfAny(unit, errors);
+    }
+
+    /// <summary>
+    /// Groups first, then access rights: a user may see the unit through a group it is leaving.
+    /// </summary>
+    private async Task SyncOwnershipAsync(IApplicationDbContext context, TrackingUnit unit, WialonUnitInfo wunit, List<string> errors, CancellationToken ct)
+    {
+        if (unit.Customer is null)
+        {
+            errors.Add("the unit has no customer, so its groups and access rights were not set");
+            return;
+        }
+
+        await StepAsync(errors, "Groups", () => SyncGroupsAsync(context, unit, wunit.Id, errors, ct));
+        errors.AddRange(await _accessRights.ApplyUnitAsync(context, unit, wunit.Id, ct));
+    }
+
+    /// <summary>
+    /// Runs one step and collects what Wialon or the local data rejects. Connection and session
+    /// failures are not caught: the next steps would only fail the same way.
+    /// </summary>
+    private static async Task StepAsync(List<string> errors, string step, Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception ex) when (ex is WialonApiException or InvalidUnitDataException or WialonNotSavedException)
+        {
+            errors.Add($"{step}: {ex.Message}");
+        }
+    }
+
+    private static void ThrowIfAny(TrackingUnit unit, List<string> errors)
+    {
+        if (errors.Count > 0)
+            throw new InvalidOperationException($"Unit {unit.SNo} was not fully set on Wialon: {string.Join("; ", errors)}");
+    }
+
+    /// <summary>Writes "+218" and the installed SIM card's number; Wialon rejects a phone without the country code.</summary>
+    private async Task SyncPhoneAsync(TrackingUnit unit, WialonUnitInfo wunit, CancellationToken ct)
+    {
+        var phone = WialonPhone.Expected(unit.SimCard?.SimCardNo);
+        if (phone is not null && phone != WialonPhone.Normalize(wunit.Phone))
+            await _wialon.UpdateUnitPhoneNumber(checked((int)wunit.Id), phone, ct);
     }
 
     /// <summary>Moves the unit to the customer's account when it belongs to another one (e.g. after a transfer).</summary>
@@ -424,42 +476,61 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
 
     /// <summary>
     /// BLogic CustomersVsAccounts: a unit of an Advanced customer is in the parent's main group
-    /// (e.g. AucGr) and in its owner's sub group (e.g. Auc.ConGr), and in no other sub group of
-    /// that parent, so a child user who no longer owns it stops seeing it. A Basic customer has
-    /// no groups. Wialon replaces a group's member list, so the other members are kept.
+    /// (e.g. AucGr) and in its owner's sub group (e.g. Auc.ConGr), and in no other customer's
+    /// group, so a customer who no longer owns it stops seeing it. A Basic customer has no groups.
+    /// Groups that belong to no customer are left alone. Wialon replaces a group's member list, so
+    /// the other members are kept.
     /// </summary>
-    private async Task SyncGroupsAsync(IApplicationDbContext context, TrackingUnit unit, long wialonUnitId, CancellationToken ct)
+    private async Task SyncGroupsAsync(IApplicationDbContext context, TrackingUnit unit, long wialonUnitId, List<string> errors, CancellationToken ct)
     {
-        var owner = unit.Customer;
-        if (owner is null) return;
-
+        var owner = unit.Customer!;
         var root = owner.Parent ?? owner;
 
         var wanted = new HashSet<long>();
-        if (root.WUnitGroupId is int mainGroup) wanted.Add(mainGroup);
-        if (owner.ParentId is not null && owner.WUnitGroupId is int subGroup) wanted.Add(subGroup);
+        foreach (var customer in new[] { root, owner }.Distinct())
+        {
+            if (customer.WUnitGroupId is int groupId)
+                wanted.Add(groupId);
+            else if (root.BillingPlan == BillingPlan.Advanced)
+                errors.Add($"Groups: customer {customer.Name} has no Wialon unit group");
+        }
 
-        var otherSubGroups = await context.Customers
-            .Where(c => c.ParentId == root.Id && c.Id != owner.Id && c.WUnitGroupId != null)
+        var customerGroups = await context.Customers
+            .Where(c => c.WUnitGroupId != null)
             .Select(c => (long)c.WUnitGroupId!.Value)
+            .Distinct()
             .ToListAsync(ct);
+
+        var groups = await _wialon.ListUnitGroupMembersAsync(ct);
 
         foreach (var groupId in wanted)
         {
-            var members = await _wialon.GetUnitGroupUnitsAsync(groupId, ct);
-            if (!members.Contains(wialonUnitId))
-                await _wialon.SetUnitGroupUnitsAsync(groupId, members.Append(wialonUnitId), ct);
+            if (!groups.TryGetValue(groupId, out var members))
+                errors.Add($"Groups: unit group {groupId} was not found on Wialon");
+            else if (!members.Contains(wialonUnitId))
+                await StepAsync(errors, $"Adding to group {groupId}",
+                    () => SetGroupAsync(groupId, members.Append(wialonUnitId), wialonUnitId, member: true, ct));
         }
 
-        foreach (var groupId in otherSubGroups.Where(g => !wanted.Contains(g)).Distinct())
+        foreach (var groupId in customerGroups.Where(g => !wanted.Contains(g)))
         {
-            var members = await _wialon.GetUnitGroupUnitsAsync(groupId, ct);
-            if (members.Contains(wialonUnitId))
-            {
-                _logger.LogInformation("Removing Wialon unit {UnitId} from unit group {GroupId}", wialonUnitId, groupId);
-                await _wialon.SetUnitGroupUnitsAsync(groupId, members.Where(m => m != wialonUnitId), ct);
-            }
+            if (!groups.TryGetValue(groupId, out var members) || !members.Contains(wialonUnitId)) continue;
+
+            _logger.LogInformation("Removing Wialon unit {UnitId} from unit group {GroupId}", wialonUnitId, groupId);
+            await StepAsync(errors, $"Removing from group {groupId}",
+                () => SetGroupAsync(groupId, members.Where(m => m != wialonUnitId), wialonUnitId, member: false, ct));
         }
+    }
+
+    /// <summary>Writes the group's list, then reads it back: Wialon may accept the call without applying it.</summary>
+    private async Task SetGroupAsync(long groupId, IEnumerable<long> units, long wialonUnitId, bool member, CancellationToken ct)
+    {
+        await _wialon.SetUnitGroupUnitsAsync(groupId, units, ct);
+
+        var saved = await _wialon.GetUnitGroupUnitsAsync(groupId, ct);
+        if (saved.Contains(wialonUnitId) != member)
+            throw new WialonNotSavedException(
+                $"Wialon accepted the change but unit {wialonUnitId} is {(member ? "not in" : "still in")} the group");
     }
 
     // =====================================================================
@@ -514,27 +585,23 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
     private static long? CreatorOf(TrackingUnit unit) =>
         unit.Customer?.Parent?.WUserId ?? unit.Customer?.WUserId;
 
-    /// <summary>First candidate long enough for a Wialon name: unit name, asset code, asset number.</summary>
-    private static string? NameOf(TrackingUnit unit) =>
-        new[] { unit.UnitName, unit.TrackedAsset?.TrackedAssetCode, unit.TrackedAsset?.TrackedAssetNo }
-            .Select(n => n?.Trim())
-            .FirstOrDefault(n => n is { Length: >= MinNameLength });
+    /// <summary>The unit's name on Wialon: exactly its local unit name.</summary>
+    private static string NameOf(TrackingUnit unit)
+    {
+        var name = unit.UnitName?.Trim() ?? string.Empty;
+        return name.Length >= MinNameLength
+            ? name
+            : throw new InvalidUnitDataException(
+                $"the unit name \"{name}\" of unit {unit.SNo} is too short: Wialon needs at least {MinNameLength} characters");
+    }
+
+    /// <summary>Local data Wialon would not accept.</summary>
+    private sealed class InvalidUnitDataException(string message) : Exception(message);
+
+    /// <summary>Wialon answered without an error, but reading it back shows the old state.</summary>
+    private sealed class WialonNotSavedException(string message) : Exception(message);
 
     private static bool SameText(string? a, string? b) =>
         string.Equals(a?.Trim(), b?.Trim(), StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>
-    /// Compares the last 9 digits, so "0912345678" and "+218912345678" count as the same number
-    /// and a number stored in another format is not rewritten on every sync.
-    /// </summary>
-    private static bool SamePhone(string local, string? remote)
-    {
-        static string Tail(string? s)
-        {
-            var digits = new string((s ?? string.Empty).Where(char.IsDigit).ToArray());
-            return digits.Length > 9 ? digits[^9..] : digits;
-        }
-
-        return Tail(local) == Tail(remote);
-    }
 }

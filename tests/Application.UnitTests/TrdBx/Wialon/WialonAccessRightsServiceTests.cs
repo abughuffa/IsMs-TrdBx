@@ -45,6 +45,7 @@ public class WialonAccessRightsServiceTests
     private TrdBxTestDb _db = null!;
     private Mock<IWialonService> _wialon = null!;
     private List<(long User, long Item, long Mask)> _granted = null!;
+    private Dictionary<(long Item, long User), long> _access = null!; // what Wialon holds
     private WialonAccessRightsService _sut = null!;
 
     [SetUp]
@@ -52,6 +53,7 @@ public class WialonAccessRightsServiceTests
     {
         _db = await TrdBxTestDb.CreateAsync();
         _granted = [];
+        _access = [];
 
         _wialon = new Mock<IWialonService>();
         _wialon.SetupGet(w => w.SharedReportsResourceName).Returns("Shared");
@@ -59,9 +61,17 @@ public class WialonAccessRightsServiceTests
         _wialon.Setup(w => w.FindItemByNameAsync("avl_resource", "Shared", null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new WialonItemInfo { Id = SharedResourceId, Name = "Shared" });
         _wialon.Setup(w => w.GetItemAccessorsAsync(It.IsAny<long>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<long, long>());
+            .ReturnsAsync((long item, CancellationToken _) =>
+                _access.Where(a => a.Key.Item == item).ToDictionary(a => a.Key.User, a => a.Value));
+        _wialon.Setup(w => w.GetItemAccessDetailsAsync(It.IsAny<long>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((long item, CancellationToken _) =>
+                _access.Where(a => a.Key.Item == item).ToDictionary(a => a.Key.User, a => new WialonItemAccess(a.Value, a.Value)));
         _wialon.Setup(w => w.SetItemAccessAsync(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<long>(), It.IsAny<CancellationToken>()))
-            .Callback((long user, long item, long mask, CancellationToken _) => _granted.Add((user, item, mask)))
+            .Callback((long user, long item, long mask, CancellationToken _) =>
+            {
+                _granted.Add((user, item, mask));
+                _access[(item, user)] = mask;
+            })
             .Returns(Task.CompletedTask);
 
         _sut = new WialonAccessRightsService(_db.Factory.Object, _wialon.Object, NullLogger<WialonAccessRightsService>.Instance);
@@ -98,8 +108,17 @@ public class WialonAccessRightsServiceTests
         UStatus = UStatus.InstalledActive, IsOnWialon = true, WUnitId = (int)wUnitId
     };
 
-    private void UnitAccessors(long wUnitId, Dictionary<long, long> accessors) =>
-        _wialon.Setup(w => w.GetItemAccessorsAsync(wUnitId, It.IsAny<CancellationToken>())).ReturnsAsync(accessors);
+    private void UnitAccessors(long wUnitId, Dictionary<long, long> accessors)
+    {
+        foreach (var (user, mask) in accessors) _access[(wUnitId, user)] = mask;
+    }
+
+    private async Task<IReadOnlyList<string>> ApplyUnitAsync(int unitId)
+    {
+        await using var context = _db.CreateContext();
+        var unit = await context.TrackingUnits.Include(u => u.Customer).ThenInclude(c => c!.Parent).SingleAsync(u => u.Id == unitId);
+        return await _sut.ApplyUnitAsync(context, unit, unit.WUnitId!.Value);
+    }
 
     // =====================================================================
     //  Presets and rules
@@ -356,6 +375,21 @@ public class WialonAccessRightsServiceTests
     }
 
     [Test]
+    public async Task ApplyFamily_ReportsAccountAndGroupRightsWialonDidNotSave()
+    {
+        await SeedAdvancedRulesAsync();
+        foreach (var item in new[] { AccountId, 2000L })
+            _wialon.Setup(w => w.GetItemAccessDetailsAsync(item, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new Dictionary<long, WialonItemAccess>());
+
+        var result = await _sut.ApplyCustomerFamilyAsync(1);
+
+        result.Succeeded.Should().BeFalse();
+        result.Errors.Should().HaveCount(5); // account: 100, 200, 300; group 2000: 100, 200
+        result.ErrorMessage.Should().Contain("user 200 on Resource 50").And.Contain("user 200 on UnitGroup 2000");
+    }
+
+    [Test]
     public async Task ApplyUnit_DoesNotRevokeASiblingThatHasNoAccess()
     {
         await SeedAdvancedRulesAsync();
@@ -372,19 +406,64 @@ public class WialonAccessRightsServiceTests
     }
 
     [Test]
-    public async Task ApplyUnit_WithoutAChildUnitsRule_LeavesSiblingsAlone()
+    public async Task ApplyUnit_WithoutAChildUnitsPreset_ReportsIt_AndStillRemovesOthers()
     {
         await SeedAdvancedRulesAsync(rule => rule == (H.ChildUser, T.Units) ? null : AdvancedMasks[rule]);
         await _db.SeedAsync(OnWialonUnit(1, customerId: 2, wUnitId: 9001));
         UnitAccessors(9001, new() { [300] = 0x24 });
 
-        await using var context = _db.CreateContext();
-        var unit = await context.TrackingUnits.Include(u => u.Customer).ThenInclude(c => c!.Parent).SingleAsync();
+        var errors = await ApplyUnitAsync(1);
 
-        await _sut.ApplyUnitAsync(context, unit, 9001);
+        errors.Should().ContainSingle().Which.Should().Contain("ChildA").And.Contain("preset");
+        _granted.Should().BeEquivalentTo(new List<(long, long, long)> { (100, 9001, 0x15), (300, 9001, 0) });
+    }
 
-        _granted.Should().BeEquivalentTo(new List<(long, long, long)> { (100, 9001, 0x15) });
-        _wialon.Verify(w => w.GetItemAccessorsAsync(It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Never);
+    [Test]
+    public async Task ApplyUnit_RemovesCustomersOfOtherParents_ButNotStaffUsers()
+    {
+        await SeedAdvancedRulesAsync();
+        await _db.SeedAsync(
+            new Customer { Id = 20, Name = "Old", Account = "Old", UserName = "old", BillingPlan = BillingPlan.Basic, WUserId = 900 },
+            OnWialonUnit(1, customerId: 2, wUnitId: 9001));
+        const long staff = 7;
+        UnitAccessors(9001, new() { [900] = 0x15, [staff] = 0xFF });
+
+        (await ApplyUnitAsync(1)).Should().BeEmpty();
+
+        _access[(9001, 900)].Should().Be(0);
+        _access[(9001, staff)].Should().Be(0xFF);
+    }
+
+    [Test]
+    public async Task ApplyUnit_ReportsRightsWialonDidNotGive_AndAccessThatRemains()
+    {
+        await SeedAdvancedRulesAsync();
+        await _db.SeedAsync(OnWialonUnit(1, customerId: 2, wUnitId: 9001));
+        _wialon.Setup(w => w.GetItemAccessDetailsAsync(9001, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<long, WialonItemAccess>
+            {
+                [100] = new(0x15, 0x15),
+                [200] = new(0x20, 0x24), // the missing right comes only through a group
+                [300] = new(0, 0x24)     // removed, but still sees the unit through a group
+            });
+
+        var errors = await ApplyUnitAsync(1);
+
+        errors.Should().HaveCount(2);
+        errors.Should().Contain(e => e.Contains("user 200") && e.Contains("0x4"));
+        errors.Should().Contain(e => e.Contains("user 300 still has access"));
+    }
+
+    [Test]
+    public async Task ApplyUnit_ChildWithoutAWialonUser_IsReported()
+    {
+        await SeedAdvancedRulesAsync();
+        await _db.SeedAsync(
+            new Customer { Id = 4, ParentId = 1, Name = "ChildC", Account = "Par.C", UserName = "par.c", BillingPlan = BillingPlan.Advanced },
+            OnWialonUnit(1, customerId: 4, wUnitId: 9001));
+
+        (await ApplyUnitAsync(1)).Should().ContainSingle().Which.Should().Contain("ChildC").And.Contain("no Wialon user");
+        _access[(9001, 100)].Should().Be(0x15);
     }
 
     [Test]

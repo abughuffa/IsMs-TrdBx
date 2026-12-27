@@ -163,69 +163,7 @@ public partial class SubscriptionServices : ISubscriptionServices
         return  AllowActions(Packages.StatusOf(target), settlement, wactions);
     }
 
-    // private static SubscriptionResult EvaluateActivation(
-    //     TrackingUnit unit, SubPackage target, DateOnly taskDate,
-    //     CPrice cprice, XMode mode, CancellationToken ct)
-    // {
-    //     ct.ThrowIfCancellationRequested();
-    //     var status = unit.UStatus;
 
-    //     if (Packages.IsActive(status) && Packages.FromStatus(status) == target)
-    //         return Reject($"Unit {unit.Id} is already active on package {Packages.Label(target)}.");
-
-    //     if (status is UStatus.New or UStatus.Reserved)
-    //         return Allow(Packages.StatusOf(target), FirstYearLine(target, taskDate, cprice));
-
-    //     var period = Periods.Current(unit, taskDate);
-
-    //     if (period is null || BillingCalendar.Relate(period.SeDate, taskDate) != DateRelation.After)
-    //     {
-    //         var actions = new List<SubscriptionAction>();
-
-    //         if (Packages.IsActive(status)
-    //             && period is not null
-    //             && BillingCalendar.DaysBetween(period.SeDate, taskDate) > 0)
-    //         {
-    //             actions.Add(AccruedLine(period, taskDate));
-    //         }
-
-    //         actions.Add(PartialLine(target, taskDate, cprice));
-    //         return AllowActions(Packages.StatusOf(target), actions);
-    //     }
-
-    //     // Settlement line billed flag:
-    //     //  - merge selected unit: always false
-    //     //  - single, active -> active:  inherits the old period's billed flag
-    //     //  - single, inactive -> active: always false
-    //     var settlementBilled = !mode.Equals(XMode.Dual)
-    //                            && Packages.IsActive(status)
-    //                            && period.IsInvoiced();
-
-    //     var settlement = new List<TakenAction>
-    //     {
-    //         new()
-    //         {
-    //             Type = TakenActionType.UpdateCurrent,
-    //             TargetSubscriptionId = period.Id,
-    //             SeDate = taskDate,
-    //             Description = Descriptions.Truncated(target)
-    //         },
-    //         new()
-    //         {
-    //             Type = TakenActionType.CreateNew,
-    //             LastPaidFees = Packages.FeesOf(target),
-    //             DailyFee = BillingCalendar.DailyRate(FeeFor(target, cprice), taskDate.Year),
-    //             SsDate = taskDate,
-    //             SeDate = SettlementEnd(period, taskDate, target, cprice),
-    //             Description = Descriptions.FromSettlement(target),
-    //             ServiceLogIsBilled = settlementBilled
-    //         }
-    //     };
-
-
-    //     //if (mode == XMode.Single)  AddSingleModeActivationWialonTask(unit, serviceLog, target);
-    //     return AllowActions(Packages.StatusOf(target), settlement);
-    // }
 
     // =====================================================================
     //  Deactivation core
@@ -451,7 +389,6 @@ public partial class SubscriptionServices : ISubscriptionServices
     {
         var result = new List<WialonTaskAction>();
 
-
         if (mode == XMode.Single)
         {
             if (!unit.IsOnWialon)
@@ -474,9 +411,7 @@ public partial class SubscriptionServices : ISubscriptionServices
                 return result;
         }
         else
-        
-       
-                    return result;
+                return result;
     }
 
     private static List<WialonTaskAction>  SelectedUnitWialonTask(TrackingUnit runit,TrackingUnit sunit,SubPackage subPackage)

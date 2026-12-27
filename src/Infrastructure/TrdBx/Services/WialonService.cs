@@ -716,7 +716,11 @@ public class WialonService : IWialonService, IDisposable
                 RecordApiCall(apiCall);
                 
                 _logger.LogDebug("API call {Service} completed in {Duration}ms", serviceName, stopwatch.ElapsedMilliseconds);
-                
+
+                // What was sent and answered, to see why a change does not show on Wialon.
+                if (serviceName is "unit_group/update_units" or "user/update_item_access" or "core/check_accessors")
+                    _logger.LogDebug("Wialon {Service} {Params} answered: {Content}", serviceName, paramsJson, content);
+
                 return (result, content);
             }
             catch (HttpRequestException ex) when (attemptCount < _config.MaxRetryAttempts)
@@ -1675,10 +1679,19 @@ public class WialonService : IWialonService, IDisposable
 
     /// <inheritdoc />
     public async Task<IReadOnlyDictionary<long, long>> GetItemAccessorsAsync(long itemId, CancellationToken cancellationToken = default)
+        => (await CheckAccessorsAsync(itemId, withDirectAccess: false, cancellationToken)).ToDictionary(a => a.Key, a => a.Value.Combined);
+
+    /// <inheritdoc />
+    public Task<IReadOnlyDictionary<long, WialonItemAccess>> GetItemAccessDetailsAsync(long itemId, CancellationToken cancellationToken = default)
+        => CheckAccessorsAsync(itemId, withDirectAccess: true, cancellationToken);
+
+    private async Task<IReadOnlyDictionary<long, WialonItemAccess>> CheckAccessorsAsync(long itemId, bool withDirectAccess, CancellationToken cancellationToken)
     {
-        // Response: { "<itemId>": { "<userId>": <mask> } } (or { "acl": <mask>, ... } per user with flags)
-        var json = await ExecuteJsonAsync("core/check_accessors", new { items = new[] { itemId }, flags = 0 }, cancellationToken);
-        var result = new Dictionary<long, long>();
+        // Response: { "<itemId>": { "<userId>": <mask> } } or { "acl": <mask>, "dacl": <mask> } per
+        // user. "dacl" (direct rights) comes only with flags = 1.
+        var json = await ExecuteJsonAsync("core/check_accessors",
+            new { items = new[] { itemId }, flags = withDirectAccess ? 1 : 0 }, cancellationToken);
+        var result = new Dictionary<long, WialonItemAccess>();
 
         if (json.ValueKind != JsonValueKind.Object
             || !json.TryGetProperty(itemId.ToString(System.Globalization.CultureInfo.InvariantCulture), out var users)
@@ -1689,18 +1702,29 @@ public class WialonService : IWialonService, IDisposable
         {
             if (!long.TryParse(user.Name, out var userId)) continue;
 
-            var value = user.Value;
-            if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("acl", out var acl))
-                value = acl;
+            if (user.Value.ValueKind != JsonValueKind.Object)
+            {
+                if (TryGetMask(user.Value, out var plain)) result[userId] = new WialonItemAccess(null, plain);
+                continue;
+            }
 
-            if (value.ValueKind != JsonValueKind.Number) continue;
-            if (value.TryGetInt64(out var mask))
-                result[userId] = mask;
-            else if (value.TryGetUInt64(out var umask))
-                result[userId] = unchecked((long)umask);
+            var hasCombined = user.Value.TryGetProperty("acl", out var acl) & TryGetMask(acl, out var combined);
+            var hasDirect = user.Value.TryGetProperty("dacl", out var dacl) & TryGetMask(dacl, out var direct);
+            if (hasCombined || hasDirect)
+                result[userId] = new WialonItemAccess(hasDirect ? direct : null, combined);
         }
 
         return result;
+    }
+
+    private static bool TryGetMask(JsonElement value, out long mask)
+    {
+        mask = 0;
+        if (value.ValueKind != JsonValueKind.Number) return false;
+        if (value.TryGetInt64(out mask)) return true;
+        if (!value.TryGetUInt64(out var unsigned)) return false;
+        mask = unchecked((long)unsigned);
+        return true;
     }
 
     /// <summary>Runs a core/create_* request and returns the id of the created item.</summary>

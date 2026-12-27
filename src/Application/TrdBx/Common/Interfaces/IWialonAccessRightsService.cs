@@ -29,8 +29,9 @@ public interface IWialonAccessRightsService
     Task<Result> ApplyCustomerFamilyAsync(int customerId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Applies the unit rules to one unit (customer and its parent must be loaded) and removes the
-    /// access of the parent's other children. Returns the errors; never throws for Wialon errors.
+    /// Applies the unit rules to one unit (customer and its parent must be loaded), removes the
+    /// access of every other customer's user, then reads the rights back to check them. Users that
+    /// are not customers are left alone. Returns the errors; never throws for Wialon errors.
     /// </summary>
     Task<IReadOnlyList<string>> ApplyUnitAsync(IApplicationDbContext context, TrackingUnit unit, long wialonUnitId, CancellationToken cancellationToken = default);
 }

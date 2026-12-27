@@ -9,7 +9,8 @@ public class ExecuteWialonTaskCommand : ICacheInvalidatorRequest<Result<int>>
 {
     public int Id { get; set; }
     public DateOnly ExcDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
-    public bool ApplyChangesToWialon { get; set; } = false;
+    /// <summary>False only records the task as done by hand on Wialon; nothing is sent to it.</summary>
+    public bool ApplyChangesToWialon { get; set; } = true;
     public string CacheKey => WialonTaskCacheKey.GetAllCacheKey;
      public IEnumerable<string> Tags => WialonTaskCacheKey.Tags;
     public ExecuteWialonTaskCommand()
