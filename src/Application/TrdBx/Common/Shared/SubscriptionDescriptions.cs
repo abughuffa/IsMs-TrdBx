@@ -3,7 +3,7 @@ using CleanArchitecture.Blazor.Domain.Enums;
 namespace CleanArchitecture.Blazor.Application.Common.Shared;
 
 /// <summary>
-/// The Arabic description templates of the subscription lines written by SubscriptionServices.
+/// The Arabic description templates of the subscription lines written by SubscriptionServices and the renewal commands.
 /// A subscription stores the key in <c>DescriptionKey</c> and the filled-in text in <c>Description</c>.
 /// In every template {0} is the subscription's SsDate and {1} its SeDate.
 /// </summary>
@@ -32,6 +32,9 @@ public static class SubscriptionDescriptions
     public static string Transferred(SubPackage from, SubPackage to) => $"Transferred.{Code(from)}.{Code(to)}";
     /// <summary>The replacement unit's period, bought with the remainders of both units.</summary>
     public static string Merged(SubPackage to) => $"Merged.{Code(to)}";
+
+    /// <summary>A renewal that follows the unit's last period.</summary>
+    public static string Renewal(SubPackage p) => $"Renewal.{Code(p)}";
 
     public static IReadOnlyCollection<string> Keys => Templates.Keys;
 
@@ -67,6 +70,7 @@ public static class SubscriptionDescriptions
             templates[Ended(p, billed: true)]  = $"إنهاء اشتراك {label} بتاريخ التنفيذ لتصبح {Dates}";
             templates[Ended(p, billed: false)] = $"إنهاء اشتراك {label} غير مسدد بتاريخ التنفيذ لتصبح {Dates}";
             templates[RemainderMoved(p)]       = $"نقل بقية اشتراك {label} السابق إلى الوحدة البديلة لتنتهي الدورة لتصبح {Dates}";
+            templates[Renewal(p)]              = $"تجديد اشتراك {label} {Dates}";
             templates[Merged(p)]               = $"نقل ومعالجة ودمج اشتراكات كاشتراك {label} {Dates}";
 
             foreach (var to in packages)

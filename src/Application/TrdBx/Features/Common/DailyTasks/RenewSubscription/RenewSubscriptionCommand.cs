@@ -1,6 +1,7 @@
 ﻿using CleanArchitecture.Blazor.Application.Common.Services;
 using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Caching;
 using CleanArchitecture.Blazor.Application.TrdBx.Services;
+using CleanArchitecture.Blazor.Application.Common.Shared;
 using CleanArchitecture.Blazor.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 
@@ -76,7 +77,8 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
                             serviceLog.Subscriptions = [ new() {
                                     CaseCode = caseCode,
                                     LastPaidFees = SubPackageFees.GprsFees,
-                                    Description = string.Format($"دورة اشتراك تمديد جديدة من التاريخ {startDate} حتى التاريخ {endDate}."),
+                                    DescriptionKey = SubscriptionDescriptions.Renewal(SubPackage.ActiveGprs),
+                                    Description = SubscriptionDescriptions.Render(SubscriptionDescriptions.Renewal(SubPackage.ActiveGprs), startDate, endDate),
                                     TrackingUnitId = unit.Id,
                                     SsDate = startDate,
                                     SeDate = endDate,
@@ -89,7 +91,8 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
                         {
                             serviceLog.Subscriptions = [ new() {
                                     LastPaidFees = SubPackageFees.HostFees,
-                                    Description = string.Format($"دورة اشتراك استضافة جديدة من التاريخ {startDate} حتى التاريخ {endDate}."),
+                                    DescriptionKey = SubscriptionDescriptions.Renewal(SubPackage.ActiveHosting),
+                                    Description = SubscriptionDescriptions.Render(SubscriptionDescriptions.Renewal(SubPackage.ActiveHosting), startDate, endDate),
                                     TrackingUnitId = unit.Id,
                                     SsDate = startDate,
                                     SeDate = endDate,
@@ -102,7 +105,8 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
                         {
                             serviceLog.Subscriptions = [ new() {
                                     LastPaidFees = SubPackageFees.FullFees,
-                                    Description = string.Format($"دورة اشتراك كامل جديدة من التاريخ {startDate} حتى التاريخ {endDate}."),
+                                    DescriptionKey = SubscriptionDescriptions.Renewal(SubPackage.Active),
+                                    Description = SubscriptionDescriptions.Render(SubscriptionDescriptions.Renewal(SubPackage.Active), startDate, endDate),
                                     TrackingUnitId = unit.Id,
                                     SsDate = startDate,
                                     SeDate = endDate,

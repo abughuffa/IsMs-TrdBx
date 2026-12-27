@@ -27,7 +27,7 @@ public class SubscriptionDescriptionsTests
     [Test]
     public void EveryTemplateHasBothDates_AndFitsTheColumn()
     {
-        SubscriptionDescriptions.Keys.Should().HaveCount(33);
+        SubscriptionDescriptions.Keys.Should().HaveCount(36);
         foreach (var key in SubscriptionDescriptions.Keys)
         {
             key.Length.Should().BeLessThanOrEqualTo(64);
