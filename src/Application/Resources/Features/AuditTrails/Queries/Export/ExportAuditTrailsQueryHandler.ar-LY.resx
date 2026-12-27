@@ -141,4 +141,10 @@
     <data name="AuditTrails" xml:space="preserve">
         <value>سجلات التدقيق</value>
     </data>
+  <data name="Audit Type" xml:space="preserve">
+    <value>نوع التدقيق</value>
+  </data>
+  <data name="Changes" xml:space="preserve">
+    <value>التغييرات</value>
+  </data>
 </root>

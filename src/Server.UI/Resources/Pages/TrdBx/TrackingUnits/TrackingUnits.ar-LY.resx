@@ -342,4 +342,52 @@
   <data name="WStatus" xml:space="preserve">
     <value>الحالة على المنصة</value>
   </data>
+  <data name="Send Config." xml:space="preserve">
+    <value>إرسال الإعدادات</value>
+  </data>
+  <data name="Sync with Wialon" xml:space="preserve">
+    <value>مزامنة مع ويلون</value>
+  </data>
+  <data name="Mark as lost" xml:space="preserve">
+    <value>تعيين كمفقودة</value>
+  </data>
+  <data name="Send SMS config. command" xml:space="preserve">
+    <value>إرسال أمر الإعدادات برسالة قصيرة</value>
+  </data>
+  <data name="Reassign Owner of TrackingUnit" xml:space="preserve">
+    <value>إعادة تعيين مالك وحدة التتبع</value>
+  </data>
+  <data name="Reassign Owner of TrackingUnit {0}" xml:space="preserve">
+    <value>إعادة تعيين مالك وحدة التتبع {0}</value>
+  </data>
+  <data name="Export failed: {0}" xml:space="preserve">
+    <value>فشل التصدير: {0}</value>
+  </data>
+  <data name="Import failed: {0}" xml:space="preserve">
+    <value>فشل الاستيراد: {0}</value>
+  </data>
+  <data name="TrackingUnit details" xml:space="preserve">
+    <value>تفاصيل وحدة التتبع</value>
+  </data>
+  <data name="Loading installation data..." xml:space="preserve">
+    <value>جاري تحميل بيانات التركيب...</value>
+  </data>
+  <data name="SmsConfigTemplate" xml:space="preserve">
+    <value>قالب رسالة الإعدادات</value>
+  </data>
+  <data name="SmsConfigTemplate Is Required!" xml:space="preserve">
+    <value>قالب رسالة الإعدادات مطلوب!</value>
+  </data>
+  <data name="Select SmsConfigTemplate" xml:space="preserve">
+    <value>اختر قالب رسالة الإعدادات</value>
+  </data>
+  <data name="SimSlot is required!" xml:space="preserve">
+    <value>منفذ الشريحة مطلوب!</value>
+  </data>
+  <data name="Failed to load SIM cards: {0}" xml:space="preserve">
+    <value>فشل تحميل الشرائح: {0}</value>
+  </data>
+  <data name="SimSlot" xml:space="preserve">
+    <value>الشريحة</value>
+  </data>
 </root>

@@ -43,7 +43,7 @@ public class AddEditSProviderCommandHandler : IRequestHandler<AddEditSProviderCo
             var item = await context.SProviders.FindAsync(request.Id, cancellationToken);
             if (item == null)
             {
-                return await Result<int>.FailureAsync($"SProvider with id: [{request.Id}] not found.");
+                return await Result<int>.FailureAsync(AppText.Get("SProvider with id: [{0}] not found.", request.Id));
             }
             item = _objectMapper.Map(request, item);
             // raise a update domain event

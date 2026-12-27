@@ -261,7 +261,7 @@
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Export failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Export failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{

@@ -42,7 +42,7 @@ public class UpdateCusPriceCommandHandler : IRequestHandler<UpdateCusPriceComman
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
         var item = await context.CusPrices.FindAsync(request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("CusPrice not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("CusPrice not found"));
 
 
         //_mapper.Map(request, item);

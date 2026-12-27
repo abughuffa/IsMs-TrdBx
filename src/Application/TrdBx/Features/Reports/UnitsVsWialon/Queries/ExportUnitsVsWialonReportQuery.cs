@@ -40,7 +40,7 @@ public sealed class ExportUnitsVsWialonReportQueryHandler
         }
         catch (WialonApiException ex)
         {
-            return await Result<ReportFile>.FailureAsync($"Reading Wialon failed: {ex.Message}");
+            return await Result<ReportFile>.FailureAsync(AppText.Get("Reading Wialon failed: {0}", ex.Message));
         }
     }
 }

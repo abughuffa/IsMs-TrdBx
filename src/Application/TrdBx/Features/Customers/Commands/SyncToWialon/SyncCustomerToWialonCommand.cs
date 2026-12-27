@@ -37,11 +37,11 @@ public class SyncCustomerToWialonCommandHandler : IRequestHandler<SyncCustomerTo
                 .FirstOrDefaultAsync(c => c.Id == request.Id, cancellationToken);
 
             if (customer is null)
-                return await Result<int>.FailureAsync($"Customer with id: [{request.Id}] not found.");
+                return await Result<int>.FailureAsync(AppText.Get("Customer with id: [{0}] not found.", request.Id));
             if (!customer.IsAvailable)
-                return await Result<int>.FailureAsync("Only an available customer can be synced to Wialon.");
+                return await Result<int>.FailureAsync(AppText.Get("Only an available customer can be synced to Wialon."));
             if (customer.WUserId is not null)
-                return await Result<int>.FailureAsync("This customer is already linked to a Wialon user.");
+                return await Result<int>.FailureAsync(AppText.Get("This customer is already linked to a Wialon user."));
         }
 
         var result = await _wialonProvisioner.ProvisionAsync(request.Id, cancellationToken);

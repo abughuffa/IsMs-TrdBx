@@ -166,4 +166,34 @@
   <data name="Enter tenant description" xml:space="preserve" id="7051aa53-2b39-4535-b5fd-e8e19e176891">
     <value>أدخل وصف المستأجر</value>
   </data>
+  <data name="Manage organizational tenants, isolation boundaries, and subscription settings." xml:space="preserve">
+    <value>إدارة المستأجرين وحدود العزل وإعدادات الاشتراك.</value>
+  </data>
+  <data name="Tenant filters" xml:space="preserve">
+    <value>عوامل تصفية المستأجرين</value>
+  </data>
+  <data name="Selected" xml:space="preserve">
+    <value>محدد</value>
+  </data>
+  <data name="No Tenants Found" xml:space="preserve">
+    <value>لا يوجد مستأجرون</value>
+  </data>
+  <data name="Try adjusting your search or filter to find what you're looking for." xml:space="preserve">
+    <value>حاول تعديل البحث أو الفلتر للعثور على ما تبحث عنه.</value>
+  </data>
+  <data name="Loading Tenants..." xml:space="preserve">
+    <value>جاري تحميل المستأجرين...</value>
+  </data>
+  <data name="Application" xml:space="preserve">
+    <value>التطبيق</value>
+  </data>
+  <data name="Authorization" xml:space="preserve">
+    <value>التفويض</value>
+  </data>
+  <data name="Delete the Tenant" xml:space="preserve">
+    <value>حذف المستأجر</value>
+  </data>
+  <data name="Delete Selected Tenants" xml:space="preserve">
+    <value>حذف المستأجرين المحددين</value>
+  </data>
 </root>

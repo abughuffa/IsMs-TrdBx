@@ -7,7 +7,7 @@ namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.UnitsVsWia
 /// <summary>One report row: a unit on both sides (or one), and the result of the checks.</summary>
 public sealed class UnitsVsWialonRowDto
 {
-    public required string Parent { get; init; }
+    public required string Parent { get => ParentId == 0 ? AppText.Get(field) : field; init; }
     /// <summary>0 when a Wialon-only unit's account belongs to no known parent customer.</summary>
     public required int ParentId { get; init; }
     public string? Customer { get; init; }
@@ -31,8 +31,14 @@ public sealed class UnitsVsWialonRowDto
 
     public required ReportStatus Status { get; init; }
     public required IReadOnlyList<UnitsVsWialonIssue> Issues { get; init; }
-    public required string Notes { get; init; }
-    public required string Recommendation { get; init; }
+    /// <summary>Kept untranslated: the report is cached and shared by users with different languages.</summary>
+    public required IReadOnlyList<LocalizedText> NoteItems { get; init; }
+    public required IReadOnlyList<LocalizedText> Recommendations { get; init; }
+
+    /// <summary>The notes in the current UI culture.</summary>
+    public string Notes => LocalizedText.Join(NoteItems);
+    /// <summary>The recommendations in the current UI culture.</summary>
+    public string Recommendation => LocalizedText.Join(Recommendations);
 
     /// <summary>Where the unit exists: "Both", "Local only" or "Wialon only".</summary>
     public string Presence => UnitId is null ? "Wialon only" : WialonId is null ? "Local only" : "Both";

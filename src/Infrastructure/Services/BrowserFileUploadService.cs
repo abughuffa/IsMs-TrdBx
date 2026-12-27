@@ -24,7 +24,7 @@ public class BrowserFileUploadService : IFileUploadService
         {
             if (request.Data == null || !request.Data.Any())
             {
-                return Result<UploadedFileInfo>.Failure("No file data provided");
+                return Result<UploadedFileInfo>.Failure(AppText.Get("No file data provided"));
             }
 
             var folder = request.UploadType.GetDisplayName();
@@ -64,7 +64,7 @@ public class BrowserFileUploadService : IFileUploadService
         }
         catch (Exception ex)
         {
-            return Result<UploadedFileInfo>.Failure($"Failed to upload file: {ex.Message}");
+            return Result<UploadedFileInfo>.Failure(AppText.Get("Failed to upload file: {0}", ex.Message));
         }
     }
     /// <summary>

@@ -41,7 +41,7 @@ public class GetWialonUnitByIdQueryHandler :
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var data = await context.WialonUnits.ApplySpecification(new WialonUnitByIdSpecification(request.Id))
                               .ProjectToType<WialonUnitDto>(_typeAdapterConfig)
-                                .FirstAsync(cancellationToken) ?? throw new NotFoundException($"WialonUnit with id: [{request.Id}] not found.");
+                                .FirstAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("WialonUnit with id: [{0}] not found.", request.Id));
         return await Result<WialonUnitDto>.SuccessAsync(data);
     }
 }

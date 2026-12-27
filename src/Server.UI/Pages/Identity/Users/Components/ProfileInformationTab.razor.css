@@ -26,7 +26,7 @@
 
 .profile-avatar-wrapper ::deep .mud-menu {
     position: absolute;
-    right: 0;
+    inset-inline-end: 0;
     bottom: 0;
 }
 
@@ -34,7 +34,7 @@
 .profile-avatar-camera-btn {
     position: absolute;
     bottom: -2px;
-    right: -2px;
+    inset-inline-end: -2px;
     width: 36px;
     height: 36px;
     border-radius: 8px;

@@ -224,7 +224,7 @@
                             </MudMenuItem>
 
                         <MudMenuItem OnClick="@(() => OnViewSubscriptions(context.Item))">
-                            @L["View subscription periods"]
+                            @L["View Subscription periods"]
                         </MudMenuItem>
 
 
@@ -276,7 +276,7 @@
 
         <PropertyColumn Property="x => x.UnitName" Title="@L[_currentDto.GetMemberDisplayName(x=>x.UnitName)]" />
         <PropertyColumn Property="x => x.TrackingUnitModel" Title="@L[_currentDto.GetMemberDisplayName(x => x.TrackingUnitModel)]" />
-        <PropertyColumn Property="x => x.UStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.UStatus)]" />
+        <PropertyColumn Property="x => x.UStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.UStatus)]"><CellTemplate>@context.Item.UStatus.GetLocalizedName()</CellTemplate></PropertyColumn>
 
         <PropertyColumn Property="x => x.Customer" Title="@L[_currentDto.GetMemberDisplayName(x=>x.Customer)]" >
             <CellTemplate>
@@ -294,10 +294,10 @@
             </CellTemplate>
         </PropertyColumn>
 
-        <PropertyColumn Property="x => x.InsMode" Title="@L[_currentDto.GetMemberDisplayName(x=>x.InsMode)]" />
+        <PropertyColumn Property="x => x.InsMode" Title="@L[_currentDto.GetMemberDisplayName(x=>x.InsMode)]"><CellTemplate>@context.Item.InsMode.GetLocalizedName()</CellTemplate></PropertyColumn>
         <PropertyColumn Property="x => x.WryDate" Format="yyyy-MM-dd" Title="@L[_currentDto.GetMemberDisplayName(x=>x.WryDate)]" />
         <PropertyColumn Property="x => x.IsOnWialon" Title="@L[_currentDto.GetMemberDisplayName(x=>x.IsOnWialon)]" />
-        <PropertyColumn Property="x => x.WStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.WStatus)]" />
+        <PropertyColumn Property="x => x.WStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.WStatus)]"><CellTemplate>@context.Item.WStatus.GetLocalizedName()</CellTemplate></PropertyColumn>
 
         <TemplateColumn HeaderStyle="width:30px" Title="@AppStrings.Delete" Sortable="false">
             <CellTemplate>
@@ -702,7 +702,7 @@
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Export failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Export failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{
@@ -732,7 +732,7 @@
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Import failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Import failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{

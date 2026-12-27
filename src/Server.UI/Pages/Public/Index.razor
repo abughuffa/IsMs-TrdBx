@@ -1,4 +1,5 @@
 ﻿@page "/public/index"
+@inject IStringLocalizer<CleanArchitecture.Blazor.Server.UI.Pages.Public.Index> L
 
 <style>
 	/* ==============================================
@@ -288,18 +289,16 @@
 		<MudContainer MaxWidth="MaxWidth.Large">
 			<div class="version-badge">
 				<MudIcon Icon="@Icons.Material.Filled.Bolt" Size="Size.Small" Style="vertical-align: middle; margin-top: -3px; margin-right: 4px;" />
-				POWERED BY .NET 10
+				@L["POWERED BY .NET 10"]
 			</div>
 
 			<h1 class="hero-title">
-				Clean Architecture<br />
-				<span class="hero-title-highlight">Reimagined</span>
+				@L["Clean Architecture"]<br />
+				<span class="hero-title-highlight">@L["Reimagined"]</span>
 			</h1>
 
 			<p class="hero-description">
-				Experience the next evolution of enterprise web development.
-				Built on the bleeding edge of .NET 10, combining extreme performance with
-				robust Clean Architecture principles.
+				@L["Experience the next evolution of enterprise web development. Built on the bleeding edge of .NET 10, combining extreme performance with robust Clean Architecture principles."]
 			</p>
 
 			<div class="d-flex justify-center gap-4 flex-wrap mt-8">
@@ -309,7 +308,7 @@
 						   Size="Size.Large"
 						   Class="btn-glow py-3 px-8 rounded-pill"
 						   StartIcon="@Icons.Material.Filled.RocketLaunch">
-					Launch Demo
+					@L["Launch Demo"]
 				</MudButton>
 				<MudButton Href="https://github.com/neozhu/CleanArchitectureWithBlazorServer"
 						   Target="_blank"
@@ -317,7 +316,7 @@
 						   Size="Size.Large"
 						   Class="btn-outline-tech py-3 px-8 rounded-pill"
 						   StartIcon="@Icons.Material.Filled.Code">
-					View Source
+					@L["View Source"]
 				</MudButton>
 			</div>
 		</MudContainer>
@@ -332,9 +331,9 @@
 					<div class="feature-icon-box">
 						<MudIcon Icon="@Icons.Material.Filled.Architecture" Size="Size.Large" />
 					</div>
-					<MudText Typo="Typo.h5" Class="mb-3 font-bold" Color="Color.Inherit">Solid Foundation</MudText>
+					<MudText Typo="Typo.h5" Class="mb-3 font-bold" Color="Color.Inherit">@L["Solid Foundation"]</MudText>
 					<MudText Style="color: var(--text-secondary);">
-						Strict adherence to Clean Architecture and SOLID principles ensuring long-term maintainability and scalability for large teams.
+						@L["Strict adherence to Clean Architecture and SOLID principles ensuring long-term maintainability and scalability for large teams."]
 					</MudText>
 				</MudCard>
 			</MudItem>
@@ -345,9 +344,9 @@
 					<div class="feature-icon-box">
 						<MudIcon Icon="@Icons.Material.Filled.Shield" Size="Size.Large" />
 					</div>
-					<MudText Typo="Typo.h5" Class="mb-3 font-bold" Color="Color.Inherit">Ironclad Security</MudText>
+					<MudText Typo="Typo.h5" Class="mb-3 font-bold" Color="Color.Inherit">@L["Ironclad Security"]</MudText>
 					<MudText Style="color: var(--text-secondary);">
-						Identity v10 integration with granular RBAC, JWT tokens, MFA support, and comprehensive audit trails for compliance.
+						@L["Identity v10 integration with granular RBAC, JWT tokens, MFA support, and comprehensive audit trails for compliance."]
 					</MudText>
 				</MudCard>
 			</MudItem>
@@ -358,9 +357,9 @@
 					<div class="feature-icon-box">
 						<MudIcon Icon="@Icons.Material.Filled.Speed" Size="Size.Large" />
 					</div>
-					<MudText Typo="Typo.h5" Class="mb-3 font-bold" Color="Color.Inherit">Extreme Performance</MudText>
+					<MudText Typo="Typo.h5" Class="mb-3 font-bold" Color="Color.Inherit">@L["Extreme Performance"]</MudText>
 					<MudText Style="color: var(--text-secondary);">
-						Engineered for speed with .NET 10 optimizations, compiled queries, lazy loading, and distributed Redis caching.
+						@L["Engineered for speed with .NET 10 optimizations, compiled queries, lazy loading, and distributed Redis caching."]
 					</MudText>
 				</MudCard>
 			</MudItem>
@@ -371,9 +370,9 @@
 					<div class="feature-icon-box">
 						<MudIcon Icon="@Icons.Material.Filled.Layers" Size="Size.Large" />
 					</div>
-					<MudText Typo="Typo.h5" Class="mb-3 font-bold" Color="Color.Inherit">Modern UI/UX</MudText>
+					<MudText Typo="Typo.h5" Class="mb-3 font-bold" Color="Color.Inherit">@L["Modern UI/UX"]</MudText>
 					<MudText Style="color: var(--text-secondary);">
-						Beautiful, responsive interface built with MudBlazor components and a consistent visual system.
+						@L["Beautiful, responsive interface built with MudBlazor components and a consistent visual system."]
 					</MudText>
 				</MudCard>
 			</MudItem>
@@ -384,9 +383,9 @@
 					<div class="feature-icon-box">
 						<MudIcon Icon="@Icons.Material.Filled.Language" Size="Size.Large" />
 					</div>
-					<MudText Typo="Typo.h5" Class="mb-3 font-bold" Color="Color.Inherit">Global Scale</MudText>
+					<MudText Typo="Typo.h5" Class="mb-3 font-bold" Color="Color.Inherit">@L["Global Scale"]</MudText>
 					<MudText Style="color: var(--text-secondary);">
-						Enterprise-grade localization infrastructure supporting dynamic language switching out of the box.
+						@L["Enterprise-grade localization infrastructure supporting dynamic language switching out of the box."]
 					</MudText>
 				</MudCard>
 			</MudItem>
@@ -397,9 +396,9 @@
 					<div class="feature-icon-box">
 						<MudIcon Icon="@Icons.Material.Filled.Hub" Size="Size.Large" />
 					</div>
-					<MudText Typo="Typo.h5" Class="mb-3 font-bold" Color="Color.Inherit">Real-time Core</MudText>
+					<MudText Typo="Typo.h5" Class="mb-3 font-bold" Color="Color.Inherit">@L["Real-time Core"]</MudText>
 					<MudText Style="color: var(--text-secondary);">
-						Native SignalR integration enabling live notifications, chat systems, and real-time collaborative features.
+						@L["Native SignalR integration enabling live notifications, chat systems, and real-time collaborative features."]
 					</MudText>
 				</MudCard>
 			</MudItem>
@@ -409,8 +408,8 @@
 	<!-- Technology Stack Section -->
 	<div style="background: rgba(var(--mud-palette-surface-rgb), 0.05); padding: 100px 0;">
 		<MudContainer MaxWidth="MaxWidth.Large">
-			<h2 class="section-title">Technological Singularity</h2>
-			<p class="section-subtitle">Orchestrating the most advanced stack available in 2025</p>
+			<h2 class="section-title">@L["Technological Singularity"]</h2>
+			<p class="section-subtitle">@L["Orchestrating the most advanced stack available in 2025"]</p>
 
 			<div class="tech-grid">
 				<div class="tech-pill">.NET 10</div>
@@ -433,10 +432,9 @@
 	<MudContainer MaxWidth="MaxWidth.Large" Class="py-16">
 		<MudGrid Class="align-center">
 			<MudItem xs="12" md="6">
-				<h2 class="section-title" style="text-align: left;">Enterprise Modules</h2>
+				<h2 class="section-title" style="text-align:start;">@L["Enterprise Modules"]</h2>
 				<p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.1rem; line-height: 1.6;">
-					Don't start from scratch. Our template comes packed with production-ready modules
-					to jumpstart your development cycle.
+					@L["Don't start from scratch. Our template comes packed with production-ready modules to jumpstart your development cycle."]
 				</p>
 
 				<MudList T="string" Class="d-flex flex-column gap-3">
@@ -444,7 +442,7 @@
 					{
 						<div class="d-flex align-center">
 							<MudIcon Icon="@Icons.Material.Filled.CheckCircle" style="color: var(--tech-accent); margin-right: 12px;" />
-							<MudText Color="Color.Inherit" Style="color: var(--text-primary); font-weight: 500;">@item</MudText>
+							<MudText Color="Color.Inherit" Style="color: var(--text-primary); font-weight: 500;">@L[item]</MudText>
 						</div>
 					}
 				</MudList>
@@ -478,9 +476,9 @@
 	<!-- Call to Action Section -->
 	<div style="background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(6, 182, 212, 0.08) 100%); padding: 100px 0;">
 		<MudContainer MaxWidth="MaxWidth.Small" Class="text-center">
-			<h2 class="hero-title" style="font-size: 3rem;">Ready to Deploy?</h2>
+			<h2 class="hero-title" style="font-size: 3rem;">@L["Ready to Deploy?"]</h2>
 			<p class="hero-description" style="margin-bottom: 2.5rem;">
-				Join the future of enterprise development today.
+				@L["Join the future of enterprise development today."]
 			</p>
 
 			<div class="d-flex justify-center flex-column align-center gap-4">
@@ -491,11 +489,11 @@
 						   Class="btn-glow px-12 py-4 rounded-pill"
 						   Style="font-weight: 700; font-size: 1.1rem;"
 						   StartIcon="@Icons.Material.Filled.Login">
-					Get Started Now
+					@L["Get Started Now"]
 				</MudButton>
 
 				<MudText Typo="Typo.caption" Style="color: var(--text-secondary); margin-top: 1.5rem; font-family: 'JetBrains Mono', monospace;">
-					Demo Credentials: <span style="color: var(--tech-accent);">administrator</span> / <span style="color: var(--tech-accent);">Password123!</span>
+					@L["Demo Credentials:"] <span style="color: var(--tech-accent);">administrator</span> / <span style="color: var(--tech-accent);">Password123!</span>
 				</MudText>
 			</div>
 		</MudContainer>

@@ -40,7 +40,7 @@ public class PersistInboundSmsCommandHandler : IRequestHandler<PersistInboundSms
     {
         var s = req.Sms;
         if (string.IsNullOrWhiteSpace(s.From))
-            return await Result<bool>.FailureAsync("The sender is missing.");
+            return await Result<bool>.FailureAsync(AppText.Get("The sender is missing."));
 
         if (s.TotalParts > InboundSmsAssembler.MaxParts)
         {

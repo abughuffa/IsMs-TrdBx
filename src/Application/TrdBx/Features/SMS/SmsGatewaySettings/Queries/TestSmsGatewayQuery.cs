@@ -32,11 +32,11 @@ public class TestSmsGatewayQueryHandler : IRequestHandler<TestSmsGatewayQuery, R
     public async ValueTask<Result<SmsGatewayStatusDto>> Handle(TestSmsGatewayQuery req, CancellationToken ct)
     {
         if (!await _permissions.HasPermissionAsync(Permissions.SmsMessages.UpdateSettings))
-            return await Result<SmsGatewayStatusDto>.FailureAsync("You do not have permission to test the SMS gateway.");
+            return await Result<SmsGatewayStatusDto>.FailureAsync(AppText.Get("You do not have permission to test the SMS gateway."));
 
         if (!Uri.TryCreate(req.BaseUrl?.Trim(), UriKind.Absolute, out var uri) ||
             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
-            return await Result<SmsGatewayStatusDto>.FailureAsync("The base URL must be an absolute http or https URL.");
+            return await Result<SmsGatewayStatusDto>.FailureAsync(AppText.Get("The base URL must be an absolute http or https URL."));
 
         var saved = await _provider.GetAsync(ct);
         var apiKey = req.ClearApiKey ? null

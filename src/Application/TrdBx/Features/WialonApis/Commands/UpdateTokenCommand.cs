@@ -35,7 +35,7 @@ public class UpdateTokenCommandHandler : IRequestHandler<UpdateTokenCommand, Res
             // Validate token is not empty
             if (string.IsNullOrWhiteSpace(request.NewToken))
             {
-                return Result<bool>.Failure("Token cannot be empty");
+                return Result<bool>.Failure(AppText.Get("Token cannot be empty"));
             }
 
             _logger.LogInformation("Updating Wialon API token");
@@ -49,12 +49,12 @@ public class UpdateTokenCommandHandler : IRequestHandler<UpdateTokenCommand, Res
                 return Result<bool>.Success(true);
             }
 
-            return Result<bool>.Failure("Failed to update token");
+            return Result<bool>.Failure(AppText.Get("Failed to update token"));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating token");
-            return Result<bool>.Failure($"Error: {ex.Message}");
+            return Result<bool>.Failure(AppText.Get("Error: {0}", ex.Message));
         }
     }
 }

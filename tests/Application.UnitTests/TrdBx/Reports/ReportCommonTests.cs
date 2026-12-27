@@ -68,6 +68,20 @@ public class DescriptionDatesTests
         end.Should().Be(new DateOnly(2026, 12, 31));
     }
 
+    [TestCase("رفع بيانات – تجديد الأشتراك للوحدة من (\u200E2026-02-09) حتى (\u200E2026-12-31).")]
+    [TestCase("رفع دورة اشتراك كامل جديدة من التاريخ \u200E2026-02-09 حتى التاريخ \u200E2026-12-31.")]
+    public void ReadsUploadedTextWithRewrittenDates(string description)
+    {
+        DescriptionDates.Parse(description).Should().Be((new DateOnly(2026, 2, 9), new DateOnly(2026, 12, 31)));
+    }
+
+    [Test]
+    public void ReadsTemplateTextSavedWithTheOldDateOrder()
+    {
+        DescriptionDates.Parse("تجديد اشتراك ف1 بدءًا بـ (09-02-2026) وانتهاءً بـ (31-12-2026).")
+            .Should().Be((new DateOnly(2026, 2, 9), new DateOnly(2026, 12, 31)));
+    }
+
     [Test]
     public void ReadsEverySubscriptionDescriptionTemplate()
     {

@@ -69,7 +69,7 @@ public class ImportWialonUnitsCommandHandler :
                 { _localizer[_dto.GetMemberDisplayName(x=>x.SimCardNo)], (row, item) => item.SimCardNo = row["Phone"].ToString().StartsWith("+218") ? row["Phone"].ToString().Substring(4) : row[_localizer["Phone"]].ToString() },
                // { _localizer[_dto.GetMemberDisplayName(x=>x.Deactivation)], (row, item) => item.Deactivation = string.IsNullOrEmpty(row[_localizer[_dto.GetMemberDisplayName(x=>x.Deactivation)]].ToString()) ? null : DateTime.Parse(row[_localizer[_dto.GetMemberDisplayName(x=>x.Deactivation)]].ToString())  },
                // { _localizer[_dto.GetMemberDisplayName(x=>x.StatusOnWialon)], (row, item) => item.StatusOnWialon = string.IsNullOrEmpty(row[_localizer[_dto.GetMemberDisplayName(x=>x.Deactivation)]].ToString()) ? "Active" : "Inactive"  }
-                { _localizer[_dto.GetMemberDisplayName(x=>x.Deactivation)], (row, item) => item.Deactivation = string.IsNullOrEmpty(row["Deactivation"].ToString()) ? null : DateTime.Parse(row["Deactivation"].ToString())  },
+                { _localizer[_dto.GetMemberDisplayName(x=>x.Deactivation)], (row, item) => item.Deactivation = string.IsNullOrEmpty(row["Deactivation"].ToString()) ? null : DateFormats.ParseCell(row["Deactivation"])  },
                 { _localizer[_dto.GetMemberDisplayName(x=>x.StatusOnWialon)], (row, item) => item.StatusOnWialon = string.IsNullOrEmpty(row["Deactivation"].ToString()) ? WStatus.Active : WStatus.Inactive  }
             }, _localizer[_dto.GetClassDescription()]);
 

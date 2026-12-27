@@ -114,7 +114,7 @@
                 <SelectColumn ShowInFooter="false"></SelectColumn>
                 @*TODO: Define the fields that should be displayed in data table*@
                 <PropertyColumn Property="x => x.SimCardNo" Title="@L[_currentDto.GetMemberDisplayName(x=>x.SimCardNo)]" />
-        <PropertyColumn Property="x => x.SimCardStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.SimCardStatus)]" Groupable="true" />
+        <PropertyColumn Property="x => x.SimCardStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.SimCardStatus)]" Groupable="true"><CellTemplate>@context.Item.SimCardStatus?.GetLocalizedName()</CellTemplate></PropertyColumn>
                 <PropertyColumn Property="x => x.Balance" Title="@L[_currentDto.GetMemberDisplayName(x=>x.Balance)]" />
                 <PropertyColumn Property="x => x.BExDate" Format="yyyy-MM-dd" Title="@L[_currentDto.GetMemberDisplayName(x=>x.BExDate)]" />
                 <PropertyColumn Property="x => x.JoinDate" Format="yyyy-MM-dd" Title="@L[_currentDto.GetMemberDisplayName(x=>x.JoinDate)]" />
@@ -265,7 +265,7 @@
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Export failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Export failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{

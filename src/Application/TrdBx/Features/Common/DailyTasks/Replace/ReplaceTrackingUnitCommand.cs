@@ -47,18 +47,18 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
     {
          await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var runit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var runit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync() ?? throw new NotFoundException(AppText.Get("TrackingUnit with id: [{0}] not found.", request.Id));
 
         if (!(runit.UStatus == UStatus.InstalledActive || runit.UStatus == UStatus.InstalledActiveHosting || runit.UStatus == UStatus.InstalledActiveGprs || runit.UStatus == UStatus.InstalledInactive))
         {
-            return await Result<int>.FailureAsync("Tracking Unit status should be Installed to procced");
+            return await Result<int>.FailureAsync(AppText.Get("Tracking Unit status should be Installed to procced"));
         }
 
-        var sunit = await context.TrackingUnits.Where(x => x.Id == request.SUnitId).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.SUnitId}] not found.");
+        var sunit = await context.TrackingUnits.Where(x => x.Id == request.SUnitId).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync() ?? throw new NotFoundException(AppText.Get("TrackingUnit with id: [{0}] not found.", request.SUnitId));
 
         if (!(sunit.UStatus == UStatus.New || sunit.UStatus == UStatus.Reserved || sunit.UStatus == UStatus.Used))
         {
-            return await Result<int>.FailureAsync("Tracking Unit status should be New/Reserved or used to procced");
+            return await Result<int>.FailureAsync(AppText.Get("Tracking Unit status should be New/Reserved or used to procced"));
         }
 
         if (sunit.UStatus == UStatus.New || sunit.UStatus == UStatus.Reserved)
@@ -68,9 +68,9 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
 
         sunit.CustomerId = request.CustomerId;
 
-        var sim = await context.SimCards.FindAsync(new object[] { request.SimCardId }, cancellationToken) ?? throw new NotFoundException($"SimCard with id: [{request.SimCardId}] not found.");
+        var sim = await context.SimCards.FindAsync(new object[] { request.SimCardId }, cancellationToken) ?? throw new NotFoundException(AppText.Get("SimCard with id: [{0}] not found.", request.SimCardId));
 
-        var asset = await context.TrackedAssets.FindAsync(new object[] { runit.TrackedAssetId! }, cancellationToken) ?? throw new NotFoundException($"TrackedAsset with id: [{runit.TrackedAssetId}] not found.");
+        var asset = await context.TrackedAssets.FindAsync(new object[] { runit.TrackedAssetId! }, cancellationToken) ?? throw new NotFoundException(AppText.Get("TrackedAsset with id: [{0}] not found.", runit.TrackedAssetId));
 
         var sprice = await _subscriptionServices.PriceResolverForCustomerAsync(context, request.CustomerId!, sunit.TrackingUnitModelId);
 
@@ -191,7 +191,7 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
             return await Result<int>.SuccessAsync(sunit.Id); 
         }
         else
-            return await Result<int>.FailureAsync(result.Reason ?? "Replace TrackingUnit Faild!");
+            return await Result<int>.FailureAsync(result.Reason ?? AppText.Get("Replace TrackingUnit Faild!"));
             
         }
         else

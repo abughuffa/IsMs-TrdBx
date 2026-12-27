@@ -56,11 +56,11 @@ public class AddPaymentCommandHandler : IRequestHandler<AddPaymentCommand, Resul
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var item = await context.Invoices.FindAsync(request.Id, cancellationToken);
 
-        if (item == null) return await Result<int>.FailureAsync("Invoice not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("Invoice not found"));
 
         if (item.IStatus is not (IStatus.Billed or IStatus.PartaillyPaid))
         {
-            return await Result<int>.FailureAsync($"Failed to add payment to Invoice with id: [{request.Id}].");
+            return await Result<int>.FailureAsync(AppText.Get("Failed to add payment to Invoice with id: [{0}].", request.Id));
         }
 
         // if (item.IStatus != IStatus.Billed || item.IStatus != IStatus.PartaillyPaid)
@@ -70,7 +70,7 @@ public class AddPaymentCommandHandler : IRequestHandler<AddPaymentCommand, Resul
 
         var OldBalanceDue = item.GrandTotal - item.PaidAmount;
 
-        if (request.Amount > OldBalanceDue) return await Result<int>.FailureAsync("Payment exceeds balance due");
+        if (request.Amount > OldBalanceDue) return await Result<int>.FailureAsync(AppText.Get("Payment exceeds balance due"));
 
 
         item.PaidAmount += request.Amount;

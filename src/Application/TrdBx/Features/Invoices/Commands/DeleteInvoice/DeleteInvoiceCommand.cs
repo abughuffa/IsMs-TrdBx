@@ -47,7 +47,7 @@ public class DeleteInvoiceCommandHandler :
                     .ThenInclude(ig => ig.InvoiceItems) // Load items in each group
                 .FirstOrDefaultAsync(i => i.Id == request.Id);
 
-            if (invoice == null) return await Result<int>.FailureAsync($"Invoice with ID {request.Id} not found.");
+            if (invoice == null) return await Result<int>.FailureAsync(AppText.Get("Invoice with ID {0} not found.", request.Id));
 
        
 
@@ -58,7 +58,7 @@ public class DeleteInvoiceCommandHandler :
                           || invoice.IStatus == IStatus.PartaillyPaid
                           || invoice.IStatus == IStatus.Paid)
             {
-                return await Result<int>.FailureAsync($"Faild to delete Invoice with id: [{request.Id}].");
+                return await Result<int>.FailureAsync(AppText.Get("Faild to delete Invoice with id: [{0}].", request.Id));
             }
 
             // Before deleting invoice, mark all service logs as unbilled
@@ -96,7 +96,7 @@ public class DeleteInvoiceCommandHandler :
         {
             //await transaction.RollbackAsync(); // Rollback on error
 
-            return await Result<int>.FailureAsync($"Error deleting invoice {request.Id}");
+            return await Result<int>.FailureAsync(AppText.Get("Error deleting invoice {0}", request.Id));
             //_logger.LogError(ex, $"Error deleting invoice {invoiceId}");
             //throw;
         }

@@ -45,7 +45,7 @@ public partial class SubscriptionServices : ISubscriptionServices
 
     if (cprices is null || cprices.Count < 2)
         return ReplacementResult.Rejected(
-            "Two price records are required: replaced then selected.");
+            AppText.Get("Two price records are required: replaced then selected."));
 
     if (ru.UStatus is not (UStatus.InstalledActiveGprs
                          or UStatus.InstalledActiveHosting
@@ -53,11 +53,11 @@ public partial class SubscriptionServices : ISubscriptionServices
                          or UStatus.InstalledInactive))
 
         return ReplacementResult.Rejected(
-            $"Replaced unit {ru.Id} has status {ru.UStatus}, which cannot be replaced.");
+            AppText.Get("Replaced unit {0} has status {1}, which cannot be replaced.", ru.Id, ru.UStatus));
 
     if (su.UStatus is not (UStatus.New or UStatus.Reserved or UStatus.Used))
         return ReplacementResult.Rejected(
-            $"Selected unit {su.Id} has status {su.UStatus}, which cannot take a new package.");
+            AppText.Get("Selected unit {0} has status {1}, which cannot take a new package.", su.Id, su.UStatus));
 
     // BLogic formula.txt / Merge matrix: the paid days the replaced unit still has
     // ("Calculate by RuSeDate, RuDailyFees & Su...fee") move to the selected unit.
@@ -66,7 +66,7 @@ public partial class SubscriptionServices : ISubscriptionServices
 
     if (!selectedOutcome.IsAllowed)
         return ReplacementResult.Rejected(
-            selectedOutcome.RejectReason ?? "Selected unit cannot take the target package.");
+            selectedOutcome.RejectReason ?? AppText.Get("Selected unit cannot take the target package."));
 
     var sw_actions = SelectedUnitWialonTask(ru, su,targetPackage);
 
@@ -99,7 +99,7 @@ public partial class SubscriptionServices : ISubscriptionServices
         var status = unit.UStatus;
 
         if (Packages.IsActive(status) && Packages.FromStatus(status) == target)
-            return Reject($"Unit {unit.Id} is already active on package {Packages.Label(target)}.");
+            return Reject(AppText.Get("Unit {0} is already active on package {1}.", unit.Id, Packages.Label(target)));
 
         var wactions = WialonTaskActionOf(unit, target, mode);
 
@@ -178,7 +178,7 @@ public partial class SubscriptionServices : ISubscriptionServices
         ct.ThrowIfCancellationRequested();
 
         if (!Packages.IsActive(unit.UStatus))
-            return Reject($"Unit {unit.Id} is not active; nothing to deactivate.");
+            return Reject(AppText.Get("Unit {0} is not active; nothing to deactivate.", unit.Id));
 
         // Same for every package (GPRS included): an unbilled period that runs past the task
         // date is ended on the task date; a billed one is left as it is.
@@ -514,7 +514,7 @@ public partial class SubscriptionServices : ISubscriptionServices
         ct.ThrowIfCancellationRequested();
 
         if (!Packages.IsActive(unit.UStatus))
-            return Task.FromResult(Reject($"Unit {unit.Id} is not active, so it has no package to keep."));
+            return Task.FromResult(Reject(AppText.Get("Unit {0} is not active, so it has no package to keep.", unit.Id)));
 
         var package = Packages.FromStatus(unit.UStatus);
         var wactions = new List<WialonTaskAction>

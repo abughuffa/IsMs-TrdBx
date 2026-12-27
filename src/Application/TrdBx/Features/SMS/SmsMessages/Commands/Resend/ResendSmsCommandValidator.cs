@@ -10,7 +10,7 @@ public class ResendSmsCommandValidator : AbstractValidator<ResendSmsCommand>
         RuleFor(x => x.OverrideTo)
             .Must(OutboundSmsSender.IsValidNumber)
             .When(x => x.OverrideTo is not null)
-            .WithMessage("Enter a phone number: digits with an optional leading +.");
+            .WithMessage(_ => AppText.Get("Enter a phone number: digits with an optional leading +."));
         RuleFor(x => x.OverrideBody).NotEmpty().MaximumLength(OutboundSmsSender.MaxBodyLength).When(x => x.OverrideBody is not null);
         RuleFor(x => x.OverrideSimSlot).InclusiveBetween(0, OutboundSmsSender.MaxSimSlot).When(x => x.OverrideSimSlot is not null);
     }

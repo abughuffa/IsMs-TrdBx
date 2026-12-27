@@ -9,7 +9,7 @@ public static class DeservedServiceLogAnalyzer
     public static DeservedServiceLogRowDto Analyze(DeservedServiceLogSource s)
     {
         var issues = new List<DeservedServiceLogIssue>();
-        var notes = new List<string>();
+        var notes = new List<LocalizedText>();
         var severity = IssueSeverity.Note;
         var invoice = s.Invoice;
 
@@ -18,7 +18,7 @@ public static class DeservedServiceLogAnalyzer
         {
             issues.Add(DeservedServiceLogIssue.NotInvoiced);
             severity = Max(severity, s.Amount > 0 ? IssueSeverity.Fix : IssueSeverity.Review);
-            notes.Add(s.Amount > 0 ? $"Not invoiced; amount {Money(s.Amount)}." : "Not invoiced; amount 0.");
+            notes.Add(s.Amount > 0 ? new LocalizedText("Not invoiced; amount {0}.", Money(s.Amount)) : new LocalizedText("Not invoiced; amount 0."));
             if (s.IsBilled)
             {
                 issues.Add(DeservedServiceLogIssue.BilledWithoutInvoice);
@@ -31,17 +31,18 @@ public static class DeservedServiceLogAnalyzer
             {
                 issues.Add(DeservedServiceLogIssue.InvoicedNotBilled);
                 severity = IssueSeverity.Fix;
-                notes.Add($"On invoice {invoice.InvoiceNo} but IsBilled is not set.");
+                notes.Add(new LocalizedText("On invoice {0} but IsBilled is not set.", invoice.InvoiceNo));
             }
             if (invoice.Status == Domain.Enums.IStatus.Canceled)
-                notes.Add($"Invoice {invoice.InvoiceNo} is canceled.");
+                notes.Add(new LocalizedText("Invoice {0} is canceled.", invoice.InvoiceNo));
             if (invoice.CustomerId != s.CustomerId)
-                notes.Add($"Invoiced to {invoice.CustomerName}.");
+                notes.Add(new LocalizedText("Invoiced to {0}.", invoice.CustomerName));
             if (invoice.GroupAmount != s.Amount)
-                notes.Add($"Service charged {Money(invoice.GroupAmount)} on the invoice, service log amount {Money(s.Amount)}.");
+                notes.Add(new LocalizedText("Service charged {0} on the invoice, service log amount {1}.", Money(invoice.GroupAmount), Money(s.Amount)));
         }
 
-        var recommendations = issues.Select(i => DeservedServiceLogIssues.Get(i).Recommendation).Distinct().ToList();
+        var recommendations = issues.Select(i => DeservedServiceLogIssues.Get(i).Recommendation).Distinct()
+            .Select(r => new LocalizedText(r)).ToList();
 
         return new DeservedServiceLogRowDto
         {
@@ -65,8 +66,8 @@ public static class DeservedServiceLogAnalyzer
             InvoiceState = InvoiceStates.From(invoice?.Status),
             Status = ReportStatuses.FromSeverity(severity),
             Issues = issues,
-            Notes = string.Join(" ", notes),
-            Recommendation = string.Join(" ", recommendations)
+            NoteItems = notes,
+            Recommendations = recommendations
         };
     }
 

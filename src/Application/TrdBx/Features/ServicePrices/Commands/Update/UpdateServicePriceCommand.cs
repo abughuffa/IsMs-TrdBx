@@ -50,7 +50,7 @@ public class UpdateServicePriceCommandHandler : IRequestHandler<UpdateServicePri
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
         var item = await context.ServicePrices.FindAsync(request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("ServicePrice not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("ServicePrice not found"));
 
 
         item = _objectMapper.Map(request, item);

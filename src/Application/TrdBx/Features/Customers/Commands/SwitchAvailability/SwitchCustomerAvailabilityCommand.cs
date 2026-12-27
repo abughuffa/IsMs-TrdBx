@@ -26,11 +26,11 @@ public class SwitchCustomerAvailabilityCommandHandler : IRequestHandler<SwitchCu
 
       await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var item = await context.Customers.Include(c=>c.Children).Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException($"Customer with id: [{request.Id}] not found.");
+        var item = await context.Customers.Include(c=>c.Children).Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException(AppText.Get("Customer with id: [{0}] not found.", request.Id));
 
         if (item.Children.Any(c=>c.IsAvailable))
         {
-           return await Result<int>.FailureAsync("Can not Switch Customer Availability while some it's children is Available!");
+           return await Result<int>.FailureAsync(AppText.Get("Can not Switch Customer Availability while some it's children is Available!"));
         }
 
         item.IsAvailable = !item.IsAvailable;
@@ -42,7 +42,7 @@ public class SwitchCustomerAvailabilityCommandHandler : IRequestHandler<SwitchCu
         if (result > 0)
             return await Result<int>.SuccessAsync(item.Id);
         else
-            return await Result<int>.FailureAsync("Set Customer as Available  Faild!");
+            return await Result<int>.FailureAsync(AppText.Get("Set Customer as Available  Faild!"));
 
     }
 }

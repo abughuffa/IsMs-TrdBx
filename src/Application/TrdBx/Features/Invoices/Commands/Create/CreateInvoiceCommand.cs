@@ -63,7 +63,7 @@ private readonly ISubscriptionServices _subscriptionServices;
         var customer = await context.Customers.Where(c => c.Id == request.CustomerId).Include(c => c.Parent).FirstAsync(cancellationToken);
 
         // Validate customer exists in database
-        if (customer == null) throw new ArgumentException($"Customer with ID {(int)request.CustomerId!} not found.");
+        if (customer == null) throw new ArgumentException(AppText.Get("Customer with ID {0} not found.", (int)request.CustomerId!));
 
         List<ServiceLog> serviceLogs = [];
 
@@ -112,7 +112,7 @@ private readonly ISubscriptionServices _subscriptionServices;
                     }
 
                     // Validate serviceLogs exists in database
-                    if (!serviceLogs.Any()) return await Result<int>.FailureAsync("No unbilled service logs found for the specified criteria.");
+                    if (!serviceLogs.Any()) return await Result<int>.FailureAsync(AppText.Get("No unbilled service logs found for the specified criteria."));
 
 
 
@@ -146,7 +146,7 @@ private readonly ISubscriptionServices _subscriptionServices;
                     }
                     
                     // Validate serviceLogs exists in database
-                    if (!serviceLogs.Any()) return await Result<int>.FailureAsync("No unbilled service logs found for the specified criteria.");
+                    if (!serviceLogs.Any()) return await Result<int>.FailureAsync(AppText.Get("No unbilled service logs found for the specified criteria."));
 
                  
 
@@ -180,7 +180,7 @@ private readonly ISubscriptionServices _subscriptionServices;
                     }
 
                     // Validate serviceLogs exists in database
-                    if (!serviceLogs.Any()) return await Result<int>.FailureAsync("No unbilled service logs found for the specified criteria.");
+                    if (!serviceLogs.Any()) return await Result<int>.FailureAsync(AppText.Get("No unbilled service logs found for the specified criteria."));
 
                     // Add Invoice Desc as basic information
                     invoice.IsTaxable = customer.IsTaxable;
@@ -212,7 +212,7 @@ private readonly ISubscriptionServices _subscriptionServices;
                     }
 
                     // Validate serviceLogs exists in database
-                    if (!serviceLogs.Any()) return await Result<int>.FailureAsync("No unbilled service logs found for the specified criteria.");
+                    if (!serviceLogs.Any()) return await Result<int>.FailureAsync(AppText.Get("No unbilled service logs found for the specified criteria."));
 
                     // Add Invoice Desc as basic information
                     invoice.IsTaxable = customer.IsTaxable;
@@ -244,7 +244,7 @@ private readonly ISubscriptionServices _subscriptionServices;
                     }
 
                     // Validate serviceLogs exists in database
-                    if (!serviceLogs.Any()) return await Result<int>.FailureAsync("No unbilled service logs found for the specified criteria.");
+                    if (!serviceLogs.Any()) return await Result<int>.FailureAsync(AppText.Get("No unbilled service logs found for the specified criteria."));
 
                     // Add Invoice Desc as basic information
                     invoice.IsTaxable = customer.IsTaxable;
@@ -276,7 +276,7 @@ private readonly ISubscriptionServices _subscriptionServices;
                     }
 
                     // Validate serviceLogs exists in database
-                    if (!serviceLogs.Any()) return await Result<int>.FailureAsync("No unbilled service logs found for the specified criteria.");
+                    if (!serviceLogs.Any()) return await Result<int>.FailureAsync(AppText.Get("No unbilled service logs found for the specified criteria."));
 
                     // Add Invoice Desc as basic information
                     invoice.IsTaxable = customer.IsTaxable;
@@ -288,7 +288,7 @@ private readonly ISubscriptionServices _subscriptionServices;
 
             default:
                 {
-                    return await Result<int>.FailureAsync("requested Invoice Type not implemented");
+                    return await Result<int>.FailureAsync(AppText.Get("requested Invoice Type not implemented"));
                 }
         }
 

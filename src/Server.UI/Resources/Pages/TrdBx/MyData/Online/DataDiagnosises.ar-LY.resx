@@ -168,4 +168,10 @@
   <data name="WNote" xml:space="preserve">
     <value>ملاحظة</value>
   </data>
+  <data name="Export failed: {0}" xml:space="preserve">
+    <value>فشل التصدير: {0}</value>
+  </data>
+  <data name="DataDiagnosis" xml:space="preserve">
+    <value>تشخيص البيانات</value>
+  </data>
 </root>

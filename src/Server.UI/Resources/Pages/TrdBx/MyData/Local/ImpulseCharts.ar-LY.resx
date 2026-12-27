@@ -202,7 +202,7 @@
     <value>عدد العناصر</value>
   </data>
   <data name="Items of Selected Impulse: {0}: Count: {1}" xml:space="preserve">
-    <value>عناصر النبضة المختارة: {0} : عددها: {1}</value>
+    <value>عناصر النبضة المختارة: ‎{0} : عددها: {1}</value>
   </data>
   <data name="Loaded {0} data points" xml:space="preserve">
     <value>تحميل {0} نقطة بيانات</value>
@@ -232,7 +232,7 @@
     <value>عدد المجموعات</value>
   </data>
   <data name="Point {0} of {1} • {2} • Count: {3} • Items: {4}" xml:space="preserve">
-    <value>النقطة {0} من {1}  •  {2} • العدد: {3}  •  العناصر: {4}</value>
+    <value>النقطة {0} من {1}  •  ‎{2} • العدد: {3}  •  العناصر: {4}</value>
   </data>
   <data name="Refresh Data" xml:space="preserve">
     <value>انعاش البيانات</value>
@@ -241,7 +241,7 @@
     <value>تفاصيل النبضة المختارة:</value>
   </data>
   <data name="Selected impulse: {0} with {1} items" xml:space="preserve">
-    <value>النبضة المختارة: {0} مع {1} من العناصر</value>
+    <value>النبضة المختارة: ‎{0} مع {1} من العناصر</value>
   </data>
   <data name="Showing {0} Impulses" xml:space="preserve">
     <value>عرض {0} من النبضات</value>
@@ -269,5 +269,29 @@
   </data>
   <data name="Zoom reset to default" xml:space="preserve">
     <value>استعادة قيمة التكبير الافتراضية</value>
+  </data>
+  <data name="Export Impulses" xml:space="preserve">
+    <value>تصدير النبضات</value>
+  </data>
+  <data name="Showing {0} Impulses : Logarithmic Scale used &amp; Zeros excluded" xml:space="preserve">
+    <value>عرض {0} نبضة : بمقياس لوغاريتمي مع استبعاد الأصفار</value>
+  </data>
+  <data name="CustomerName" xml:space="preserve">
+    <value>اسم العميل</value>
+  </data>
+  <data name="SNo" xml:space="preserve">
+    <value>الرقم التسلسلي</value>
+  </data>
+  <data name="SimNo" xml:space="preserve">
+    <value>رقم الشريحة</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Items per page" xml:space="preserve">
+    <value>عدد العناصر في الصفحة</value>
+  </data>
+  <data name="No data available for the selected criteria." xml:space="preserve">
+    <value>لا توجد بيانات للمعايير المحددة.</value>
   </data>
 </root>

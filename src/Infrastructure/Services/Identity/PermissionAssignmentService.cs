@@ -40,7 +40,7 @@ public class PermissionAssignmentService
 
         var userId = model.UserId ?? throw new ArgumentNullException(nameof(model.UserId));
         var user = await userManager.FindByIdAsync(userId)
-                   ?? throw new NotFoundException($"User not found: {userId}");
+                   ?? throw new NotFoundException(AppText.Get("User not found: {0}", userId));
 
         var claim = new Claim(model.ClaimType, model.ClaimValue);
         var result = model.Assigned
@@ -57,7 +57,7 @@ public class PermissionAssignmentService
 
         var roleId = model.RoleId ?? throw new ArgumentNullException(nameof(model.RoleId));
         var role = await roleManager.FindByIdAsync(roleId)
-                   ?? throw new NotFoundException($"Role not found: {roleId}");
+                   ?? throw new NotFoundException(AppText.Get("Role not found: {0}", roleId));
 
         var claim = new Claim(model.ClaimType, model.ClaimValue);
         var result = model.Assigned
@@ -80,7 +80,7 @@ public class PermissionAssignmentService
 
         var userId = GetSingleUserId(list);
         var user = await userManager.FindByIdAsync(userId)
-                   ?? throw new NotFoundException($"User not found: {userId}");
+                   ?? throw new NotFoundException(AppText.Get("User not found: {0}", userId));
 
         foreach (var model in list)
         {
@@ -106,7 +106,7 @@ public class PermissionAssignmentService
 
         var roleId = GetSingleRoleId(list);
         var role = await roleManager.FindByIdAsync(roleId)
-                   ?? throw new NotFoundException($"Role not found: {roleId}");
+                   ?? throw new NotFoundException(AppText.Get("Role not found: {0}", roleId));
 
         foreach (var model in list)
         {
@@ -158,6 +158,6 @@ public class PermissionAssignmentService
 
         var errors = string.Join(", ", result.Errors.Select(error => error.Description));
         _logger.LogWarning("Failed to {Action} for {EntityId}: {Errors}", action, entityId, errors);
-        throw new InvalidOperationException($"Failed to {action} for '{entityId}': {errors}");
+        throw new InvalidOperationException(AppText.Get("Failed to {0} for '{1}': {2}", action, entityId, errors));
     }
 }

@@ -68,17 +68,17 @@ public class CreateResourceCommandHandler : IRequestHandler<CreateResourceComman
 
             // Return failure with the error reason from Wialon
             return Result<bool>.Failure(
-                $"Failed to create resource: {response?.ErrorReason ?? "Unknown error"}");
+                AppText.Get("Failed to create resource: {0}", response?.ErrorReason ?? AppText.Get("Unknown error")));
         }
         catch (WialonApiException ex)
         {
             _logger.LogError(ex, "Wialon API error while creating resource");
-            return Result<bool>.Failure($"API Error: {ex.Message}");
+            return Result<bool>.Failure(AppText.Get("API Error: {0}", ex.Message));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unexpected error while creating resource");
-            return Result<bool>.Failure($"Unexpected error: {ex.Message}");
+            return Result<bool>.Failure(AppText.Get("Unexpected error: {0}", ex.Message));
         }
     }
 }

@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="checked {0}" xml:space="preserve">
+    <value>تم الفحص {0}</value>
+  </data>
+  <data name="Healthy" xml:space="preserve">
+    <value>سليم</value>
+  </data>
+  <data name="Unhealthy" xml:space="preserve">
+    <value>غير سليم</value>
+  </data>
+  <data name="Auto refresh" xml:space="preserve">
+    <value>تحديث تلقائي</value>
+  </data>
+  <data name="Every" xml:space="preserve">
+    <value>كل</value>
+  </data>
+  <data name="{0} s" xml:space="preserve">
+    <value>{0} ث</value>
+  </data>
+  <data name="Each probe opens and closes a temporary Wialon session." xml:space="preserve">
+    <value>يفتح كل فحص جلسة ويلون مؤقتة ثم يغلقها.</value>
+  </data>
+  <data name="Probe server on refresh" xml:space="preserve">
+    <value>فحص الخادم عند التحديث</value>
+  </data>
+  <data name="Session" xml:space="preserve">
+    <value>الجلسة</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>نشط</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>غير نشط</value>
+  </data>
+  <data name="ID:" xml:space="preserve">
+    <value>المعرف:</value>
+  </data>
+  <data name="Last activity" xml:space="preserve">
+    <value>آخر نشاط</value>
+  </data>
+  <data name="Session timeout after {0} min idle · keep-alive every {1} min" xml:space="preserve">
+    <value>تنتهي الجلسة بعد {0} دقيقة من الخمول · الإبقاء على الاتصال كل {1} دقيقة</value>
+  </data>
+  <data name="API success rate" xml:space="preserve">
+    <value>نسبة نجاح واجهة API</value>
+  </data>
+  <data name="API calls" xml:space="preserve">
+    <value>استدعاءات API</value>
+  </data>
+  <data name="{0} failed" xml:space="preserve">
+    <value>فشل {0}</value>
+  </data>
+  <data name="Wialon rejected the API token" xml:space="preserve">
+    <value>رفض ويلون رمز API</value>
+  </data>
+  <data name="Login retries have stopped, and Wialon operations will fail until the token is replaced." xml:space="preserve">
+    <value>توقفت محاولات تسجيل الدخول، وستفشل عمليات ويلون حتى يتم استبدال الرمز.</value>
+  </data>
+  <data name="A new token is requested automatically from the CMS every {0} min; you can also update it below." xml:space="preserve">
+    <value>يُطلب رمز جديد تلقائيًا من CMS كل {0} دقيقة، ويمكنك أيضًا تحديثه أدناه.</value>
+  </data>
+  <data name="Enter a new token or get one from the CMS in the API token section below." xml:space="preserve">
+    <value>أدخل رمزًا جديدًا أو احصل على واحد من CMS في قسم رمز API أدناه.</value>
+  </data>
+  <data name="Last error:" xml:space="preserve">
+    <value>آخر خطأ:</value>
+  </data>
+  <data name="Remote server check" xml:space="preserve">
+    <value>فحص الخادم البعيد</value>
+  </data>
+  <data name="Probing…" xml:space="preserve">
+    <value>جاري الفحص…</value>
+  </data>
+  <data name="Probe now" xml:space="preserve">
+    <value>افحص الآن</value>
+  </data>
+  <data name="Logs in to {0} with the current token and immediately logs out again. A pass means the server is reachable and the token is valid." xml:space="preserve">
+    <value>يسجل الدخول إلى {0} بالرمز الحالي ثم يسجل الخروج فورًا. النجاح يعني أن الخادم متاح وأن الرمز صالح.</value>
+  </data>
+  <data name="No probe run yet." xml:space="preserve">
+    <value>لم يُجر أي فحص بعد.</value>
+  </data>
+  <data name="Server reachable, token valid" xml:space="preserve">
+    <value>الخادم متاح والرمز صالح</value>
+  </data>
+  <data name="Probe failed: server unreachable or token rejected" xml:space="preserve">
+    <value>فشل الفحص: الخادم غير متاح أو الرمز مرفوض</value>
+  </data>
+  <data name="{0} ms" xml:space="preserve">
+    <value>{0} م.ث</value>
+  </data>
+  <data name="Time" xml:space="preserve">
+    <value>الوقت</value>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>النتيجة</value>
+  </data>
+  <data name="Latency" xml:space="preserve">
+    <value>زمن الاستجابة</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>ناجح</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>فشل</value>
+  </data>
+  <data name="Session control" xml:space="preserve">
+    <value>التحكم في الجلسة</value>
+  </data>
+  <data name="The background service checks the session every 30 seconds and reconnects automatically when it drops." xml:space="preserve">
+    <value>تفحص الخدمة الخلفية الجلسة كل 30 ثانية وتعيد الاتصال تلقائيًا عند انقطاعها.</value>
+  </data>
+  <data name="The background service checks the session every 30 seconds (auto-reconnect is disabled)." xml:space="preserve">
+    <value>تفحص الخدمة الخلفية الجلسة كل 30 ثانية (إعادة الاتصال التلقائي معطلة).</value>
+  </data>
+  <data name="Reconnect" xml:space="preserve">
+    <value>إعادة الاتصال</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>تسجيل الدخول</value>
+  </data>
+  <data name="Ensure session" xml:space="preserve">
+    <value>ضمان الجلسة</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>تسجيل الخروج</value>
+  </data>
+  <data name="You can view the session status but not change it." xml:space="preserve">
+    <value>يمكنك عرض حالة الجلسة دون تغييرها.</value>
+  </data>
+  <data name="Session events" xml:space="preserve">
+    <value>أحداث الجلسة</value>
+  </data>
+  <data name="No session events since this page was opened." xml:space="preserve">
+    <value>لا توجد أحداث جلسة منذ فتح هذه الصفحة.</value>
+  </data>
+  <data name="Configuration" xml:space="preserve">
+    <value>الإعدادات</value>
+  </data>
+  <data name="Base URL" xml:space="preserve">
+    <value>العنوان الأساسي</value>
+  </data>
+  <data name="Configured token" xml:space="preserve">
+    <value>الرمز المعين</value>
+  </data>
+  <data name="Keep-alive interval" xml:space="preserve">
+    <value>فترة الإبقاء على الاتصال</value>
+  </data>
+  <data name="{0} min" xml:space="preserve">
+    <value>{0} دقيقة</value>
+  </data>
+  <data name="Session timeout" xml:space="preserve">
+    <value>مهلة الجلسة</value>
+  </data>
+  <data name="Max retry attempts" xml:space="preserve">
+    <value>الحد الأقصى للمحاولات</value>
+  </data>
+  <data name="Retry delay" xml:space="preserve">
+    <value>مهلة إعادة المحاولة</value>
+  </data>
+  <data name="Auto reconnect" xml:space="preserve">
+    <value>إعادة اتصال تلقائية</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>لا</value>
+  </data>
+  <data name="Health check interval" xml:space="preserve">
+    <value>فترة فحص السلامة</value>
+  </data>
+  <data name="Token expiry buffer" xml:space="preserve">
+    <value>هامش انتهاء الرمز</value>
+  </data>
+  <data name="Automatic token renewal" xml:space="preserve">
+    <value>تجديد الرمز تلقائيًا</value>
+  </data>
+  <data name="Off (no CMS credentials configured)" xml:space="preserve">
+    <value>معطل (لم يتم إعداد بيانات دخول CMS)</value>
+  </data>
+  <data name="On, as {0}, every {1} min at most" xml:space="preserve">
+    <value>مفعل، باسم {0}، كل {1} دقيقة على الأكثر</value>
+  </data>
+  <data name="Read from the {0} section of appsettings (or user secrets / environment variables). Changing these values requires an application restart." xml:space="preserve">
+    <value>تُقرأ من قسم {0} في appsettings (أو أسرار المستخدم / متغيرات البيئة). يتطلب تغيير هذه القيم إعادة تشغيل التطبيق.</value>
+  </data>
+  <data name="API token" xml:space="preserve">
+    <value>رمز API</value>
+  </data>
+  <data name="You do not have permission to change the API token." xml:space="preserve">
+    <value>ليس لديك صلاحية لتغيير رمز API.</value>
+  </data>
+  <data name="Token changes apply to the running application only and are lost on restart. To keep a new token, also update {0} in configuration." xml:space="preserve">
+    <value>تُطبق تغييرات الرمز على التطبيق أثناء تشغيله فقط وتُفقد عند إعادة التشغيل. للاحتفاظ بالرمز الجديد، حدّث أيضًا {0} في الإعدادات.</value>
+  </data>
+  <data name="Validate current token" xml:space="preserve">
+    <value>التحقق من الرمز الحالي</value>
+  </data>
+  <data name="Current token is valid." xml:space="preserve">
+    <value>الرمز الحالي صالح.</value>
+  </data>
+  <data name="Current token was rejected or the server is unreachable." xml:space="preserve">
+    <value>تم رفض الرمز الحالي أو أن الخادم غير متاح.</value>
+  </data>
+  <data name="Enter token" xml:space="preserve">
+    <value>إدخال رمز</value>
+  </data>
+  <data name="New API token" xml:space="preserve">
+    <value>رمز API جديد</value>
+  </data>
+  <data name="Apply token" xml:space="preserve">
+    <value>تطبيق الرمز</value>
+  </data>
+  <data name="Get token from CMS" xml:space="preserve">
+    <value>الحصول على رمز من CMS</value>
+  </data>
+  <data name="Signs in to {0} with a CMS user, gets a new token (valid 30 days) and applies it. The credentials are not stored." xml:space="preserve">
+    <value>يسجل الدخول إلى {0} بمستخدم CMS ويحصل على رمز جديد (صالح 30 يومًا) ويطبقه. لا يتم حفظ بيانات الدخول.</value>
+  </data>
+  <data name="CMS username" xml:space="preserve">
+    <value>اسم مستخدم CMS</value>
+  </data>
+  <data name="CMS password" xml:space="preserve">
+    <value>كلمة مرور CMS</value>
+  </data>
+  <data name="Get and apply token" xml:space="preserve">
+    <value>الحصول على الرمز وتطبيقه</value>
+  </data>
+  <data name="Recent API calls" xml:space="preserve">
+    <value>آخر استدعاءات API</value>
+  </data>
+  <data name="No API calls recorded since the application started." xml:space="preserve">
+    <value>لم تُسجل أي استدعاءات API منذ بدء التطبيق.</value>
+  </data>
+  <data name="Service" xml:space="preserve">
+    <value>الخدمة</value>
+  </data>
+  <data name="Error code" xml:space="preserve">
+    <value>رمز الخطأ</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>المدة</value>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>نجاح</value>
+  </data>
+  <data name="Wialon Settings &amp; Health" xml:space="preserve">
+    <value>إعدادات ويلون وحالته</value>
+  </data>
+  <data name="Failed to read Wialon health status: {0}" xml:space="preserve">
+    <value>فشلت قراءة حالة ويلون: {0}</value>
+  </data>
+  <data name="Logged in to Wialon." xml:space="preserve">
+    <value>تم تسجيل الدخول إلى ويلون.</value>
+  </data>
+  <data name="Logged in to Wialon as {0}." xml:space="preserve">
+    <value>تم تسجيل الدخول إلى ويلون باسم {0}.</value>
+  </data>
+  <data name="Wialon login failed: {0}" xml:space="preserve">
+    <value>فشل تسجيل الدخول إلى ويلون: {0}</value>
+  </data>
+  <data name="Wialon session is valid." xml:space="preserve">
+    <value>جلسة ويلون صالحة.</value>
+  </data>
+  <data name="Could not establish a Wialon session." xml:space="preserve">
+    <value>تعذر إنشاء جلسة ويلون.</value>
+  </data>
+  <data name="Logout from Wialon" xml:space="preserve">
+    <value>تسجيل الخروج من ويلون</value>
+  </data>
+  <data name="Wialon operations will fail until the session is re-established. The background service will reconnect within about 30 seconds. Continue?" xml:space="preserve">
+    <value>ستفشل عمليات ويلون حتى تُستعاد الجلسة. ستعيد الخدمة الخلفية الاتصال خلال حوالي 30 ثانية. هل تريد المتابعة؟</value>
+  </data>
+  <data name="Wialon operations will fail until the session is re-established. Continue?" xml:space="preserve">
+    <value>ستفشل عمليات ويلون حتى تُستعاد الجلسة. هل تريد المتابعة؟</value>
+  </data>
+  <data name="Logged out from Wialon." xml:space="preserve">
+    <value>تم تسجيل الخروج من ويلون.</value>
+  </data>
+  <data name="Wialon logout failed." xml:space="preserve">
+    <value>فشل تسجيل الخروج من ويلون.</value>
+  </data>
+  <data name="Token update failed: {0}" xml:space="preserve">
+    <value>فشل تحديث الرمز: {0}</value>
+  </data>
+  <data name="Token applied and Wialon session established." xml:space="preserve">
+    <value>تم تطبيق الرمز وإنشاء جلسة ويلون.</value>
+  </data>
+  <data name="Token applied, but logging in with it failed. Check the token." xml:space="preserve">
+    <value>تم تطبيق الرمز، لكن تسجيل الدخول به فشل. تحقق من الرمز.</value>
+  </data>
+  <data name="New token retrieved and applied." xml:space="preserve">
+    <value>تم الحصول على رمز جديد وتطبيقه.</value>
+  </data>
+  <data name="New token retrieved, but logging in with it failed." xml:space="preserve">
+    <value>تم الحصول على رمز جديد، لكن تسجيل الدخول به فشل.</value>
+  </data>
+  <data name="(not set)" xml:space="preserve">
+    <value>(غير معين)</value>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>أبدًا</value>
+  </data>
+  <data name="{0} s ago" xml:space="preserve">
+    <value>منذ {0} ث</value>
+  </data>
+  <data name="{0} min ago" xml:space="preserve">
+    <value>منذ {0} د</value>
+  </data>
+  <data name="{0} h ago" xml:space="preserve">
+    <value>منذ {0} س</value>
+  </data>
+  <data name="{0} d ago" xml:space="preserve">
+    <value>منذ {0} ي</value>
+  </data>
+  <data name="Expired" xml:space="preserve">
+    <value>انتهت</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>متصل</value>
+  </data>
+  <data name="Disconnected" xml:space="preserve">
+    <value>غير متصل</value>
+  </data>
+  <data name="Token" xml:space="preserve">
+    <value>الرمز</value>
+  </data>
+</root>

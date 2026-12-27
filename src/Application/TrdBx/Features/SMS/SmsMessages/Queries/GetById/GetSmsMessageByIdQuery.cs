@@ -32,7 +32,7 @@ public class GetSmsMessageByIdQueryHandler :
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var data = await context.SmsMessages.ApplySpecification(new SmsMessageByIdSpecification(request.Id))
                                 .ProjectToType<SmsMessageDto>(_typeAdapterConfig)
-                                  .FirstAsync(cancellationToken) ?? throw new NotFoundException($"SmsMessage with id: [{request.Id}] not found.");
+                                  .FirstAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("SmsMessage with id: [{0}] not found.", request.Id));
         return await Result<SmsMessageDto>.SuccessAsync(data);
 
     }

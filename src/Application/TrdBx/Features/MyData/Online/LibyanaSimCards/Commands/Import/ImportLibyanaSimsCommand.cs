@@ -85,12 +85,12 @@ public class ImportLibyanaSimCardsCommandHandler :
                     _ => null // Default case when none match
                 } },
 { _localizer[_dto.GetMemberDisplayName(x=>x.Balance)], (row, item) => item.Balance = decimal.Parse(row[_localizer[_dto.GetMemberDisplayName(x=>x.Balance)]].ToString())},
-{ _localizer[_dto.GetMemberDisplayName(x=>x.BExDate)], (row, item) => item.BExDate = (DateTime.TryParse(row[_localizer[_dto.GetMemberDisplayName(x=>x.BExDate)]].ToString(), out DateTime result) == true ? result : null)},
-{ _localizer[_dto.GetMemberDisplayName(x=>x.JoinDate)], (row, item) => item.JoinDate = (DateTime.TryParse(row[_localizer[_dto.GetMemberDisplayName(x=>x.JoinDate)]].ToString(), out DateTime result) == true ? result : null)},
+{ _localizer[_dto.GetMemberDisplayName(x=>x.BExDate)], (row, item) => item.BExDate = (DateFormats.TryParseCell(row[_localizer[_dto.GetMemberDisplayName(x=>x.BExDate)]], out DateTime result) == true ? result : null)},
+{ _localizer[_dto.GetMemberDisplayName(x=>x.JoinDate)], (row, item) => item.JoinDate = (DateFormats.TryParseCell(row[_localizer[_dto.GetMemberDisplayName(x=>x.JoinDate)]], out DateTime result) == true ? result : null)},
 { _localizer[_dto.GetMemberDisplayName(x=>x.Package)], (row, item) => item.Package = row[_localizer[_dto.GetMemberDisplayName(x=>x.Package)]].ToString() },
-{ _localizer[_dto.GetMemberDisplayName(x=>x.DExDate)], (row, item) => item.DExDate = (DateTime.TryParse(row[_localizer[_dto.GetMemberDisplayName(x=>x.DExDate)]].ToString(), out DateTime result) == true ? result : null)},
+{ _localizer[_dto.GetMemberDisplayName(x=>x.DExDate)], (row, item) => item.DExDate = (DateFormats.TryParseCell(row[_localizer[_dto.GetMemberDisplayName(x=>x.DExDate)]], out DateTime result) == true ? result : null)},
 { _localizer[_dto.GetMemberDisplayName(x=>x.DataOffer)], (row, item) => item.DataOffer = string.IsNullOrEmpty(row[_localizer[_dto.GetMemberDisplayName(x=>x.DataOffer)]].ToString()) ? null : row[_localizer[_dto.GetMemberDisplayName(x=>x.DataOffer)]].ToString() },
-{ _localizer[_dto.GetMemberDisplayName(x=>x.DOExpired)], (row, item) => item.DOExpired = (DateTime.TryParse(row[_localizer[_dto.GetMemberDisplayName(x=>x.DOExpired)]].ToString(), out DateTime result) == true ? result : null)}
+{ _localizer[_dto.GetMemberDisplayName(x=>x.DOExpired)], (row, item) => item.DOExpired = (DateFormats.TryParseCell(row[_localizer[_dto.GetMemberDisplayName(x=>x.DOExpired)]], out DateTime result) == true ? result : null)}
             }, _localizer[_dto.GetClassDescription()]);
         if (result.Succeeded && result.Data is not null)
 

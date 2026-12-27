@@ -1,7 +1,9 @@
 ﻿<!-- ReconnectModal.razor -->
 <!-- HTML and CSS remain unchanged, directly replace the Script below -->
 
-<dialog id="components-reconnect-modal" data-nosnippet>
+<dialog id="components-reconnect-modal" data-nosnippet
+        data-restarting-title="@AppText.Get("Server Restarting")"
+        data-restarting-desc="@AppText.Get("Waiting for the application to start...")">
 	<div class="glass-panel">
 		<div class="icon-wrapper">
 			<div class="pulse-ring"></div>
@@ -12,10 +14,10 @@
 		</div>
 
 		<div class="content-area">
-			<h3 class="status-title" id="reconnect-title">Connection Lost</h3>
+			<h3 class="status-title" id="reconnect-title">@AppText.Get("Connection Lost")</h3>
 			<p class="status-desc" id="reconnect-desc">
-				Waiting for server connection...<br />
-				<span class="sub-text">The page will reload automatically.</span>
+				@AppText.Get("Waiting for server connection...")<br />
+				<span class="sub-text">@AppText.Get("The page will reload automatically.")</span>
 			</p>
 		</div>
 
@@ -67,7 +69,8 @@
 				if (!serverReallyDown) {
 					serverReallyDown = true;
 					// Update the text to tell the user the server is restarting
-					updateStatus("Server Restarting", "Waiting for the application to start...");
+					const texts = document.getElementById('components-reconnect-modal').dataset;
+					updateStatus(texts.restartingTitle, texts.restartingDesc);
 
 					// Lock the modal
 					const modal = document.getElementById('components-reconnect-modal');

@@ -40,7 +40,7 @@ public class GetAvaliableChildsByParentIdQueryHandler :
 
         if (customer is null)
         
-        throw new NotFoundException($"Customer with id: [{request.Id}] not found.");
+        throw new NotFoundException(AppText.Get("Customer with id: [{0}] not found.", request.Id));
 
         // Case 1a: Basic plan - return just this customer (regardless of IsAvailable)
         if (customer.BillingPlan == BillingPlan.Basic)

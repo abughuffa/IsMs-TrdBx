@@ -39,13 +39,13 @@ public sealed class FallbackExceptionHandler<TRequest, TResponse> : MessageExcep
             case ValidationException validationEx:
                 var validationErrors = validationEx.Errors?
                     .Select(error => $"{error.PropertyName}: {error.ErrorMessage}")
-                    .ToArray() ?? new[] { "Validation failed" };
-                errorMessages = validationErrors.Any() ? validationErrors : new[] { "Validation failed with unknown errors" };
+                    .ToArray() ?? new[] { AppText.Get("Validation failed") };
+                errorMessages = validationErrors.Any() ? validationErrors : new[] { AppText.Get("Validation failed with unknown errors") };
                 _logger.LogWarning(validationEx, "Validation failed with {ErrorCount} errors", validationErrors.Length);
                 break;
 
             default:
-                errorMessages = new[] { $"An unexpected error occurred: {exception.Message}" };
+                errorMessages = new[] { AppText.Get("An unexpected error occurred: {0}", exception.Message) };
                 _logger.LogError(exception, "Unhandled exception occurred: {ExceptionType}", exception.GetType().Name);
                 break;
         }

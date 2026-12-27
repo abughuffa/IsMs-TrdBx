@@ -88,4 +88,31 @@
   <data name="Contact Support" xml:space="preserve">
     <value>اتصل بالدعم الفني</value>
   </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>تحديث</value>
+  </data>
+  <data name="Under Maintenance" xml:space="preserve">
+    <value>تحت الصيانة</value>
+  </data>
+  <data name="An Error Occurred" xml:space="preserve">
+    <value>حدث خطأ</value>
+  </data>
+  <data name="You do not have permission to access this resource. Please contact your administrator if you believe this is a mistake." xml:space="preserve">
+    <value>ليس لديك صلاحية للوصول إلى هذا المورد. يرجى الاتصال بالمسؤول إذا كنت تعتقد أن هذا خطأ.</value>
+  </data>
+  <data name="An unexpected error occurred on the server. Please try again later." xml:space="preserve">
+    <value>حدث خطأ غير متوقع في الخادم. يرجى المحاولة لاحقًا.</value>
+  </data>
+  <data name="The system is currently undergoing maintenance. Please check back shortly." xml:space="preserve">
+    <value>النظام تحت الصيانة حاليًا. يرجى العودة بعد قليل.</value>
+  </data>
+  <data name="The page you are looking for does not exist or has been moved." xml:space="preserve">
+    <value>الصفحة التي تبحث عنها غير موجودة أو تم نقلها.</value>
+  </data>
+  <data name="We encountered an issue processing your request." xml:space="preserve">
+    <value>واجهنا مشكلة أثناء معالجة طلبك.</value>
+  </data>
+  <data name="Contact Admin" xml:space="preserve">
+    <value>الاتصال بالمسؤول</value>
+  </data>
 </root>

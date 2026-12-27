@@ -6,7 +6,7 @@
     @if (GeneratedAtUtc is DateTime generated)
     {
         <MudText Typo="Typo.caption" Class="mud-text-secondary">
-            @L["Generated"]: @(((DateTime?)generated).ToLocalTime(UserProfileState.Value?.LocalTimeOffset, "yyyy-MM-dd HH:mm"))
+            @L["Generated"]: <bdi dir="ltr">@(((DateTime?)generated).ToLocalTime(UserProfileState.Value?.LocalTimeOffset, "yyyy-MM-dd HH:mm"))</bdi>
         </MudText>
     }
     <MudLoadingButton Variant="@(GeneratedAtUtc is null ? Variant.Filled : Variant.Outlined)"

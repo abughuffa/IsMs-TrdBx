@@ -19,7 +19,7 @@
             <div class="page-card__breadcrumb d-flex align-center">
                 <MudBreadcrumbs Items="_breadcrumbItems">
                     <SeparatorTemplate>
-                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="rtl-flip" />
                     </SeparatorTemplate>
                 </MudBreadcrumbs>
             </div>
@@ -33,7 +33,7 @@
 
     @if (_report is not null)
                 {
-                    <span> @L["Wialon read at"]: @_report.ReadAt.ToString("yyyy-MM-dd HH:mm") (@_report.WialonUnitsRead @L["units"])</span>
+                    <span>@(" ")@L["Wialon read at"]: <bdi dir="ltr">@_report.ReadAt.ToString("yyyy-MM-dd HH:mm")</bdi> (@_report.WialonUnitsRead @L["units"])</span>
                 }
             </MudText>
         </div>
@@ -79,7 +79,7 @@
             <MudSelect T="ReportStatus?" Label="@L["Status"]" @bind-Value="_status" Clearable="true" Dense="true" Variant="Variant.Outlined">
                 @foreach (var status in Enum.GetValues<ReportStatus>().Reverse())
                 {
-                    <MudSelectItem T="ReportStatus?" Value="status">@status</MudSelectItem>
+                    <MudSelectItem T="ReportStatus?" Value="status">@L[status.ToString()]</MudSelectItem>
                 }
             </MudSelect>
         </MudItem>
@@ -109,19 +109,19 @@
             </MudAlert>
         }
         <MudStack Row Wrap="Wrap.Wrap" Spacing="2" Class="my-4">
-            <ReportSummaryCard Label="@L["Units"]" Value="@view.Units.ToString()" />
+            <ReportSummaryCard Label="@L["All units"]" Value="@view.Units.ToString()" />
             <ReportSummaryCard Label="@L["Both"]" Value="@view.OnBoth.ToString()" OnClick="@(() => TogglePresence("Both"))" />
             <ReportSummaryCard Label="@L["Local only"]" Value="@view.LocalOnly.ToString()" Color="Color.Error" OnClick="@(() => TogglePresence("Local only"))" />
             <ReportSummaryCard Label="@L["Wialon only"]" Value="@view.WialonOnly.ToString()" Color="Color.Warning" OnClick="@(() => TogglePresence("Wialon only"))" />
-            <ReportSummaryCard Label="Fix" Value="@view.Fix.ToString()" Color="Color.Error" OnClick="@(() => ToggleStatus(ReportStatus.Fix))" />
-            <ReportSummaryCard Label="Review" Value="@view.Review.ToString()" Color="Color.Warning" OnClick="@(() => ToggleStatus(ReportStatus.Review))" />
-            <ReportSummaryCard Label="OK" Value="@view.Ok.ToString()" Color="Color.Success" OnClick="@(() => ToggleStatus(ReportStatus.OK))" />
+            <ReportSummaryCard Label="@L["Fix"]" Value="@view.Fix.ToString()" Color="Color.Error" OnClick="@(() => ToggleStatus(ReportStatus.Fix))" />
+            <ReportSummaryCard Label="@L["Review"]" Value="@view.Review.ToString()" Color="Color.Warning" OnClick="@(() => ToggleStatus(ReportStatus.Review))" />
+            <ReportSummaryCard Label="@L["OK"]" Value="@view.Ok.ToString()" Color="Color.Success" OnClick="@(() => ToggleStatus(ReportStatus.OK))" />
         </MudStack>
 
         <MudStack Row Wrap="Wrap.Wrap" Spacing="1" Class="mb-3">
             @foreach (var (info, rows) in view.IssueCounts.Where(x => x.Rows > 0))
             {
-                <MudTooltip Text="@($"{info.Meaning}. {info.Recommendation}")">
+                <MudTooltip Text="@($"{AppText.Get(info.Meaning)}. {AppText.Get(info.Recommendation)}")">
                     <MudChip T="string" Size="Size.Small" Color="@(info.Severity == IssueSeverity.Fix ? Color.Error : Color.Warning)"
                              Variant="@(_issue == info.Issue ? Variant.Filled : Variant.Outlined)" OnClick="@(() => ToggleIssue(info.Issue))">
                         @info.Code: @rows
@@ -144,7 +144,7 @@
             <HierarchyColumn T="UnitsVsWialonRowDto" />
             <PropertyColumn Property="x => x.Status" Title="@L["Status"]">
                 <CellTemplate>
-                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@context.Item.Status</MudChip>
+                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@L[context.Item.Status.ToString()]</MudChip>
                 </CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.Parent" Title="@L["Parent"]" />
@@ -163,7 +163,7 @@
             <PropertyColumn Property="x => x.LocalPhone" Title="@L["Local SIM"]" />
             <PropertyColumn Property="x => x.WialonPhone" Title="@L["Wialon phone"]" />
             <PropertyColumn Property="x => x.WialonActive" Title="@L["Wialon active"]">
-                <CellTemplate>@(context.Item.WialonActive is bool active ? (active ? "Yes" : "No") : "")</CellTemplate>
+                <CellTemplate>@(context.Item.WialonActive is bool active ? (active ? L["Yes"] : "No") : "")</CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.IssueCodes" Title="@L["Issues"]" />
             <TemplateColumn Title="@L["Update"]" Sortable="false">
@@ -181,7 +181,7 @@
         <ChildRowContent>
             <MudSimpleTable Dense="true" Elevation="0" Class="ma-2">
                 <tbody>
-                    <tr><th style="width:200px">@L["Unit status"]</th><td>@context.Item.UnitStatus?.GetDisplayName()</td></tr>
+                    <tr><th style="width:200px">@L["Unit status"]</th><td>@context.Item.UnitStatus?.GetLocalizedName()</td></tr>
                     <tr><th>@L["Wialon id"]</th><td>@L["Local"]: @context.Item.LocalWialonId · Wialon: @context.Item.WialonId · @L["Matched by"]: @context.Item.Match</td></tr>
                     <tr><th>@L["Account"]</th><td>@L["Expected"]: @context.Item.ExpectedAccountId · Wialon: @context.Item.WialonAccountId</td></tr>
                     <tr><th>@L["Notes"]</th><td>@context.Item.Notes</td></tr>
@@ -198,9 +198,9 @@
 @code {
     private readonly List<BreadcrumbItem> _breadcrumbItems =
     [
-        new("Home", "/"),
-        new("Reports", "/pages/TrdBx/Reports"),
-        new("Units vs Wialon", null, true)
+        new(AppText.Get("Home"), "/"),
+        new(AppText.Get("Reports"), "/pages/TrdBx/Reports"),
+        new(AppText.Get("Units vs Wialon"), null, true)
     ];
 
     private ReportsAccessRights _accessRights = new();

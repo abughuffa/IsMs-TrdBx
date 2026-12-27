@@ -55,7 +55,7 @@ public class UpdateTrackedAssetCommandHandler : IRequestHandler<UpdateTrackedAss
        
 
         var item = await context.TrackedAssets.FindAsync(request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("TrackedAsset not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("TrackedAsset not found"));
 
 
         item = _objectMapper.Map(request, item);

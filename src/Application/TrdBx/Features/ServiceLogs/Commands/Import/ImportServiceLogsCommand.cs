@@ -68,7 +68,7 @@ public class ImportServiceLogsCommandHandler :
                     { _localizer[_dto.GetMemberDisplayName(x=>x.CustomerId)], (row, item) => item.CustomerId = int.Parse(row[_localizer[_dto.GetMemberDisplayName(x=>x.CustomerId)]].ToString()) },
                     //{ _localizer[_dto.GetMemberDisplayName(x=>x.InstallerId)], (row, item) => item.InstallerId = row[_localizer[_dto.GetMemberDisplayName(x=>x.InstallerId)]].ToString() },
                     { _localizer[_dto.GetMemberDisplayName(x=>x.Description)], (row, item) => item.Description = row[_localizer[_dto.GetMemberDisplayName(x=>x.Description)]].ToString() },
-                    { _localizer[_dto.GetMemberDisplayName(x=>x.SerDate)], (row, item) => item.SerDate = DateOnly.FromDateTime(DateTime.Parse(row[_localizer[_dto.GetMemberDisplayName(x=>x.SerDate)]].ToString()))},
+                    { _localizer[_dto.GetMemberDisplayName(x=>x.SerDate)], (row, item) => item.SerDate = DateOnly.FromDateTime(DateFormats.ParseCell(row[_localizer[_dto.GetMemberDisplayName(x=>x.SerDate)]]))},
                     { _localizer[_dto.GetMemberDisplayName(x=>x.IsDeserved)], (row, item) => item.IsDeserved =Convert.ToBoolean(row[_localizer[_dto.GetMemberDisplayName(x=>x.IsDeserved)]]) },
                     { _localizer[_dto.GetMemberDisplayName(x=>x.IsBilled)], (row, item) => item.IsBilled =Convert.ToBoolean(row[_localizer[_dto.GetMemberDisplayName(x=>x.IsBilled)]]) },
                     { _localizer[_dto.GetMemberDisplayName(x=>x.Amount)], (row, item) => item.Amount = decimal.Parse(row[_localizer[_dto.GetMemberDisplayName(x=>x.Amount)]].ToString())}

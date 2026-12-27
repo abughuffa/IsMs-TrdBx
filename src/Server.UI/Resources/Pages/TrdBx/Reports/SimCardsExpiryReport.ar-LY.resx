@@ -136,7 +136,7 @@
     <value>تصدير إلى إكسل</value>
   </data>
   <data name="Recharge {0} expired ({1})" xml:space="preserve">
-    <value>شحن {0} منتهية ({1})</value>
+    <value>شحن {0} منتهية (‎{1})</value>
   </data>
   <data name="Recharge all {0} expired" xml:space="preserve">
     <value>شحن كل المنتهية ({0})</value>
@@ -184,7 +184,7 @@
     <value>الصفوف</value>
   </data>
   <data name="Expiring on {0}" xml:space="preserve">
-    <value>تنتهي في {0}</value>
+    <value>تنتهي في ‎{0}</value>
   </data>
   <data name="Search SNo, SIM no, unit, customer" xml:space="preserve">
     <value>بحث بالرقم التسلسلي أو رقم الشريحة أو الوحدة أو العميل</value>
@@ -242,5 +242,20 @@
   </data>
   <data name="Export failed" xml:space="preserve">
     <value>فشل التصدير</value>
+  </data>
+  <data name="This report has not been generated yet. Press Generate to build it." xml:space="preserve">
+    <value>لم يتم إنشاء هذا التقرير بعد. اضغط على "إنشاء التقرير" لإعداده.</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>سليم</value>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>مراجعة</value>
+  </data>
+  <data name="Fix" xml:space="preserve">
+    <value>تصحيح</value>
   </data>
 </root>

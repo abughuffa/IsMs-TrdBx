@@ -26,7 +26,7 @@
                     <span> · @string.Format(L["Last saved {0}"], DateTime.SpecifyKind(updated, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm"))</span>
                     @if (!string.IsNullOrEmpty(_updatedByName))
                     {
-                        <span> @string.Format(L["by {0}"], _updatedByName)</span>
+                        <span>@(" ")@string.Format(L["by {0}"], _updatedByName)</span>
                     }
                 }
             </MudText>

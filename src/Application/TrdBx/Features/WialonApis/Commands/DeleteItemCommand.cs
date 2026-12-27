@@ -44,12 +44,12 @@ public class DeleteItemCommandHandler : IRequestHandler<DeleteItemCommand, Resul
             }
 
             return Result<bool>.Failure(
-                $"Failed to delete item: {response?.ErrorReason ?? "Unknown error"}");
+                AppText.Get("Failed to delete item: {0}", response?.ErrorReason ?? AppText.Get("Unknown error")));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting item {ItemId}", request.ItemId);
-            return Result<bool>.Failure($"Error: {ex.Message}");
+            return Result<bool>.Failure(AppText.Get("Error: {0}", ex.Message));
         }
     }
 }

@@ -77,7 +77,7 @@ public class MinioFileUploadService : IFileUploadService
         }
         catch (Exception ex)
         {
-            return Result<UploadedFileInfo>.Failure($"Failed to upload file to Minio: {ex.Message}");
+            return Result<UploadedFileInfo>.Failure(AppText.Get("Failed to upload file to Minio: {0}", ex.Message));
         }
     }
     public async Task RemoveAsync(string uri)

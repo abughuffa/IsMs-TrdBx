@@ -41,7 +41,7 @@ public class GetServiceLogByIdQueryHandler :
       await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var data = await context.ServiceLogs.ApplySpecification(new ServiceLogByIdSpecification(request.Id))
                              .ProjectToType<ServiceLogDto>(_typeAdapterConfig)
-                                  .FirstAsync(cancellationToken) ?? throw new NotFoundException($"ServiceLog with id: [{request.Id}] not found.");
+                                  .FirstAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("ServiceLog with id: [{0}] not found.", request.Id));
         return await Result<ServiceLogDto>.SuccessAsync(data);
 
     }

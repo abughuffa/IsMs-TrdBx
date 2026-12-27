@@ -52,20 +52,20 @@ public class AddRemoveUnitToGroupCommandHandler : IRequestHandler<AddRemoveUnitT
             if (response?.IsSuccess == true)
             {
                 var message = request.Add 
-                    ? $"Units added to group successfully" 
-                    : $"Units removed from group successfully";
+                    ? AppText.Get("Units added to group successfully") 
+                    : AppText.Get("Units removed from group successfully");
                     
                 _logger.LogInformation("{Message} for group {GroupId}", message, request.GroupId);
                 return Result<bool>.Success(true);
             }
 
             return Result<bool>.Failure(
-                $"Failed to update group: {response?.ErrorReason ?? "Unknown error"}");
+                AppText.Get("Failed to update group: {0}", response?.ErrorReason ?? AppText.Get("Unknown error")));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating unit group {GroupId}", request.GroupId);
-            return Result<bool>.Failure($"Error: {ex.Message}");
+            return Result<bool>.Failure(AppText.Get("Error: {0}", ex.Message));
         }
     }
 }

@@ -76,7 +76,7 @@ public class ApplicationUserDto
     public IReadOnlyCollection<TenantDto> Tenants { get; set; } = new List<TenantDto>();
 
     public static ValidationResult? ValidateTenants(IReadOnlyCollection<TenantDto> tenants, ValidationContext context)
-        => tenants.Count > 0 ? ValidationResult.Success : new ValidationResult("Please select at least one tenant.");
+        => tenants.Count > 0 ? ValidationResult.Success : new ValidationResult(AppText.Get("Please select at least one tenant."));
 
     public UserProfile ToUserProfile()
     {

@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using System.Data;
+using System.Globalization;
 using ClosedXML.Excel;
 
 namespace CleanArchitecture.Blazor.Infrastructure.Services;
@@ -37,6 +38,7 @@ public class ExcelService : IExcelService
             bool b => b,
             DateTime dt => dt,
             DateTimeOffset dto => dto.DateTime,
+            DateOnly d => d.ToDateTime(TimeOnly.MinValue),
             TimeSpan ts => ts,
             byte n => n,
             sbyte n => n,
@@ -135,10 +137,25 @@ public class ExcelService : IExcelService
                 var value = mappers[header](item);
                 var cell = ws.Cell(rowIndex, colIndex++);
                 cell.Value = ConvertToXLCellValue(value);
+                if (cell.DataType == XLDataType.DateTime)
+                    cell.Style.NumberFormat.Format = value is DateOnly || cell.GetDateTime().TimeOfDay == TimeSpan.Zero
+                        ? DateFormats.ExcelDate
+                        : DateFormats.ExcelDateTime;
             }
         }
 
         return Task.FromResult(SaveWorkbookToByteArray(workbook));
+    }
+
+    /// <summary>The expected headers by their translation in each supported language.</summary>
+    private static Dictionary<string, string> TranslatedHeaders(IEnumerable<string> headers)
+    {
+        var cultures = LocalizationConstants.SupportedLanguages.Select(l => CultureInfo.GetCultureInfo(l.Code)).ToList();
+        var result = new Dictionary<string, string>();
+        foreach (var header in headers)
+            foreach (var culture in cultures)
+                result.TryAdd(AppText.In(header, culture), header);
+        return result;
     }
 
     public async Task<IResult<IEnumerable<TEntity>>> ImportAsync<TEntity>(
@@ -152,7 +169,7 @@ public class ExcelService : IExcelService
             ws = workbook.Worksheets.Count > 0 ? workbook.Worksheets.First() : null;
             if (ws is null)
             {
-                return await Result<IEnumerable<TEntity>>.FailureAsync("Workbook contains no worksheets.");
+                return await Result<IEnumerable<TEntity>>.FailureAsync(AppText.Get("Workbook contains no worksheets."));
             }
         }
 
@@ -160,16 +177,20 @@ public class ExcelService : IExcelService
         var lastCellUsed = ws.LastCellUsed()?.Address.ColumnNumber ?? 0;
         if (lastCellUsed == 0)
         {
-            var msg = $"Sheet with name {sheetName} is empty!";
+            var msg = AppText.Get("Sheet with name {0} is empty!", sheetName);
             return await Result<IEnumerable<TEntity>>.FailureAsync(msg);
         }
 
         // Create a DataTable from the header row.
         var dt = new DataTable();
         bool titlesInFirstRow = true;
+        var translatedHeaders = TranslatedHeaders(mappers.Keys);
         foreach (var cell in ws.Range(1, 1, 1, lastCellUsed).Cells())
         {
             string colName = titlesInFirstRow ? cell.GetString() : $"Column {cell.Address.ColumnNumber}";
+            // A file exported in another language can be imported too.
+            if (!mappers.ContainsKey(colName) && translatedHeaders.TryGetValue(colName, out var expected) && !dt.Columns.Contains(expected))
+                colName = expected;
             dt.Columns.Add(colName, typeof(object));
         }
         int startRow = titlesInFirstRow ? 2 : 1;
@@ -181,7 +202,7 @@ public class ExcelService : IExcelService
         {
             if (!dt.Columns.Contains(header))
             {
-                errors.Add($"Header '{header}' does not exist in table!");
+                errors.Add(AppText.Get("Header '{0}' does not exist in table!", header));
             }
         }
         if (errors.Any())
@@ -217,7 +238,7 @@ public class ExcelService : IExcelService
             }
             catch (Exception e)
             {
-                var errorMsg = $"Error in sheet {sheetName}: {e.Message}";
+                var errorMsg = AppText.Get("Error in sheet {0}: {1}", sheetName, e.Message);
                 return await Result<IEnumerable<TEntity>>.FailureAsync(errorMsg);
             }
         }

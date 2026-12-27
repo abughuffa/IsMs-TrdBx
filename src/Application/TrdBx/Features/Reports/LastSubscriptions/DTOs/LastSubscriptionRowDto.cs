@@ -37,12 +37,19 @@ public sealed class LastSubscriptionRowDto
     public required bool Invoiced { get; init; }
 
     public required SubState SubState { get; init; }
+    public required LocalizedText SubStateLabel { get; init; }
     /// <summary>Text shown for the state, for example "Due this month".</summary>
-    public required string SubStateText { get; init; }
+    public string SubStateText => SubStateLabel.ToString();
     public required ReportStatus Status { get; init; }
     public required IReadOnlyList<LastSubscriptionIssue> Issues { get; init; }
-    public required string Notes { get; init; }
-    public required string Recommendation { get; init; }
+    /// <summary>Kept untranslated: the report is cached and shared by users with different languages.</summary>
+    public required IReadOnlyList<LocalizedText> NoteItems { get; init; }
+    public required IReadOnlyList<LocalizedText> Recommendations { get; init; }
+
+    /// <summary>The notes in the current UI culture.</summary>
+    public string Notes => LocalizedText.Join(NoteItems);
+    /// <summary>The recommendations in the current UI culture.</summary>
+    public string Recommendation => LocalizedText.Join(Recommendations);
 
     /// <summary>Issue codes joined with ", ", for example "OVERLAP, DESC-DATE".</summary>
     public string IssueCodes => string.Join(", ", Issues.Select(i => LastSubscriptionIssues.Get(i).Code));

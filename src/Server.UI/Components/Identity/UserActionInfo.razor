@@ -23,7 +23,7 @@
         <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
             @if (DisplayTime.HasValue)
             {
-                <MudTooltip Text="@DisplayTime.Value.ToString("yyyy-MM-dd HH:mm:ss")" Arrow="true" Placement="Placement.Right">
+                <MudTooltip Text="@DateFormats.InText(DisplayTime.Value.ToString("yyyy-MM-dd HH:mm:ss"))" Arrow="true" Placement="Placement.Right">
                     <MudText Typo="Typo.caption" Color="Color.Secondary" Style="cursor: help;">
                         @GetRelativeTime(DisplayTime)
                     </MudText>
@@ -116,6 +116,6 @@
             return days == 1 ? L["1 day ago"] : L["{0} days ago", days];
         }
 
-        return localDate.Value.ToString("g");
+        return DateFormats.InText(localDate.Value.ToString(DateFormats.DateTimeMinutes));
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.ComponentModel.DataAnnotations;
+using CleanArchitecture.Blazor.Application.Common.Constants;
 
 namespace CleanArchitecture.Blazor.Application.Common.Extensions;
 
@@ -24,4 +25,10 @@ public static class EnumExtensions
             return attribute?.GetName() ?? name;
         });
     }
+
+    /// <summary>
+    /// The display name in the current UI culture. For showing to users only: use <see cref="GetDisplayName"/>
+    /// for folder names, keys and stored values.
+    /// </summary>
+    public static string GetLocalizedName(this Enum value) => AppText.Get(value.GetDisplayName());
 }

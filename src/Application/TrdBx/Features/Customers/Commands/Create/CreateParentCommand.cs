@@ -75,7 +75,7 @@ public class CreateParentCommandHandler : IRequestHandler<CreateParentCommand, R
 
         return wialon.Succeeded
             ? Result<int>.Success(item.Id)
-            : Result<int>.SuccessWithWarnings(item.Id, [$"Customer saved, but not set up on Wialon: {wialon.ErrorMessage}"]);
+            : Result<int>.SuccessWithWarnings(item.Id, [AppText.Get("Customer saved, but not set up on Wialon: {0}", wialon.ErrorMessage)]);
 
     }
 }

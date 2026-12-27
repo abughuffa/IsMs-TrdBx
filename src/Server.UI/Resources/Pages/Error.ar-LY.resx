@@ -133,4 +133,19 @@
     <data name="Try Again" xml:space="preserve" id="b59796eb-1920-40ef-bd7f-9429aed93380">
         <value>حاول مرة أخرى</value>
     </data>
+  <data name="Development Mode" xml:space="preserve">
+    <value>وضع التطوير</value>
+  </data>
+  <data name="Development" xml:space="preserve">
+    <value>التطوير</value>
+  </data>
+  <data name="environment will display more detailed information about the error that occurred." xml:space="preserve">
+    <value>ستعرض معلومات أكثر تفصيلًا عن الخطأ الذي حدث.</value>
+  </data>
+  <data name="The Development environment shouldn't be enabled for deployed applications." xml:space="preserve">
+    <value>يجب عدم تفعيل بيئة التطوير في التطبيقات المنشورة.</value>
+  </data>
+  <data name="It can result in displaying sensitive information from exceptions to end users." xml:space="preserve">
+    <value>فقد يؤدي ذلك إلى عرض معلومات حساسة من الاستثناءات للمستخدمين.</value>
+  </data>
 </root>

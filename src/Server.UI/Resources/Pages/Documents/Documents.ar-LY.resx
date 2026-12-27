@@ -195,4 +195,37 @@
     <data name="No Documents Found" xml:space="preserve">
       <value>لا توجد مستنذات</value>
     </data>
+  <data name="Manage digital files, attachments, and document workflows." xml:space="preserve">
+    <value>إدارة الملفات الرقمية والمرفقات ومسارات عمل المستندات.</value>
+  </data>
+  <data name="Document filters" xml:space="preserve">
+    <value>عوامل تصفية المستندات</value>
+  </data>
+  <data name="Application" xml:space="preserve">
+    <value>التطبيق</value>
+  </data>
+  <data name="E-Commerce" xml:space="preserve">
+    <value>التجارة الإلكترونية</value>
+  </data>
+  <data name="{0}: {1} completed" xml:space="preserve">
+    <value>{0}: اكتمل {1}</value>
+  </data>
+  <data name="{0}: {1} job started" xml:space="preserve">
+    <value>{0}: بدأت مهمة {1}</value>
+  </data>
+  <data name="Edit the document" xml:space="preserve">
+    <value>تعديل المستند</value>
+  </data>
+  <data name="Document" xml:space="preserve">
+    <value>المستند</value>
+  </data>
+  <data name="Please click [Choose Files] button to upload your photo" xml:space="preserve">
+    <value>يرجى الضغط على زر [اختر الملفات] لرفع صورتك</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Job Status" xml:space="preserve">
+    <value>حالة المهمة</value>
+  </data>
 </root>

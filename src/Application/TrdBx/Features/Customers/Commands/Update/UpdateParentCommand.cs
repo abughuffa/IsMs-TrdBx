@@ -60,7 +60,7 @@ public class UpdateParentCommandHandler : IRequestHandler<UpdateParentCommand, R
        await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
         var item = await context.Customers.Include(p => p.Children).FirstAsync(p => p.Id == request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("Customer not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("Customer not found"));
 
         foreach (var c in item.Children)
         {

@@ -64,7 +64,7 @@ public class UpdateSmsGatewaySettingsCommandValidator : AbstractValidator<Update
             .NotEmpty()
             .MaximumLength(500)
             .Must(BeHttpUrl)
-            .WithMessage("The base URL must be an absolute http or https URL.");
+            .WithMessage(_ => AppText.Get("The base URL must be an absolute http or https URL."));
 
         RuleFor(x => x.TimeoutSeconds).InclusiveBetween(1, 120);
         RuleFor(x => x.PollingIntervalSeconds).InclusiveBetween(5, 3600);
@@ -73,19 +73,19 @@ public class UpdateSmsGatewaySettingsCommandValidator : AbstractValidator<Update
         RuleFor(x => x.WebhookPublicUrl)
             .MaximumLength(500)
             .Must(u => string.IsNullOrWhiteSpace(u) || BeHttpUrl(u))
-            .WithMessage("The webhook URL must be an absolute http or https URL, or empty.");
+            .WithMessage(_ => AppText.Get("The webhook URL must be an absolute http or https URL, or empty."));
         RuleFor(x => x.WebhookSecret).MaximumLength(256);
         RuleFor(x => x.WebhookSecret)
             .Must((cmd, _) => cmd.WillHaveWebhookSecret)
             .When(x => !string.IsNullOrWhiteSpace(x.WebhookPublicUrl))
-            .WithMessage("A webhook secret is required when a webhook URL is set: the app refuses unsigned webhook calls.");
+            .WithMessage(_ => AppText.Get("A webhook secret is required when a webhook URL is set: the app refuses unsigned webhook calls."));
 
         RuleFor(x => x.SweeperIntervalSeconds).InclusiveBetween(10, 3600);
         RuleFor(x => x.AssemblyWindowMinutes).InclusiveBetween(1, 1440);
         RuleFor(x => x.OrphanThresholdMinutes)
             .InclusiveBetween(1, 1440)
             .GreaterThanOrEqualTo(x => x.AssemblyWindowMinutes)
-            .WithMessage("The orphan threshold must be at least the assembly window, or parts are deleted before their message can be assembled.");
+            .WithMessage(_ => AppText.Get("The orphan threshold must be at least the assembly window, or parts are deleted before their message can be assembled."));
         RuleFor(x => x.RetentionDays).InclusiveBetween(1, 365);
         RuleFor(x => x.MaxGroupsPerSweep).InclusiveBetween(1, 1000);
     }
@@ -110,7 +110,7 @@ public class UpdateSmsGatewaySettingsCommandHandler
     public async ValueTask<Result<SmsGatewaySettingsDto>> Handle(UpdateSmsGatewaySettingsCommand req, CancellationToken ct)
     {
         if (!await _permissions.HasPermissionAsync(Permissions.SmsMessages.UpdateSettings))
-            return await Result<SmsGatewaySettingsDto>.FailureAsync("You do not have permission to change the SMS gateway settings.");
+            return await Result<SmsGatewaySettingsDto>.FailureAsync(AppText.Get("You do not have permission to change the SMS gateway settings."));
 
         var current = await _provider.GetAsync(ct);
 
@@ -133,7 +133,7 @@ public class UpdateSmsGatewaySettingsCommandHandler
 
         // The validator checked the secret against what the page said was saved; check the real value.
         if (updated.WebhookPublicUrl is not null && string.IsNullOrEmpty(updated.WebhookSecret))
-            return await Result<SmsGatewaySettingsDto>.FailureAsync("A webhook secret is required when a webhook URL is set.");
+            return await Result<SmsGatewaySettingsDto>.FailureAsync(AppText.Get("A webhook secret is required when a webhook URL is set."));
 
         await _provider.UpdateAsync(updated, ct);
         return await Result<SmsGatewaySettingsDto>.SuccessAsync(await _provider.GetAsync(ct));

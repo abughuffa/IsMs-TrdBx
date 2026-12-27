@@ -164,9 +164,9 @@
 
         <PropertyColumn Property="x => x.TicketNo" Title="@L[_currentDto.GetMemberDisplayName(x=>x.TicketNo)]" />
         <PropertyColumn Property="x => x.CreatedByUser.DisplayName" Title="@L[_currentDto.GetMemberDisplayName(x => x.CreatedByUser)]" />
-        <PropertyColumn Property="x => x.ServiceTask" Title="@L[_currentDto.GetMemberDisplayName(x => x.ServiceTask)]" />
+        <PropertyColumn Property="x => x.ServiceTask" Title="@L[_currentDto.GetMemberDisplayName(x => x.ServiceTask)]"><CellTemplate>@context.Item.ServiceTask.GetLocalizedName()</CellTemplate></PropertyColumn>
         <PropertyColumn Property="x => x.Description" Title="@L[_currentDto.GetMemberDisplayName(x=>x.Description)]" />
-        <PropertyColumn Property="x => x.TicketStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.TicketStatus)]" />
+        <PropertyColumn Property="x => x.TicketStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.TicketStatus)]"><CellTemplate>@context.Item.TicketStatus.GetLocalizedName()</CellTemplate></PropertyColumn>
         <PropertyColumn Property="x => x.TcDate" Format="yyyy-MM-dd" Title="@L[_currentDto.GetMemberDisplayName(x=>x.TcDate)]" />
         @* <PropertyColumn Property="x => x.TrackingUnitId" Title="@L[_currentDto.GetMemberDisplayName(x=>x.TrackingUnitId)]" /> *@
         <PropertyColumn Property="x => x.TrackingUnit" Title="@L[_currentDto.GetMemberDisplayName(x => x.TrackingUnit)]" />
@@ -324,7 +324,7 @@
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Export failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Export failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{

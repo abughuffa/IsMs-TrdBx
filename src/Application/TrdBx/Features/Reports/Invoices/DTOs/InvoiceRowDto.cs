@@ -35,10 +35,16 @@ public sealed class InvoiceRowDto
 
     public required ReportStatus Status { get; init; }
     public required IReadOnlyList<InvoiceIssue> Issues { get; init; }
-    public required string Notes { get; init; }
-    public required string Recommendation { get; init; }
+    /// <summary>Kept untranslated: the report is cached and shared by users with different languages.</summary>
+    public required IReadOnlyList<LocalizedText> NoteItems { get; init; }
+    public required IReadOnlyList<LocalizedText> Recommendations { get; init; }
 
-    public string InvoiceStatusText => InvoiceStates.Text(InvoiceStatus);
+    /// <summary>The notes in the current UI culture.</summary>
+    public string Notes => LocalizedText.Join(NoteItems);
+    /// <summary>The recommendations in the current UI culture.</summary>
+    public string Recommendation => LocalizedText.Join(Recommendations);
+
+    public string InvoiceStatusText => InvoiceStates.From(InvoiceStatus).GetLocalizedName();
     /// <summary>Issue codes joined with ", ".</summary>
     public string IssueCodes => string.Join(", ", Issues.Select(i => InvoiceIssues.Get(i).Code));
 }

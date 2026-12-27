@@ -60,24 +60,24 @@ public class ResendSmsCommandHandler : IRequestHandler<ResendSmsCommand, Result<
     public async ValueTask<Result<SendSmsResult>> Handle(ResendSmsCommand req, CancellationToken ct)
     {
         if (!await _permissions.HasPermissionAsync(Permissions.SmsMessages.Send))
-            return await Result<SendSmsResult>.FailureAsync("You do not have permission to send SMS.");
+            return await Result<SendSmsResult>.FailureAsync(AppText.Get("You do not have permission to send SMS."));
 
         await using var db = await _dbFactory.CreateAsync(ct);
 
         var original = await db.SmsMessages.AsNoTracking().FirstOrDefaultAsync(x => x.Id == req.Id, ct);
         if (original is null)
-            return await Result<SendSmsResult>.FailureAsync($"SMS id {req.Id} not found.");
+            return await Result<SendSmsResult>.FailureAsync(AppText.Get("SMS id {0} not found.", req.Id));
 
         if (!CanResend(original.Direction, original.Status, original.LastModifiedAt ?? original.CreatedAt, DateTime.UtcNow))
             return await Result<SendSmsResult>.FailureAsync(
-                $"SMS id {req.Id} is {original.Status}; only outbound messages that failed, have an unknown status, or are stuck in Queued can be resent.");
+                AppText.Get("SMS id {0} is {1}; only outbound messages that failed, have an unknown status, or are stuck in Queued can be resent.", req.Id, original.Status));
 
         var retry = await db.SmsMessages.AsNoTracking()
             .Where(x => x.RetryOfId == req.Id)
             .Select(x => new { x.Id })
             .FirstOrDefaultAsync(ct);
         if (retry is not null)
-            return await Result<SendSmsResult>.FailureAsync($"SMS id {req.Id} was already resent as SMS id {retry.Id}.");
+            return await Result<SendSmsResult>.FailureAsync(AppText.Get("SMS id {0} was already resent as SMS id {1}.", req.Id, retry.Id));
 
         // The unique index on RetryOfId stops a second, simultaneous resend.
         return await OutboundSmsSender.SendAsync(db, _gateway, _hub, _log,

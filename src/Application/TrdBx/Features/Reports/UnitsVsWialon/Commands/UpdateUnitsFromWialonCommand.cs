@@ -52,13 +52,13 @@ public sealed class UpdateUnitsFromWialonCommandHandler
             }
             catch (WialonApiException ex)
             {
-                failures.Add($"{unit.SNo}: reading Wialon failed: {ex.Message}");
+                failures.Add(AppText.Get("{0}: reading Wialon failed: {1}", unit.SNo, ex.Message));
                 continue;
             }
 
             if (wunit is null)
             {
-                failures.Add($"{unit.SNo}: not found on Wialon.");
+                failures.Add(AppText.Get("{0}: not found on Wialon.", unit.SNo));
                 continue;
             }
 

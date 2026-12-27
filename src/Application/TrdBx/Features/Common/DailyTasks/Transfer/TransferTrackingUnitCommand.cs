@@ -44,18 +44,18 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("TrackingUnit with id: [{0}] not found.", request.Id));
 
         // BLogic DailyTasks: Transfer is allowed for every installed status.
         if (!(unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveGprs
               || unit.UStatus == UStatus.InstalledActiveHosting || unit.UStatus == UStatus.InstalledInactive))
         {
-            return await Result<int>.FailureAsync("Tracking Unit status should be Installed to Transfer it");
+            return await Result<int>.FailureAsync(AppText.Get("Tracking Unit status should be Installed to Transfer it"));
         }
 
-        var sim = await context.SimCards.FindAsync(new object[] { request.SimCardId }, cancellationToken) ?? throw new NotFoundException($"SimCard with id: [{request.SimCardId}] not found.");
+        var sim = await context.SimCards.FindAsync(new object[] { request.SimCardId }, cancellationToken) ?? throw new NotFoundException(AppText.Get("SimCard with id: [{0}] not found.", request.SimCardId));
 
-        var asset = await context.TrackedAssets.FindAsync(new object[] { request.TrackedAssetId }, cancellationToken) ?? throw new NotFoundException($"TrackedAsset with id: [{request.TrackedAssetId}] not found.");
+        var asset = await context.TrackedAssets.FindAsync(new object[] { request.TrackedAssetId }, cancellationToken) ?? throw new NotFoundException(AppText.Get("TrackedAsset with id: [{0}] not found.", request.TrackedAssetId));
 
         var price = await _subscriptionServices.PriceResolverForCustomerAsync(context, request.CustomerId!, unit.TrackingUnitModelId);
 
@@ -151,7 +151,7 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
             return await Result<int>.SuccessAsync(unit.Id); 
         }
         else
-            return await Result<int>.FailureAsync(result.Reason ?? "Transfer TrackingUnit Faild!");
+            return await Result<int>.FailureAsync(result.Reason ?? AppText.Get("Transfer TrackingUnit Faild!"));
         }
         else
               return await Result<int>.SuccessAsync(unit.Id); //return report instead

@@ -41,11 +41,11 @@ public class MarkTrackingUnitAsUsedCommandHandler : IRequestHandler<MarkTracking
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException(AppText.Get("TrackingUnit with id: [{0}] not found.", request.Id));
 
         if (!(unit.UStatus == UStatus.Recovered || unit.UStatus == UStatus.Damaged))
         {
-            return await Result<int>.FailureAsync("Tracking Unit status should be Recovered or Damaged to procced");
+            return await Result<int>.FailureAsync(AppText.Get("Tracking Unit status should be Recovered or Damaged to procced"));
         }
 
         // BLogic DailyTasks: Mark As Used produces no WialonTasks. (A unit marked Damaged while
@@ -59,7 +59,7 @@ public class MarkTrackingUnitAsUsedCommandHandler : IRequestHandler<MarkTracking
         if (result > 0)
             return await Result<int>.SuccessAsync(unit.Id);
         else
-            return await Result<int>.FailureAsync("MarkTrackingUnitAsUsed Faild!");
+            return await Result<int>.FailureAsync(AppText.Get("MarkTrackingUnitAsUsed Faild!"));
 
 
 

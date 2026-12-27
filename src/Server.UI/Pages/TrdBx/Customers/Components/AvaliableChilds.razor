@@ -12,12 +12,12 @@
     <MudItem md="8">
         <MudSelect T="int"
                    Clearable="Clearable"
-                   Placeholder="Placeholder"
+                   Placeholder="@L["Placeholder"]"
                    Required="true"
                    RequiredError="@L["Customer is required!"]"
                    Value="Value"
                    ValueChanged="OnValueChanged">
-            <MudSelectItem Value=0>Select a Cc</MudSelectItem>
+            <MudSelectItem Value=0>@L["Select a Cc"]</MudSelectItem>
             @foreach (var doc1type in customers)
             {
                 <MudSelectItem Value="doc1type.Id">@doc1type.Name</MudSelectItem>

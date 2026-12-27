@@ -138,4 +138,7 @@
   <data name="View SPackage" xml:space="preserve">
     <value>عرش الباقة</value>
   </data>
+  <data name="Select a SPackage" xml:space="preserve">
+    <value>اختر باقة</value>
+  </data>
 </root>

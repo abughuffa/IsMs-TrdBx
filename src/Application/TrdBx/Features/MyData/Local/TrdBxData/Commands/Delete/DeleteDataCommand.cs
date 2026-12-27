@@ -252,12 +252,12 @@ public class DeleteDataCommandHandler : IRequestHandler<DeleteDataCommand, Resul
             if (i >= 0)
                 return await Result<bool>.SuccessAsync(true);
             else
-                return await Result<bool>.FailureAsync("Faild");
+                return await Result<bool>.FailureAsync(AppText.Get("Faild"));
         }
         catch
         {
 
-            return await Result<bool>.FailureAsync("Faild");
+            return await Result<bool>.FailureAsync(AppText.Get("Faild"));
         }
 
     }

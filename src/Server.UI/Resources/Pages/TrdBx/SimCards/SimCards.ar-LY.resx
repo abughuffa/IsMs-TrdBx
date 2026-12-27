@@ -150,4 +150,22 @@
   <data name="Update SimCard" xml:space="preserve" id="e93d08f7-bd6c-4c0d-81ab-4a037fd2431f">
     <value>تحديث الشريحة</value>
   </data>
+  <data name="Set as Used" xml:space="preserve">
+    <value>تعيين كمستعملة</value>
+  </data>
+  <data name="Export failed: {0}" xml:space="preserve">
+    <value>فشل التصدير: {0}</value>
+  </data>
+  <data name="Import failed: {0}" xml:space="preserve">
+    <value>فشل الاستيراد: {0}</value>
+  </data>
+  <data name="SimCardNo is required!" xml:space="preserve">
+    <value>رقم الشريحة مطلوب!</value>
+  </data>
+  <data name="Is Owened by Eagle eye?" xml:space="preserve">
+    <value>هل هي مملوكة لشركة Eagle eye؟</value>
+  </data>
+  <data name="ICCID is required!" xml:space="preserve">
+    <value>رقم ICCID مطلوب!</value>
+  </data>
 </root>

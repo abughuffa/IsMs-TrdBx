@@ -19,7 +19,7 @@
             <div class="page-card__breadcrumb d-flex align-center">
                 <MudBreadcrumbs Items="_breadcrumbItems">
                     <SeparatorTemplate>
-                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="rtl-flip" />
                     </SeparatorTemplate>
                 </MudBreadcrumbs>
             </div>
@@ -33,7 +33,7 @@
 
     @if (_report is not null)
                 {
-                    <span> @L["Today"]: @_report.Today.ToString("yyyy-MM-dd") · @string.Format(L["Expiring soon = within {0} days"], _report.ExpiringWithinDays)</span>
+                    <span>@(" ")@L["Today"]: <bdi dir="ltr">@_report.Today.ToString("yyyy-MM-dd")</bdi> · @string.Format(L["Expiring soon = within {0} days"], _report.ExpiringWithinDays)</span>
                 }
             </MudText>
         </div>
@@ -70,10 +70,10 @@
         </MudItem>
         <MudItem xs="12" sm="6" md="3">
             <MudSelect T="SimExpiryState?" Label="@L["State"]" @bind-Value="_state" @bind-Value:after="ClearSelection" Clearable="true" Dense="true" Variant="Variant.Outlined"
-                       ToStringFunc="@(s => s?.GetDisplayName() ?? string.Empty)">
+                       ToStringFunc="@(s => s?.GetLocalizedName() ?? string.Empty)">
                 @foreach (var state in Enum.GetValues<SimExpiryState>())
                 {
-                    <MudSelectItem T="SimExpiryState?" Value="state">@state.GetDisplayName()</MudSelectItem>
+                    <MudSelectItem T="SimExpiryState?" Value="state">@state.GetLocalizedName()</MudSelectItem>
                 }
             </MudSelect>
         </MudItem>
@@ -81,7 +81,7 @@
             <MudSelect T="ReportStatus?" Label="@L["Status"]" @bind-Value="_status" @bind-Value:after="ClearSelection" Clearable="true" Dense="true" Variant="Variant.Outlined">
                 @foreach (var status in Enum.GetValues<ReportStatus>().Reverse())
                 {
-                    <MudSelectItem T="ReportStatus?" Value="status">@status</MudSelectItem>
+                    <MudSelectItem T="ReportStatus?" Value="status">@L[status.ToString()]</MudSelectItem>
                 }
             </MudSelect>
         </MudItem>
@@ -124,7 +124,7 @@
             <MudText Typo="Typo.subtitle2">@L["Rows"]: @GridRows.Count</MudText>
             @if (SelectedDay is { } selectedDay)
             {
-                <MudChip T="string" Size="Size.Small" Color="Color.Primary" Class="ml-2" OnClose="@(_ => ClearSelection())">
+                <MudChip T="string" Size="Size.Small" Color="Color.Primary" Class="ms-2" OnClose="@(_ => ClearSelection())">
                     @string.Format(L["Expiring on {0}"], selectedDay.Date.ToString("yyyy-MM-dd"))
                 </MudChip>
             }
@@ -135,7 +135,7 @@
         <Columns>
             <PropertyColumn Property="x => x.Status" Title="@L["Status"]">
                 <CellTemplate>
-                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@context.Item.Status</MudChip>
+                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@L[context.Item.Status.ToString()]</MudChip>
                 </CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.Parent" Title="@L["Parent"]" />
@@ -153,7 +153,7 @@
                 <CellTemplate>@context.Item.StateText</CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.IsOwned" Title="@L["Owned"]">
-                <CellTemplate>@(context.Item.SimCardId is null ? "" : context.Item.IsOwned ? "Yes" : "No")</CellTemplate>
+                <CellTemplate>@(context.Item.SimCardId is null ? "" : context.Item.IsOwned ? L["Yes"] : "No")</CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.Notes" Title="@L["Notes"]" />
             <TemplateColumn Title="@L["Recharge"]" Sortable="false">
@@ -177,9 +177,9 @@
 @code {
     private readonly List<BreadcrumbItem> _breadcrumbItems =
     [
-        new("Home", "/"),
-        new("Reports", "/pages/TrdBx/Reports"),
-        new("SIM Cards Expiry", null, true)
+        new(AppText.Get("Home"), "/"),
+        new(AppText.Get("Reports"), "/pages/TrdBx/Reports"),
+        new(AppText.Get("SIM Cards Expiry"), null, true)
     ];
 
     private ReportsAccessRights _accessRights = new();

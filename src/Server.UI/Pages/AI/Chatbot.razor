@@ -11,9 +11,10 @@
 @using System.Net.Http.Headers
 
 @inject IConfiguration Configuration
+@inject IStringLocalizer<Chatbot> L
 
 
-<PageTitle>Chatbot</PageTitle>
+<PageTitle>@L["Chatbot"]</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.Large" Class="chat-container">
 	<MudPaper Elevation="0" Class="chat-messages-container">
@@ -22,8 +23,8 @@
 			{
 				<div class="welcome-message">
 					<MudIcon Icon="@Icons.Material.Filled.Chat" Size="Size.Large" Color="Color.Primary" />
-					<MudText Typo="Typo.h5" Class="mt-4">Start Conversation</MudText>
-					<MudText Typo="Typo.body2" Color="Color.Secondary">Chat with AI Assistant</MudText>
+					<MudText Typo="Typo.h5" Class="mt-4">@L["Start Conversation"]</MudText>
+					<MudText Typo="Typo.body2" Color="Color.Secondary">@L["Chat with AI Assistant"]</MudText>
 				</div>
 			}
 			@foreach (var message in messages)
@@ -71,7 +72,7 @@
 											   Size="Size.Small"
 											   Color="Color.Default"
 											   OnClick="@(() => CopyToClipboardAsync(message.Content))"
-											   title="Copy to clipboard" />
+											   title="@L["Copy to clipboard"]" />
 							</div>
 						}
 					</div>
@@ -85,7 +86,7 @@
 		<MudPaper Elevation="3" Class="input-paper">
 			<MudTextField @bind-Value="userInput"
 						  @onkeydown="HandleKeyDown"
-						  Label="Type a message..."
+						  Label="@L["Type a message..."]"
 						  Variant="Variant.Outlined"
 						  ShrinkLabel="true"
 						  MaxLines="8"
@@ -98,7 +99,7 @@
 					   OnClick="SendAsync"
 					   Disabled="@(isLoading || string.IsNullOrWhiteSpace(userInput))"
 					   Class="send-button">
-				Send
+				@L["Send"]
 			</MudButton>
 		</MudPaper>
 	</div>
@@ -305,7 +306,7 @@
 
 		if (string.IsNullOrEmpty(apiKey) || apiKey == "your-openai-api-key")
 		{
-			throw new InvalidOperationException("OpenAI API Key is missing or invalid in AISettings.");
+			throw new InvalidOperationException(L["OpenAI API Key is missing or invalid in AISettings."]);
 		}
 
 		var modelId = Configuration["AISettings:OpenAIModel"] ?? "gpt-5-nano";
@@ -405,14 +406,14 @@
 
 			if (string.IsNullOrWhiteSpace(assistantMessage.Content))
 			{
-				throw new Exception("No response received from the agent.");
+				throw new Exception(L["No response received from the agent."]);
 			}
 
 			await PersistStateAsync();
 		}
 		catch (Exception ex)
 		{
-			var errorMessage = $"Error: {ex.Message}";
+			var errorMessage = L["Error: {0}", ex.Message].Value;
 			assistantMessage.Content = errorMessage;
 			StateHasChanged();
 			Snackbar.Add(errorMessage, Severity.Error);
@@ -539,11 +540,11 @@
 		try
 		{
 			await JS.InvokeVoidAsync("navigator.clipboard.writeText", text);
-			Snackbar.Add("Copied to clipboard", Severity.Success);
+			Snackbar.Add(L["Copied to clipboard"], Severity.Success);
 		}
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Copy failed: {ex.Message}", Severity.Error);
+			Snackbar.Add(L["Copy failed: {0}", ex.Message], Severity.Error);
 		}
 	}
 

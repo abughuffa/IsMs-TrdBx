@@ -31,7 +31,7 @@ public class SetAsCanceledInvoiceCommandHandler : IRequestHandler<SetAsCanceledI
 
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var item = await context.Invoices.FindAsync(request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("Invoice not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("Invoice not found"));
 
 
         // if (!(item.IStatus != IStatus.Billed || item.IStatus != IStatus.PartaillyPaid || item.IStatus != IStatus.Paid))
@@ -42,7 +42,7 @@ public class SetAsCanceledInvoiceCommandHandler : IRequestHandler<SetAsCanceledI
         if (item.IStatus is not IStatus.Billed)
             {
                 return await Result<int>.FailureAsync(
-                    $"Failed to set Invoice with id: [{request.Id}]  as Canceled.");
+                    AppText.Get("Failed to set Invoice with id: [{0}]  as Canceled.", request.Id));
             }
 
 

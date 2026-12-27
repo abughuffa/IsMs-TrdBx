@@ -28,7 +28,7 @@
                     <MudItem xs="12"><ReadOnlyField Label="@L["Body"]" Value="@model.Body" /></MudItem>
                     @if (!string.IsNullOrEmpty(model.Error))
                     {
-                        <MudItem xs="12"><ReadOnlyField Label="@L["Error"]" Value="@model.Error" /></MudItem>
+                        <MudItem xs="12"><ReadOnlyField Label="@L["Error"]" Value="@AppText.Get(model.Error)" /></MudItem>
                     }
                     @if (model.Direction == SmsDirection.Inbound)
                     {

@@ -43,7 +43,7 @@ public class TenantSwitchService : ITenantSwitchService
         {
             // Validate permissions
             if (!await CanSwitchToTenantAsync(userId, tenantId))
-                return Result.Failure("Insufficient permissions to switch to this tenant");
+                return Result.Failure(AppText.Get("Insufficient permissions to switch to this tenant"));
 
             await using var db = await _dbContextFactory.CreateAsync();
             
@@ -56,7 +56,7 @@ public class TenantSwitchService : ITenantSwitchService
             var tenant = await db.Tenants.FindAsync(tenantId);
             
             if (user == null || tenant == null)
-                return Result.Failure("User or tenant not found");
+                return Result.Failure(AppText.Get("User or tenant not found"));
 
             // Record the original tenant ID for logging
             var originalTenantId = user.TenantId;
@@ -92,7 +92,7 @@ public class TenantSwitchService : ITenantSwitchService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to switch user {UserId} to tenant {TenantId}", userId, tenantId);
-            return Result.Failure("Failed to switch tenant");
+            return Result.Failure(AppText.Get("Failed to switch tenant"));
         }
     }
 

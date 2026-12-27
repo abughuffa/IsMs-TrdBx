@@ -31,13 +31,13 @@ public class SetPreviousStatusInvoiceCommandHandler : IRequestHandler<SetPreviou
 
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var item = await context.Invoices.FindAsync(request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("Invoice not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("Invoice not found"));
 
 
         if (item.IStatus is not (IStatus.SentToTax or IStatus.Ready or IStatus.Billed))
             {
                 return await Result<int>.FailureAsync(
-                    $"Failed to set Invoice with id: [{request.Id}] to previous status.");
+                    AppText.Get("Failed to set Invoice with id: [{0}] to previous status.", request.Id));
             }
 
         switch (item.IStatus)

@@ -19,7 +19,7 @@
 @attribute [Authorize(Policy = Permissions.ImpulseCharts.View)]
 @implements IDisposable
 
-<PageTitle>Data Analysis</PageTitle>
+<PageTitle>@L["Data Analysis"]</PageTitle>
 
 <!-- Advanced Search -->
 <AdvancedSearchImpulseCharts TRequest="Query" OnFilterCriteriaChanged="FilterCriteriaChanged" />
@@ -92,7 +92,7 @@
                 <MudGrid Class="mb-4">
                     <MudItem xs="12" Class="text-center">
                         <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
-                        <MudText Class="ml-3">@L["Loading data..."]</MudText>
+                        <MudText Class="ms-3">@L["Loading data..."]</MudText>
                     </MudItem>
                 </MudGrid>
             }
@@ -138,10 +138,10 @@
                             </MudStack>
 
                             <!-- Unit Impulse Visualization -->
-                            <div class="impulse-container"
-                                 style="position: relative; height: 300px; width: 100%; overflow-x: auto;">
+                            <div class="impulse-container" dir="ltr"
+                                 style="position: relative; height: 320px; width: 100%; overflow-x: auto;">
                                 <svg class="impulse-svg"
-                                     style="width: @(_zoomLevel * 100)%; height: 100%; min-width: @(Math.Max(800, FilteredTable.Count * _itemSpacing))px;">
+                                     style="width: @Svg(_zoomLevel * 100)%; height: 100%; min-width: @Svg(Math.Max(800, FilteredTable.Count * _itemSpacing))px;">
 
                                     <!-- Y-Axis -->
                                     <g class="y-axis">
@@ -152,7 +152,7 @@
                                         @for (int i = 0; i <= 5; i++)
                                         {
                                             var y = 30 + (i * 44);
-                                            <line x1="60" y1="@y" x2="@(60 + (FilteredTable.Count * _itemSpacing))" y2="@y"
+                                            <line x1="60" y1="@y" x2="@Svg(60 + (FilteredTable.Count * _itemSpacing))" y2="@y"
                                                   stroke="#e0e0e0" stroke-width="1" stroke-dasharray="2,2" />
 
                                             <!-- Y-axis labels -->
@@ -171,7 +171,7 @@
                                     </g>
 
                                     <!-- X-Axis -->
-                                    <line x1="60" y1="250" x2="@(60 + (FilteredTable.Count * _itemSpacing))" y2="250"
+                                    <line x1="60" y1="250" x2="@Svg(60 + (FilteredTable.Count * _itemSpacing))" y2="250"
                                           stroke="#666" stroke-width="1" />
 
                                     <!-- Current Date Indicator Line -->
@@ -179,19 +179,19 @@
                                     {
                                         <g class="current-date-indicator">
                                             <!-- Dashed vertical line -->
-                                            <line x1="@CurrentDateXPosition" y1="30"
-                                                  x2="@CurrentDateXPosition" y2="250"
+                                            <line x1="@Svg(CurrentDateXPosition)" y1="30"
+                                                  x2="@Svg(CurrentDateXPosition)" y2="250"
                                                   stroke="#4CAF50"
                                                   stroke-width="1.5"
                                                   stroke-dasharray="5,5" />
 
                                             <!-- Current Date Label -->
-                                            <rect x="@(CurrentDateXPosition - 25)" y="15"
+                                            <rect x="@Svg(CurrentDateXPosition - 25)" y="15"
                                                   width="50" height="20"
                                                   fill="#4CAF50"
                                                   rx="3" />
 
-                                            <text x="@CurrentDateXPosition" y="28" text-anchor="middle"
+                                            <text x="@Svg(CurrentDateXPosition)" y="28" text-anchor="middle"
                                                   font-size="9" fill="white" font-weight="bold">
                                                 
                                                 @L["Today"]
@@ -215,33 +215,33 @@
                                            style="cursor: pointer;">
 
                                             <!-- Tooltip Background (hidden by default) -->
-                                            <rect x="@(x - 40)" y="@(250 - height - 60)"
+                                            <rect x="@Svg(x - 40)" y="@Svg(250 - height - 60)"
                                                   width="80" height="50"
                                                   fill="white" stroke="#ccc" stroke-width="1"
                                                   rx="3" class="tooltip-bg"
                                                   style="opacity: 0; pointer-events: none;" />
 
                                             <!-- Impulse Line -->
-                                            <line x1="@x" y1="250"
-                                                  x2="@x" y2="@(250 - height)"
+                                            <line x1="@Svg(x)" y1="250"
+                                                  x2="@Svg(x)" y2="@Svg(250 - height)"
                                                   stroke="@fillColor"
                                                   stroke-width="@(isCurrent ? "3" : "2")"
                                                   class="impulse-line" />
 
                                             <!-- Impulse Head -->
-                                                <circle cx="@x" cy="@(250 - height)"
+                                                <circle cx="@Svg(x)" cy="@Svg(250 - height)"
                                                         r="@(isCurrent ? "8" : "3")"
                                                         fill="@fillColor"
                                                         class="impulse-head" />
 
                                             <!-- X-Axis Label -->
-                                            <text x="@x" y="265" text-anchor="middle"
+                                            <text x="@Svg(x)" y="264" text-anchor="end" transform="rotate(-45 @Svg(x) 264)"
                                                   font-size="9" fill="#666" class="x-axis-label">
                                                 @FormatDateLabel(item.Date)
                                             </text>
 
                                             <!-- Value Label (on hover) -->
-                                            <text x="@x" y="@(250 - height - 8)" text-anchor="middle"
+                                            <text x="@Svg(x)" y="@Svg(250 - height - 8)" text-anchor="middle"
                                                   font-size="9" fill="@fillColor"
                                                   class="value-label"
                                                   style="opacity: 0;">
@@ -249,25 +249,25 @@
                                             </text>
 
                                             <!-- Tooltip Content -->
-                                            <text x="@x" y="@(250 - height - 45)" text-anchor="middle"
+                                            <text x="@Svg(x)" y="@Svg(250 - height - 45)" text-anchor="middle"
                                                   font-size="8" fill="#333" class="tooltip-title"
                                                   style="opacity: 0; pointer-events: none;">
-                                                @item.Date.ToString("dd MMM yyyy")
+                                                @item.Date.ToString("yyyy-MM-dd")
                                             </text>
-                                            <text x="@x" y="@(250 - height - 35)" text-anchor="middle"
+                                            <text x="@Svg(x)" y="@Svg(250 - height - 35)" text-anchor="middle"
                                                   font-size="9" fill="#1976d2" font-weight="bold"
                                                   class="tooltip-value"
                                                   style="opacity: 0; pointer-events: none;">
                                                 @item.ExpiryObjects.Count.ToString("N0")
                                             </text>
                                             <!-- Add items count to tooltip -->
-                                            <text x="@x" y="@(250 - height - 25)" text-anchor="middle"
+                                            <text x="@Svg(x)" y="@Svg(250 - height - 25)" text-anchor="middle"
                                                   font-size="8" fill="#4CAF50"
                                                   class="tooltip-objects"
                                                   style="opacity: 0; pointer-events: none;">
                                                 @(item.ExpiryObjects?.Count ?? 0) @L["items"]
                                             </text>
-                                            <text x="@x" y="@(250 - height - 15)" text-anchor="middle"
+                                            <text x="@Svg(x)" y="@Svg(250 - height - 15)" text-anchor="middle"
                                                   font-size="8" fill="#666"
                                                   class="tooltip-day"
                                                   style="opacity: 0; pointer-events: none;">
@@ -285,7 +285,7 @@
                 <MudGrid>
                     <MudItem xs="12">
                         <MudStack Spacing="2" AlignItems="AlignItems.Center" Class="mt-4">
-                            <MudStack Row Spacing="2" AlignItems="AlignItems.Center">
+                            <MudStack Row Spacing="2" AlignItems="AlignItems.Center" dir="ltr">
                                 <MudButton Variant="Variant.Outlined"
                                            Color="Color.Secondary"
                                            OnClick="GoToFirst"
@@ -325,7 +325,7 @@
                                 @string.Format(@L["Point {0} of {1} • {2} • Count: {3} • Items: {4}"], 
                                 (_currentFilteredIndex + 1), 
                                 FilteredTable.Count, 
-                                (_currentImpulse?.Date.ToString("MMM dd, yyyy") ?? @L["No data"]), 
+                                (_currentImpulse?.Date.ToString("yyyy-MM-dd") ?? @L["No data"]), 
                                 (_currentImpulse?.ExpiryObjects?.Count.ToString("N0") ?? "0"), 
                                 (_currentImpulse?.ExpiryObjects?.Count.ToString() ?? "0"))
                             </MudText>
@@ -420,15 +420,15 @@
                                                 <MudText>@context.SimNo.ToString()</MudText>
                                             </MudTd>
                                                    <MudTd>
-                                                <MudText>@context.Status.ToString()</MudText>
+                                                <MudText>@AppText.Get(context.Status ?? "")</MudText>
                                             </MudTd>
                                             <MudTd>
                                                <MudIconButton Icon="@Icons.Material.Filled.Money" Color="Color.Warning"
-                                                OnClick="() => OnExeAction(context.ObjectId)" Class="ml-2" />
+                                                OnClick="() => OnExeAction(context.ObjectId)" Class="ms-2" />
                                             </MudTd>
                                         </RowTemplate>
                                         <PagerContent>
-                                            <MudTablePager RowsPerPageString="Items per page" />
+                                            <MudTablePager RowsPerPageString="@L["Items per page"]" />
                                         </PagerContent>
                                     </MudTable>
 
@@ -535,7 +535,6 @@
     .impulse-group:hover .x-axis-label {
         font-weight: bold;
         fill: #333;
-        transform: translateY(-2px);
     }
 
     .current-date-indicator {
@@ -615,7 +614,7 @@
     /* Selected row highlight */
     .selected-object-row {
         background-color: #e8f4fd !important;
-        border-left: 3px solid #2196f3;
+        border-inline-start: 3px solid #2196f3;
     }
 </style>
 
@@ -658,6 +657,9 @@
     private List<Impulse> FilteredTable => _filteredTable;
     private bool ShowCurrentDateLine => CurrentDateXPosition > 0;
     private double CurrentDateXPosition { get; set; }
+
+    // SVG and CSS numbers need a decimal point; Arabic writes a comma.
+    private static string Svg(double value) => value.ToString(CultureInfo.InvariantCulture);
 
 
     protected override async Task OnInitializedAsync()
@@ -953,7 +955,7 @@
         return DateOnly.FromDateTime(DateTime.Now) == date;
     }
     private string FormatValueLabel(int countValue) => countValue.ToString("N0");
-    private string FormatDateLabel(DateOnly date) => date.ToString("dd-MM", CultureInfo.InvariantCulture);
+    private string FormatDateLabel(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     private void CalculateCurrentDatePosition()
     {
         if (!FilteredTable.Any())
@@ -1075,7 +1077,7 @@
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Export failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Export failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{
@@ -1109,7 +1111,7 @@
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Export failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Export failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{

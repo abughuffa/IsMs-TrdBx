@@ -40,5 +40,5 @@ public static class WialonSyncReportExtensions
         report.Succeeded
             ? Result<int>.Success(id)
             : Result<int>.SuccessWithWarnings(id,
-                [$"Saved, but Wialon was not fully updated ({report.Pending} task(s) still pending): {string.Join("; ", report.Errors)}"]);
+                [AppText.Get("Saved, but Wialon was not fully updated ({0} task(s) still pending): {1}", report.Pending, string.Join("; ", report.Errors))]);
 }

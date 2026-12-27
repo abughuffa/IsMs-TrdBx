@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 global using System.Security.Claims;
+global using CleanArchitecture.Blazor.Application.Common.Constants;
 global using CleanArchitecture.Blazor.Application.Common.Interfaces;
 global using CleanArchitecture.Blazor.Application.Common.Interfaces.Caching;
 global using CleanArchitecture.Blazor.Application.Common.Interfaces.Identity;

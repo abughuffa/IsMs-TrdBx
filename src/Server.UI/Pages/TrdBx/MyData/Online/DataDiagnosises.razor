@@ -73,7 +73,7 @@
         <PropertyColumn Property="x => x.SimCardNo" Title="@L[_currentDto.GetMemberDisplayName(x=>x.SimCardNo)]" />
         <PropertyColumn Property="x => x.StatusOnWialon" Title="@L[_currentDto.GetMemberDisplayName(x=>x.StatusOnWialon)]" Groupable="true" />
         <PropertyColumn Property="x => x.StatusOnTrdBx" Title="@L[_currentDto.GetMemberDisplayName(x=>x.StatusOnTrdBx)]" Groupable="true" />
-        <PropertyColumn Property="x => x.SimCardStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.SimCardStatus)]" Groupable="true" />
+        <PropertyColumn Property="x => x.SimCardStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.SimCardStatus)]" Groupable="true"><CellTemplate>@AppText.Get(context.Item.SimCardStatus ?? "")</CellTemplate></PropertyColumn>
         <PropertyColumn Property="x => x.LDExDate" Format="yyyy-MM-dd" Title="@L[_currentDto.GetMemberDisplayName(x => x.LDExDate)]" Groupable="true" />
         <PropertyColumn Property="x => x.LDOExpired" Format="yyyy-MM-dd" Title="@L[_currentDto.GetMemberDisplayName(x=>x.LDOExpired)]" Groupable="true" />
         <PropertyColumn Property="x => x.Account" Title="@L[_currentDto.GetMemberDisplayName(x=>x.Account)]" Groupable="true" />
@@ -215,7 +215,7 @@
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Export failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Export failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{

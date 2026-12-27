@@ -24,7 +24,7 @@
                                @bind-Value="Model.DocumentType">
                         @foreach (var doctype in Enum.GetValues<DocumentType>())
                         {
-                            <MudSelectItem Value="@doctype">@doctype</MudSelectItem>
+                            <MudSelectItem Value="@doctype">@doctype.GetLocalizedName()</MudSelectItem>
                         }
                     </MudSelect>
                 </MudItem>

@@ -17,7 +17,7 @@
                 @L["A summary of the local database."]
                 @if (_summary is not null)
                 {
-                    <span> @L["Today"]: @_summary.Today.ToString("yyyy-MM-dd")</span>
+                    <span>@(" ")@L["Today"]: <bdi dir="ltr">@_summary.Today.ToString("yyyy-MM-dd")</bdi></span>
                 }
             </MudText>
         </div>
@@ -137,7 +137,7 @@
                             {
                                 <MudItem xs="12" sm="6" md="4">
                                     <div class="d-flex justify-space-between mb-1">
-                                        <MudText Typo="Typo.body2">@row.Status.GetDisplayName()</MudText>
+                                        <MudText Typo="Typo.body2">@row.Status.GetLocalizedName()</MudText>
                                         <MudText Typo="Typo.body2" Class="fw-bold">@row.Units.ToString("N0")</MudText>
                                     </div>
                                     <MudProgressLinear Value="@(100.0 * row.Units / s.TrackingUnits)" Color="@StatusColor(row.Status)" Rounded="true" Size="Size.Small" />
@@ -199,7 +199,7 @@
         new(L["Open tickets"], null, s.OpenTickets,
             Icons.Material.Filled.ConfirmationNumber, Color.Info, "/pages/TrdBx/Tickets"),
         new(L["Wialon tasks not executed"], null, s.PendingWialonTasks,
-            Icons.Material.Filled.CloudSync, Color.Info, "/pages/TrdBx/TrackingUnits")
+            Icons.Material.Filled.CloudSync, Color.Info, "/pages/TrdBx/WialonTasks/0/0")
     ];
 
     private static string Money(decimal value) => value.ToString("N3");

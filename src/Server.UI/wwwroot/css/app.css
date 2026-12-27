@@ -83,17 +83,14 @@
 }
 
 .mud-nav-group * .mud-navmenu .mud-nav-item .mud-nav-link {
-    padding-left: calc(var(--nav-padding-x) * 2) !important;
     padding-inline-start: calc(var(--nav-padding-x) * 2) !important;
 }
 
 .mud-nav-group * .mud-navmenu > .mud-nav-group .mud-nav-link {
-    padding-left: calc(var(--nav-padding-x) * 2) !important;
     padding-inline-start: calc(var(--nav-padding-x) * 2) !important;
 }
 
 .mud-nav-group * .mud-navmenu > .mud-nav-group * .mud-navmenu .mud-nav-item .mud-nav-link {
-    padding-left: calc(var(--nav-padding-x) * 3) !important;
     padding-inline-start: calc(var(--nav-padding-x) * 3) !important;
 }
 
@@ -132,7 +129,7 @@
 }
 
 .mud-table-cell .mud-icon-button.ma-n3 {
-    margin-left: 0 !important;
+    margin-inline-start: 0 !important;
 }
 
 .mud-input {
@@ -250,4 +247,96 @@
     .page-card__foot {
         padding-inline: 1rem;
     }
+}
+
+/* Right-to-left languages. Each text is ordered by its own language, so phone numbers, codes and sentences
+   with Latin words read correctly, while every text keeps to the right side of its box. */
+html[dir="rtl"] body *:not([dir]):not(svg *) {
+    unicode-bidi: plaintext;
+}
+
+html[dir="rtl"] body {
+    text-align: right;
+}
+
+/* :where keeps the weight of the MudBlazor rules these replace ("text-align: start"). */
+:where(html[dir="rtl"]) .mud-input-slot,
+:where(html[dir="rtl"]) .mud-table-cell,
+:where(html[dir="rtl"]) .mud-list-item,
+:where(html[dir="rtl"]) .mud-menu-item,
+:where(html[dir="rtl"]) .mud-input-helper-text,
+:where(html[dir="rtl"]) .mud-nav-link .mud-nav-link-text,
+:where(html[dir="rtl"]) .mud-stepper .mud-stepper-nav .mud-step .mud-step-label .mud-step-label-content,
+:where(html[dir="rtl"]) .mud-simple-table table * tr>td,
+:where(html[dir="rtl"]) .mud-simple-table table * tr th {
+    text-align: right;
+}
+
+html[dir="rtl"] .text-end,
+html[dir="rtl"] [style*="text-align:end"] {
+    text-align: left !important;
+}
+
+/* A value without letters has no language of its own, so "+218..." and "-17" would get their sign on the wrong
+   end. Boxes that hold only a value read such text left to right; Arabic text in them stays right to left. */
+html[dir="rtl"] td:not(:has(*)),
+html[dir="rtl"] td .mud-typography:not(:has(*)),
+html[dir="rtl"] .readonly-field__value,
+html[dir="rtl"] input:not([dir]) {
+    direction: ltr;
+    text-align: right;
+}
+
+/* Tables stacked for small screens: keep the column name on the right and the value on the left. */
+html[dir="rtl"] td:not(:has(*)) {
+    flex-direction: row-reverse;
+}
+
+html[dir="rtl"] .mud-table-cell:not(:has(*))::before {
+    padding-left: 16px;
+    padding-right: 0;
+}
+
+html[dir="rtl"] .mud-table-dense td.mud-table-cell:not(:has(*)):not(:last-child) {
+    padding-left: 24px;
+    padding-right: 16px;
+}
+
+/* These inputs read left to right, so the side without padding (next to the icon) is set by hand. */
+html[dir="rtl"] .mud-input > input.mud-input-root-outlined.mud-input-root-adorned-end:not([dir]) {
+    padding-left: 0;
+    padding-right: 14px;
+}
+
+html[dir="rtl"] .mud-input > input.mud-input-root-outlined.mud-input-root-adorned-start:not([dir]) {
+    padding-left: 14px;
+    padding-right: 0;
+}
+
+html[dir="rtl"] .mud-input-number-control.mud-input-showspin .mud-input:not(.mud-input-adorned-end) input:not([dir]) {
+    padding-left: 24px;
+    padding-right: 0;
+}
+
+html[dir="rtl"] .mud-input-number-control.mud-input-showspin .mud-input-outlined:not(.mud-input-adorned-end) input:not([dir]) {
+    padding-right: 14px;
+}
+
+/* A bold label belongs to the sentence after it, so it counts when the sentence's direction is decided.
+   Hints under inputs are Arabic sentences even when they start with an address. */
+html[dir="rtl"] body :is(b, strong):not([dir]),
+html[dir="rtl"] body .mud-input-helper-text:not([dir]),
+html[dir="rtl"] body .mud-input-helper-text *:not([dir]) {
+    unicode-bidi: normal;
+}
+
+/* MudGrid's negative left margin reaches past the page edge, which scrolls sideways in right-to-left. */
+html[dir="rtl"] .mud-main-content {
+    overflow-x: clip;
+}
+
+/* Arrows that mean "next" or "back" point the other way. */
+html[dir="rtl"] .mud-table-pagination-actions .mud-icon-root,
+html[dir="rtl"] .rtl-flip {
+    transform: scaleX(-1);
 }

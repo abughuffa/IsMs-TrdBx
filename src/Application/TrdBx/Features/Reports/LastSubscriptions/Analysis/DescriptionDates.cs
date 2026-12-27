@@ -3,13 +3,19 @@ using System.Text.RegularExpressions;
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscriptions.Analysis;
 
 /// <summary>
-/// Reads the start and end dates written in a subscription description. Three formats are used in the data:
-/// "من (dd-mm-yyyy) حتى (dd-mm-yyyy)", "من [التاريخ] m/d/yyyy حتى [التاريخ] m/d/yyyy"
-/// and "بدءًا بـ (dd-mm-yyyy) وانتهاءً بـ (dd-mm-yyyy)" (SubscriptionDescriptions).
+/// Reads the start and end dates written in a subscription description. They are written yyyy-mm-dd after
+/// "من" / "حتى" (uploaded records) or "بدءًا بـ" / "وانتهاءً بـ" (SubscriptionDescriptions). Older texts, still found in
+/// backups and in databases that were not converted, use (dd-mm-yyyy) or m/d/yyyy.
 /// Other formats are not read.
 /// </summary>
 public static partial class DescriptionDates
 {
+    [GeneratedRegex(@"(?:من|بدءًا بـ) (?:التاريخ )?\(?\u200E?(\d{4})-(\d{2})-(\d{2})")]
+    private static partial Regex StartYearMonthDay();
+
+    [GeneratedRegex(@"(?:حتى|وانتهاءً بـ) (?:التاريخ )?\(?\u200E?(\d{4})-(\d{2})-(\d{2})")]
+    private static partial Regex EndYearMonthDay();
+
     [GeneratedRegex(@"(?:من|بدءًا بـ) \((\d{2})-(\d{2})-(\d{4})\)")]
     private static partial Regex StartDayMonthYear();
 
@@ -25,13 +31,15 @@ public static partial class DescriptionDates
     public static (DateOnly? Start, DateOnly? End) Parse(string? description)
     {
         if (string.IsNullOrEmpty(description)) return (null, null);
-        return (Read(description, StartDayMonthYear(), StartMonthDayYear()),
-                Read(description, EndDayMonthYear(), EndMonthDayYear()));
+        return (Read(description, StartYearMonthDay(), StartDayMonthYear(), StartMonthDayYear()),
+                Read(description, EndYearMonthDay(), EndDayMonthYear(), EndMonthDayYear()));
     }
 
-    private static DateOnly? Read(string text, Regex dayMonthYear, Regex monthDayYear)
+    private static DateOnly? Read(string text, Regex yearMonthDay, Regex dayMonthYear, Regex monthDayYear)
     {
-        var m = dayMonthYear.Match(text);
+        var m = yearMonthDay.Match(text);
+        if (m.Success) return Make(m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value);
+        m = dayMonthYear.Match(text);
         if (m.Success) return Make(m.Groups[3].Value, m.Groups[2].Value, m.Groups[1].Value);
         m = monthDayYear.Match(text);
         if (m.Success) return Make(m.Groups[3].Value, m.Groups[1].Value, m.Groups[2].Value);

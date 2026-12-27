@@ -107,7 +107,7 @@
                         {
                             <MudMenuItem OnClick="@(() => OnEdit(context.Item))">@AppStrings.Edit</MudMenuItem>
 
-                            <MudMenuItem OnClick="@(() => OnSwitchAvailability(context.Item))">Switch Availability</MudMenuItem>
+                            <MudMenuItem OnClick="@(() => OnSwitchAvailability(context.Item))">@L["Switch Availability"]</MudMenuItem>
 
                             <MudMenuItem OnClick="@(() => OnSyncToWialon(context.Item))"
                                          Disabled="@(!CanSyncToWialon(context.Item))">
@@ -149,7 +149,7 @@
         <PropertyColumn Property="x => x.Email" Title="@L[_currentDto.GetMemberDisplayName(x => x.Email)]"/> 
         <PropertyColumn Property="x => x.Account" Title="@L[_currentDto.GetMemberDisplayName(x => x.Account)]" Groupable="true"/>
         <PropertyColumn Property="x => x.UserName" Title="@L[_currentDto.GetMemberDisplayName(x => x.UserName)]" />
-        <PropertyColumn Property="x => x.BillingPlan" Title="@L[_currentDto.GetMemberDisplayName(x => x.BillingPlan)]" />
+        <PropertyColumn Property="x => x.BillingPlan" Title="@L[_currentDto.GetMemberDisplayName(x => x.BillingPlan)]"><CellTemplate>@context.Item.BillingPlan.GetLocalizedName()</CellTemplate></PropertyColumn>
         <PropertyColumn Property="x => x.IsTaxable" Title="@L[_currentDto.GetMemberDisplayName(x => x.IsTaxable)]" />
         <PropertyColumn Property="x => x.IsRenewable" Title="@L[_currentDto.GetMemberDisplayName(x => x.IsRenewable)]" />
         <PropertyColumn Property="x => x.IsAvailable" Title="@L[_currentDto.GetMemberDisplayName(x => x.IsAvailable)]" />
@@ -405,7 +405,7 @@
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Export failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Export failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{

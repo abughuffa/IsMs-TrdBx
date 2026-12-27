@@ -126,4 +126,7 @@
   <data name="Settings" xml:space="preserve">
     <value>الإعدادات</value>
   </data>
+  <data name="User menu" xml:space="preserve">
+    <value>قائمة المستخدم</value>
+  </data>
 </root>

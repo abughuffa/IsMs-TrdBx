@@ -9,12 +9,12 @@ public class CreateBackupCommandValidator : AbstractValidator<CreateBackupComman
     {
         RuleFor(v => v.BackupName)
             .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage("Enter a backup name.")
+            .NotEmpty().WithMessage(_ => AppText.Get("Enter a backup name."))
             .MaximumLength(BackupNames.MaxLength)
             .Matches(BackupNames.Pattern)
-            .WithMessage("Use only letters, digits, '-' and '_' in the backup name, and start it with a letter or digit.")
+            .WithMessage(_ => AppText.Get("Use only letters, digits, '-' and '_' in the backup name, and start it with a letter or digit."))
             .Must(name => !BackupNames.IsAutomatic(name))
-            .WithMessage($"Names starting with '{BackupNames.DailyPrefix}-' or '{BackupNames.SafetyPrefix}-' are kept for automatic backups.");
+            .WithMessage(_ => AppText.Get("Names starting with '{0}-' or '{1}-' are kept for automatic backups.", BackupNames.DailyPrefix, BackupNames.SafetyPrefix));
     }
 }
 
@@ -32,7 +32,7 @@ public class CreateBackupCommandHandler : IRequestHandler<CreateBackupCommand, R
     public async ValueTask<Result<string>> Handle(CreateBackupCommand request, CancellationToken cancellationToken)
     {
         if (!await _permissionService.HasPermissionAsync(Permissions.RestoreBackup.Backup))
-            return await Result<string>.FailureAsync("You do not have permission to create backups.");
+            return await Result<string>.FailureAsync(AppText.Get("You do not have permission to create backups."));
 
         try
         {

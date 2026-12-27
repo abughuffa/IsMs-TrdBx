@@ -20,8 +20,8 @@ public class AddEditProductCommandValidator : AbstractValidator<AddEditProductCo
             .GreaterThanOrEqualTo(0);
         RuleFor(v => v.Description)
             .MaximumLength(1024);
-        RuleFor(v => v.Pictures).NotEmpty().WithMessage("Please upload product pictures.");
+        RuleFor(v => v.Pictures).NotEmpty().WithMessage(_ => AppText.Get("Please upload product pictures."));
         RuleFor(v => v.UploadPictures).NotEmpty().When(x => x.Pictures == null || !x.Pictures.Any())
-            .WithMessage("Please upload product pictures.");
+            .WithMessage(_ => AppText.Get("Please upload product pictures."));
     }
 }

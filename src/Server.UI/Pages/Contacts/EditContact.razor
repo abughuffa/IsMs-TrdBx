@@ -19,7 +19,7 @@
                 <div class="page-card__breadcrumb d-flex align-center">
                     <MudBreadcrumbs Items="_breadcrumbItems">
                         <SeparatorTemplate>
-                            <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+                            <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="rtl-flip" />
                         </SeparatorTemplate>
                     </MudBreadcrumbs>
                 </div>
@@ -148,13 +148,13 @@
     private string GetLastModifiedText()
     {
         var dt = _command?.LastModifiedAt ?? _command?.CreatedAt;
-        if (!dt.HasValue) return "just now";
+        if (!dt.HasValue) return L["just now"];
         var diff = DateTime.UtcNow - dt.Value;
-        if (diff.TotalMinutes < 1) return "just now";
-        if (diff.TotalMinutes < 60) return $"{(int)diff.TotalMinutes} mins ago";
-        if (diff.TotalHours < 24) return $"{(int)diff.TotalHours} hours ago";
-        if (diff.TotalDays < 30) return $"{(int)diff.TotalDays} days ago";
-        return dt.ToLocalTime(UserProfile?.LocalTimeOffset, "yyyy-MM-dd") ?? string.Empty;
+        if (diff.TotalMinutes < 1) return L["just now"];
+        if (diff.TotalMinutes < 60) return L["{0} mins ago", (int)diff.TotalMinutes];
+        if (diff.TotalHours < 24) return L["{0} hours ago", (int)diff.TotalHours];
+        if (diff.TotalDays < 30) return L["{0} days ago", (int)diff.TotalDays];
+        return DateFormats.InText(dt.ToLocalTime(UserProfile?.LocalTimeOffset, DateFormats.Date) ?? string.Empty);
     }
 
     private string GetLastModifiedBy()

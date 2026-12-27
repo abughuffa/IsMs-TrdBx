@@ -11,7 +11,7 @@
             <MudIcon Icon="@Icon" />
         </MudAvatar>
     </div>
-    <MudButton Href="@Href" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Class="mt-2 px-0">@OpenText</MudButton>
+    <MudButton Href="@Href" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Class="mt-2 px-0 justify-start" Style="min-width:0">@OpenText</MudButton>
 </MudPaper>
 
 @code {
@@ -20,5 +20,5 @@
     [Parameter] public string? Detail { get; set; }
     [Parameter, EditorRequired] public string Icon { get; set; } = string.Empty;
     [Parameter, EditorRequired] public string Href { get; set; } = string.Empty;
-    [Parameter] public string OpenText { get; set; } = "Open";
+    [Parameter] public string OpenText { get; set; } = AppText.Get("Open");
 }

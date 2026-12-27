@@ -162,4 +162,13 @@
   <data name="View Wialon tasks" xml:space="preserve">
     <value>عرض مهام المنصة</value>
   </data>
+  <data name="IsDeserved?" xml:space="preserve">
+    <value>مستحقة؟</value>
+  </data>
+  <data name="Bill Status" xml:space="preserve">
+    <value>حالة الفوترة</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
 </root>

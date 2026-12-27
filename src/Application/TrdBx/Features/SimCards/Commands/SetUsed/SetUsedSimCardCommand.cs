@@ -52,9 +52,9 @@ public class SetUsedSimCardCommandHandler : IRequestHandler<SetUsedSimCardComman
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var item = await context.SimCards.FindAsync(request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("SimCard not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("SimCard not found"));
 
-        if (!((item.SStatus == Domain.Enums.SStatus.Recovered)|| (item.SStatus == Domain.Enums.SStatus.Lost))) return await Result<int>.FailureAsync("Can not set this SimCard as used!");
+        if (!((item.SStatus == Domain.Enums.SStatus.Recovered)|| (item.SStatus == Domain.Enums.SStatus.Lost))) return await Result<int>.FailureAsync(AppText.Get("Can not set this SimCard as used!"));
 
         item.SStatus = Domain.Enums.SStatus.Used;
         // raise a update domain event

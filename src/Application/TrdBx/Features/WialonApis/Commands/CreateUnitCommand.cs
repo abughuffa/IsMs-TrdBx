@@ -65,12 +65,12 @@ public class CreateUnitCommandHandler : IRequestHandler<CreateUnitCommand, Resul
             }
 
             return Result<bool>.Failure(
-                $"Failed to create unit: {response?.ErrorReason ?? "Unknown error"}");
+                AppText.Get("Failed to create unit: {0}", response?.ErrorReason ?? AppText.Get("Unknown error")));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating unit");
-            return Result<bool>.Failure($"Error: {ex.Message}");
+            return Result<bool>.Failure(AppText.Get("Error: {0}", ex.Message));
         }
     }
 }

@@ -39,7 +39,7 @@ public class UploadDocumentCommandHandler : IRequestHandler<UploadDocumentComman
             var uploadResult = await _uploadService.UploadAsync(uploadRequest);
             if (!uploadResult.Succeeded)
             {
-                return await Result<int>.FailureAsync(uploadResult.ErrorMessage ?? "Failed to upload document");
+                return await Result<int>.FailureAsync(uploadResult.ErrorMessage ?? AppText.Get("Failed to upload document"));
             }
             var document = new Document
             {

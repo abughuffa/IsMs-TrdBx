@@ -41,11 +41,11 @@ public class MarkAsExecutedTicketCommandHandler : IRequestHandler<MarkAsExecuted
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var ticket = await context.Tickets.Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException($"Ticket with id: [{request.Id}] not found.");
+        var ticket = await context.Tickets.Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException(AppText.Get("Ticket with id: [{0}] not found.", request.Id));
 
         if (!(ticket.TicketStatus == TicketStatus.Accepted))
         {
-            return await Result.FailureAsync("Ticket Status should be Accepted to Execute it.");
+            return await Result.FailureAsync(AppText.Get("Ticket Status should be Accepted to Execute it."));
         }
 
 
@@ -62,7 +62,7 @@ public class MarkAsExecutedTicketCommandHandler : IRequestHandler<MarkAsExecuted
             return await Result.SuccessAsync();
         }
         else
-            return await Result.FailureAsync("Ticket Closing Faild!");
+            return await Result.FailureAsync(AppText.Get("Ticket Closing Faild!"));
 
     }
 }

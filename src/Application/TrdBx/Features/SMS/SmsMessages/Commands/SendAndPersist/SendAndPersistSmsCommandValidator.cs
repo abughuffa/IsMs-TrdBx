@@ -7,7 +7,7 @@ public class SendAndPersistSmsCommandValidator : AbstractValidator<SendAndPersis
         RuleFor(x => x.To)
             .NotEmpty()
             .Must(OutboundSmsSender.IsValidNumber)
-            .WithMessage("Enter a phone number: digits with an optional leading +.");
+            .WithMessage(_ => AppText.Get("Enter a phone number: digits with an optional leading +."));
         RuleFor(x => x.Body).NotEmpty().MaximumLength(OutboundSmsSender.MaxBodyLength);
         RuleFor(x => x.SimSlot).InclusiveBetween(0, OutboundSmsSender.MaxSimSlot);
         RuleFor(x => x.Reference).MaximumLength(512);

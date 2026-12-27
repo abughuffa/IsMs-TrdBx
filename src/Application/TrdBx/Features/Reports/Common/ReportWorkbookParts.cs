@@ -20,7 +20,7 @@ public static class ReportWorkbookParts
     public static readonly ReportCellStyle TextStyle = ReportCellStyle.Grid with { Text = true };
     public static readonly ReportCellStyle MoneyTotal = ReportCellStyle.Bold10 with { NumberFormat = "#,##0.000" };
 
-    public static string YesNo(bool value) => value ? "Yes" : "No";
+    public static string YesNo(bool value) => AppText.Get(value ? "Yes" : "No");
 
     public static int ColumnIndex<TRow>(IReadOnlyList<ReportColumn<TRow>> columns, string key)
     {
@@ -35,7 +35,7 @@ public static class ReportWorkbookParts
         Func<TRow, ReportStatus> status, string tableName, int freezeColumns)
     {
         for (var c = 0; c < columns.Count; c++)
-            sheet.Value(1, c + 1, columns[c].Header, ReportCellStyle.Header).Width(c + 1, columns[c].Width);
+            sheet.Value(1, c + 1, AppText.Get(columns[c].Header), ReportCellStyle.Header).Width(c + 1, columns[c].Width);
 
         var statusColumn = ColumnIndex(columns, "status");
         var row = 1;
@@ -62,12 +62,12 @@ public static class ReportWorkbookParts
         where TIssue : struct, Enum
     {
         string[] headers = ["Code", "Meaning", "Rows", "Severity", "Recommendation"];
-        for (var c = 0; c < headers.Length; c++) sheet.Value(row, c + 1, headers[c], ReportCellStyle.Header);
+        for (var c = 0; c < headers.Length; c++) sheet.Value(row, c + 1, AppText.Get(headers[c]), ReportCellStyle.Header);
         foreach (var issue in issues)
         {
             row++;
             sheet.Value(row, 1, issue.Code, ReportCellStyle.Grid);
-            sheet.Value(row, 2, issue.Meaning, ReportCellStyle.Grid);
+            sheet.Value(row, 2, AppText.Get(issue.Meaning), ReportCellStyle.Grid);
             sheet.Formula(row, 3, $"COUNTIF({issuesRange},\"*{issue.Code}*\")", ReportCellStyle.Grid);
             var fill = issue.Severity switch
             {
@@ -75,9 +75,11 @@ public static class ReportWorkbookParts
                 IssueSeverity.Review => StatusFill[ReportStatus.Review],
                 _ => null
             };
-            var severity = issue.SeverityNote is null ? issue.Severity.ToString() : $"{issue.Severity} ({issue.SeverityNote})";
+            var severity = issue.SeverityNote is null
+                ? AppText.Get(issue.Severity.ToString())
+                : $"{AppText.Get(issue.Severity.ToString())} ({AppText.Get(issue.SeverityNote)})";
             sheet.Value(row, 4, severity, ReportCellStyle.Grid with { Fill = fill });
-            sheet.Value(row, 5, issue.Recommendation, ReportCellStyle.Grid);
+            sheet.Value(row, 5, AppText.Get(issue.Recommendation), ReportCellStyle.Grid);
         }
         return row;
     }
@@ -85,7 +87,7 @@ public static class ReportWorkbookParts
     /// <summary>Writes the Fix / Review / OK legend starting at <paramref name="row"/>; returns the last row written.</summary>
     public static int WriteLegend(ReportSheet sheet, int row)
     {
-        sheet.Value(row, 1, "Status legend", ReportCellStyle.Bold10);
+        sheet.Value(row, 1, AppText.Get("Status legend"), ReportCellStyle.Bold10);
         foreach (var (status, text) in new[]
                  {
                      (ReportStatus.Fix, "Data error or overdue action"),
@@ -94,8 +96,8 @@ public static class ReportWorkbookParts
                  })
         {
             row++;
-            sheet.Value(row, 1, status.ToString(), ReportCellStyle.Bold10 with { Fill = StatusFill[status] });
-            sheet.Value(row, 2, text);
+            sheet.Value(row, 1, AppText.Get(status.ToString()), ReportCellStyle.Bold10 with { Fill = StatusFill[status] });
+            sheet.Value(row, 2, AppText.Get(text));
         }
         return row;
     }

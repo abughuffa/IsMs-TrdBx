@@ -10,7 +10,7 @@ public static class InvoiceAnalyzer
     public static InvoiceRowDto Analyze(InvoiceSource s, DateOnly today)
     {
         var issues = new List<InvoiceIssue>();
-        var notes = new List<string>();
+        var notes = new List<LocalizedText>();
         var canceled = s.Status == IStatus.Canceled;
         var outstanding = canceled ? 0m : s.GrandTotal - s.PaidAmount;
 
@@ -20,7 +20,7 @@ public static class InvoiceAnalyzer
         {
             daysOverdue = today.DayNumber - s.DueDate.DayNumber;
             issues.Add(InvoiceIssue.Overdue);
-            notes.Add($"{InvoiceStates.Text(s.Status)}; due {Fmt(s.DueDate)}, {daysOverdue} days overdue, outstanding {Money(outstanding)}.");
+            notes.Add(new LocalizedText("{0}; due {1}, {2} days overdue, outstanding {3}.", new LocalizedText(InvoiceStates.From(s.Status).GetDisplayName()), Fmt(s.DueDate), daysOverdue, Money(outstanding)));
         }
 
         // Totals
@@ -30,18 +30,18 @@ public static class InvoiceAnalyzer
         {
             issues.Add(InvoiceIssue.TotalMismatch);
             if (groupsDiffer)
-                notes.Add($"Total {Money(s.Total)} vs item groups {Money(s.GroupsSubTotal)}.");
+                notes.Add(new LocalizedText("Total {0} vs item groups {1}.", Money(s.Total), Money(s.GroupsSubTotal)));
             if (s.GrandTotal != expectedGrand)
-                notes.Add($"Grand total {Money(s.GrandTotal)} vs Total - Discount + Tax {Money(expectedGrand)}.");
+                notes.Add(new LocalizedText("Grand total {0} vs Total - Discount + Tax {1}.", Money(s.GrandTotal), Money(expectedGrand)));
         }
 
         // Payment against status
-        var paymentProblem = s.Status switch
+        LocalizedText? paymentProblem = s.Status switch
         {
-            IStatus.Paid when s.PaidAmount != s.GrandTotal => $"Paid {Money(s.PaidAmount)} of {Money(s.GrandTotal)}.",
-            IStatus.Paid when s.PaymentDate is null => "Paid without a payment date.",
-            IStatus.PartaillyPaid when s.PaidAmount <= 0 => "Partially paid with nothing paid.",
-            IStatus.PartaillyPaid when s.PaidAmount >= s.GrandTotal => $"Partially paid but {Money(s.PaidAmount)} of {Money(s.GrandTotal)} paid.",
+            IStatus.Paid when s.PaidAmount != s.GrandTotal => new LocalizedText("Paid {0} of {1}.", Money(s.PaidAmount), Money(s.GrandTotal)),
+            IStatus.Paid when s.PaymentDate is null => new LocalizedText("Paid without a payment date."),
+            IStatus.PartaillyPaid when s.PaidAmount <= 0 => new LocalizedText("Partially paid with nothing paid."),
+            IStatus.PartaillyPaid when s.PaidAmount >= s.GrandTotal => new LocalizedText("Partially paid but {0} of {1} paid.", Money(s.PaidAmount), Money(s.GrandTotal)),
             _ => null
         };
         if (paymentProblem is not null)
@@ -57,8 +57,8 @@ public static class InvoiceAnalyzer
         if (!canceled && (s.LogsNotDeserved.Count > 0 || s.LogsNotBilled.Count > 0))
         {
             issues.Add(InvoiceIssue.LogFlags);
-            if (s.LogsNotDeserved.Count > 0) notes.Add($"Not deserved: {string.Join(", ", s.LogsNotDeserved)}.");
-            if (s.LogsNotBilled.Count > 0) notes.Add($"Not billed: {string.Join(", ", s.LogsNotBilled)}.");
+            if (s.LogsNotDeserved.Count > 0) notes.Add(new LocalizedText("Not deserved: {0}.", string.Join(", ", s.LogsNotDeserved)));
+            if (s.LogsNotBilled.Count > 0) notes.Add(new LocalizedText("Not billed: {0}.", string.Join(", ", s.LogsNotBilled)));
         }
 
         var infos = issues.Select(InvoiceIssues.Get).ToList();
@@ -87,8 +87,8 @@ public static class InvoiceAnalyzer
             DaysOverdue = daysOverdue,
             Status = ReportStatuses.FromSeverity(severity),
             Issues = issues,
-            Notes = string.Join(" ", notes),
-            Recommendation = string.Join(" ", infos.Select(i => i.Recommendation).Distinct())
+            NoteItems = notes,
+            Recommendations = infos.Select(i => i.Recommendation).Distinct().Select(r => new LocalizedText(r)).ToList()
         };
     }
 

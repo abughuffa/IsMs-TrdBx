@@ -41,7 +41,7 @@
             <div class="page-card__breadcrumb d-flex align-center">
                 <MudBreadcrumbs Items="_breadcrumbItems">
                     <SeparatorTemplate>
-                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="rtl-flip" />
                     </SeparatorTemplate>
                 </MudBreadcrumbs>
             </div>
@@ -138,7 +138,7 @@
                  @bind-SelectedItems="_selectedUsers" Loading="@_isLoading" ServerData="@(LoadServerData)">
         <Columns>
             <SelectColumn ShowInFooter="false" />
-            <TemplateColumn HeaderStyle="width:92px;text-align:right" Title="@AppStrings.Actions" Sortable="false">
+            <TemplateColumn HeaderStyle="width:92px;text-align:end" Title="@AppStrings.Actions" Sortable="false">
                 <CellTemplate>
                     @if (_accessRights.Edit || _accessRights.Delete || _accessRights.ManageRoles ||
                          _accessRights.RestPassword || _accessRights.SendRestPasswordMail || _accessRights.ManagePermissions)
@@ -513,7 +513,7 @@
     private async Task ProcessUserDeletionAsync(ApplicationUserDto model)
     {
         var user = await _userManager.FindByIdAsync(model.Id)
-        ?? throw new NotFoundException($"User not found: {model.Id}");
+        ?? throw new NotFoundException(L["User not found: {0}", model.Id].Value);
         var result = await _userManager.DeleteAsync(user);
         if (result.Succeeded)
         {
@@ -568,7 +568,7 @@
     private async Task SendVerificationEmailAsync(ApplicationUserDto model)
     {
         var user = await _userManager.FindByIdAsync(model.Id)
-        ?? throw new NotFoundException($"User not found: {model.Id}");
+        ?? throw new NotFoundException(L["User not found: {0}", model.Id].Value);
         var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
         code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
         var callbackUrl = Navigation.GetUriWithQueryParameters(
@@ -582,7 +582,7 @@
     private async Task SendResetPasswordEmailAsync(ApplicationUserDto model)
     {
         var user = await _userManager.FindByIdAsync(model.Id)
-        ?? throw new NotFoundException($"User not found: {model.Id}");
+        ?? throw new NotFoundException(L["User not found: {0}", model.Id].Value);
         var code = await _userManager.GeneratePasswordResetTokenAsync(user);
         code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
         var callbackUrl = Navigation.GetUriWithQueryParameters(
@@ -610,7 +610,7 @@
     private async Task ProcessPasswordResetAsync(ApplicationUserDto model, ResetPasswordDialog.ResetPasswordModel resetModel)
     {
         var user = await _userManager.FindByIdAsync(model.Id!)
-        ?? throw new NotFoundException($"User not found: {model.Id}");
+        ?? throw new NotFoundException(L["User not found: {0}", model.Id].Value);
         var token = await _userManager.GeneratePasswordResetTokenAsync(user);
         var result = await _userManager.ResetPasswordAsync(user, token, resetModel.Password!);
         if (result.Succeeded)
@@ -635,7 +635,7 @@
     private async Task ToggleUserActiveStatusAsync(ApplicationUserDto model)
     {
         var user = await _userManager.FindByIdAsync(model.Id!)
-        ?? throw new NotFoundException($"User not found: {model.Id}");
+        ?? throw new NotFoundException(L["User not found: {0}", model.Id].Value);
         if (user.IsActive)
             await DeactivateUserAsync(user, model);
         else

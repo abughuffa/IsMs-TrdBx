@@ -5,7 +5,7 @@
 <MudLayout>
     <MudAppBar Elevation="0" Style="backdrop-filter: blur(6px) !important; -webkit-backdrop-filter: blur(6px) !important; background: var(--mud-palette-appbar-background); color: var(--mud-palette-appbar-text);" >
         <NavLink ActiveClass="d-flex align-center me-4" href="/">
-            <MudIcon Class="ml-6 mr-2"
+            <MudIcon Class="ms-6 me-2"
                      Color="Color.Primary"
                      Icon="@Icons.Custom.Brands.MudBlazor"
                      Size="Size.Large"/>
@@ -16,7 +16,7 @@
         <MudSpacer/>
         <MudHidden Breakpoint="Breakpoint.SmAndDown">
             <MudTooltip Arrow="true"
-                        Text="Navigate to GitHub">
+                        Text="@L["Navigate to GitHub"]">
                 <MudIconButton Class="mx-1"
                                Color="Color.Default"
                                Icon="@Icons.Custom.Brands.GitHub"

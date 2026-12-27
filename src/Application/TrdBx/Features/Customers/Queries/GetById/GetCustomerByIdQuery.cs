@@ -42,7 +42,7 @@ public class GetCustomerByIdQueryHandler :
        await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var data = await context.Customers.ApplySpecification(new CustomerByIdSpecification(request.Id))
                                               .ProjectToType<CustomerDto>(_typeAdapterConfig)
-                                              .FirstAsync(cancellationToken) ?? throw new NotFoundException($"Customer with id: [{request.Id}] not found.");
+                                              .FirstAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("Customer with id: [{0}] not found.", request.Id));
         return await Result<CustomerDto>.SuccessAsync(data);
     }
 }

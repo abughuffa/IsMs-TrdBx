@@ -33,7 +33,7 @@ public class SetNextStatusInvoiceCommandHandler : IRequestHandler<SetNextStatusI
 
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var item = await context.Invoices.FindAsync(request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("Invoice not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("Invoice not found"));
 
         // if (!(item.IStatus != IStatus.Draft || item.IStatus != IStatus.SentToTax || item.IStatus != IStatus.Ready || item.IStatus != IStatus.PartaillyPaid || item.IStatus != IStatus.Paid))
         // {
@@ -43,7 +43,7 @@ public class SetNextStatusInvoiceCommandHandler : IRequestHandler<SetNextStatusI
         if (item.IStatus is not (IStatus.Draft or IStatus.SentToTax or IStatus.Ready))
             {
                 return await Result<int>.FailureAsync(
-                    $"Failed to set Invoice with id: [{request.Id}] to next status.");
+                    AppText.Get("Failed to set Invoice with id: [{0}] to next status.", request.Id));
             }
 
         switch (item.IStatus)

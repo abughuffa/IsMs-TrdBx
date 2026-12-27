@@ -42,11 +42,11 @@ public class AcceptTicketCommandHandler : IRequestHandler<AcceptTicketCommand, R
     {
         await using var _context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var ticket = await _context.Tickets.Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException($"Ticket with id: [{request.Id}] not found.");
+        var ticket = await _context.Tickets.Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException(AppText.Get("Ticket with id: [{0}] not found.", request.Id));
 
         if (!(ticket.TicketStatus == TicketStatus.Opened))
         {
-            return await Result.FailureAsync("Ticket Status should be Opened to Accept it.");
+            return await Result.FailureAsync(AppText.Get("Ticket Status should be Opened to Accept it."));
         }
 
         ticket.TicketStatus = TicketStatus.Accepted;
@@ -62,7 +62,7 @@ public class AcceptTicketCommandHandler : IRequestHandler<AcceptTicketCommand, R
             return await Result.SuccessAsync();
         }
         else
-            return await Result.FailureAsync("Ticket Acceptance Faild!");
+            return await Result.FailureAsync(AppText.Get("Ticket Acceptance Faild!"));
 
     }
 }

@@ -42,7 +42,7 @@ public class GetSubscriptionByIdQueryHandler :
        await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var data = await context.Subscriptions.ApplySpecification(new SubscriptionByIdSpecification(request.Id))
                               .ProjectToType<SubscriptionDto>(_typeAdapterConfig)
-                                  .FirstAsync(cancellationToken) ?? throw new NotFoundException($"Subscription with id: [{request.Id}] not found.");
+                                  .FirstAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("Subscription with id: [{0}] not found.", request.Id));
         return await Result<SubscriptionDto>.SuccessAsync(data);
 
     }

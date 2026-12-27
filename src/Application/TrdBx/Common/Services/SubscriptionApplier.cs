@@ -56,7 +56,7 @@ public partial class SubscriptionServices
         // null before reading IsAllowed.
         if (result.ReplacedUnit is null || result.SelectedUnit is null
             || !result.ReplacedUnit.IsAllowed || !result.SelectedUnit.IsAllowed)
-            return ApplyOutcome.Rejected(result.RejectReason ?? "The merge was rejected.");
+            return ApplyOutcome.Rejected(result.RejectReason ?? AppText.Get("The merge was rejected."));
 
         replaced.UStatus = result.ReplacedUnit.NewStatus;
         Apply(cnx,replaced, log, result.ReplacedUnit.SubscriptionActions,result.ReplacedUnit.WialonTaskActions);
@@ -185,7 +185,7 @@ public partial class SubscriptionServices
         }
         catch (DbUpdateConcurrencyException)
         {
-            return ApplyOutcome.Conflict("The unit was changed by another task. Re-run the task.");
+            return ApplyOutcome.Conflict(AppText.Get("The unit was changed by another task. Re-run the task."));
         }
     }
 }

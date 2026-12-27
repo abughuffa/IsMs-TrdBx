@@ -76,26 +76,26 @@ public class ImportDataCommandHandler :
                                             //else return await Result<bool>.FailureAsync("Faild to Import WialonTasks");
 
                                         }
-                                            else return await Result<bool>.FailureAsync("Faild to Import Subscriptions");
+                                            else return await Result<bool>.FailureAsync(AppText.Get("Faild to Import Subscriptions"));
                                         }
-                                        else return await Result<bool>.FailureAsync("Faild to Import ServiceLogs");
+                                        else return await Result<bool>.FailureAsync(AppText.Get("Faild to Import ServiceLogs"));
                                     }
-                                    else return await Result<bool>.FailureAsync("Faild to Import TrackingUnits");
+                                    else return await Result<bool>.FailureAsync(AppText.Get("Faild to Import TrackingUnits"));
                                 }
-                                else return await Result<bool>.FailureAsync("Faild to Import CusPrices");
+                                else return await Result<bool>.FailureAsync(AppText.Get("Faild to Import CusPrices"));
                             }
-                            else return await Result<bool>.FailureAsync("Faild to Import Ccs");
+                            else return await Result<bool>.FailureAsync(AppText.Get("Faild to Import Ccs"));
                         }
-                        else return await Result<bool>.FailureAsync("Faild to Import Assets");
+                        else return await Result<bool>.FailureAsync(AppText.Get("Faild to Import Assets"));
                     }
-                    else return await Result<bool>.FailureAsync("Faild to Import SimCardCardCards");
+                    else return await Result<bool>.FailureAsync(AppText.Get("Faild to Import SimCardCardCards"));
                 }
-                else return await Result<bool>.FailureAsync("Faild to Import SPackages");
+                else return await Result<bool>.FailureAsync(AppText.Get("Faild to Import SPackages"));
             }
-            else return await Result<bool>.FailureAsync("Faild to Import TrackingUnitModels");
+            else return await Result<bool>.FailureAsync(AppText.Get("Faild to Import TrackingUnitModels"));
 
         }
-        else return await Result<bool>.FailureAsync("Faild to Import SProviders");
+        else return await Result<bool>.FailureAsync(AppText.Get("Faild to Import SProviders"));
     }
 }
 

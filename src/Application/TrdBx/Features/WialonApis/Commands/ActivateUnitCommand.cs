@@ -51,12 +51,12 @@ public class ActivateUnitCommandHandler : IRequestHandler<ActivateUnitCommand, R
             }
 
             return Result<bool>.Failure(
-                $"Failed to update unit status: {response?.ErrorReason ?? "Unknown error"}");
+                AppText.Get("Failed to update unit status: {0}", response?.ErrorReason ?? AppText.Get("Unknown error")));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating unit status");
-            return Result<bool>.Failure($"Error: {ex.Message}");
+            return Result<bool>.Failure(AppText.Get("Error: {0}", ex.Message));
         }
     }
 }

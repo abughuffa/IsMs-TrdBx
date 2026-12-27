@@ -37,12 +37,18 @@ public sealed class SimCardExpiryRowDto
 
     public required ReportStatus Status { get; init; }
     public required IReadOnlyList<SimCardExpiryIssue> Issues { get; init; }
-    public required string Notes { get; init; }
-    public required string Recommendation { get; init; }
+    /// <summary>Kept untranslated: the report is cached and shared by users with different languages.</summary>
+    public required IReadOnlyList<LocalizedText> NoteItems { get; init; }
+    public required IReadOnlyList<LocalizedText> Recommendations { get; init; }
+
+    /// <summary>The notes in the current UI culture.</summary>
+    public string Notes => LocalizedText.Join(NoteItems);
+    /// <summary>The recommendations in the current UI culture.</summary>
+    public string Recommendation => LocalizedText.Join(Recommendations);
 
     /// <summary>An expired SIM card owned by the company: RechargeSimCardCommand accepts it.</summary>
     public bool CanRecharge => State == SimExpiryState.Expired && IsOwned && SimCardId is not null;
-    public string StateText => State.GetDisplayName();
+    public string StateText => State.GetLocalizedName();
     /// <summary>Issue codes joined with ", ".</summary>
     public string IssueCodes => string.Join(", ", Issues.Select(i => SimCardExpiryIssues.Get(i).Code));
 }

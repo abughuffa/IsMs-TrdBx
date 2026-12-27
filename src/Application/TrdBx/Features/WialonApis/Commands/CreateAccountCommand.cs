@@ -50,12 +50,12 @@ public class CreateAccountCommandHandler : IRequestHandler<CreateAccountCommand,
             }
 
             return Result<bool>.Failure(
-                $"Failed to create account: {response?.ErrorReason ?? "Unknown error"}");
+                AppText.Get("Failed to create account: {0}", response?.ErrorReason ?? AppText.Get("Unknown error")));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating account");
-            return Result<bool>.Failure($"Error: {ex.Message}");
+            return Result<bool>.Failure(AppText.Get("Error: {0}", ex.Message));
         }
     }
 }

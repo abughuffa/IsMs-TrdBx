@@ -48,7 +48,7 @@ public class DeleteInvoiceItemGroupCommandHandler :
                 .Include(ig => ig.InvoiceItems) // Load all items in group
                 .FirstOrDefaultAsync(ig => ig.Id == request.Id);
 
-            if (itemGroup == null) await Result<int>.FailureAsync($"Item group with ID {request.Id} not found.");
+            if (itemGroup == null) await Result<int>.FailureAsync(AppText.Get("Item group with ID {0} not found.", request.Id));
 
 
             if (itemGroup.Invoice.IStatus == IStatus.SentToTax
@@ -58,7 +58,7 @@ public class DeleteInvoiceItemGroupCommandHandler :
                           || itemGroup.Invoice.IStatus == IStatus.PartaillyPaid
                           || itemGroup.Invoice.IStatus == IStatus.Paid)
             {
-                return await Result<int>.FailureAsync($"Faild to delete Item group with id: [{request.Id}].");
+                return await Result<int>.FailureAsync(AppText.Get("Faild to delete Item group with id: [{0}].", request.Id));
             }
 
             var invoice = itemGroup.Invoice;
@@ -119,7 +119,7 @@ public class DeleteInvoiceItemGroupCommandHandler :
         {
 
             //var result = await _context.SaveChangesAsync(cancellationToken);
-            return await Result<int>.FailureAsync($"Error deleting item group {request.Id}");
+            return await Result<int>.FailureAsync(AppText.Get("Error deleting item group {0}", request.Id));
 
         }
 

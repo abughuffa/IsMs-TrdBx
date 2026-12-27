@@ -112,6 +112,7 @@ public class SimCardExpiryAnalyzerTests
         SimCardsExpiryWorkbook.FileName(report).Should().Be("SimCardsExpiry-2026-12-23.xlsx");
         var bytes = await new ReportExcelService(NullLogger<ReportExcelService>.Instance)
             .RenderAsync(SimCardsExpiryWorkbook.Build(report, new DateTime(2026, 12, 23, 9, 0, 0)));
+        await ArabicWorkbook.ShouldCalculateLikeEnglish(() => SimCardsExpiryWorkbook.Build(report, new DateTime(2026, 12, 23, 9, 0, 0)));
         using var xl = new XLWorkbook(new MemoryStream(bytes));
         xl.Worksheets.Select(w => w.Name).Should().Equal("Summary", "By Date", "By Parent", "SIM Cards");
 

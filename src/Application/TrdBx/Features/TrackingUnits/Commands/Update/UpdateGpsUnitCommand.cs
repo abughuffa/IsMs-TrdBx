@@ -50,7 +50,7 @@ public class UpdateTrackingUnitCommandHandler : IRequestHandler<UpdateTrackingUn
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
         var item = await context.TrackingUnits.FindAsync(request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("TrackingUnit not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("TrackingUnit not found"));
 
 
         item = _objectMapper.Map(request, item);

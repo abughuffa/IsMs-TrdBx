@@ -36,10 +36,10 @@ public sealed class WialonCustomerProvisioner : IWialonCustomerProvisioner
             .FirstOrDefaultAsync(c => c.Id == customerId, cancellationToken);
 
         if (customer is null)
-            return Result.Failure($"Customer {customerId} was not found.");
+            return Result.Failure(AppText.Get("Customer {0} was not found.", customerId));
 
         if (string.IsNullOrWhiteSpace(customer.UserName))
-            return Result.Failure($"Customer {customer.Name} has no user name, so no Wialon user can be created.");
+            return Result.Failure(AppText.Get("Customer {0} has no user name, so no Wialon user can be created.", customer.Name));
 
         try
         {
@@ -59,12 +59,12 @@ public sealed class WialonCustomerProvisioner : IWialonCustomerProvisioner
             var access = await _accessRights.ApplyCustomerFamilyAsync(customer.Id, cancellationToken);
             return access.Succeeded
                 ? Result.Success()
-                : Result.Failure($"Wialon access rights of customer {customer.Name} were not fully set: {access.ErrorMessage}");
+                : Result.Failure(AppText.Get("Wialon access rights of customer {0} were not fully set: {1}", customer.Name, access.ErrorMessage));
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "Wialon setup of customer {CustomerId} ({Customer}) failed", customer.Id, customer.Name);
-            return Result.Failure($"Wialon setup of customer {customer.Name} failed: {ex.Message}");
+            return Result.Failure(AppText.Get("Wialon setup of customer {0} failed: {1}", customer.Name, ex.Message));
         }
     }
 
@@ -75,10 +75,10 @@ public sealed class WialonCustomerProvisioner : IWialonCustomerProvisioner
     private async Task<(long UserId, long? GroupId)> ProvisionParentAsync(Customer customer, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(customer.Account))
-            throw new InvalidOperationException("The customer has no account name.");
+            throw new InvalidOperationException(AppText.Get("The customer has no account name."));
 
         var managerId = await _wialon.GetSessionUserIdAsync(ct)
-            ?? throw new InvalidOperationException("No Wialon session: check the Wialon connection on the Wialon Settings page.");
+            ?? throw new InvalidOperationException(AppText.Get("No Wialon session: check the Wialon connection on the Wialon Settings page."));
 
         var userId = await FindOrCreateUserAsync(customer.UserName, managerId, ct);
 
@@ -98,7 +98,7 @@ public sealed class WialonCustomerProvisioner : IWialonCustomerProvisioner
     {
         if (parent.WUserId is not int parentUserId)
             throw new InvalidOperationException(
-                $"Parent customer {parent.Name} is not on Wialon yet (no WUserId). Sync the parent to Wialon first.");
+                AppText.Get("Parent customer {0} is not on Wialon yet (no WUserId). Sync the parent to Wialon first.", parent.Name));
 
         var userId = await FindOrCreateUserAsync(customer.UserName, parentUserId, ct);
         var groupId = await FindOrCreateGroupAsync(customer.UserName + GroupSuffix, parentUserId, ct);

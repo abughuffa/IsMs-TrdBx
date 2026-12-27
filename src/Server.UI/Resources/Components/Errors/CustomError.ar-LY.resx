@@ -76,4 +76,37 @@
   <data name="Return Home" xml:space="preserve">
     <value>العودة إلى الرئيسية</value>
   </data>
+  <data name="If the problem persists, please contact your system administrator." xml:space="preserve">
+    <value>إذا استمرت المشكلة، يرجى الاتصال بمسؤول النظام.</value>
+  </data>
+  <data name="Hide Technical Details" xml:space="preserve">
+    <value>إخفاء التفاصيل التقنية</value>
+  </data>
+  <data name="Show Technical Details" xml:space="preserve">
+    <value>عرض التفاصيل التقنية</value>
+  </data>
+  <data name="Error Message" xml:space="preserve">
+    <value>رسالة الخطأ</value>
+  </data>
+  <data name="The operation timed out. Please check your internet connection and try again." xml:space="preserve">
+    <value>انتهت مهلة العملية. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.</value>
+  </data>
+  <data name="Unable to connect to the server. Please check your network." xml:space="preserve">
+    <value>تعذر الاتصال بالخادم. يرجى التحقق من الشبكة.</value>
+  </data>
+  <data name="You do not have permission to perform this action." xml:space="preserve">
+    <value>ليس لديك صلاحية لتنفيذ هذا الإجراء.</value>
+  </data>
+  <data name="The requested resource could not be found." xml:space="preserve">
+    <value>تعذر العثور على المورد المطلوب.</value>
+  </data>
+  <data name="The current operation is invalid in this context." xml:space="preserve">
+    <value>العملية الحالية غير صالحة في هذا السياق.</value>
+  </data>
+  <data name="Invalid data was provided. Please check your input." xml:space="preserve">
+    <value>تم إدخال بيانات غير صالحة. يرجى التحقق من المدخلات.</value>
+  </data>
+  <data name="An unexpected system error occurred." xml:space="preserve">
+    <value>حدث خطأ غير متوقع في النظام.</value>
+  </data>
 </root>

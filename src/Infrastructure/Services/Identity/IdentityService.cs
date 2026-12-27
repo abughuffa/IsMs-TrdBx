@@ -59,7 +59,7 @@ public class IdentityService : IIdentityService, IDisposable
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
         var user = await userManager.Users.SingleOrDefaultAsync(u => u.Id == userId, cancellation) ??
-                   throw new NotFoundException("User Not Found");
+                   throw new NotFoundException(AppText.Get("User Not Found"));
         return await userManager.IsInRoleAsync(user, role);
     }
 
@@ -71,7 +71,7 @@ public class IdentityService : IIdentityService, IDisposable
         var authorizationService = scope.ServiceProvider.GetRequiredService<IAuthorizationService>();
 
         var user = await userManager.Users.SingleOrDefaultAsync(u => u.Id == userId, cancellation) ??
-                   throw new NotFoundException("User Not Found");
+                   throw new NotFoundException(AppText.Get("User Not Found"));
         var principal = await userClaimsPrincipalFactory.CreateAsync(user);
         var result = await authorizationService.AuthorizeAsync(principal, policyName);
         return result.Succeeded;

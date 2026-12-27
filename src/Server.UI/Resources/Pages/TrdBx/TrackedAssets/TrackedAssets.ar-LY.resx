@@ -153,4 +153,16 @@
   <data name="VinSerNo" xml:space="preserve">
     <value>الرقم متسلسل</value>
   </data>
+  <data name="Export failed: {0}" xml:space="preserve">
+    <value>فشل التصدير: {0}</value>
+  </data>
+  <data name="Desc is required!" xml:space="preserve">
+    <value>البيان مطلوب!</value>
+  </data>
+  <data name="PlateNo is required!" xml:space="preserve">
+    <value>رقم اللوحة مطلوب!</value>
+  </data>
+  <data name="VinSerNo is required!" xml:space="preserve">
+    <value>رقم الهيكل التسلسلي مطلوب!</value>
+  </data>
 </root>

@@ -41,13 +41,13 @@ public class MarkTrackingUnitAsDamagedCommandHandler : IRequestHandler<MarkTrack
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException(AppText.Get("TrackingUnit with id: [{0}] not found.", request.Id));
 
         // BLogic DailyTasks: Mark As Damaged is allowed for New, Reserved and Recovered units,
         // and produces no WialonTasks (a unit in these statuses is not on Wialon).
         if (!(unit.UStatus == UStatus.New || unit.UStatus == UStatus.Reserved || unit.UStatus == UStatus.Recovered))
         {
-            return await Result<int>.FailureAsync("Tracking Unit status should be New, Reserved or Recovered to procced");
+            return await Result<int>.FailureAsync(AppText.Get("Tracking Unit status should be New, Reserved or Recovered to procced"));
         }
 
         unit.UStatus = UStatus.Damaged;
@@ -59,7 +59,7 @@ public class MarkTrackingUnitAsDamagedCommandHandler : IRequestHandler<MarkTrack
         if (result > 0)
             return await Result<int>.SuccessAsync(unit.Id);
         else
-            return await Result<int>.FailureAsync("MarkTrackingUnitAsDamaged Faild!");
+            return await Result<int>.FailureAsync(AppText.Get("MarkTrackingUnitAsDamaged Faild!"));
     }
 }
 

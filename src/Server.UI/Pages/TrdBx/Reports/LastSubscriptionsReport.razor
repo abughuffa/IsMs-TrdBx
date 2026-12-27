@@ -19,7 +19,7 @@
             <div class="page-card__breadcrumb d-flex align-center">
                 <MudBreadcrumbs Items="_breadcrumbItems">
                     <SeparatorTemplate>
-                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="rtl-flip" />
                     </SeparatorTemplate>
                 </MudBreadcrumbs>
             </div>
@@ -28,7 +28,7 @@
                 @L["The last subscription of each active unit, checked for problems as of today."]
                 @if (_report is not null)
                 {
-                    <span> @L["Today"]: @_report.Today.ToString("yyyy-MM-dd") · @L["Period end"]: @_report.PeriodEnd.ToString("yyyy-MM-dd")</span>
+                    <span>@(" ")@L["Today"]: <bdi dir="ltr">@_report.Today.ToString("yyyy-MM-dd")</bdi> · @L["Period end"]: <bdi dir="ltr">@_report.PeriodEnd.ToString("yyyy-MM-dd")</bdi></span>
                 }
             </MudText>
         </div>
@@ -57,10 +57,10 @@
         <MudItem xs="12" sm="6" md="3">
             <MudSelect T="UStatus" Label="@L["Unit status"]" MultiSelection="true" SelectedValues="_unitStatuses"
                        SelectedValuesChanged="OnUnitStatusesChanged" Dense="true" Variant="Variant.Outlined"
-                       ToStringFunc="@(s => s.GetDisplayName())">
+                       ToStringFunc="@(s => s.GetLocalizedName())">
                 @foreach (var status in LastSubscriptionsReportFilter.ActiveUnitStatuses)
                 {
-                    <MudSelectItem Value="status">@status.GetDisplayName()</MudSelectItem>
+                    <MudSelectItem Value="status">@status.GetLocalizedName()</MudSelectItem>
                 }
             </MudSelect>
         </MudItem>
@@ -77,7 +77,7 @@
             <MudSelect T="ReportStatus?" Label="@L["Status"]" @bind-Value="_status" Clearable="true" Dense="true" Variant="Variant.Outlined">
                 @foreach (var status in Enum.GetValues<ReportStatus>().Reverse())
                 {
-                    <MudSelectItem T="ReportStatus?" Value="status">@status</MudSelectItem>
+                    <MudSelectItem T="ReportStatus?" Value="status">@L[status.ToString()]</MudSelectItem>
                 }
             </MudSelect>
         </MudItem>
@@ -103,12 +103,12 @@
         UpdateChart(view);
         <MudStack Row Wrap="Wrap.Wrap" Spacing="2" Class="my-4">
             @SummaryCard(L["Units"], view.Units, Color.Default, null)
-            @SummaryCard("Fix", view.Fix, Color.Error, ReportStatus.Fix)
-            @SummaryCard("Review", view.Review, Color.Warning, ReportStatus.Review)
-            @SummaryCard("OK", view.Ok, Color.Success, ReportStatus.OK)
+            @SummaryCard(L["Fix"], view.Fix, Color.Error, ReportStatus.Fix)
+            @SummaryCard(L["Review"], view.Review, Color.Warning, ReportStatus.Review)
+            @SummaryCard(L["OK"], view.Ok, Color.Success, ReportStatus.OK)
             @SummaryCard(L["Expired"], view.Expired, Color.Error, null)
-            @SummaryCard($"{L["Due"]} {ReportPeriods.Phrase(_report.Period)}", view.Due, Color.Info, null)
-            @SummaryCard($"{L["Active beyond"]} {ReportPeriods.Phrase(_report.Period)}", view.ActiveBeyond, Color.Default, null)
+            @SummaryCard($"{L["Due"]} {AppText.Get(ReportPeriods.Phrase(_report.Period))}", view.Due, Color.Info, null)
+            @SummaryCard($"{L["Active beyond"]} {AppText.Get(ReportPeriods.Phrase(_report.Period))}", view.ActiveBeyond, Color.Default, null)
         </MudStack>
 
         @if (_report.UnitsWithoutSubscription.Count > 0)
@@ -121,7 +121,7 @@
         <MudStack Row Wrap="Wrap.Wrap" Spacing="1" Class="mb-3">
             @foreach (var (info, units) in view.IssueCounts.Where(x => x.Units > 0))
             {
-                <MudTooltip Text="@($"{info.Meaning} {info.Recommendation}")">
+                <MudTooltip Text="@($"{AppText.Get(info.Meaning)} {AppText.Get(info.Recommendation)}")">
                     <MudChip T="string" Size="Size.Small" Color="@SeverityColor(info.Severity)" Variant="@(_issue == info.Issue ? Variant.Filled : Variant.Outlined)"
                              OnClick="@(() => ToggleIssue(info.Issue))">
                         @info.Code: @units
@@ -134,7 +134,7 @@
             <MudCardContent>
                 <ImpulseTimeline Points="_points" SelectedIndex="_selectedIndex" SelectedIndexChanged="OnSelectedIndexChanged" Today="_report.Today"
                                  TodayLabel="@L["Today"]" EmptyText="@L["No subscription end dates to show."]"
-                                 Caption="@string.Format(L["{0} end dates · logarithmic scale · red = expired, orange = due {1}, blue = active beyond"], _points.Count, ReportPeriods.Phrase(_report.Period))" />
+                                 Caption="@string.Format(L["{0} end dates · logarithmic scale · red = expired, orange = due {1}, blue = active beyond"], _points.Count, AppText.Get(ReportPeriods.Phrase(_report.Period)))" />
             </MudCardContent>
         </MudCard>
     }
@@ -146,7 +146,7 @@
             <MudText Typo="Typo.subtitle2">@L["Rows"]: @GridRows.Count</MudText>
             @if (SelectedDay is { } selectedDay)
             {
-                <MudChip T="string" Size="Size.Small" Color="Color.Primary" Class="ml-2" OnClose="@(_ => ClearSelection())">
+                <MudChip T="string" Size="Size.Small" Color="Color.Primary" Class="ms-2" OnClose="@(_ => ClearSelection())">
                     @string.Format(L["Ending on {0}"], selectedDay.Date.ToString("yyyy-MM-dd"))
                 </MudChip>
             }
@@ -158,7 +158,7 @@
             <HierarchyColumn T="LastSubscriptionRowDto" />
             <PropertyColumn Property="x => x.Status" Title="@L["Status"]">
                 <CellTemplate>
-                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@context.Item.Status</MudChip>
+                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@L[context.Item.Status.ToString()]</MudChip>
                 </CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.Parent" Title="@L["Parent"]" />
@@ -170,7 +170,7 @@
             </PropertyColumn>
             <PropertyColumn Property="x => x.UnitName" Title="@L["Unit name"]" />
             <PropertyColumn Property="x => x.UnitStatus" Title="@L["Unit status"]">
-                <CellTemplate>@context.Item.UnitStatus.GetDisplayName()</CellTemplate>
+                <CellTemplate>@context.Item.UnitStatus.GetLocalizedName()</CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.SsDate" Title="@L["Starts"]" Format="yyyy-MM-dd" />
             <PropertyColumn Property="x => x.SeDate" Title="@L["Ends"]" Format="yyyy-MM-dd" />
@@ -182,17 +182,17 @@
             </PropertyColumn>
             <PropertyColumn Property="x => x.DailyFees" Format="0.000" Title="@L["Daily fees"]" />
             <PropertyColumn Property="x => x.IsBilled" Title="@L["Billed"]">
-                <CellTemplate>@(context.Item.IsBilled ? "Yes" : "No")</CellTemplate>
+                <CellTemplate>@(context.Item.IsBilled ? L["Yes"] : "No")</CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.Invoiced" Title="@L["Invoiced"]">
-                <CellTemplate>@(context.Item.Invoiced ? "Yes" : "No")</CellTemplate>
+                <CellTemplate>@(context.Item.Invoiced ? L["Yes"] : "No")</CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.IssueCodes" Title="@L["Issues"]" />
         </Columns>
         <ChildRowContent>
             <MudSimpleTable Dense="true" Elevation="0" Class="ma-2">
                 <tbody>
-                    <tr><th style="width:200px">@L["Service log"]</th><td>#@context.Item.ServiceLogId · @context.Item.ServiceTask.GetDisplayName() · <span dir="auto">@context.Item.ServiceLogDescription</span></td></tr>
+                    <tr><th style="width:200px">@L["Service log"]</th><td>#@context.Item.ServiceLogId · @context.Item.ServiceTask.GetLocalizedName() · <span dir="auto">@context.Item.ServiceLogDescription</span></td></tr>
                     <tr><th>@L["Subscription"]</th><td>#@context.Item.SubscriptionId · <span dir="auto">@context.Item.SubscriptionDescription</span></td></tr>
                     <tr><th>@L["Notes"]</th><td>@context.Item.Notes</td></tr>
                     <tr><th>@L["Recommendation"]</th><td>@context.Item.Recommendation</td></tr>
@@ -208,9 +208,9 @@
 @code {
     private readonly List<BreadcrumbItem> _breadcrumbItems =
     [
-        new("Home", "/"),
-        new("Reports", "/pages/TrdBx/Reports"),
-        new("Last Subscriptions", null, true)
+        new(AppText.Get("Home"), "/"),
+        new(AppText.Get("Reports"), "/pages/TrdBx/Reports"),
+        new(AppText.Get("Last Subscriptions"), null, true)
     ];
 
     private ReportsAccessRights _accessRights = new();

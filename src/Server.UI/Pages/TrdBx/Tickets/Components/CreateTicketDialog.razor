@@ -14,7 +14,7 @@
                 </MudItem>
 
                 <MudItem md="6">
-                    <MudDatePicker Class="pa-4"
+                    <MudDatePicker TitleDateFormat="yyyy-MM-dd" Class="pa-4"
                                    Editable @bind-Date="_date"
                                    For="@(() => _date)"
                                    Required="true"
@@ -31,7 +31,7 @@
                 @foreach (var task in GetFilteredServiceTasks())
                 {
                     <MudSelectItem Value="task">
-                        @task.GetDisplayName() <!-- Or use a display name if needed -->
+                        @task.GetLocalizedName() <!-- Or use a display name if needed -->
                     </MudSelectItem>
                 }
             </MudSelect>

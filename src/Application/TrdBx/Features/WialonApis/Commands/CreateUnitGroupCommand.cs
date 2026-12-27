@@ -59,12 +59,12 @@ public class CreateUnitGroupCommandHandler : IRequestHandler<CreateUnitGroupComm
             }
 
             return Result<bool>.Failure(
-                $"Failed to create unit group: {response?.ErrorReason ?? "Unknown error"}");
+                AppText.Get("Failed to create unit group: {0}", response?.ErrorReason ?? AppText.Get("Unknown error")));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating unit group");
-            return Result<bool>.Failure($"Error: {ex.Message}");
+            return Result<bool>.Failure(AppText.Get("Error: {0}", ex.Message));
         }
     }
 }

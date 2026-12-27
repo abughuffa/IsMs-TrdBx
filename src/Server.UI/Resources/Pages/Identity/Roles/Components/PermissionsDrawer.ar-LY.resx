@@ -498,4 +498,763 @@
   <data name="Suppress broadcasting login notifications to other users" xml:space="preserve">
     <value>كتم بث إشعارات تسجيل الدخول للمستخدمين الآخرين</value>
   </data>
+  <data name="No permissions match your search criteria" xml:space="preserve">
+    <value>لا توجد صلاحيات تطابق معايير البحث</value>
+  </data>
+  <data name="Navigation Menu Permissions" xml:space="preserve">
+    <value>صلاحيات قائمة التنقل</value>
+  </data>
+  <data name="Set permissions for navigation menu" xml:space="preserve">
+    <value>تعيين صلاحيات قائمة التنقل</value>
+  </data>
+  <data name="Allows viewing the navigation menu" xml:space="preserve">
+    <value>يسمح بعرض قائمة التنقل</value>
+  </data>
+  <data name="Hangfire Permissions" xml:space="preserve">
+    <value>صلاحيات Hangfire</value>
+  </data>
+  <data name="Set permissions for Hangfire dashboard" xml:space="preserve">
+    <value>تعيين صلاحيات لوحة Hangfire</value>
+  </data>
+  <data name="Allows viewing Hangfire dashboard" xml:space="preserve">
+    <value>يسمح بعرض لوحة Hangfire</value>
+  </data>
+  <data name="Email Templates Permissions" xml:space="preserve">
+    <value>صلاحيات قوالب البريد الإلكتروني</value>
+  </data>
+  <data name="Set permissions for Email Templates" xml:space="preserve">
+    <value>تعيين صلاحيات قوالب البريد الإلكتروني</value>
+  </data>
+  <data name="Allows viewing Email Templates" xml:space="preserve">
+    <value>يسمح بعرض قوالب البريد الإلكتروني</value>
+  </data>
+  <data name="Allows creating Email Templates" xml:space="preserve">
+    <value>يسمح بإنشاء قوالب البريد الإلكتروني</value>
+  </data>
+  <data name="Allows editing Email Templates" xml:space="preserve">
+    <value>يسمح بتعديل قوالب البريد الإلكتروني</value>
+  </data>
+  <data name="Allows deleting Email Templates" xml:space="preserve">
+    <value>يسمح بحذف قوالب البريد الإلكتروني</value>
+  </data>
+  <data name="Defines permissions for contact operations." xml:space="preserve">
+    <value>تحديد صلاحيات عمليات جهات الاتصال.</value>
+  </data>
+  <data name="Allows viewing contact for a specific contact." xml:space="preserve">
+    <value>يسمح بعرض تفاصيل جهة اتصال.</value>
+  </data>
+  <data name="Allows creating contact." xml:space="preserve">
+    <value>يسمح بإنشاء جهات اتصال.</value>
+  </data>
+  <data name="Allows cloning existing contact." xml:space="preserve">
+    <value>يسمح باستنساخ جهات الاتصال.</value>
+  </data>
+  <data name="Allows modifying existing contact." xml:space="preserve">
+    <value>يسمح بتعديل جهات الاتصال.</value>
+  </data>
+  <data name="Allows deleting contact." xml:space="preserve">
+    <value>يسمح بحذف جهات الاتصال.</value>
+  </data>
+  <data name="Allows printing contact." xml:space="preserve">
+    <value>يسمح بطباعة جهات الاتصال.</value>
+  </data>
+  <data name="Allows searching and filtering contact." xml:space="preserve">
+    <value>يسمح بالبحث في جهات الاتصال وتصفيتها.</value>
+  </data>
+  <data name="Allows exporting contact." xml:space="preserve">
+    <value>يسمح بتصدير جهات الاتصال.</value>
+  </data>
+  <data name="Allows importing contact." xml:space="preserve">
+    <value>يسمح باستيراد جهات الاتصال.</value>
+  </data>
+  <data name="Clone" xml:space="preserve">
+    <value>استنساخ</value>
+  </data>
+  <data name="Allows downloading document files" xml:space="preserve">
+    <value>يسمح بتنزيل ملفات المستندات</value>
+  </data>
+  <data name="Allows modifying existing tenants" xml:space="preserve">
+    <value>يسمح بتعديل المستأجرين</value>
+  </data>
+  <data name="Allows deleting tenants" xml:space="preserve">
+    <value>يسمح بحذف المستأجرين</value>
+  </data>
+  <data name="DailyTask Permissions" xml:space="preserve">
+    <value>صلاحيات المهام اليومية</value>
+  </data>
+  <data name="Set permissions for DailyTask operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات المهام اليومية.</value>
+  </data>
+  <data name="Allows Check TrackingUnit." xml:space="preserve">
+    <value>يسمح بفحص وحدة التتبع.</value>
+  </data>
+  <data name="Allows Install TrackingUnit." xml:space="preserve">
+    <value>يسمح بتركيب وحدة التتبع.</value>
+  </data>
+  <data name="Allows Install / Replace Sim of TrackingUnit." xml:space="preserve">
+    <value>يسمح بتركيب أو استبدال شريحة وحدة التتبع.</value>
+  </data>
+  <data name="Allows Transfer TrackingUnit." xml:space="preserve">
+    <value>يسمح بنقل وحدة التتبع.</value>
+  </data>
+  <data name="Allows Replace TrackingUnit." xml:space="preserve">
+    <value>يسمح باستبدال وحدة التتبع.</value>
+  </data>
+  <data name="Allows Recover TrackingUnit." xml:space="preserve">
+    <value>يسمح باسترجاع وحدة التتبع.</value>
+  </data>
+  <data name="Allows Activate TrackingUnit." xml:space="preserve">
+    <value>يسمح بتفعيل وحدة التتبع.</value>
+  </data>
+  <data name="Allows Activate TrackingUnit For Gprs." xml:space="preserve">
+    <value>يسمح بتفعيل وحدة التتبع للتمديد.</value>
+  </data>
+  <data name="Allows Activate TrackingUnit For Hosting ." xml:space="preserve">
+    <value>يسمح بتفعيل وحدة التتبع للاستضافة.</value>
+  </data>
+  <data name="Allows Deactivate TrackingUnit." xml:space="preserve">
+    <value>يسمح بإلغاء تفعيل وحدة التتبع.</value>
+  </data>
+  <data name="Allows Renew TrackingUnit Subscription." xml:space="preserve">
+    <value>يسمح بتجديد اشتراك وحدة التتبع.</value>
+  </data>
+  <data name="Allows Recover SIM from TrackingUnit." xml:space="preserve">
+    <value>يسمح باسترجاع الشريحة من وحدة التتبع.</value>
+  </data>
+  <data name="Check unit" xml:space="preserve">
+    <value>فحص الوحدة</value>
+  </data>
+  <data name="Install unit" xml:space="preserve">
+    <value>تركيب الوحدة</value>
+  </data>
+  <data name="Install or replace sim" xml:space="preserve">
+    <value>تركيب أو استبدال الشريحة</value>
+  </data>
+  <data name="Transfer unit" xml:space="preserve">
+    <value>نقل الوحدة</value>
+  </data>
+  <data name="Replace unit" xml:space="preserve">
+    <value>استبدال الوحدة</value>
+  </data>
+  <data name="Recover unit" xml:space="preserve">
+    <value>استرجاع الوحدة</value>
+  </data>
+  <data name="Activate unit" xml:space="preserve">
+    <value>تفعيل الوحدة</value>
+  </data>
+  <data name="Activate unit for gprs" xml:space="preserve">
+    <value>تفعيل الوحدة للتمديد</value>
+  </data>
+  <data name="Activate unit for hosting" xml:space="preserve">
+    <value>تفعيل الوحدة للاستضافة</value>
+  </data>
+  <data name="Deactivate unit" xml:space="preserve">
+    <value>إلغاء تفعيل الوحدة</value>
+  </data>
+  <data name="Renew unit subscription" xml:space="preserve">
+    <value>تجديد اشتراك الوحدة</value>
+  </data>
+  <data name="Recover sim" xml:space="preserve">
+    <value>استرجاع الشريحة</value>
+  </data>
+  <data name="SimCard Permissions" xml:space="preserve">
+    <value>صلاحيات شرائح الاتصال</value>
+  </data>
+  <data name="Set permissions for SimCard operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات شرائح الاتصال.</value>
+  </data>
+  <data name="Allows viewing SimCard details." xml:space="preserve">
+    <value>يسمح بعرض شرائح الاتصال.</value>
+  </data>
+  <data name="Allows creating new SimCard records." xml:space="preserve">
+    <value>يسمح بإنشاء شرائح الاتصال.</value>
+  </data>
+  <data name="Allows modifying existing SimCard details." xml:space="preserve">
+    <value>يسمح بتعديل شرائح الاتصال.</value>
+  </data>
+  <data name="Allows deleting SimCard records." xml:space="preserve">
+    <value>يسمح بحذف شرائح الاتصال.</value>
+  </data>
+  <data name="Allows exporting SimCard records." xml:space="preserve">
+    <value>يسمح بتصدير شرائح الاتصال.</value>
+  </data>
+  <data name="Allows importing SimCard records." xml:space="preserve">
+    <value>يسمح باستيراد شرائح الاتصال.</value>
+  </data>
+  <data name="Allows Recharge SimCard records." xml:space="preserve">
+    <value>يسمح بتعبئة رصيد شرائح الاتصال.</value>
+  </data>
+  <data name="Allows SyncExpiryDate of SimCard records." xml:space="preserve">
+    <value>يسمح بمزامنة تاريخ انتهاء شرائح الاتصال.</value>
+  </data>
+  <data name="Recharge sim" xml:space="preserve">
+    <value>تعبئة الشريحة</value>
+  </data>
+  <data name="Sync expiry date" xml:space="preserve">
+    <value>مزامنة تاريخ الانتهاء</value>
+  </data>
+  <data name="SPackage Permissions" xml:space="preserve">
+    <value>صلاحيات الباقات</value>
+  </data>
+  <data name="Set permissions for SPackage operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات الباقات.</value>
+  </data>
+  <data name="Allows creating new SPackage records." xml:space="preserve">
+    <value>يسمح بإنشاء الباقات.</value>
+  </data>
+  <data name="Allows modifying existing SPackage details." xml:space="preserve">
+    <value>يسمح بتعديل الباقات.</value>
+  </data>
+  <data name="Allows deleting SPackage records." xml:space="preserve">
+    <value>يسمح بحذف الباقات.</value>
+  </data>
+  <data name="Allows exporting SPackage records." xml:space="preserve">
+    <value>يسمح بتصدير الباقات.</value>
+  </data>
+  <data name="Allows importing SPackage records." xml:space="preserve">
+    <value>يسمح باستيراد الباقات.</value>
+  </data>
+  <data name="TrackingUnit Permissions" xml:space="preserve">
+    <value>صلاحيات وحدات التتبع</value>
+  </data>
+  <data name="Set permissions for TrackingUnit operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات وحدات التتبع.</value>
+  </data>
+  <data name="Allows viewing TrackingUnit details." xml:space="preserve">
+    <value>يسمح بعرض وحدات التتبع.</value>
+  </data>
+  <data name="Allows creating new TrackingUnit records." xml:space="preserve">
+    <value>يسمح بإنشاء وحدات التتبع.</value>
+  </data>
+  <data name="Allows modifying existing TrackingUnit details." xml:space="preserve">
+    <value>يسمح بتعديل وحدات التتبع.</value>
+  </data>
+  <data name="Allows deleting TrackingUnit records." xml:space="preserve">
+    <value>يسمح بحذف وحدات التتبع.</value>
+  </data>
+  <data name="Allows Reserve TrackingUnit." xml:space="preserve">
+    <value>يسمح بحجز وحدة التتبع.</value>
+  </data>
+  <data name="Allows MarkAsDamaged TrackingUnit." xml:space="preserve">
+    <value>يسمح بتعيين وحدة التتبع كمتضررة.</value>
+  </data>
+  <data name="Allows MarkAsUsed TrackingUnit." xml:space="preserve">
+    <value>يسمح بتعيين وحدة التتبع كمستعملة.</value>
+  </data>
+  <data name="Allows MarkAsLost TrackingUnit." xml:space="preserve">
+    <value>يسمح بتعيين وحدة التتبع كمفقودة.</value>
+  </data>
+  <data name="Allows ReassignOwner TrackingUnit." xml:space="preserve">
+    <value>يسمح بإعادة تعيين مالك وحدة التتبع.</value>
+  </data>
+  <data name="Allows syncing a TrackingUnit with Wialon." xml:space="preserve">
+    <value>يسمح بمزامنة وحدة التتبع مع ويلون.</value>
+  </data>
+  <data name="Allows exporting TrackingUnit records." xml:space="preserve">
+    <value>يسمح بتصدير وحدات التتبع.</value>
+  </data>
+  <data name="Allows importing TrackingUnit records." xml:space="preserve">
+    <value>يسمح باستيراد وحدات التتبع.</value>
+  </data>
+  <data name="Allows SyncUnitNames of TrackingUnit records." xml:space="preserve">
+    <value>يسمح بمزامنة أسماء وحدات التتبع.</value>
+  </data>
+  <data name="Allows Sending SMS Config. command to TrackingUnit." xml:space="preserve">
+    <value>يسمح بإرسال أمر إعدادات برسالة قصيرة إلى وحدة التتبع.</value>
+  </data>
+  <data name="Reserve" xml:space="preserve">
+    <value>حجز</value>
+  </data>
+  <data name="Mark as damaged" xml:space="preserve">
+    <value>تحديد كعاطل</value>
+  </data>
+  <data name="Mark as used" xml:space="preserve">
+    <value>تحديد كمستخدم</value>
+  </data>
+  <data name="Mark as lost" xml:space="preserve">
+    <value>تعيين كمفقودة</value>
+  </data>
+  <data name="Reassign owner" xml:space="preserve">
+    <value>إعادة تعيين المالك</value>
+  </data>
+  <data name="Sync unit" xml:space="preserve">
+    <value>مزامنة الوحدة</value>
+  </data>
+  <data name="Sync unit names" xml:space="preserve">
+    <value>مزامنة أسماء الوحدات</value>
+  </data>
+  <data name="Send config" xml:space="preserve">
+    <value>إرسال الإعدادات</value>
+  </data>
+  <data name="Customer Permissions" xml:space="preserve">
+    <value>صلاحيات العملاء</value>
+  </data>
+  <data name="Set permissions for Customer operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات العملاء.</value>
+  </data>
+  <data name="Allows viewing Customer details." xml:space="preserve">
+    <value>يسمح بعرض العملاء.</value>
+  </data>
+  <data name="Allows creating new Customer records." xml:space="preserve">
+    <value>يسمح بإنشاء العملاء.</value>
+  </data>
+  <data name="Allows modifying existing Customer details." xml:space="preserve">
+    <value>يسمح بتعديل العملاء.</value>
+  </data>
+  <data name="Allows deleting Customer records." xml:space="preserve">
+    <value>يسمح بحذف العملاء.</value>
+  </data>
+  <data name="Allows exporting Customer records." xml:space="preserve">
+    <value>يسمح بتصدير العملاء.</value>
+  </data>
+  <data name="Allows importing Customer records." xml:space="preserve">
+    <value>يسمح باستيراد العملاء.</value>
+  </data>
+  <data name="Invoice Permissions" xml:space="preserve">
+    <value>صلاحيات الفواتير</value>
+  </data>
+  <data name="Set permissions for Invoice operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات الفواتير.</value>
+  </data>
+  <data name="Allows viewing Invoice details." xml:space="preserve">
+    <value>يسمح بعرض الفواتير.</value>
+  </data>
+  <data name="Allows creating new Invoice records." xml:space="preserve">
+    <value>يسمح بإنشاء الفواتير.</value>
+  </data>
+  <data name="Allows modifying existing Invoice details." xml:space="preserve">
+    <value>يسمح بتعديل الفواتير.</value>
+  </data>
+  <data name="Allows deleting Invoice records." xml:space="preserve">
+    <value>يسمح بحذف الفواتير.</value>
+  </data>
+  <data name="Allows exporting Invoice records." xml:space="preserve">
+    <value>يسمح بتصدير الفواتير.</value>
+  </data>
+  <data name="Allows deleting Items Group from Invoice record." xml:space="preserve">
+    <value>يسمح بحذف مجموعة عناصر من الفاتورة.</value>
+  </data>
+  <data name="Allows deleting Item from Items Group record." xml:space="preserve">
+    <value>يسمح بحذف عنصر من مجموعة العناصر.</value>
+  </data>
+  <data name="Allows Add Payment to Invoice record." xml:space="preserve">
+    <value>يسمح بإضافة دفعة إلى الفاتورة.</value>
+  </data>
+  <data name="Allows Change status of Invoice record." xml:space="preserve">
+    <value>يسمح بتغيير حالة الفاتورة.</value>
+  </data>
+  <data name="Allows downloading Invoice records." xml:space="preserve">
+    <value>يسمح بتنزيل الفواتير.</value>
+  </data>
+  <data name="Delete group" xml:space="preserve">
+    <value>حذف مجموعة</value>
+  </data>
+  <data name="Delete item" xml:space="preserve">
+    <value>حذف عنصر</value>
+  </data>
+  <data name="Add payment" xml:space="preserve">
+    <value>إضافة دفعة</value>
+  </data>
+  <data name="Change status" xml:space="preserve">
+    <value>تغيير الحالة</value>
+  </data>
+  <data name="CusPrice Permissions" xml:space="preserve">
+    <value>صلاحيات الأسعار المخصصة</value>
+  </data>
+  <data name="Set permissions for CusPrice operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات الأسعار المخصصة.</value>
+  </data>
+  <data name="Allows viewing CusPrice details." xml:space="preserve">
+    <value>يسمح بعرض الأسعار المخصصة.</value>
+  </data>
+  <data name="Allows creating new CusPrice records." xml:space="preserve">
+    <value>يسمح بإنشاء الأسعار المخصصة.</value>
+  </data>
+  <data name="Allows modifying existing CusPrice details." xml:space="preserve">
+    <value>يسمح بتعديل الأسعار المخصصة.</value>
+  </data>
+  <data name="Allows deleting CusPrice records." xml:space="preserve">
+    <value>يسمح بحذف الأسعار المخصصة.</value>
+  </data>
+  <data name="Allows exporting CusPrice records." xml:space="preserve">
+    <value>يسمح بتصدير الأسعار المخصصة.</value>
+  </data>
+  <data name="Wialon Settings Permissions" xml:space="preserve">
+    <value>صلاحيات إعدادات ويلون</value>
+  </data>
+  <data name="Set permissions for Wialon connection settings and health monitoring." xml:space="preserve">
+    <value>تعيين صلاحيات إعدادات الاتصال بويلون ومراقبة حالته.</value>
+  </data>
+  <data name="Allows viewing Wialon connection settings and session health." xml:space="preserve">
+    <value>يسمح بعرض إعدادات الاتصال بويلون وحالة الجلسة.</value>
+  </data>
+  <data name="Allows logging in/out of the Wialon session and changing the API token." xml:space="preserve">
+    <value>يسمح بتسجيل الدخول إلى جلسة ويلون والخروج منها وتغيير رمز API.</value>
+  </data>
+  <data name="Manage" xml:space="preserve">
+    <value>إدارة</value>
+  </data>
+  <data name="Report Permissions" xml:space="preserve">
+    <value>صلاحيات التقارير</value>
+  </data>
+  <data name="Set permissions for database reports." xml:space="preserve">
+    <value>تعيين صلاحيات تقارير قاعدة البيانات.</value>
+  </data>
+  <data name="Allows viewing reports." xml:space="preserve">
+    <value>يسمح بعرض التقارير.</value>
+  </data>
+  <data name="Allows exporting reports to files." xml:space="preserve">
+    <value>يسمح بتصدير التقارير إلى ملفات.</value>
+  </data>
+  <data name="Allows recharging expired SIM cards from the SIM Cards Expiry report." xml:space="preserve">
+    <value>يسمح بتعبئة الشرائح المنتهية من تقرير انتهاء الشرائح.</value>
+  </data>
+  <data name="Allows updating tracking units from Wialon in the Units vs Wialon report." xml:space="preserve">
+    <value>يسمح بتحديث وحدات التتبع من ويلون في تقرير الوحدات مقابل ويلون.</value>
+  </data>
+  <data name="Recharge sim cards" xml:space="preserve">
+    <value>تعبئة الشرائح</value>
+  </data>
+  <data name="Sync tracking units" xml:space="preserve">
+    <value>مزامنة وحدات التتبع</value>
+  </data>
+  <data name="SmsMessage Permissions" xml:space="preserve">
+    <value>صلاحيات الرسائل القصيرة</value>
+  </data>
+  <data name="Set permissions for SmsMessage operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات الرسائل القصيرة.</value>
+  </data>
+  <data name="Allows viewing SmsMessage details." xml:space="preserve">
+    <value>يسمح بعرض الرسائل القصيرة.</value>
+  </data>
+  <data name="Allows sending SmsMessage records." xml:space="preserve">
+    <value>يسمح بإرسال الرسائل القصيرة.</value>
+  </data>
+  <data name="Allows to update Gateway settings SmsMessage." xml:space="preserve">
+    <value>يسمح بتحديث إعدادات بوابة الرسائل القصيرة.</value>
+  </data>
+  <data name="Allows deleting SmsMessage." xml:space="preserve">
+    <value>يسمح بحذف الرسائل القصيرة.</value>
+  </data>
+  <data name="Allows exporting SmsMessage records." xml:space="preserve">
+    <value>يسمح بتصدير الرسائل القصيرة.</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>إرسال</value>
+  </data>
+  <data name="Update settings" xml:space="preserve">
+    <value>تحديث الإعدادات</value>
+  </data>
+  <data name="SmsConfigTemplate Permissions" xml:space="preserve">
+    <value>صلاحيات قوالب رسائل الإعدادات</value>
+  </data>
+  <data name="Set permissions for SmsConfigTemplate operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات قوالب رسائل الإعدادات.</value>
+  </data>
+  <data name="Allows viewing SmsConfigTemplate details." xml:space="preserve">
+    <value>يسمح بعرض قوالب رسائل الإعدادات.</value>
+  </data>
+  <data name="Allows creating new SmsConfigTemplate records." xml:space="preserve">
+    <value>يسمح بإنشاء قوالب رسائل الإعدادات.</value>
+  </data>
+  <data name="Allows modifying existing SmsConfigTemplate details." xml:space="preserve">
+    <value>يسمح بتعديل قوالب رسائل الإعدادات.</value>
+  </data>
+  <data name="Allows deleting SmsConfigTemplate records." xml:space="preserve">
+    <value>يسمح بحذف قوالب رسائل الإعدادات.</value>
+  </data>
+  <data name="Subscription Permissions" xml:space="preserve">
+    <value>صلاحيات الاشتراكات</value>
+  </data>
+  <data name="Set permissions for Subscription operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات الاشتراكات.</value>
+  </data>
+  <data name="Allows viewing Subscription details." xml:space="preserve">
+    <value>يسمح بعرض الاشتراكات.</value>
+  </data>
+  <data name="Allows modifying existing Subscription details." xml:space="preserve">
+    <value>يسمح بتعديل الاشتراكات.</value>
+  </data>
+  <data name="Allows deleting Subscription records." xml:space="preserve">
+    <value>يسمح بحذف الاشتراكات.</value>
+  </data>
+  <data name="Allows exporting Subscription records." xml:space="preserve">
+    <value>يسمح بتصدير الاشتراكات.</value>
+  </data>
+  <data name="Allows importing Subscription records." xml:space="preserve">
+    <value>يسمح باستيراد الاشتراكات.</value>
+  </data>
+  <data name="WialonTask Permissions" xml:space="preserve">
+    <value>صلاحيات مهام ويلون</value>
+  </data>
+  <data name="Set permissions for WialonTask operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات مهام ويلون.</value>
+  </data>
+  <data name="Allows viewing WialonTask details." xml:space="preserve">
+    <value>يسمح بعرض مهام ويلون.</value>
+  </data>
+  <data name="Allows deleting WialonTask records." xml:space="preserve">
+    <value>يسمح بحذف مهام ويلون.</value>
+  </data>
+  <data name="Allows Execute WialonTask records." xml:space="preserve">
+    <value>يسمح بتنفيذ مهام ويلون.</value>
+  </data>
+  <data name="Execute" xml:space="preserve">
+    <value>تنفيذ</value>
+  </data>
+  <data name="TrackedAsset Permissions" xml:space="preserve">
+    <value>صلاحيات الأصول</value>
+  </data>
+  <data name="Set permissions for TrackedAsset operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات الأصول.</value>
+  </data>
+  <data name="Allows viewing TrackedAsset details." xml:space="preserve">
+    <value>يسمح بعرض الأصول.</value>
+  </data>
+  <data name="Allows creating new TrackedAsset records." xml:space="preserve">
+    <value>يسمح بإنشاء الأصول.</value>
+  </data>
+  <data name="Allows modifying existing TrackedAsset details." xml:space="preserve">
+    <value>يسمح بتعديل الأصول.</value>
+  </data>
+  <data name="Allows deleting TrackedAsset records." xml:space="preserve">
+    <value>يسمح بحذف الأصول.</value>
+  </data>
+  <data name="Allows exporting TrackedAsset records." xml:space="preserve">
+    <value>يسمح بتصدير الأصول.</value>
+  </data>
+  <data name="Allows importing TrackedAsset records." xml:space="preserve">
+    <value>يسمح باستيراد الأصول.</value>
+  </data>
+  <data name="ServiceLog Permissions" xml:space="preserve">
+    <value>صلاحيات سجلات الخدمة</value>
+  </data>
+  <data name="Set permissions for ServiceLog operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات سجلات الخدمة.</value>
+  </data>
+  <data name="Allows viewing ServiceLog details." xml:space="preserve">
+    <value>يسمح بعرض سجلات الخدمة.</value>
+  </data>
+  <data name="Allows exporting ServiceLog records." xml:space="preserve">
+    <value>يسمح بتصدير سجلات الخدمة.</value>
+  </data>
+  <data name="Allows importing ServiceLog records." xml:space="preserve">
+    <value>يسمح باستيراد سجلات الخدمة.</value>
+  </data>
+  <data name="DataDiagnosis Permissions" xml:space="preserve">
+    <value>صلاحيات تشخيص البيانات</value>
+  </data>
+  <data name="Set permissions for DataDiagnosis operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات تشخيص البيانات.</value>
+  </data>
+  <data name="Allows viewing DataDiagnosis details." xml:space="preserve">
+    <value>يسمح بعرض تشخيص البيانات.</value>
+  </data>
+  <data name="Allows exporting DataDiagnosis records." xml:space="preserve">
+    <value>يسمح بتصدير تشخيص البيانات.</value>
+  </data>
+  <data name="LibyanaSimCard Permissions" xml:space="preserve">
+    <value>صلاحيات شرائح ليبيانا</value>
+  </data>
+  <data name="Set permissions for LibyanaSimCard operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات شرائح ليبيانا.</value>
+  </data>
+  <data name="Allows viewing LibyanaSimCard details." xml:space="preserve">
+    <value>يسمح بعرض شرائح ليبيانا.</value>
+  </data>
+  <data name="Allows deleting LibyanaSimCard records." xml:space="preserve">
+    <value>يسمح بحذف شرائح ليبيانا.</value>
+  </data>
+  <data name="Allows exporting LibyanaSimCard records." xml:space="preserve">
+    <value>يسمح بتصدير شرائح ليبيانا.</value>
+  </data>
+  <data name="Allows importing LibyanaSimCard records." xml:space="preserve">
+    <value>يسمح باستيراد شرائح ليبيانا.</value>
+  </data>
+  <data name="WialonUnit Permissions" xml:space="preserve">
+    <value>صلاحيات وحدات ويلون</value>
+  </data>
+  <data name="Set permissions for WialonUnit operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات وحدات ويلون.</value>
+  </data>
+  <data name="Allows viewing WialonUnit details." xml:space="preserve">
+    <value>يسمح بعرض وحدات ويلون.</value>
+  </data>
+  <data name="Allows modifying existing WialonUnit details." xml:space="preserve">
+    <value>يسمح بتعديل وحدات ويلون.</value>
+  </data>
+  <data name="Allows deleting WialonUnit records." xml:space="preserve">
+    <value>يسمح بحذف وحدات ويلون.</value>
+  </data>
+  <data name="Allows exporting WialonUnit records." xml:space="preserve">
+    <value>يسمح بتصدير وحدات ويلون.</value>
+  </data>
+  <data name="Allows importing WialonUnit records." xml:space="preserve">
+    <value>يسمح باستيراد وحدات ويلون.</value>
+  </data>
+  <data name="DataMatch Permissions" xml:space="preserve">
+    <value>صلاحيات توافق البيانات</value>
+  </data>
+  <data name="Set permissions for DataMatch operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات توافق البيانات.</value>
+  </data>
+  <data name="Allows viewing DataMatch details." xml:space="preserve">
+    <value>يسمح بعرض توافق البيانات.</value>
+  </data>
+  <data name="Allows exporting DataMatch records." xml:space="preserve">
+    <value>يسمح بتصدير توافق البيانات.</value>
+  </data>
+  <data name="ImpulseChart Permissions" xml:space="preserve">
+    <value>صلاحيات مخطط النبضات</value>
+  </data>
+  <data name="Set permissions for ImpulseChart operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات مخطط النبضات.</value>
+  </data>
+  <data name="Allows viewing ImpulseChart." xml:space="preserve">
+    <value>يسمح بعرض مخطط النبضات.</value>
+  </data>
+  <data name="Allows exporting ImpulseChart records." xml:space="preserve">
+    <value>يسمح بتصدير مخطط النبضات.</value>
+  </data>
+  <data name="TrdBxData Permissions" xml:space="preserve">
+    <value>صلاحيات بيانات TrdBx</value>
+  </data>
+  <data name="Set permissions for TrdBxData operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات بيانات TrdBx.</value>
+  </data>
+  <data name="Allows viewing TrdBxData." xml:space="preserve">
+    <value>يسمح بعرض بيانات TrdBx.</value>
+  </data>
+  <data name="Allows exporting TrdBxData records." xml:space="preserve">
+    <value>يسمح بتصدير بيانات TrdBx.</value>
+  </data>
+  <data name="Allows importing TrdBxData records." xml:space="preserve">
+    <value>يسمح باستيراد بيانات TrdBx.</value>
+  </data>
+  <data name="Allows Delete all TrdBxData records." xml:space="preserve">
+    <value>يسمح بحذف جميع بيانات TrdBx.</value>
+  </data>
+  <data name="RestoreBackup Permissions" xml:space="preserve">
+    <value>صلاحيات النسخ الاحتياطي والاستعادة</value>
+  </data>
+  <data name="Set permissions for Backup/Restore operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات النسخ الاحتياطي والاستعادة.</value>
+  </data>
+  <data name="Allows viewing Backup / Restore page." xml:space="preserve">
+    <value>يسمح بعرض صفحة النسخ الاحتياطي والاستعادة.</value>
+  </data>
+  <data name="Allows creating new backup file." xml:space="preserve">
+    <value>يسمح بإنشاء نسخة احتياطية جديدة.</value>
+  </data>
+  <data name="Allows restore backup file." xml:space="preserve">
+    <value>يسمح باستعادة نسخة احتياطية.</value>
+  </data>
+  <data name="Allows deleting Backup files." xml:space="preserve">
+    <value>يسمح بحذف النسخ الاحتياطية.</value>
+  </data>
+  <data name="Backup" xml:space="preserve">
+    <value>نسخ احتياطي</value>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>استعادة</value>
+  </data>
+  <data name="TrackingUnitModel Permissions" xml:space="preserve">
+    <value>صلاحيات طرازات وحدات التتبع</value>
+  </data>
+  <data name="Set permissions for TrackingUnitModel operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات طرازات وحدات التتبع.</value>
+  </data>
+  <data name="Allows creating new TrackingUnitModel records." xml:space="preserve">
+    <value>يسمح بإنشاء طرازات وحدات التتبع.</value>
+  </data>
+  <data name="Allows modifying existing TrackingUnitModel details." xml:space="preserve">
+    <value>يسمح بتعديل طرازات وحدات التتبع.</value>
+  </data>
+  <data name="Allows deleting TrackingUnitModel records." xml:space="preserve">
+    <value>يسمح بحذف طرازات وحدات التتبع.</value>
+  </data>
+  <data name="Allows exporting TrackingUnitModel records." xml:space="preserve">
+    <value>يسمح بتصدير طرازات وحدات التتبع.</value>
+  </data>
+  <data name="Allows importing TrackingUnitModel records." xml:space="preserve">
+    <value>يسمح باستيراد طرازات وحدات التتبع.</value>
+  </data>
+  <data name="Ticket Permissions" xml:space="preserve">
+    <value>صلاحيات بطاقات الدعم</value>
+  </data>
+  <data name="Set permissions for Ticket operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات بطاقات الدعم.</value>
+  </data>
+  <data name="Allows viewing Ticket details." xml:space="preserve">
+    <value>يسمح بعرض بطاقات الدعم.</value>
+  </data>
+  <data name="Allows creating new Ticket records." xml:space="preserve">
+    <value>يسمح بإنشاء بطاقات الدعم.</value>
+  </data>
+  <data name="Allows deleting Ticket records." xml:space="preserve">
+    <value>يسمح بحذف بطاقات الدعم.</value>
+  </data>
+  <data name="Allows exporting Ticket records." xml:space="preserve">
+    <value>يسمح بتصدير بطاقات الدعم.</value>
+  </data>
+  <data name="Allows Accept Ticket record." xml:space="preserve">
+    <value>يسمح بقبول البطاقة.</value>
+  </data>
+  <data name="Allows Reject Ticket record." xml:space="preserve">
+    <value>يسمح برفض البطاقة.</value>
+  </data>
+  <data name="Allows UnReject Ticket record." xml:space="preserve">
+    <value>يسمح بإلغاء رفض البطاقة.</value>
+  </data>
+  <data name="Allows Execute Ticket record." xml:space="preserve">
+    <value>يسمح بتنفيذ البطاقة.</value>
+  </data>
+  <data name="Accept" xml:space="preserve">
+    <value>قبول</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>رفض</value>
+  </data>
+  <data name="Un reject" xml:space="preserve">
+    <value>إلغاء الرفض</value>
+  </data>
+  <data name="ServicePrice Permissions" xml:space="preserve">
+    <value>صلاحيات أسعار الخدمات</value>
+  </data>
+  <data name="Set permissions for ServicePrice operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات أسعار الخدمات.</value>
+  </data>
+  <data name="Allows viewing ServicePrice details." xml:space="preserve">
+    <value>يسمح بعرض أسعار الخدمات.</value>
+  </data>
+  <data name="Allows modifying existing ServicePrice details." xml:space="preserve">
+    <value>يسمح بتعديل أسعار الخدمات.</value>
+  </data>
+  <data name="Allows exporting ServicePrice records." xml:space="preserve">
+    <value>يسمح بتصدير أسعار الخدمات.</value>
+  </data>
+  <data name="SProvider Permissions" xml:space="preserve">
+    <value>صلاحيات مزودي الخدمة</value>
+  </data>
+  <data name="Set permissions for SProvider operations." xml:space="preserve">
+    <value>تعيين صلاحيات عمليات مزودي الخدمة.</value>
+  </data>
+  <data name="Allows creating new SProvider records." xml:space="preserve">
+    <value>يسمح بإنشاء مزودي الخدمة.</value>
+  </data>
+  <data name="Allows modifying existing SProvider details." xml:space="preserve">
+    <value>يسمح بتعديل مزودي الخدمة.</value>
+  </data>
+  <data name="Allows deleting SProvider records." xml:space="preserve">
+    <value>يسمح بحذف مزودي الخدمة.</value>
+  </data>
+  <data name="Allows exporting SProvider records." xml:space="preserve">
+    <value>يسمح بتصدير مزودي الخدمة.</value>
+  </data>
+  <data name="Allows importing SProvider records." xml:space="preserve">
+    <value>يسمح باستيراد مزودي الخدمة.</value>
+  </data>
+  <data name="This permission is inherited and cannot be modified." xml:space="preserve">
+    <value>هذه الصلاحية موروثة ولا يمكن تعديلها.</value>
+  </data>
 </root>

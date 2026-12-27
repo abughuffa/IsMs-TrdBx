@@ -6,7 +6,7 @@ public class DeleteBackupCommandValidator : AbstractValidator<DeleteBackupComman
 {
     public DeleteBackupCommandValidator()
     {
-        RuleFor(v => v.BackupName).NotEmpty().WithMessage("Choose a backup to delete.");
+        RuleFor(v => v.BackupName).NotEmpty().WithMessage(_ => AppText.Get("Choose a backup to delete."));
     }
 }
 
@@ -24,7 +24,7 @@ public class DeleteBackupCommandHandler : IRequestHandler<DeleteBackupCommand, R
     public async ValueTask<Result> Handle(DeleteBackupCommand request, CancellationToken cancellationToken)
     {
         if (!await _permissionService.HasPermissionAsync(Permissions.RestoreBackup.Delete))
-            return await Result.FailureAsync("You do not have permission to delete backups.");
+            return await Result.FailureAsync(AppText.Get("You do not have permission to delete backups."));
 
         try
         {

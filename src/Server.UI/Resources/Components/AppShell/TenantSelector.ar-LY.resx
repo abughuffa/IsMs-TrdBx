@@ -126,4 +126,13 @@
   <data name="No available organization" xml:space="preserve">
     <value>لا توجد مؤسسة متاحة</value>
   </data>
+  <data name="No Organization" xml:space="preserve">
+    <value>لا توجد مؤسسة</value>
+  </data>
+  <data name="Tenant switched successfully" xml:space="preserve">
+    <value>تم تبديل المستأجر بنجاح</value>
+  </data>
+  <data name="Failed to switch tenant" xml:space="preserve">
+    <value>فشل تبديل المستأجر</value>
+  </data>
 </root>

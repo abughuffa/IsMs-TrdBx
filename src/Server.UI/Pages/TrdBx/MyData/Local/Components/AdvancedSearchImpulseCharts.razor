@@ -18,14 +18,14 @@
         </MudItem>
 
         <MudItem md="3">
-            <MudDatePicker Editable @bind-Date="@_fromdate"
+            <MudDatePicker TitleDateFormat="yyyy-MM-dd" Editable @bind-Date="@_fromdate"
                            Placeholder="@L["By Start Date"]"
                            Clearable="true"
                            TextChanged="OnStartDateChanged">
             </MudDatePicker>
         </MudItem>
         <MudItem md="3">
-            <MudDatePicker Editable @bind-Date="@_todate"
+            <MudDatePicker TitleDateFormat="yyyy-MM-dd" Editable @bind-Date="@_todate"
                            Placeholder="@L["By End Date"]"
                            Clearable="true"
                            TextChanged="OnEndDateChanged">

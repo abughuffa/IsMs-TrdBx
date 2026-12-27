@@ -40,7 +40,7 @@
 		var user = await _userManager.FindByIdAsync(UserId);
 		if (user is null)
 		{
-			_statusMessage = L[$"There was an error confirming your email. Please contact support or try again. (User ID: {UserId})"];
+			_statusMessage = L["There was an error confirming your email. Please contact support or try again. (User ID: {0})", UserId];
 			_hasError = true;
 		}
 		else

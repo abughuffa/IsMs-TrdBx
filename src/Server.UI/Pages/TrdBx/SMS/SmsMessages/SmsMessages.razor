@@ -108,13 +108,13 @@
         }
         <PropertyColumn Property="x => x.CreatedAt" Title="@L["Time"]">
             <CellTemplate>
-                <span style="white-space:nowrap">@LocalTime(context.Item.ReceivedAt ?? context.Item.SentAt ?? context.Item.CreatedAt)</span>
+                <span dir="ltr" style="white-space:nowrap">@LocalTime(context.Item.ReceivedAt ?? context.Item.SentAt ?? context.Item.CreatedAt)</span>
             </CellTemplate>
         </PropertyColumn>
         <PropertyColumn Property="x => x.Direction" Title="@L["Direction"]">
             <CellTemplate>
                 <MudIcon Icon="@(context.Item.Direction == SmsDirection.Inbound ? Icons.Material.Filled.CallReceived : Icons.Material.Filled.CallMade)"
-                         Size="Size.Small" Class="mr-1" Style="vertical-align:middle" />
+                         Size="Size.Small" Class="me-1" Style="vertical-align:middle" />
                 @L[context.Item.Direction.ToString()]
             </CellTemplate>
         </PropertyColumn>
@@ -134,7 +134,7 @@
         </PropertyColumn>
         <PropertyColumn Property="x => x.Error" Title="@L["Error"]" Sortable="false">
             <CellTemplate>
-                <div title="@context.Item.Error" class="mud-error-text" style="max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">@context.Item.Error</div>
+                <div title="@AppText.Get(context.Item.Error ?? "")" class="mud-error-text" style="max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">@AppText.Get(context.Item.Error ?? "")</div>
             </CellTemplate>
         </PropertyColumn>
     </Columns>

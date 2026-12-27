@@ -47,7 +47,7 @@ public class DeleteInvoiceItemCommandHandler :
                 .Include(ii => ii.Subscription) // Load related Sub
                 .FirstOrDefaultAsync(ii => ii.Id == request.Id);
 
-            if (invoiceItem == null) await Result<int>.FailureAsync($"Faild to delete Item with id: [{request.Id}].");
+            if (invoiceItem == null) await Result<int>.FailureAsync(AppText.Get("Faild to delete Item with id: [{0}].", request.Id));
 
 
             if (invoiceItem!.InvoiceItemGroup!.Invoice!.IStatus == IStatus.SentToTax
@@ -57,7 +57,7 @@ public class DeleteInvoiceItemCommandHandler :
                   || invoiceItem.InvoiceItemGroup.Invoice.IStatus == IStatus.PartaillyPaid
                   || invoiceItem.InvoiceItemGroup.Invoice.IStatus == IStatus.Paid)
             {
-                return await Result<int>.FailureAsync($"Faild to delete Item with id: [{request.Id}].");
+                return await Result<int>.FailureAsync(AppText.Get("Faild to delete Item with id: [{0}].", request.Id));
             }
 
 
@@ -122,7 +122,7 @@ public class DeleteInvoiceItemCommandHandler :
         }
         catch (Exception ex)
         {
-            return await Result<int>.FailureAsync($"Error deleting invoice {request.Id}");
+            return await Result<int>.FailureAsync(AppText.Get("Error deleting invoice {0}", request.Id));
         }
     }
 

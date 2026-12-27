@@ -34,11 +34,11 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync() ?? throw new NotFoundException(AppText.Get("TrackingUnit with id: [{0}] not found.", request.Id));
 
         if (!(unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveGprs || unit.UStatus == UStatus.InstalledActiveHosting || unit.UStatus == UStatus.InstalledInactive))
         {
-            return await Result<int>.FailureAsync("Tracking Unit status should be Installed to Recover it.");
+            return await Result<int>.FailureAsync(AppText.Get("Tracking Unit status should be Installed to Recover it."));
         }
 
         var asset = await context.TrackedAssets.Where(x => x.Id == (int)unit.TrackedAssetId!).FirstAsync();
@@ -91,7 +91,7 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
                 return await Result<int>.SuccessAsync(unit.Id); 
             }
             else
-                return await Result<int>.FailureAsync(result.Reason ?? "Recover TrackingUnit Faild!");
+                return await Result<int>.FailureAsync(result.Reason ?? AppText.Get("Recover TrackingUnit Faild!"));
         } 
         else
         {
@@ -129,7 +129,7 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
                 return await Result<int>.SuccessAsync(unit.Id);
             }
             else
-                return await Result<int>.FailureAsync("Recover TrackingUnit Faild!");
+                return await Result<int>.FailureAsync(AppText.Get("Recover TrackingUnit Faild!"));
 
         }
   

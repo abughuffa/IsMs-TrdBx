@@ -144,4 +144,7 @@
   <data name="Subscriptions" xml:space="preserve">
     <value>الاشتراكات</value>
   </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
 </root>

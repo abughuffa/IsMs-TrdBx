@@ -55,7 +55,7 @@ public class AddEditSmsConfigTemplateCommandHandler : IRequestHandler<AddEditSms
             var item = await db.SmsConfigTemplates.FindAsync(request.Id, cancellationToken);
             if (item == null)
             {
-                return await Result<int>.FailureAsync($"SmsConfigTemplate with id: [{request.Id}] not found.");
+                return await Result<int>.FailureAsync(AppText.Get("SmsConfigTemplate with id: [{0}] not found.", request.Id));
             }
             item = _objectMapper.Map(request, item);
 			// raise a update domain event

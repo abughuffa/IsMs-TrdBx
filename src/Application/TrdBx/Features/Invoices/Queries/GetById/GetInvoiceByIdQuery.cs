@@ -40,7 +40,7 @@ public class GetDetailedInvoiceByIdQueryHandler :
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var data = await context.Invoices.ApplySpecification(new InvoiceByIdSpecification(request.Id)).Include(i=>i.InvoiceItemGroups).ThenInclude(ig =>ig.InvoiceItems)
                                       .ProjectToType<InvoiceDto>(_typeAdapterConfig)
-                                       .FirstAsync(cancellationToken) ?? throw new NotFoundException($"Invoice with id: [{request.Id}] not found.");
+                                       .FirstAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("Invoice with id: [{0}] not found.", request.Id));
         return await Result<InvoiceDto>.SuccessAsync(data);
 
     }

@@ -63,15 +63,15 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
     {
         var name = dto.Name?.Trim() ?? string.Empty;
         if (name.Length == 0)
-            return Result<int>.Failure("The preset needs a name.");
+            return Result<int>.Failure(AppText.Get("The preset needs a name."));
         if (dto.AccessMask is < 0)
-            return Result<int>.Failure("The access mask cannot be negative.");
+            return Result<int>.Failure(AppText.Get("The access mask cannot be negative."));
 
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
         if (await context.WialonAccessPresets.AnyAsync(
                 p => p.Id != dto.Id && p.ItemKind == dto.ItemKind && p.Name == name, cancellationToken))
-            return Result<int>.Failure($"A {dto.ItemKind} preset named \"{name}\" already exists.");
+            return Result<int>.Failure(AppText.Get("A {0} preset named \"{1}\" already exists.", dto.ItemKind, name));
 
         WialonAccessPreset preset;
         if (dto.Id == 0)
@@ -82,11 +82,11 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
         else
         {
             preset = await context.WialonAccessPresets.FirstOrDefaultAsync(p => p.Id == dto.Id, cancellationToken)
-                     ?? throw new NotFoundException($"Preset {dto.Id} was not found.");
+                     ?? throw new NotFoundException(AppText.Get("Preset {0} was not found.", dto.Id));
 
             if (preset.ItemKind != dto.ItemKind
                 && await context.WialonAccessRules.AnyAsync(r => r.PresetId == preset.Id, cancellationToken))
-                return Result<int>.Failure("This preset is used by rules, so its item type cannot change.");
+                return Result<int>.Failure(AppText.Get("This preset is used by rules, so its item type cannot change."));
         }
 
         preset.Name = name;
@@ -104,10 +104,10 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
 
         var preset = await context.WialonAccessPresets.FirstOrDefaultAsync(p => p.Id == presetId, cancellationToken);
         if (preset is null)
-            return Result.Failure($"Preset {presetId} was not found.");
+            return Result.Failure(AppText.Get("Preset {0} was not found.", presetId));
 
         if (await context.WialonAccessRules.AnyAsync(r => r.PresetId == presetId, cancellationToken))
-            return Result.Failure("This preset is used by rules: choose another preset for them first.");
+            return Result.Failure(AppText.Get("This preset is used by rules: choose another preset for them first."));
 
         context.WialonAccessPresets.Remove(preset);
         await context.SaveChangesAsync(cancellationToken);
@@ -120,15 +120,15 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
 
         var rule = await context.WialonAccessRules.FirstOrDefaultAsync(r => r.Id == ruleId, cancellationToken);
         if (rule is null)
-            return Result.Failure($"Rule {ruleId} was not found.");
+            return Result.Failure(AppText.Get("Rule {0} was not found.", ruleId));
 
         if (presetId is int id)
         {
             var preset = await context.WialonAccessPresets.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
             if (preset is null)
-                return Result.Failure($"Preset {id} was not found.");
+                return Result.Failure(AppText.Get("Preset {0} was not found.", id));
             if (preset.ItemKind != WialonAccess.KindOf(rule.Target))
-                return Result.Failure($"The rule needs a {WialonAccess.KindOf(rule.Target)} preset, not a {preset.ItemKind} preset.");
+                return Result.Failure(AppText.Get("The rule needs a {0} preset, not a {1} preset.", WialonAccess.KindOf(rule.Target), preset.ItemKind));
         }
 
         rule.PresetId = presetId;
@@ -139,17 +139,17 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
     public async Task<Result<long>> ImportMaskAsync(WialonItemKind kind, string userName, string itemName, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(itemName))
-            return Result<long>.Failure("Enter the Wialon user name and the item name.");
+            return Result<long>.Failure(AppText.Get("Enter the Wialon user name and the item name."));
 
         try
         {
             var user = await _wialon.FindItemByNameAsync("user", userName.Trim(), null, cancellationToken);
             if (user is null)
-                return Result<long>.Failure($"Wialon user \"{userName}\" was not found.");
+                return Result<long>.Failure(AppText.Get("Wialon user \"{0}\" was not found.", userName));
 
             var item = await _wialon.FindItemByNameAsync(WialonAccess.WialonType(kind), itemName.Trim(), null, cancellationToken);
             if (item is null)
-                return Result<long>.Failure($"Wialon {kind} \"{itemName}\" was not found.");
+                return Result<long>.Failure(AppText.Get("Wialon {0} \"{1}\" was not found.", kind, itemName));
 
             var accessors = await _wialon.GetItemAccessorsAsync(item.Id, cancellationToken);
             return accessors.TryGetValue(user.Id, out var mask)
@@ -159,7 +159,7 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "Reading the access of {User} on {Item} failed", userName, itemName);
-            return Result<long>.Failure($"Reading the access from Wialon failed: {ex.Message}");
+            return Result<long>.Failure(AppText.Get("Reading the access from Wialon failed: {0}", ex.Message));
         }
     }
 
@@ -174,11 +174,11 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
         var customer = await context.Customers.Include(c => c.Parent)
             .FirstOrDefaultAsync(c => c.Id == customerId, cancellationToken);
         if (customer is null)
-            return Result.Failure($"Customer {customerId} was not found.");
+            return Result.Failure(AppText.Get("Customer {0} was not found.", customerId));
 
         var root = customer.Parent ?? customer;
         if (root.WUserId is not int rootUserId)
-            return Result.Failure($"Customer {root.Name} is not on Wialon yet (no WUserId).");
+            return Result.Failure(AppText.Get("Customer {0} is not on Wialon yet (no WUserId).", root.Name));
 
         var rules = await RulesAsync(context, root.BillingPlan, cancellationToken);
         if (rules.Count == 0)
@@ -191,10 +191,10 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
         var errors = new List<string>();
         var granted = new List<Grant>();
 
-        var accountId = await TryAsync(() => _wialon.GetUserAccountIdAsync(rootUserId, cancellationToken), errors, "Find the account");
+        var accountId = await TryAsync(() => _wialon.GetUserAccountIdAsync(rootUserId, cancellationToken), errors, AppText.Get("Find the account"));
         var sharedResource = await TryAsync(
             () => _wialon.FindItemByNameAsync("avl_resource", _wialon.SharedReportsResourceName, null, cancellationToken),
-            errors, "Find the shared reports resource");
+            errors, AppText.Get("Find the shared reports resource"));
         if (sharedResource is null && rules.ContainsKey((WialonAccessHolder.ParentUser, WialonAccessTarget.SharedReportsResource)))
             _logger.LogWarning("Shared reports resource {Name} was not found on Wialon", _wialon.SharedReportsResourceName);
 
@@ -219,7 +219,7 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
         // Read the account, group, sub user and shared resource rights back.
         foreach (var item in granted.GroupBy(g => g.ItemId))
         {
-            var actual = await TryAsync(() => _wialon.GetItemAccessDetailsAsync(item.Key, cancellationToken), errors, $"Check access on item {item.Key}");
+            var actual = await TryAsync(() => _wialon.GetItemAccessDetailsAsync(item.Key, cancellationToken), errors, AppText.Get("Check access on item {0}", item.Key));
             if (actual is not null) CheckGrants(item, actual, errors);
         }
 
@@ -254,9 +254,9 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
         foreach (var (holder, customer) in holders)
         {
             if (customer.WUserId is not > 0)
-                errors.Add($"Customer {customer.Name} has no Wialon user, so it was given no access to the unit");
+                errors.Add(AppText.Get("Customer {0} has no Wialon user, so it was given no access to the unit", customer.Name));
             else if (!rules.TryGetValue((holder, WialonAccessTarget.Units), out var mask))
-                errors.Add($"No unit access preset is set for {customer.Name} ({root.BillingPlan} plan, {holder}) on the Wialon Access Rights page");
+                errors.Add(AppText.Get("No unit access preset is set for {0} ({1} plan, {2}) on the Wialon Access Rights page", customer.Name, root.BillingPlan, holder));
             else if (await SetAsync(customer.WUserId.Value, wialonUnitId, mask, errors, cancellationToken))
                 granted.Add(new Grant(customer.WUserId.Value, wialonUnitId, mask, WialonItemKind.Unit));
         }
@@ -264,7 +264,7 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
         // Only the unit's own customers may see it: every other customer's user loses its access,
         // whatever its parent. Users that are not customers (staff, API) are left alone.
         var allowedUsers = holders.Select(h => (long?)h.Customer.WUserId).ToHashSet();
-        var sessionUserId = await TryAsync(() => _wialon.GetSessionUserIdAsync(cancellationToken), errors, "Find the API user");
+        var sessionUserId = await TryAsync(() => _wialon.GetSessionUserIdAsync(cancellationToken), errors, AppText.Get("Find the API user"));
         var otherUsers = (await context.Customers.AsNoTracking()
                 .Where(c => c.WUserId != null)
                 .Select(c => (long)c.WUserId!.Value)
@@ -272,7 +272,7 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
             .Where(u => !allowedUsers.Contains(u) && u != sessionUserId)
             .ToHashSet();
 
-        var before = await TryAsync(() => _wialon.GetItemAccessDetailsAsync(wialonUnitId, cancellationToken), errors, "Read unit access");
+        var before = await TryAsync(() => _wialon.GetItemAccessDetailsAsync(wialonUnitId, cancellationToken), errors, AppText.Get("Read unit access"));
         if (before is null) return errors;
 
         var removed = new HashSet<long>();
@@ -286,12 +286,12 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
         // may still reach the unit through a group.
         var after = removed.Count == 0
             ? before
-            : await TryAsync(() => _wialon.GetItemAccessDetailsAsync(wialonUnitId, cancellationToken), errors, "Check unit access");
+            : await TryAsync(() => _wialon.GetItemAccessDetailsAsync(wialonUnitId, cancellationToken), errors, AppText.Get("Check unit access"));
         if (after is null) return errors;
 
         CheckGrants(granted, after, errors);
         foreach (var userId in removed.Where(u => after.GetValueOrDefault(u).Any != 0))
-            errors.Add($"Wialon user {userId} still has access to unit {wialonUnitId}, although it belongs to another customer");
+            errors.Add(AppText.Get("Wialon user {0} still has access to unit {1}, although it belongs to another customer", userId, wialonUnitId));
 
         return errors;
     }
@@ -311,8 +311,7 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
             var saved = actual.GetValueOrDefault(grant.UserId).Granted;
             var missing = grant.Mask & WialonAccess.ListedRightsMask(grant.Kind) & ~saved;
             if (missing != 0)
-                errors.Add($"Wialon did not save all the rights of user {grant.UserId} on {grant.Kind} {grant.ItemId}: "
-                           + $"sent 0x{grant.Mask:X}, saved 0x{saved:X}, missing 0x{missing:X}");
+                errors.Add(AppText.Get("Wialon did not save all the rights of user {0} on {1} {2}: sent 0x{3:X}, saved 0x{4:X}, missing 0x{5:X}", grant.UserId, grant.Kind, grant.ItemId, grant.Mask, saved, missing));
         }
     }
 
@@ -350,7 +349,7 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "Setting access {Mask:X} of Wialon user {UserId} on item {ItemId} failed", mask, userId, itemId);
-            errors.Add($"Access of user {userId} on item {itemId}: {ex.Message}");
+            errors.Add(AppText.Get("Access of user {0} on item {1}: {2}", userId, itemId, ex.Message));
             return false;
         }
     }
@@ -364,7 +363,7 @@ public sealed class WialonAccessRightsService : IWialonAccessRightsService
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogWarning(ex, "{What} failed", what);
-            errors.Add($"{what}: {ex.Message}");
+            errors.Add(AppText.Get("{0}: {1}", what, ex.Message));
             return default;
         }
     }

@@ -1,6 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
+using System.Globalization;
 using System.Reflection;
 using MailKit.Net.Smtp;
 using MimeKit;
@@ -61,8 +62,8 @@ public class MailService : IMailService
     {
         try
         {
-            var templatePath = Path.Combine(Directory.GetCurrentDirectory(), string.Format(TemplatePath, template));
-            
+            var templatePath = GetTemplatePath(template);
+
             if (!File.Exists(templatePath))
             {
                 var errorMessage = $"Template file not found: {templatePath}";
@@ -93,6 +94,15 @@ public class MailService : IMailService
                 template);
             throw;
         }
+    }
+
+    /// <summary>The template in the current UI language ("_welcome_ar"), or the default one when there is none.</summary>
+    private static string GetTemplatePath(string template)
+    {
+        var directory = Directory.GetCurrentDirectory();
+        var localized = Path.Combine(directory,
+            string.Format(TemplatePath, $"{template}_{CultureInfo.CurrentUICulture.TwoLetterISOLanguageName}"));
+        return File.Exists(localized) ? localized : Path.Combine(directory, string.Format(TemplatePath, template));
     }
 
     private static object ConvertToScribanModel(object model)

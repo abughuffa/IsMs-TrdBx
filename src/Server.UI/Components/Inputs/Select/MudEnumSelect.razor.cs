@@ -104,7 +104,7 @@ public class MudEnumSelect<TEnum> : MudSelect<TEnum>
         // Try to get the cached function
         if (DisplayFuncs.TryGetValue(value, out var func))
         {
-            return func();
+            return AppText.Get(func());
         }
 
         // Fallback

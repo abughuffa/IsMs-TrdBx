@@ -82,32 +82,32 @@ public sealed class SmsGatewayExceptionHandler<TRequest, TResponse>
 
         // Raw transport failures (mostly come from a misbehaving client wrapper).
         HttpRequestException http => (
-            "Could not reach the SMS gateway. Verify the device is powered on and connected to the network.",
+            AppText.Get("Could not reach the SMS gateway. Verify the device is powered on and connected to the network."),
             LogLevel.Warning),
 
         // HttpClient timeout (TaskCanceledException with inner TimeoutException, or
         // TaskCanceledException thrown outside cancellation). Caller cancellation
         // was filtered out above.
         TaskCanceledException => (
-            "The SMS gateway did not respond in time. Please try again shortly.",
+            AppText.Get("The SMS gateway did not respond in time. Please try again shortly."),
             LogLevel.Warning),
 
         // Gateway returned non-JSON / truncated body.
         JsonException => (
-            "The SMS gateway returned an invalid response. Please retry; if the problem persists, verify the gateway firmware.",
+            AppText.Get("The SMS gateway returned an invalid response. Please retry; if the problem persists, verify the gateway firmware."),
             LogLevel.Error),
 
-        _ => ("An unexpected error occurred while contacting the SMS gateway.", LogLevel.Error)
+        _ => (AppText.Get("An unexpected error occurred while contacting the SMS gateway."), LogLevel.Error)
     };
 
     private static string MapStatusCode(int? statusCode, string fallback) => statusCode switch
     {
-        400 => "The SMS gateway rejected the request as malformed.",
-        401 or 403 => "The SMS gateway rejected our credentials. Check the API key in SMS Gateway settings.",
-        404 => "The SMS gateway endpoint was not found. Verify the Base URL in SMS Gateway settings.",
-        408 => "The SMS gateway timed out processing the request.",
-        429 => "The SMS gateway is rate-limiting requests. Please retry in a moment.",
-        >= 500 => "The SMS gateway reported an internal error. Please try again later.",
+        400 => AppText.Get("The SMS gateway rejected the request as malformed."),
+        401 or 403 => AppText.Get("The SMS gateway rejected our credentials. Check the API key in SMS Gateway settings."),
+        404 => AppText.Get("The SMS gateway endpoint was not found. Verify the Base URL in SMS Gateway settings."),
+        408 => AppText.Get("The SMS gateway timed out processing the request."),
+        429 => AppText.Get("The SMS gateway is rate-limiting requests. Please retry in a moment."),
+        >= 500 => AppText.Get("The SMS gateway reported an internal error. Please try again later."),
         _ => fallback
     };
 

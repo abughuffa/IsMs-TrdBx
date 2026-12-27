@@ -51,7 +51,7 @@ public class UpdateSimCardCommandHandler : IRequestHandler<UpdateSimCardCommand,
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
         var item = await context.SimCards.FindAsync(request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("SimCard not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("SimCard not found"));
 
 
         item = _objectMapper.Map(request, item);

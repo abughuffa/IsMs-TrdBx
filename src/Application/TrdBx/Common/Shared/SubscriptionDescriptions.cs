@@ -45,7 +45,7 @@ public static class SubscriptionDescriptions
     public static string Render(string key, DateOnly ssDate, DateOnly seDate) =>
         string.Format(CultureInfo.InvariantCulture, Template(key), Format(ssDate), Format(seDate));
 
-    private static string Format(DateOnly d) => d.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture);
+    private static string Format(DateOnly d) => DateFormats.InText(d.ToString(DateFormats.Date, CultureInfo.InvariantCulture));
 
     private static string Code(SubPackage p) => p switch
     {

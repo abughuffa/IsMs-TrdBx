@@ -172,7 +172,7 @@
     <value>الاحتفاظ بالأجزاء المجمّعة (أيام)</value>
   </data>
   <data name="Last saved {0}" xml:space="preserve">
-    <value>آخر حفظ {0}</value>
+    <value>آخر حفظ ‎{0}</value>
   </data>
   <data name="Long SMS (advanced)" xml:space="preserve">
     <value>الرسائل الطويلة (متقدم)</value>
@@ -251,5 +251,8 @@
   </data>
   <data name="Yes" xml:space="preserve">
     <value>نعم</value>
+  </data>
+  <data name="http://127.0.0.1:8081 through ADB forwarding, or http://&lt;phone-ip&gt;:8080 on Wi-Fi (turn on 'bind all' and set an API token in the phone app; enter it as the API key below)" xml:space="preserve">
+    <value>http://127.0.0.1:8081 عبر توجيه ADB، أو http://&lt;phone-ip&gt;:8080 عبر Wi-Fi (فعّل 'bind all' وعيّن رمز API في تطبيق الهاتف، ثم أدخله كمفتاح API أدناه)</value>
   </data>
 </root>

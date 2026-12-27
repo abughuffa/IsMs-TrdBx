@@ -32,7 +32,7 @@ public class SubscriptionDescriptionsTests
         {
             key.Length.Should().BeLessThanOrEqualTo(64);
             var text = SubscriptionDescriptions.Render(key, D(2025, 1, 2), D(2025, 12, 31));
-            text.Should().Contain("بدءًا بـ (02-01-2025) وانتهاءً بـ (31-12-2025).");
+            text.Should().Contain("بدءًا بـ (\u200E2025-01-02) وانتهاءً بـ (\u200E2025-12-31).");
             text.Length.Should().BeLessThanOrEqualTo(256);
         }
     }

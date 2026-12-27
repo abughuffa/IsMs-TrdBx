@@ -373,6 +373,22 @@ The app makes at most one renewal attempt every `Wialon:TokenRefreshCooldownMinu
 
 The rules are applied when a customer is set up on Wialon and whenever a unit is synced to Wialon (install, transfer, replace, reassign, Sync Unit). To apply changed rules to existing customers, use the **Apply** tab.
 
+## 🌍 Translations
+
+The English text is the key, and a text without a translation is shown in English. Every new text a user can read needs an entry in the `ar-LY` resource file:
+
+- **Pages and handlers** use `IStringLocalizer<T>`. The file is `Resources/<namespace after the project name>/<Class>.ar-LY.resx` in the project that has the class.
+- **Command results, validation messages, enum names and report text** use `AppText.Get("...")` and `value.GetLocalizedName()`. The file is `src/Application/Resources/Constants/AppText.ar-LY.resx`. Use `LocalizedText` for text kept in a shared cache.
+- **MudBlazor's own text** is in `src/Server.UI/Resources/Components/MudBlazorText.ar-LY.resx`.
+- **Emails**: `Resources/EmailTemplates/<template>_ar.cshtml` is used instead of `<template>.cshtml` when the current language is Arabic.
+- **Android SMS gateway**: `mobile/SmsGateway/app/src/main/res/values-ar`.
+
+Excel import accepts column headers in English or in any supported language.
+
+**Dates** are written `yyyy-MM-dd` in every language (`DateFormats` in `src/Application/Common/Constants`). The supported languages carry this as their short date, so a date without an explicit format follows it. Next to Arabic text, wrap a date in `<bdi dir="ltr">` or use `DateFormats.InText(...)`, otherwise its parts are shown in reverse order. Read dates from imported Excel rows with `DateFormats.ParseCell`.
+
+**Right-to-left.** The page direction follows the language (`dir` in `App.razor`, `MudRTLProvider` in `MainLayout.razor`), so Arabic is shown right-to-left. In new markup use the classes `ms-*`/`me-*`/`ps-*`/`pe-*` instead of `ml-*`/`mr-*`/`pl-*`/`pr-*`, and `start`/`end` instead of `left`/`right` in CSS. Give icons that mean "next" or "back" the class `rtl-flip`. Time charts keep `dir="ltr"`.
+
 ## 📱 SMS Gateway
 
 SMS are sent and received through an Android phone running the SMS gateway app in [`mobile/SmsGateway`](mobile/SmsGateway/README.md), which has an HTTP API (`/status`, `/send`, `/inbox`, `/outbox`, `/webhook`). The `SmsGateway` section of `appsettings.json` only seeds the settings on first run; after that they live in the database and are changed on **SMS Gateway Settings** (`/pages/TrdBx/SmsGatewaySettings`, permission `Permissions.SmsMessages.UpdateSettings`). The API key and webhook secret are write-only there: leave a field empty to keep the saved value. The API key must match the one set in the phone app (Wi-Fi and USB settings each have one); with a key set the phone answers `401` to any call without it.

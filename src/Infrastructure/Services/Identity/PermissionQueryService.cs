@@ -48,7 +48,7 @@ public class PermissionQueryService : IPermissionQueryService
     private static async Task<IList<Claim>> GetUserClaimsByUserId(UserManager<ApplicationUser> userManager, string userId)
     {
         var user = await userManager.FindByIdAsync(userId).ConfigureAwait(false)
-                   ?? throw new NotFoundException($"not found application user: {userId}");
+                   ?? throw new NotFoundException(AppText.Get("not found application user: {0}", userId));
         return await userManager.GetClaimsAsync(user).ConfigureAwait(false);
     }
 
@@ -58,7 +58,7 @@ public class PermissionQueryService : IPermissionQueryService
         string userId)
     {
         var user = await userManager.FindByIdAsync(userId).ConfigureAwait(false)
-                   ?? throw new NotFoundException($"not found application user: {userId}");
+                   ?? throw new NotFoundException(AppText.Get("not found application user: {0}", userId));
         var roles = await userManager.GetRolesAsync(user).ConfigureAwait(false);
         var inheritedClaims = new List<Claim>();
 
@@ -84,7 +84,7 @@ public class PermissionQueryService : IPermissionQueryService
     private static async Task<IList<Claim>> GetRoleClaimsByRoleId(RoleManager<ApplicationRole> roleManager, string roleId)
     {
         var role = await roleManager.FindByIdAsync(roleId).ConfigureAwait(false)
-                   ?? throw new NotFoundException($"not found application role: {roleId}");
+                   ?? throw new NotFoundException(AppText.Get("not found application role: {0}", roleId));
         return await roleManager.GetClaimsAsync(role).ConfigureAwait(false);
     }
 

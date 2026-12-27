@@ -159,7 +159,7 @@
   <data name="Issues" xml:space="preserve">
     <value>المشاكل</value>
   </data>
-  <data name="Units" xml:space="preserve">
+  <data name="All units" xml:space="preserve">
     <value>الوحدات</value>
   </data>
   <data name="Rows" xml:space="preserve">
@@ -251,5 +251,20 @@
   </data>
   <data name="Update from Wialon failed" xml:space="preserve">
     <value>فشل التحديث من ويلون</value>
+  </data>
+  <data name="This report has not been generated yet. Press Generate to build it." xml:space="preserve">
+    <value>لم يتم إنشاء هذا التقرير بعد. اضغط على "إنشاء التقرير" لإعداده.</value>
+  </data>
+  <data name="Fix" xml:space="preserve">
+    <value>تصحيح</value>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>مراجعة</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>موافق</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>نعم</value>
   </data>
 </root>

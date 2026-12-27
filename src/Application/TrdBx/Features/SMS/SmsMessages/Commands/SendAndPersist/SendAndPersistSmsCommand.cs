@@ -40,7 +40,7 @@ public class SendAndPersistSmsCommandHandler : IRequestHandler<SendAndPersistSms
     public async ValueTask<Result<SendSmsResult>> Handle(SendAndPersistSmsCommand req, CancellationToken ct)
     {
         if (!await _permissions.HasPermissionAsync(Permissions.SmsMessages.Send))
-            return await Result<SendSmsResult>.FailureAsync("You do not have permission to send SMS.");
+            return await Result<SendSmsResult>.FailureAsync(AppText.Get("You do not have permission to send SMS."));
 
         await using var db = await _dbFactory.CreateAsync(ct);
         return await OutboundSmsSender.SendAsync(db, _gateway, _hub, _log,

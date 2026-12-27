@@ -67,6 +67,7 @@ public class DeservedServiceLogsAndInvoicesWorkbookTests
         };
         DeservedServiceLogsWorkbook.FileName(report).Should().Be("DeservedServiceLogs-AllDates-2026-12-22.xlsx");
 
+        await ArabicWorkbook.ShouldCalculateLikeEnglish(() => DeservedServiceLogsWorkbook.Build(report, new DateTime(2026, 12, 22, 9, 0, 0)));
         using var xl = await Render(DeservedServiceLogsWorkbook.Build(report, new DateTime(2026, 12, 22, 9, 0, 0)));
         xl.Worksheets.Select(w => w.Name).Should().Equal("Summary", "By Parent", "Service Logs");
         xl.Worksheet("Service Logs").Cell(2, 3).GetString().Should().Be("202612-001");
@@ -115,6 +116,7 @@ public class DeservedServiceLogsAndInvoicesWorkbookTests
         };
         InvoicesWorkbook.FileName(report).Should().Be("Invoices-ThisYear-2026-12-22.xlsx");
 
+        await ArabicWorkbook.ShouldCalculateLikeEnglish(() => InvoicesWorkbook.Build(report, new DateTime(2026, 12, 22, 9, 0, 0)));
         using var xl = await Render(InvoicesWorkbook.Build(report, new DateTime(2026, 12, 22, 9, 0, 0)));
         xl.Worksheets.Select(w => w.Name).Should().Equal("Summary", "By Parent", "Invoices");
 
@@ -161,6 +163,7 @@ public class DeservedServiceLogsAndInvoicesWorkbookTests
         };
         UnitsVsWialonWorkbook.FileName(report).Should().Be("UnitsVsWialon-2026-12-23-1005.xlsx");
 
+        await ArabicWorkbook.ShouldCalculateLikeEnglish(() => UnitsVsWialonWorkbook.Build(report));
         using var xl = await Render(UnitsVsWialonWorkbook.Build(report));
         xl.Worksheets.Select(w => w.Name).Should().Equal("Summary", "By Parent", "Units");
         xl.Worksheet("Units").Cell(3, 9).GetString().Should().Be("925551234"); // Wialon phone kept as text

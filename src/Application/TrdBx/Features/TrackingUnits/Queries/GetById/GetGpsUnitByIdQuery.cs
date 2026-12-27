@@ -30,7 +30,7 @@ public class GetTrackingUnitByIdQueryHandler :
        await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var data = await context.TrackingUnits.ApplySpecification(new TrackingUnitByIdSpecification(request.Id))
                            .ProjectToType<TrackingUnitDto>(_typeAdapterConfig)
-                           .FirstAsync(cancellationToken) ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+                           .FirstAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("TrackingUnit with id: [{0}] not found.", request.Id));
         return await Result<TrackingUnitDto>.SuccessAsync(data);
     }
 }

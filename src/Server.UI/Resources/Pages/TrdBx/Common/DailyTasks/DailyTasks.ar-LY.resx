@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="TaskDate Is Required!" xml:space="preserve">
+    <value>تاريخ المهمة مطلوب!</value>
+  </data>
+  <data name="Apply Changes On Wialon?" xml:space="preserve">
+    <value>تطبيق التغييرات على ويلون؟</value>
+  </data>
+  <data name="Loading installation data..." xml:space="preserve">
+    <value>جاري تحميل بيانات التركيب...</value>
+  </data>
+  <data name="SimCard" xml:space="preserve">
+    <value>شريحة الاتصال</value>
+  </data>
+  <data name="SimCard Is Required!" xml:space="preserve">
+    <value>شريحة الاتصال مطلوبة!</value>
+  </data>
+  <data name="Select SimCard" xml:space="preserve">
+    <value>اختر شريحة الاتصال</value>
+  </data>
+  <data name="Replacement Unit" xml:space="preserve">
+    <value>الوحدة البديلة</value>
+  </data>
+  <data name="ReplacementUnit Is Required!" xml:space="preserve">
+    <value>الوحدة البديلة مطلوبة!</value>
+  </data>
+  <data name="Select ReplacementUnit" xml:space="preserve">
+    <value>اختر الوحدة البديلة</value>
+  </data>
+  <data name="InsMode" xml:space="preserve">
+    <value>نمط التركيب</value>
+  </data>
+  <data name="Subscription" xml:space="preserve">
+    <value>الاشتراك</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>الزبون</value>
+  </data>
+  <data name="Customer Is Required!" xml:space="preserve">
+    <value>الزبون مطلوب!</value>
+  </data>
+  <data name="Select Customer" xml:space="preserve">
+    <value>اختر الزبون</value>
+  </data>
+  <data name="Is Tampered?" xml:space="preserve">
+    <value>هل متضرر؟</value>
+  </data>
+  <data name="Create Deserved Services?" xml:space="preserve">
+    <value>انشاء سجل خدمات مستحقة؟</value>
+  </data>
+  <data name="Apply Changes To Database?" xml:space="preserve">
+    <value>تطبيق التغييرات على قاعدة البيانات؟</value>
+  </data>
+  <data name="Failed to load SIM cards: {0}" xml:space="preserve">
+    <value>فشل تحميل الشرائح: {0}</value>
+  </data>
+  <data name="Failed to load tracked assets: {0}" xml:space="preserve">
+    <value>فشل تحميل الأصول: {0}</value>
+  </data>
+  <data name="Failed to load customers: {0}" xml:space="preserve">
+    <value>فشل تحميل العملاء: {0}</value>
+  </data>
+  <data name="Selected Unit Serial No" xml:space="preserve">
+    <value>الرقم التسلسلي للوحدة المختارة</value>
+  </data>
+  <data name="Mark TrackingUnit as lost" xml:space="preserve">
+    <value>تعيين وحدة التتبع كمفقودة</value>
+  </data>
+  <data name="Reserve New TrackingUnit for Customer" xml:space="preserve">
+    <value>حجز وحدة تتبع جديدة لزبون</value>
+  </data>
+  <data name="TrackedAsset" xml:space="preserve">
+    <value>الأصل</value>
+  </data>
+  <data name="TrackedAsset Is Required!" xml:space="preserve">
+    <value>الأصل مطلوب!</value>
+  </data>
+  <data name="Select TrackedAsset" xml:space="preserve">
+    <value>اختر الأصل</value>
+  </data>
+  <data name="Recover Sim Card" xml:space="preserve">
+    <value>استرجاع شريحة الاتصال</value>
+  </data>
+  <data name="Create Annual Subscription?" xml:space="preserve">
+    <value>انشاء اشتراك سنوي؟</value>
+  </data>
+</root>

@@ -34,11 +34,11 @@ public class ActivateTrackingUnitForHostingCommandHandler : IRequestHandler<Acti
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(x => x.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(x => x.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync() ?? throw new NotFoundException(AppText.Get("TrackingUnit with id: [{0}] not found.", request.Id));
 
         if (!(unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveGprs || unit.UStatus == UStatus.InstalledInactive))
         {
-            return await Result<int>.FailureAsync("Tracking Unit status should be InstalledInactive, InstalledActiveGprs or InstalledActive to Active it for Hosting.");
+            return await Result<int>.FailureAsync(AppText.Get("Tracking Unit status should be InstalledInactive, InstalledActiveGprs or InstalledActive to Active it for Hosting."));
         }
 
         var price = await _subscriptionServices.PriceResolverForCustomerAsync(context, (int)unit.CustomerId!, unit.TrackingUnitModelId);
@@ -81,7 +81,7 @@ public class ActivateTrackingUnitForHostingCommandHandler : IRequestHandler<Acti
         }
         else
             //return await Result<int>.FailureAsync("Install TrackingUnit Faild!");
-            return await Result<int>.FailureAsync(result.Reason ?? "Activate TrackingUnit For Hosting  Faild!");
+            return await Result<int>.FailureAsync(result.Reason ?? AppText.Get("Activate TrackingUnit For Hosting  Faild!"));
         }
         else
               return await Result<int>.SuccessAsync(unit.Id); //return report instead

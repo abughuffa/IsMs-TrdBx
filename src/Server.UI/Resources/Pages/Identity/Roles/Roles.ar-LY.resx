@@ -270,4 +270,34 @@
   <data name="Enter description for this role" xml:space="preserve">
     <value>أدخل وصفاً لهذا الدور</value>
   </data>
+  <data name="Manage security roles, access policies, and permission definitions." xml:space="preserve">
+    <value>إدارة أدوار الأمان وسياسات الوصول وتعريفات الصلاحيات.</value>
+  </data>
+  <data name="Role filters" xml:space="preserve">
+    <value>عوامل تصفية الأدوار</value>
+  </data>
+  <data name="Try adjusting your search or filter to find what you're looking for." xml:space="preserve">
+    <value>حاول تعديل البحث أو الفلتر للعثور على ما تبحث عنه.</value>
+  </data>
+  <data name="Application" xml:space="preserve">
+    <value>التطبيق</value>
+  </data>
+  <data name="Authorization" xml:space="preserve">
+    <value>التفويض</value>
+  </data>
+  <data name="No roles were found in the import file." xml:space="preserve">
+    <value>لم يتم العثور على أدوار في ملف الاستيراد.</value>
+  </data>
+  <data name="Created {0} new roles." xml:space="preserve">
+    <value>تم إنشاء {0} من الأدوار الجديدة.</value>
+  </data>
+  <data name="Skipped {0} existing roles." xml:space="preserve">
+    <value>تم تخطي {0} من الأدوار الموجودة.</value>
+  </data>
+  <data name="Failed to import {0} roles." xml:space="preserve">
+    <value>فشل استيراد {0} من الأدوار.</value>
+  </data>
+  <data name="Role name is required." xml:space="preserve">
+    <value>اسم الدور مطلوب.</value>
+  </data>
 </root>

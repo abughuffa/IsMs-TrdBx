@@ -50,6 +50,7 @@ public static partial class DependencyInjection
             config.SnackbarConfiguration.PreventDuplicates = false;
 
         });
+        services.AddTransient<MudLocalizer, AppMudLocalizer>();
         services.AddMudPopoverService();
         services.AddMudBlazorSnackbar();
         services.AddMudBlazorDialog();
@@ -60,9 +61,8 @@ public static partial class DependencyInjection
             .Configure<RequestLocalizationOptions>(options =>
             {
     
-                options.AddSupportedUICultures(LocalizationConstants.SupportedLanguages.Select(x => x.Code).ToArray());
-                options.AddSupportedCultures(LocalizationConstants.SupportedLanguages.Select(x => x.Code).ToArray());
-                options.DefaultRequestCulture = new RequestCulture(LocalizationConstants.DefaultLanguageCode);
+                options.SupportedCultures = options.SupportedUICultures = DateFormats.SupportedCultures();
+                options.DefaultRequestCulture = new RequestCulture(DateFormats.Culture(LocalizationConstants.DefaultLanguageCode));
                 options.FallBackToParentUICultures = true;
             })
             .AddLocalization(options => options.ResourcesPath = LocalizationConstants.ResourcesPath);
@@ -154,10 +154,12 @@ public static partial class DependencyInjection
             RequestPath = new PathString("/Files")
         });
 
-        var localizationOptions = new RequestLocalizationOptions()
-            .SetDefaultCulture(LocalizationConstants.DefaultLanguageCode)
-            .AddSupportedCultures(LocalizationConstants.SupportedLanguages.Select(x => x.Code).ToArray())
-            .AddSupportedUICultures(LocalizationConstants.SupportedLanguages.Select(x => x.Code).ToArray());
+        var localizationOptions = new RequestLocalizationOptions
+        {
+            DefaultRequestCulture = new RequestCulture(DateFormats.Culture(LocalizationConstants.DefaultLanguageCode)),
+            SupportedCultures = DateFormats.SupportedCultures(),
+            SupportedUICultures = DateFormats.SupportedCultures()
+        };
 
         // Remove AcceptLanguageHeaderRequestCultureProvider to prevent the browser's Accept-Language header from taking effect
         var acceptLanguageProvider = localizationOptions.RequestCultureProviders

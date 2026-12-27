@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Which rights customers' Wialon users get on their account, shared reports resource ({0}), sub users, unit groups and units." xml:space="preserve">
+    <value>الصلاحيات التي يحصل عليها مستخدمو ويلون التابعون للعملاء على حساباتهم ومورد التقارير المشترك ({0}) والمستخدمين الفرعيين ومجموعات الوحدات والوحدات.</value>
+  </data>
+  <data name="Some presets used by rules have no access mask yet, so those rules are skipped. Set them on the Presets tab (tick the rights, or import them from a Wialon user who already has them)." xml:space="preserve">
+    <value>بعض القوالب المستخدمة في القواعد ليس لها قناع وصول بعد، لذلك يتم تخطي تلك القواعد. عيّنها من تبويب القوالب (حدد الصلاحيات، أو استوردها من مستخدم ويلون لديه هذه الصلاحيات).</value>
+  </data>
+  <data name="Rules" xml:space="preserve">
+    <value>القواعد</value>
+  </data>
+  <data name="Billing plan" xml:space="preserve">
+    <value>خطة العمل</value>
+  </data>
+  <data name="Wialon user" xml:space="preserve">
+    <value>مستخدم ويلون</value>
+  </data>
+  <data name="Gets rights on" xml:space="preserve">
+    <value>يحصل على صلاحيات على</value>
+  </data>
+  <data name="Item type" xml:space="preserve">
+    <value>نوع العنصر</value>
+  </data>
+  <data name="Preset" xml:space="preserve">
+    <value>القالب</value>
+  </data>
+  <data name="Mask" xml:space="preserve">
+    <value>القناع</value>
+  </data>
+  <data name="— none —" xml:space="preserve">
+    <value>— بدون —</value>
+  </data>
+  <data name="not applied" xml:space="preserve">
+    <value>غير مطبق</value>
+  </data>
+  <data name="mask not set" xml:space="preserve">
+    <value>القناع غير معين</value>
+  </data>
+  <data name="Children get no access to other children's users, groups and units. When a unit moves to another child, the previous child's access to it is removed." xml:space="preserve">
+    <value>لا يحصل العملاء الفرعيون على أي وصول إلى مستخدمي العملاء الفرعيين الآخرين ومجموعاتهم ووحداتهم. عند نقل وحدة إلى عميل فرعي آخر، يُزال وصول العميل السابق إليها.</value>
+  </data>
+  <data name="Presets" xml:space="preserve">
+    <value>القوالب</value>
+  </data>
+  <data name="Add preset" xml:space="preserve">
+    <value>إضافة قالب</value>
+  </data>
+  <data name="New preset" xml:space="preserve">
+    <value>قالب جديد</value>
+  </data>
+  <data name="Edit preset &quot;{0}&quot;" xml:space="preserve">
+    <value>تعديل القالب "{0}"</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Access mask is set" xml:space="preserve">
+    <value>قناع الوصول معين</value>
+  </data>
+  <data name="All standard" xml:space="preserve">
+    <value>كل الصلاحيات القياسية</value>
+  </data>
+  <data name="All special" xml:space="preserve">
+    <value>كل الصلاحيات الخاصة</value>
+  </data>
+  <data name="All rights (Wialon full access)" xml:space="preserve">
+    <value>كل الصلاحيات (وصول كامل على ويلون)</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>مسح</value>
+  </data>
+  <data name="Standard access rights" xml:space="preserve">
+    <value>صلاحيات الوصول القياسية</value>
+  </data>
+  <data name="Special access rights ({0})" xml:space="preserve">
+    <value>صلاحيات الوصول الخاصة ({0})</value>
+  </data>
+  <data name="Other rights, hex" xml:space="preserve">
+    <value>صلاحيات أخرى، بالنظام الست عشري</value>
+  </data>
+  <data name="Wialon rights not listed above (kept as they are, e.g. from an import)" xml:space="preserve">
+    <value>صلاحيات ويلون غير المدرجة أعلاه (تبقى كما هي، مثلًا من عملية استيراد)</value>
+  </data>
+  <data name="Full mask, hex" xml:space="preserve">
+    <value>القناع الكامل، بالنظام الست عشري</value>
+  </data>
+  <data name="Import from Wialon: copy the rights an existing user has on an item of this type, e.g. user {0} on the account resource {1}." xml:space="preserve">
+    <value>استيراد من ويلون: انسخ الصلاحيات التي يملكها مستخدم موجود على عنصر من هذا النوع، مثل المستخدم {0} على مورد الحساب {1}.</value>
+  </data>
+  <data name="Wialon user name" xml:space="preserve">
+    <value>اسم مستخدم ويلون</value>
+  </data>
+  <data name="{0} name on Wialon" xml:space="preserve">
+    <value>اسم {0} على ويلون</value>
+  </data>
+  <data name="Reading..." xml:space="preserve">
+    <value>جاري القراءة...</value>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>استيراد</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="Used by rules" xml:space="preserve">
+    <value>مستخدم في القواعد</value>
+  </data>
+  <data name="not set" xml:space="preserve">
+    <value>غير معين</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>تطبيق</value>
+  </data>
+  <data name="Rights are applied automatically when a customer is set up on Wialon (&quot;Sync to Wialon&quot; on the Customers page) and when a unit is added, synced, transferred or reassigned. To apply changed rules to existing customers, pick a parent customer: its users, groups and all its units on Wialon are updated." xml:space="preserve">
+    <value>تُطبق الصلاحيات تلقائيًا عند إعداد عميل على ويلون ("المزامنة إلى ويلون" في صفحة العملاء) وعند إضافة وحدة أو مزامنتها أو نقلها أو إعادة تعيين مالكها. لتطبيق القواعد المعدلة على العملاء الحاليين، اختر عميلًا رئيسيًا: سيتم تحديث مستخدميه ومجموعاته وجميع وحداته على ويلون.</value>
+  </data>
+  <data name="Parent customer" xml:space="preserve">
+    <value>العميل الرئيسي</value>
+  </data>
+  <data name="Applying..." xml:space="preserve">
+    <value>جاري التطبيق...</value>
+  </data>
+  <data name="Apply rights" xml:space="preserve">
+    <value>تطبيق الصلاحيات</value>
+  </data>
+  <data name="Wialon Access Rights" xml:space="preserve">
+    <value>صلاحيات الوصول على ويلون</value>
+  </data>
+  <data name="Enter a hex number, e.g. 0x400000." xml:space="preserve">
+    <value>أدخل رقمًا ست عشريًا، مثل 0x400000.</value>
+  </data>
+  <data name="Enter a hex number, e.g. 0x1FFF." xml:space="preserve">
+    <value>أدخل رقمًا ست عشريًا، مثل 0x1FFF.</value>
+  </data>
+  <data name="Imported {0}. Check it, then Save." xml:space="preserve">
+    <value>تم استيراد {0}. راجعه ثم احفظ.</value>
+  </data>
+  <data name="Delete preset" xml:space="preserve">
+    <value>حذف القالب</value>
+  </data>
+  <data name="Delete the {0} preset &quot;{1}&quot;?" xml:space="preserve">
+    <value>حذف قالب {0} "{1}"؟</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="Access rights applied." xml:space="preserve">
+    <value>تم تطبيق صلاحيات الوصول.</value>
+  </data>
+</root>

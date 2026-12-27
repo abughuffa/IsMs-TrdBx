@@ -216,4 +216,31 @@
   <data name="WUserId" xml:space="preserve">
     <value>المعرف على ويلون</value>
   </data>
+  <data name="Switch Availability" xml:space="preserve">
+    <value>تبديل الإتاحية</value>
+  </data>
+  <data name="Sync to Wialon" xml:space="preserve">
+    <value>المزامنة إلى ويلون</value>
+  </data>
+  <data name="Create Custom Price" xml:space="preserve">
+    <value>إنشاء سعر مخصص</value>
+  </data>
+  <data name="Export failed: {0}" xml:space="preserve">
+    <value>فشل التصدير: {0}</value>
+  </data>
+  <data name="Customer synced to Wialon." xml:space="preserve">
+    <value>تمت مزامنة العميل إلى ويلون.</value>
+  </data>
+  <data name="Child Customer" xml:space="preserve">
+    <value>عميل فرعي</value>
+  </data>
+  <data name="Placeholder" xml:space="preserve">
+    <value>نص توضيحي</value>
+  </data>
+  <data name="Select a Cc" xml:space="preserve">
+    <value>اختر عميلًا فرعيًا</value>
+  </data>
+  <data name="Parent Customer" xml:space="preserve">
+    <value>العميل الرئيسي</value>
+  </data>
 </root>

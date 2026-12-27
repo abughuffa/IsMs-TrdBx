@@ -91,7 +91,7 @@
                                 Size="Size.Small"
                                 Disabled="(!_accessRights.Edit)"
                                 OnClick="@(() => OnEdit(context.Item))"
-                                Class="ml-1" />
+                                Class="ms-1" />
             </CellTemplate>
         </TemplateColumn>
 
@@ -102,7 +102,7 @@
                                 Size="Size.Small"
                                 Disabled="!_accessRights.Download"
                                 OnClick="@(() => OnDownLoad(context.Item))"
-                                Class="ml-1" />
+                                Class="ms-1" />
             </CellTemplate>
         </TemplateColumn>
 
@@ -120,11 +120,11 @@
                                 Size="Size.Small"
                                 Disabled="!(_accessRights.ChangeStatus && (context.Item.IStatus is (IStatus.SentToTax or IStatus.Ready or IStatus.Billed)))"
                                 OnClick="@(() => OnSetPreviousStatus(context.Item))"
-                                Class="ml-1" />
+                                Class="ms-1" />
             </CellTemplate> 
         </TemplateColumn>
 
-        <PropertyColumn Property="x => x.IStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.IStatus)]" />
+        <PropertyColumn Property="x => x.IStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.IStatus)]"><CellTemplate>@context.Item.IStatus.GetLocalizedName()</CellTemplate></PropertyColumn>
 
         <TemplateColumn Title="@L["Next"]" Sortable="false" headerStyle="width:180px">
             <CellTemplate>
@@ -135,7 +135,7 @@
                                 Disabled="!(_accessRights.ChangeStatus && (context.Item.IStatus is (IStatus.Draft or IStatus.SentToTax or IStatus.Ready)))"
 
                                 OnClick="@(() => OnSetNextStatus(context.Item))"
-                                Class="ml-1" />
+                                Class="ms-1" />
             </CellTemplate>
         </TemplateColumn>
 
@@ -153,7 +153,7 @@
                                 Size="Size.Small"
                                 Disabled="!(_accessRights.AddPayment && (context.Item.IStatus is (IStatus.Billed or IStatus.PartaillyPaid)))"
                                 OnClick="@(() => OnAddPayment(context.Item))"
-                                Class="ml-1" />
+                                Class="ms-1" />
             </CellTemplate>
         </TemplateColumn>
 
@@ -347,7 +347,7 @@
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Export failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Export failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{

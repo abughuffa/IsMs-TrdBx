@@ -46,7 +46,7 @@ public class GetContactByIdQueryHandler :
         await using var db = await _dbContextFactory.CreateAsync(cancellationToken);
         var data = await db.Contacts.ApplySpecification(new ContactByIdSpecification(request.Id))
                                                 .ProjectToType<ContactDto>(_typeAdapterConfig)
-                                                .FirstAsync(cancellationToken) ?? throw new NotFoundException($"Contact with id: [{request.Id}] not found.");
+                                                .FirstAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("Contact with id: [{0}] not found.", request.Id));
         return await Result<ContactDto>.SuccessAsync(data);
     }
 }

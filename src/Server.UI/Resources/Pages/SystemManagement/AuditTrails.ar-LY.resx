@@ -180,4 +180,25 @@
   <data name="Loading Audit Trails..." xml:space="preserve">
     <value>جاري تحميل سجلات التدقيق...</value>
   </data>
+  <data name="Track historical data modifications, user operations, and audit records." xml:space="preserve">
+    <value>تتبع تعديلات البيانات السابقة وعمليات المستخدمين وسجلات التدقيق.</value>
+  </data>
+  <data name="Audit trail filters" xml:space="preserve">
+    <value>عوامل تصفية سجل التدقيق</value>
+  </data>
+  <data name="List View" xml:space="preserve">
+    <value>عرض القائمة</value>
+  </data>
+  <data name="Modifications in" xml:space="preserve">
+    <value>التعديلات خلال</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Application" xml:space="preserve">
+    <value>التطبيق</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>النظام</value>
+  </data>
 </root>

@@ -35,13 +35,13 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
 
         if (!(unit.UStatus == UStatus.InstalledActiveHosting || unit.UStatus == UStatus.InstalledActiveGprs || unit.UStatus == UStatus.InstalledActive))
         {
-            return await Result<int>.FailureAsync("StatusControlException");
+            return await Result<int>.FailureAsync(AppText.Get("StatusControlException"));
         }
 
         if (!(unit.Subscriptions?.OrderBy(x => x.Id).LastOrDefault()?.SeDate < DateOnly.FromDateTime(new DateTime(request.TsDate.Year, 12, 31))))
         {
             //throw new Exception("Tracking Unit Subscription End date should be less than current period end date to Renew it.");
-            return await Result<int>.FailureAsync("Selected unit Subscription greater than current period end date");
+            return await Result<int>.FailureAsync(AppText.Get("Selected unit Subscription greater than current period end date"));
         }
 
         var price = await _subscriptionServices.PriceResolverForCustomerAsync(context, (int)unit.CustomerId!, unit.TrackingUnitModelId);
@@ -120,7 +120,7 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
                         }
                     default:
                         {
-                            return await Result<int>.FailureAsync("Renew Subscription Faild");
+                            return await Result<int>.FailureAsync(AppText.Get("Renew Subscription Faild"));
                         }
                 }
 
@@ -137,13 +137,13 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
             return await Result<int>.SuccessAsync(result);
         }
         else
-            return await Result<int>.FailureAsync("Renew Subscription Faild");
+            return await Result<int>.FailureAsync(AppText.Get("Renew Subscription Faild"));
 
 
 
     }
     else
-    return await Result<int>.FailureAsync("Renew Subscription Faild");
+    return await Result<int>.FailureAsync(AppText.Get("Renew Subscription Faild"));
 }
 }
 

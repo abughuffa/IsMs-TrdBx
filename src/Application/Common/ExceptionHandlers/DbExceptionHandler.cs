@@ -34,9 +34,9 @@ public sealed class DbExceptionHandler<TRequest, TResponse> : MessageExceptionHa
         exception switch
         {
             UniqueConstraintException uniqueEx => GetUniqueConstraintErrors(uniqueEx),
-            CannotInsertNullException => ["Required fields are missing. Please fill in all mandatory information."],
-            MaxLengthExceededException => ["Input data exceeds maximum length. Please reduce the size of your entries."],
-            NumericOverflowException => ["Numeric values are outside the valid range. Please enter appropriate numbers."],
+            CannotInsertNullException => [AppText.Get("Required fields are missing. Please fill in all mandatory information.")],
+            MaxLengthExceededException => [AppText.Get("Input data exceeds maximum length. Please reduce the size of your entries.")],
+            NumericOverflowException => [AppText.Get("Numeric values are outside the valid range. Please enter appropriate numbers.")],
             ReferenceConstraintException referenceEx => GetReferenceConstraintErrors(referenceEx),
             _ => GetGenericDatabaseErrors(exception)
         };
@@ -50,8 +50,8 @@ public sealed class DbExceptionHandler<TRequest, TResponse> : MessageExceptionHa
         var propertiesStr = GetConstraintProperties(exception.ConstraintProperties);
 
         var message = !string.IsNullOrWhiteSpace(propertiesStr) && propertiesStr != "specified properties"
-            ? $"A record with the same {propertiesStr} already exists. Each {propertiesStr} must be unique."
-            : "A duplicate record was found. Please ensure all values are unique.";
+            ? AppText.Get("A record with the same {0} already exists. Each {0} must be unique.", propertiesStr)
+            : AppText.Get("A duplicate record was found. Please ensure all values are unique.");
 
         return [message];
     }
@@ -61,7 +61,7 @@ public sealed class DbExceptionHandler<TRequest, TResponse> : MessageExceptionHa
     /// </summary>
     private static string[] GetReferenceConstraintErrors(ReferenceConstraintException exception)
     {
-        return ["Cannot complete this operation because the record has dependent data. Please remove related records first."];
+        return [AppText.Get("Cannot complete this operation because the record has dependent data. Please remove related records first.")];
     }
 
     /// <summary>
@@ -69,7 +69,7 @@ public sealed class DbExceptionHandler<TRequest, TResponse> : MessageExceptionHa
     /// </summary>
     private string[] GetGenericDatabaseErrors(DbUpdateException exception)
     {
-        return ["A database error occurred. Please try again or contact support if the issue persists."];
+        return [AppText.Get("A database error occurred. Please try again or contact support if the issue persists.")];
     }
 
     #region Helper Methods

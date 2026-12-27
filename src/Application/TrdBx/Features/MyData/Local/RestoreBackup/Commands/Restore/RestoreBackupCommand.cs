@@ -10,7 +10,7 @@ public class RestoreBackupCommandValidator : AbstractValidator<RestoreBackupComm
 {
     public RestoreBackupCommandValidator()
     {
-        RuleFor(v => v.BackupName).NotEmpty().WithMessage("Choose a backup to restore.");
+        RuleFor(v => v.BackupName).NotEmpty().WithMessage(_ => AppText.Get("Choose a backup to restore."));
     }
 }
 
@@ -28,7 +28,7 @@ public class RestoreBackupCommandHandler : IRequestHandler<RestoreBackupCommand,
     public async ValueTask<Result<string>> Handle(RestoreBackupCommand request, CancellationToken cancellationToken)
     {
         if (!await _permissionService.HasPermissionAsync(Permissions.RestoreBackup.Restore))
-            return await Result<string>.FailureAsync("You do not have permission to restore backups.");
+            return await Result<string>.FailureAsync(AppText.Get("You do not have permission to restore backups."));
 
         try
         {

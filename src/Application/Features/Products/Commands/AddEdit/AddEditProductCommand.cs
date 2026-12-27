@@ -41,7 +41,7 @@ public class AddEditProductCommandHandler : IRequestHandler<AddEditProductComman
         if (request.Id > 0)
         {
             var item = await db.Products.SingleOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
-            if (item == null) return await Result<int>.FailureAsync($"Product with id: [{request.Id}] not found.");
+            if (item == null) return await Result<int>.FailureAsync(AppText.Get("Product with id: [{0}] not found.", request.Id));
             item = _objectMapper.Map(request, item);
             item.AddDomainEvent(new ProductUpdatedEvent(item));
             await db.SaveChangesAsync(cancellationToken);

@@ -57,7 +57,7 @@ public class UpdateServiceLogCommandHandler : IRequestHandler<UpdateServiceLogCo
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
         var item = await context.ServiceLogs.FindAsync(request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("ServiceLog not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("ServiceLog not found"));
 
 
         item = _objectMapper.Map(request, item);

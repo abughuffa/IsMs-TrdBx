@@ -35,7 +35,7 @@ public class AddEditPicklistSetCommandHandler : IRequestHandler<AddEditPicklistS
         if (request.Id > 0)
         {
             var item = await db.PicklistSets.FindAsync(request.Id, cancellationToken);
-            if (item == null) return await Result<int>.FailureAsync($"PicklistSet with id: [{request.Id}] not found.");
+            if (item == null) return await Result<int>.FailureAsync(AppText.Get("PicklistSet with id: [{0}] not found.", request.Id));
             item = _objectMapper.Map(request, item);
             item.AddDomainEvent(new PicklistSetUpdatedEvent(item));
             await db.SaveChangesAsync(cancellationToken);

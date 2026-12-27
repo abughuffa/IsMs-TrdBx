@@ -19,7 +19,7 @@ public class AddEditSmsConfigTemplateCommandValidator : AbstractValidator<AddEdi
 {
     public AddEditSmsConfigTemplateCommandValidator()
     {
-        RuleFor(v => v.TrackingUnitModelId).GreaterThan(0).WithMessage("Select a tracking unit model.");
+        RuleFor(v => v.TrackingUnitModelId).GreaterThan(0).WithMessage(_ => AppText.Get("Select a tracking unit model."));
         RuleFor(v => v.Name).NotEmpty().MaximumLength(50);
         RuleFor(v => v.SmsTemplate).NotEmpty().MaximumLength(OutboundSmsSender.MaxBodyLength);
 

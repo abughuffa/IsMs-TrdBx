@@ -30,7 +30,7 @@ public class GetSmsConfigTemplateByIdQueryHandler :
        await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var data = await context.SmsConfigTemplates.ApplySpecification(new SmsConfigTemplateByIdSpecification(request.Id))
                            .ProjectToType<SmsConfigTemplateDto>(_typeAdapterConfig)
-                           .FirstAsync(cancellationToken) ?? throw new NotFoundException($"SmsConfigTemplate with id: [{request.Id}] not found.");
+                           .FirstAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("SmsConfigTemplate with id: [{0}] not found.", request.Id));
         return await Result<SmsConfigTemplateDto>.SuccessAsync(data);
     }
 }

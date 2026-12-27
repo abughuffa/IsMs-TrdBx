@@ -151,4 +151,73 @@
   <data name="Search by level" xml:space="preserve">
     <value>البحث حسب المستوى</value>
   </data>
+  <data name="Monitor real-time system events, application diagnostics, and runtime logs." xml:space="preserve">
+    <value>مراقبة أحداث النظام اللحظية وتشخيص التطبيق وسجلات التشغيل.</value>
+  </data>
+  <data name="Log filters" xml:space="preserve">
+    <value>عوامل تصفية السجلات</value>
+  </data>
+  <data name="Log Details" xml:space="preserve">
+    <value>تفاصيل السجل</value>
+  </data>
+  <data name="Client Information" xml:space="preserve">
+    <value>معلومات العميل</value>
+  </data>
+  <data name="User Information" xml:space="preserve">
+    <value>معلومات المستخدم</value>
+  </data>
+  <data name="Anonymous" xml:space="preserve">
+    <value>مجهول</value>
+  </data>
+  <data name="No System Logs Found" xml:space="preserve">
+    <value>لا توجد سجلات نظام</value>
+  </data>
+  <data name="Try adjusting your search or filter to find what you're looking for." xml:space="preserve">
+    <value>حاول تعديل البحث أو الفلتر للعثور على ما تبحث عنه.</value>
+  </data>
+  <data name="Loading System Logs..." xml:space="preserve">
+    <value>جاري تحميل سجلات النظام...</value>
+  </data>
+  <data name="Application" xml:space="preserve">
+    <value>التطبيق</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>النظام</value>
+  </data>
+  <data name="Are you sure you want to erase all the logs?" xml:space="preserve">
+    <value>هل أنت متأكد من مسح جميع السجلات؟</value>
+  </data>
+  <data name="Erase logs" xml:space="preserve">
+    <value>مسح السجلات</value>
+  </data>
+  <data name="Logs have been erased" xml:space="preserve">
+    <value>تم مسح السجلات</value>
+  </data>
+  <data name="Collect logs by day" xml:space="preserve">
+    <value>تجميع السجلات حسب اليوم</value>
+  </data>
+  <data name="Exception" xml:space="preserve">
+    <value>الاستثناء</value>
+  </data>
+  <data name="Client IP" xml:space="preserve">
+    <value>عنوان IP للعميل</value>
+  </data>
+  <data name="Client Agent" xml:space="preserve">
+    <value>متصفح العميل</value>
+  </data>
+  <data name="Count" xml:space="preserve">
+    <value>العدد</value>
+  </data>
+  <data name="Menu" xml:space="preserve">
+    <value>القائمة</value>
+  </data>
+  <data name="Download SVG" xml:space="preserve">
+    <value>تنزيل SVG</value>
+  </data>
+  <data name="Download PNG" xml:space="preserve">
+    <value>تنزيل PNG</value>
+  </data>
+  <data name="Download CSV" xml:space="preserve">
+    <value>تنزيل CSV</value>
+  </data>
 </root>

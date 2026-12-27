@@ -237,4 +237,16 @@
   <data name="Search invoice no, customer" xml:space="preserve">
     <value>بحث برقم الفاتورة أو العميل</value>
   </data>
+  <data name="This report has not been generated for these settings yet. Press Generate to build it." xml:space="preserve">
+    <value>لم يتم إنشاء هذا التقرير بهذه الإعدادات بعد. اضغط على "إنشاء التقرير" لإعداده.</value>
+  </data>
+  <data name="Fix" xml:space="preserve">
+    <value>تصحيح</value>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>مراجعة</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>موافق</value>
+  </data>
 </root>

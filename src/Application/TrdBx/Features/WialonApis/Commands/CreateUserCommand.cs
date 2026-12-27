@@ -65,12 +65,12 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Resul
             }
 
             return Result<bool>.Failure(
-                $"Failed to create user: {response?.ErrorReason ?? "Unknown error"}");
+                AppText.Get("Failed to create user: {0}", response?.ErrorReason ?? AppText.Get("Unknown error")));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating user");
-            return Result<bool>.Failure($"Error: {ex.Message}");
+            return Result<bool>.Failure(AppText.Get("Error: {0}", ex.Message));
         }
     }
 }

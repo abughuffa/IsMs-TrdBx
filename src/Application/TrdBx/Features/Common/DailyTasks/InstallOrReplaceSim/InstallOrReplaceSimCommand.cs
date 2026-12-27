@@ -37,19 +37,19 @@ public class InstallOrReplaceSimCommandHandler : IRequestHandler<InstallOrReplac
 
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var nsim = await context.SimCards.Where(x => x.Id == request.SimCardId).FirstOrDefaultAsync() ?? throw new NotFoundException($"SimCard with id: [{request.SimCardId}] not found.");
+        var nsim = await context.SimCards.Where(x => x.Id == request.SimCardId).FirstOrDefaultAsync() ?? throw new NotFoundException(AppText.Get("SimCard with id: [{0}] not found.", request.SimCardId));
 
         if (nsim.SStatus == SStatus.Installed || nsim.SStatus == SStatus.Recovered || nsim.SStatus == SStatus.Lost)
         {
-            return await Result<int>.FailureAsync("SelectedSim Card status should be New or Used to procced");
+            return await Result<int>.FailureAsync(AppText.Get("SelectedSim Card status should be New or Used to procced"));
         }
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException(AppText.Get("TrackingUnit with id: [{0}] not found.", request.Id));
 
         if (!(unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveGprs 
                     || unit.UStatus == UStatus.InstalledActiveHosting || unit.UStatus == UStatus.InstalledInactive))
         {
-                        return await Result<int>.FailureAsync("Tracking Unit status should be Installed to procced");
+                        return await Result<int>.FailureAsync(AppText.Get("Tracking Unit status should be Installed to procced"));
         }
 
         var serviceLog = new ServiceLog()
@@ -74,7 +74,7 @@ public class InstallOrReplaceSimCommandHandler : IRequestHandler<InstallOrReplac
         else
         {
             //ReplaceSim  
-            var osim = await context.SimCards.Where(x => x.Id == unit.SimCardId).FirstOrDefaultAsync() ?? throw new NotFoundException($"SimCard with id: [{request.SimCardId}] not found.");
+            var osim = await context.SimCards.Where(x => x.Id == unit.SimCardId).FirstOrDefaultAsync() ?? throw new NotFoundException(AppText.Get("SimCard with id: [{0}] not found.", request.SimCardId));
 
             osim.SStatus = SStatus.Recovered;
             osim.AddDomainEvent(new SimCardUpdatedEvent(osim));
@@ -118,7 +118,7 @@ public class InstallOrReplaceSimCommandHandler : IRequestHandler<InstallOrReplac
             return await Result<int>.SuccessAsync(unit.Id);
         }
         else
-            return await Result<int>.FailureAsync("Installing or replacing TrackingUnit's Sim Card Faild!");
+            return await Result<int>.FailureAsync(AppText.Get("Installing or replacing TrackingUnit's Sim Card Faild!"));
 
 
     }

@@ -156,4 +156,7 @@
   <data name="WUnitSNo" xml:space="preserve">
     <value>ر المتسلسل على المنصة</value>
   </data>
+  <data name="Export failed: {0}" xml:space="preserve">
+    <value>فشل التصدير: {0}</value>
+  </data>
 </root>

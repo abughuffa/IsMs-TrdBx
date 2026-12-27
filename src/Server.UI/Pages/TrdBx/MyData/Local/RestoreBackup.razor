@@ -76,7 +76,7 @@
                             <MudText Typo="Typo.subtitle2" Class="mud-text-secondary">@L["Latest backup"]</MudText>
                             @if (Latest is { } latest)
                             {
-                                <MudText Typo="Typo.h5" Class="mt-2">@latest.Created.ToString("yyyy-MM-dd HH:mm")</MudText>
+                                <MudText Typo="Typo.h5" Class="mt-2"><bdi dir="ltr">@latest.Created.ToString("yyyy-MM-dd HH:mm")</bdi></MudText>
                                 <MudText Typo="Typo.caption" Class="mud-text-secondary" Style="word-break:break-all">@latest.Name</MudText>
                             }
                             else

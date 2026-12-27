@@ -12,7 +12,7 @@
         <MudText Typo="Typo.h5">@L["Set Permissions"]</MudText>
     </MudDrawerHeader>
     <MudStack AlignItems="AlignItems.Stretch" Class="px-5">
-        <MudTextField @bind-Value="Keyword" Label="Search"
+        <MudTextField @bind-Value="Keyword" Label="@L["Search"]"
                       Margin="Margin.Dense"
                       Variant="Variant.Text"
                       Adornment="Adornment.End"
@@ -65,7 +65,7 @@
                                                  ValueChanged="@(s => OnCheckChanged(s,permission))"
                                              Color="@(permission.IsInherit ? Color.Default : Color.Primary)">
                                 </MudCheckBox>
-                                <div class="d-flex flex-column ml-2">
+                                <div class="d-flex flex-column ms-2">
                                     <MudText Typo="Typo.body2">
                                         @L[permission.Name]
                                     </MudText>

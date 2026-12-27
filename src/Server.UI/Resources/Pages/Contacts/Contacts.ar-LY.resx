@@ -189,4 +189,55 @@
   <data name="Last Modified By" xml:space="preserve" id="cf67a14a-7e92-41f7-9be2-2a593c802d15">
     <value>آخر تعديل بواسطة</value>
   </data>
+  <data name="Manage people, external clients, and business relationship pipelines." xml:space="preserve">
+    <value>إدارة الأشخاص والعملاء الخارجيين ومسارات العلاقات التجارية.</value>
+  </data>
+  <data name="Enter name" xml:space="preserve">
+    <value>أدخل الاسم</value>
+  </data>
+  <data name="Enter description number" xml:space="preserve">
+    <value>أدخل الوصف</value>
+  </data>
+  <data name="Enter email" xml:space="preserve">
+    <value>أدخل البريد الإلكتروني</value>
+  </data>
+  <data name="Fill in the required information to create a new contact." xml:space="preserve">
+    <value>املأ المعلومات المطلوبة لإنشاء جهة اتصال جديدة.</value>
+  </data>
+  <data name="Contact filters" xml:space="preserve">
+    <value>عوامل تصفية جهات الاتصال</value>
+  </data>
+  <data name="Filter by name, email, country..." xml:space="preserve">
+    <value>تصفية بالاسم أو البريد الإلكتروني أو البلد...</value>
+  </data>
+  <data name="Application" xml:space="preserve">
+    <value>التطبيق</value>
+  </data>
+  <data name="E-Commerce" xml:space="preserve">
+    <value>التجارة الإلكترونية</value>
+  </data>
+  <data name="Export failed: {0}" xml:space="preserve">
+    <value>فشل التصدير: {0}</value>
+  </data>
+  <data name="Import failed: {0}" xml:space="preserve">
+    <value>فشل الاستيراد: {0}</value>
+  </data>
+  <data name="Last modified" xml:space="preserve">
+    <value>آخر تعديل</value>
+  </data>
+  <data name="by" xml:space="preserve">
+    <value>بواسطة</value>
+  </data>
+  <data name="just now" xml:space="preserve">
+    <value>الآن</value>
+  </data>
+  <data name="{0} mins ago" xml:space="preserve">
+    <value>منذ {0} دقائق</value>
+  </data>
+  <data name="{0} hours ago" xml:space="preserve">
+    <value>منذ {0} ساعات</value>
+  </data>
+  <data name="{0} days ago" xml:space="preserve">
+    <value>منذ {0} أيام</value>
+  </data>
 </root>

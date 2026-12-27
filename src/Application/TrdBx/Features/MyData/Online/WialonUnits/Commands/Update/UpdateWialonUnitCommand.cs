@@ -51,7 +51,7 @@ public class UpdateWialonUnitCommandHandler : IRequestHandler<UpdateWialonUnitCo
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
         var item = await context.WialonUnits.FindAsync(request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("WialonUnit not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("WialonUnit not found"));
 
 
         item = _objectMapper.Map(request, item);

@@ -41,7 +41,7 @@ public class GetSimCardByIdQueryHandler :
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var data = await context.SimCards.ApplySpecification(new SimCardByIdSpecification(request.Id))
                                 .ProjectToType<SimCardDto>(_typeAdapterConfig)
-                                  .FirstAsync(cancellationToken) ?? throw new NotFoundException($"SimCard with id: [{request.Id}] not found.");
+                                  .FirstAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("SimCard with id: [{0}] not found.", request.Id));
         return await Result<SimCardDto>.SuccessAsync(data);
 
     }

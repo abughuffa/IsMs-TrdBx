@@ -11,8 +11,8 @@
                        Title="@L["Collect logs by day"]">
                 <ApexPointSeries TItem="SystemLogTimeLineDto"
                                  Items="Data"
-                                 Name="Count"
-                                 XValue="@(e => e.dt.ToString("MMM-d"))"
+                                 Name="@L["Count"]"
+                                 XValue="@(e => e.dt.ToString("yyyy-MM-dd"))"
                                  YValue="@(e => e.total)"
                                  YAggregate="@(e => e.Sum(e => e.total))"
                                  SeriesType="SeriesType.Bar" />
@@ -37,6 +37,24 @@
     {
         var colors = new List<string> { "#1976D2", "#90CAF9" };
         Options.Chart.Background = "transparent";
+        Options.Chart.DefaultLocale = "app";
+        Options.Chart.Locales =
+        [
+            new ChartLocale
+            {
+                Name = "app",
+                Options = new LocaleOptions
+                {
+                    Toolbar = new LocaleToolbar
+                    {
+                        Menu = L["Menu"],
+                        ExportToSVG = L["Download SVG"],
+                        ExportToPNG = L["Download PNG"],
+                        ExportToCSV = L["Download CSV"]
+                    }
+                }
+            }
+        ];
         Options.Theme = new Theme
             {
                 Mode = Mode.Light,

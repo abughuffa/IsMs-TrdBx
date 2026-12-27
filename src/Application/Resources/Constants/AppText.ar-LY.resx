@@ -1,0 +1,2974 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Phone" xml:space="preserve">
+    <value>الهاتف</value>
+  </data>
+  <data name="Error: {0}" xml:space="preserve">
+    <value>خطأ: {0}</value>
+  </data>
+  <data name="Document" xml:space="preserve">
+    <value>مستند</value>
+  </data>
+  <data name="User not found: {0}" xml:space="preserve">
+    <value>المستخدم غير موجود: {0}</value>
+  </data>
+  <data name="Subscription" xml:space="preserve">
+    <value>الاشتراك</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="Fix" xml:space="preserve">
+    <value>تصحيح</value>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>مراجعة</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>سليم</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Other rights, hex" xml:space="preserve">
+    <value>صلاحيات أخرى، بالنظام الست عشري</value>
+  </data>
+  <data name="Wialon rights not listed above (kept as they are, e.g. from an import)" xml:space="preserve">
+    <value>صلاحيات ويلون غير المدرجة أعلاه (تبقى كما هي، مثلًا من عملية استيراد)</value>
+  </data>
+  <data name="Full mask, hex" xml:space="preserve">
+    <value>القناع الكامل، بالنظام الست عشري</value>
+  </data>
+  <data name="Wialon user name" xml:space="preserve">
+    <value>اسم مستخدم ويلون</value>
+  </data>
+  <data name="{0} name on Wialon" xml:space="preserve">
+    <value>اسم {0} على ويلون</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="{0} s" xml:space="preserve">
+    <value>{0} ث</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>نشط</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>غير نشط</value>
+  </data>
+  <data name="{0} ms" xml:space="preserve">
+    <value>{0} م.ث</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>فشلت</value>
+  </data>
+  <data name="Configuration" xml:space="preserve">
+    <value>الإعدادات</value>
+  </data>
+  <data name="Base URL" xml:space="preserve">
+    <value>العنوان الأساسي</value>
+  </data>
+  <data name="Configured token" xml:space="preserve">
+    <value>الرمز المعين</value>
+  </data>
+  <data name="Keep-alive interval" xml:space="preserve">
+    <value>فترة الإبقاء على الاتصال</value>
+  </data>
+  <data name="{0} min" xml:space="preserve">
+    <value>{0} دقيقة</value>
+  </data>
+  <data name="Session timeout" xml:space="preserve">
+    <value>مهلة الجلسة</value>
+  </data>
+  <data name="Max retry attempts" xml:space="preserve">
+    <value>الحد الأقصى للمحاولات</value>
+  </data>
+  <data name="Retry delay" xml:space="preserve">
+    <value>مهلة إعادة المحاولة</value>
+  </data>
+  <data name="Auto reconnect" xml:space="preserve">
+    <value>إعادة اتصال تلقائية</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>لا</value>
+  </data>
+  <data name="Health check interval" xml:space="preserve">
+    <value>فترة فحص السلامة</value>
+  </data>
+  <data name="Token expiry buffer" xml:space="preserve">
+    <value>هامش انتهاء الرمز</value>
+  </data>
+  <data name="Automatic token renewal" xml:space="preserve">
+    <value>تجديد الرمز تلقائيًا</value>
+  </data>
+  <data name="Off (no CMS credentials configured)" xml:space="preserve">
+    <value>معطل (لم يتم إعداد بيانات دخول CMS)</value>
+  </data>
+  <data name="On, as {0}, every {1} min at most" xml:space="preserve">
+    <value>مفعل، باسم {0}، كل {1} دقيقة على الأكثر</value>
+  </data>
+  <data name="Read from the {0} section of appsettings (or user secrets / environment variables). Changing these values requires an application restart." xml:space="preserve">
+    <value>تُقرأ من قسم {0} في appsettings (أو أسرار المستخدم / متغيرات البيئة). يتطلب تغيير هذه القيم إعادة تشغيل التطبيق.</value>
+  </data>
+  <data name="API token" xml:space="preserve">
+    <value>رمز API</value>
+  </data>
+  <data name="You do not have permission to change the API token." xml:space="preserve">
+    <value>ليس لديك صلاحية لتغيير رمز API.</value>
+  </data>
+  <data name="Token changes apply to the running application only and are lost on restart. To keep a new token, also update {0} in configuration." xml:space="preserve">
+    <value>تُطبق تغييرات الرمز على التطبيق أثناء تشغيله فقط وتُفقد عند إعادة التشغيل. للاحتفاظ بالرمز الجديد، حدّث أيضًا {0} في الإعدادات.</value>
+  </data>
+  <data name="Validate current token" xml:space="preserve">
+    <value>التحقق من الرمز الحالي</value>
+  </data>
+  <data name="Current token is valid." xml:space="preserve">
+    <value>الرمز الحالي صالح.</value>
+  </data>
+  <data name="Current token was rejected or the server is unreachable." xml:space="preserve">
+    <value>تم رفض الرمز الحالي أو أن الخادم غير متاح.</value>
+  </data>
+  <data name="SNo" xml:space="preserve">
+    <value>الرقم التسلسلي</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Failed to switch tenant" xml:space="preserve">
+    <value>فشل تبديل المستأجر</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>الحساب</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>الإجمالي</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>ملاحظة</value>
+  </data>
+  <data name="Failed to upload file to Minio: {0}" xml:space="preserve">
+    <value>فشل رفع الملف إلى Minio: {0}</value>
+  </data>
+  <data name="Insufficient permissions to switch to this tenant" xml:space="preserve">
+    <value>الصلاحيات غير كافية للتبديل إلى هذا المستأجر</value>
+  </data>
+  <data name="User or tenant not found" xml:space="preserve">
+    <value>المستخدم أو المستأجر غير موجود</value>
+  </data>
+  <data name="No file data provided" xml:space="preserve">
+    <value>لم يتم تقديم بيانات الملف</value>
+  </data>
+  <data name="Failed to upload file: {0}" xml:space="preserve">
+    <value>فشل رفع الملف: {0}</value>
+  </data>
+  <data name="Workbook contains no worksheets." xml:space="preserve">
+    <value>لا يحتوي المصنف على أوراق عمل.</value>
+  </data>
+  <data name="Sheet with name {0} is empty!" xml:space="preserve">
+    <value>الورقة {0} فارغة!</value>
+  </data>
+  <data name="Header '{0}' does not exist in table!" xml:space="preserve">
+    <value>العنوان '{0}' غير موجود في الجدول!</value>
+  </data>
+  <data name="Error in sheet {0}: {1}" xml:space="preserve">
+    <value>خطأ في الورقة {0}: {1}</value>
+  </data>
+  <data name="User Not Found" xml:space="preserve">
+    <value>المستخدم غير موجود</value>
+  </data>
+  <data name="Role not found: {0}" xml:space="preserve">
+    <value>الدور غير موجود: {0}</value>
+  </data>
+  <data name="Failed to {0} for '{1}': {2}" xml:space="preserve">
+    <value>فشل {0} لـ '{1}': {2}</value>
+  </data>
+  <data name="not found application user: {0}" xml:space="preserve">
+    <value>مستخدم التطبيق غير موجود: {0}</value>
+  </data>
+  <data name="not found application role: {0}" xml:space="preserve">
+    <value>دور التطبيق غير موجود: {0}</value>
+  </data>
+  <data name="Required fields are missing. Please fill in all mandatory information." xml:space="preserve">
+    <value>حقول مطلوبة ناقصة. يرجى ملء جميع المعلومات الإلزامية.</value>
+  </data>
+  <data name="Input data exceeds maximum length. Please reduce the size of your entries." xml:space="preserve">
+    <value>البيانات المدخلة تتجاوز الحد الأقصى للطول. يرجى تقصير المدخلات.</value>
+  </data>
+  <data name="Numeric values are outside the valid range. Please enter appropriate numbers." xml:space="preserve">
+    <value>القيم الرقمية خارج النطاق المسموح. يرجى إدخال أرقام مناسبة.</value>
+  </data>
+  <data name="A record with the same {0} already exists. Each {0} must be unique." xml:space="preserve">
+    <value>يوجد سجل بنفس {0} بالفعل. يجب أن تكون كل قيمة {0} فريدة.</value>
+  </data>
+  <data name="A duplicate record was found. Please ensure all values are unique." xml:space="preserve">
+    <value>تم العثور على سجل مكرر. يرجى التأكد من أن جميع القيم فريدة.</value>
+  </data>
+  <data name="Cannot complete this operation because the record has dependent data. Please remove related records first." xml:space="preserve">
+    <value>لا يمكن إتمام العملية لأن السجل مرتبط ببيانات أخرى. يرجى إزالة السجلات المرتبطة أولًا.</value>
+  </data>
+  <data name="A database error occurred. Please try again or contact support if the issue persists." xml:space="preserve">
+    <value>حدث خطأ في قاعدة البيانات. يرجى المحاولة مرة أخرى أو الاتصال بالدعم إذا استمرت المشكلة.</value>
+  </data>
+  <data name="Validation failed" xml:space="preserve">
+    <value>فشل التحقق من الصحة</value>
+  </data>
+  <data name="Validation failed with unknown errors" xml:space="preserve">
+    <value>فشل التحقق بأخطاء غير معروفة</value>
+  </data>
+  <data name="An unexpected error occurred: {0}" xml:space="preserve">
+    <value>حدث خطأ غير متوقع: {0}</value>
+  </data>
+  <data name="Entity &quot;{0}&quot; with key ({1}) was not found." xml:space="preserve">
+    <value>لم يتم العثور على الكيان "{0}" بالمفتاح ({1}).</value>
+  </data>
+  <data name="Contact with id: [{0}] not found." xml:space="preserve">
+    <value>جهة الاتصال بالمعرف [{0}] غير موجودة.</value>
+  </data>
+  <data name="Failed to upload document" xml:space="preserve">
+    <value>فشل رفع المستند</value>
+  </data>
+  <data name="Please upload product pictures." xml:space="preserve">
+    <value>يرجى رفع صور المنتج.</value>
+  </data>
+  <data name="Product with id: [{0}] not found." xml:space="preserve">
+    <value>المنتج بالمعرف [{0}] غير موجود.</value>
+  </data>
+  <data name="PicklistSet with id: [{0}] not found." xml:space="preserve">
+    <value>قائمة الاختيار بالمعرف [{0}] غير موجودة.</value>
+  </data>
+  <data name="Could not reach the SMS gateway. Verify the device is powered on and connected to the network." xml:space="preserve">
+    <value>تعذر الوصول إلى بوابة الرسائل القصيرة. تأكد من تشغيل الجهاز واتصاله بالشبكة.</value>
+  </data>
+  <data name="The SMS gateway did not respond in time. Please try again shortly." xml:space="preserve">
+    <value>لم تستجب بوابة الرسائل القصيرة في الوقت المحدد. يرجى المحاولة بعد قليل.</value>
+  </data>
+  <data name="The SMS gateway returned an invalid response. Please retry; if the problem persists, verify the gateway firmware." xml:space="preserve">
+    <value>أرجعت بوابة الرسائل القصيرة ردًا غير صالح. يرجى المحاولة مجددًا، وإذا استمرت المشكلة فتحقق من برنامج البوابة.</value>
+  </data>
+  <data name="An unexpected error occurred while contacting the SMS gateway." xml:space="preserve">
+    <value>حدث خطأ غير متوقع أثناء الاتصال ببوابة الرسائل القصيرة.</value>
+  </data>
+  <data name="The SMS gateway rejected the request as malformed." xml:space="preserve">
+    <value>رفضت بوابة الرسائل القصيرة الطلب لأنه غير صحيح الصياغة.</value>
+  </data>
+  <data name="The SMS gateway rejected our credentials. Check the API key in SMS Gateway settings." xml:space="preserve">
+    <value>رفضت بوابة الرسائل القصيرة بيانات الاعتماد. تحقق من مفتاح API في إعدادات بوابة الرسائل القصيرة.</value>
+  </data>
+  <data name="The SMS gateway endpoint was not found. Verify the Base URL in SMS Gateway settings." xml:space="preserve">
+    <value>لم يتم العثور على نقطة اتصال بوابة الرسائل القصيرة. تحقق من العنوان الأساسي في إعدادات بوابة الرسائل القصيرة.</value>
+  </data>
+  <data name="The SMS gateway timed out processing the request." xml:space="preserve">
+    <value>انتهت مهلة بوابة الرسائل القصيرة أثناء معالجة الطلب.</value>
+  </data>
+  <data name="The SMS gateway is rate-limiting requests. Please retry in a moment." xml:space="preserve">
+    <value>تحد بوابة الرسائل القصيرة من عدد الطلبات. يرجى المحاولة بعد لحظات.</value>
+  </data>
+  <data name="The SMS gateway reported an internal error. Please try again later." xml:space="preserve">
+    <value>أبلغت بوابة الرسائل القصيرة عن خطأ داخلي. يرجى المحاولة لاحقًا.</value>
+  </data>
+  <data name="Two price records are required: replaced then selected." xml:space="preserve">
+    <value>يلزم سجلا سعر: للوحدة المستبدلة ثم للوحدة المختارة.</value>
+  </data>
+  <data name="Replaced unit {0} has status {1}, which cannot be replaced." xml:space="preserve">
+    <value>حالة الوحدة المستبدلة {0} هي {1}، ولا يمكن استبدالها.</value>
+  </data>
+  <data name="Selected unit {0} has status {1}, which cannot take a new package." xml:space="preserve">
+    <value>حالة الوحدة المختارة {0} هي {1}، ولا يمكنها أخذ باقة جديدة.</value>
+  </data>
+  <data name="Selected unit cannot take the target package." xml:space="preserve">
+    <value>لا يمكن للوحدة المختارة أخذ الباقة المستهدفة.</value>
+  </data>
+  <data name="Unit {0} is already active on package {1}." xml:space="preserve">
+    <value>الوحدة {0} مفعلة بالفعل على الباقة {1}.</value>
+  </data>
+  <data name="Unit {0} is not active; nothing to deactivate." xml:space="preserve">
+    <value>الوحدة {0} غير مفعلة، ولا يوجد ما يُلغى تفعيله.</value>
+  </data>
+  <data name="Unit {0} is not active, so it has no package to keep." xml:space="preserve">
+    <value>الوحدة {0} غير مفعلة، لذلك ليس لها باقة للإبقاء عليها.</value>
+  </data>
+  <data name="Customer {0} was not found." xml:space="preserve">
+    <value>العميل {0} غير موجود.</value>
+  </data>
+  <data name="Customer {0} has no user name, so no Wialon user can be created." xml:space="preserve">
+    <value>العميل {0} ليس له اسم مستخدم، لذلك لا يمكن إنشاء مستخدم ويلون.</value>
+  </data>
+  <data name="Wialon access rights of customer {0} were not fully set: {1}" xml:space="preserve">
+    <value>لم تُعيَّن صلاحيات وصول العميل {0} على ويلون بالكامل: {1}</value>
+  </data>
+  <data name="Wialon setup of customer {0} failed: {1}" xml:space="preserve">
+    <value>فشل إعداد العميل {0} على ويلون: {1}</value>
+  </data>
+  <data name="The customer has no account name." xml:space="preserve">
+    <value>ليس للعميل اسم حساب.</value>
+  </data>
+  <data name="No Wialon session: check the Wialon connection on the Wialon Settings page." xml:space="preserve">
+    <value>لا توجد جلسة ويلون: تحقق من الاتصال في صفحة إعدادات ويلون.</value>
+  </data>
+  <data name="Parent customer {0} is not on Wialon yet (no WUserId). Sync the parent to Wialon first." xml:space="preserve">
+    <value>العميل الرئيسي {0} غير موجود على ويلون بعد (لا يوجد WUserId). قم بمزامنته إلى ويلون أولًا.</value>
+  </data>
+  <data name="Wialon task {0} was not found." xml:space="preserve">
+    <value>مهمة ويلون {0} غير موجودة.</value>
+  </data>
+  <data name="Tracking unit {0} was not found." xml:space="preserve">
+    <value>وحدة التتبع {0} غير موجودة.</value>
+  </data>
+  <data name="Wialon task {0} has no action to execute." xml:space="preserve">
+    <value>مهمة ويلون {0} ليس لها إجراء لتنفيذه.</value>
+  </data>
+  <data name="Customer of unit {0} has no Wialon user id (WUserId), so the unit cannot be created on Wialon." xml:space="preserve">
+    <value>عميل الوحدة {0} ليس له معرف مستخدم على ويلون (WUserId)، لذلك لا يمكن إنشاء الوحدة على ويلون.</value>
+  </data>
+  <data name="Model of unit {0} has no Wialon device type (WhwTypeId)." xml:space="preserve">
+    <value>طراز الوحدة {0} ليس له نوع جهاز على ويلون (WhwTypeId).</value>
+  </data>
+  <data name="Unit {0} was not found on Wialon." xml:space="preserve">
+    <value>لم يتم العثور على الوحدة {0} على ويلون.</value>
+  </data>
+  <data name="The replacement unit of service log {0} was not found." xml:space="preserve">
+    <value>لم يتم العثور على الوحدة البديلة لسجل الخدمة {0}.</value>
+  </data>
+  <data name="Device" xml:space="preserve">
+    <value>الجهاز</value>
+  </data>
+  <data name="the unit has no customer, so its groups and access rights were not set" xml:space="preserve">
+    <value>ليس للوحدة عميل، لذلك لم تُعيَّن مجموعاتها وصلاحيات الوصول إليها</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>المجموعات</value>
+  </data>
+  <data name="Unit {0} was not fully set on Wialon: {1}" xml:space="preserve">
+    <value>لم تُعيَّن الوحدة {0} بالكامل على ويلون: {1}</value>
+  </data>
+  <data name="Groups: customer {0} has no Wialon unit group" xml:space="preserve">
+    <value>المجموعات: العميل {0} ليس له مجموعة وحدات على ويلون</value>
+  </data>
+  <data name="Groups: unit group {0} was not found on Wialon" xml:space="preserve">
+    <value>المجموعات: لم يتم العثور على مجموعة الوحدات {0} على ويلون</value>
+  </data>
+  <data name="Adding to group {0}" xml:space="preserve">
+    <value>الإضافة إلى المجموعة {0}</value>
+  </data>
+  <data name="Removing from group {0}" xml:space="preserve">
+    <value>الإزالة من المجموعة {0}</value>
+  </data>
+  <data name="The preset needs a name." xml:space="preserve">
+    <value>يحتاج القالب إلى اسم.</value>
+  </data>
+  <data name="The access mask cannot be negative." xml:space="preserve">
+    <value>لا يمكن أن يكون قناع الوصول سالبًا.</value>
+  </data>
+  <data name="A {0} preset named &quot;{1}&quot; already exists." xml:space="preserve">
+    <value>يوجد بالفعل قالب {0} باسم "{1}".</value>
+  </data>
+  <data name="Preset {0} was not found." xml:space="preserve">
+    <value>القالب {0} غير موجود.</value>
+  </data>
+  <data name="This preset is used by rules, so its item type cannot change." xml:space="preserve">
+    <value>هذا القالب مستخدم في قواعد، لذلك لا يمكن تغيير نوع عنصره.</value>
+  </data>
+  <data name="This preset is used by rules: choose another preset for them first." xml:space="preserve">
+    <value>هذا القالب مستخدم في قواعد: اختر لها قالبًا آخر أولًا.</value>
+  </data>
+  <data name="Rule {0} was not found." xml:space="preserve">
+    <value>القاعدة {0} غير موجودة.</value>
+  </data>
+  <data name="The rule needs a {0} preset, not a {1} preset." xml:space="preserve">
+    <value>تحتاج القاعدة إلى قالب {0} وليس قالب {1}.</value>
+  </data>
+  <data name="Enter the Wialon user name and the item name." xml:space="preserve">
+    <value>أدخل اسم مستخدم ويلون واسم العنصر.</value>
+  </data>
+  <data name="Wialon user &quot;{0}&quot; was not found." xml:space="preserve">
+    <value>لم يتم العثور على مستخدم ويلون "{0}".</value>
+  </data>
+  <data name="Wialon {0} &quot;{1}&quot; was not found." xml:space="preserve">
+    <value>لم يتم العثور على {0} "{1}" في ويلون.</value>
+  </data>
+  <data name="Reading the access from Wialon failed: {0}" xml:space="preserve">
+    <value>فشلت قراءة الوصول من ويلون: {0}</value>
+  </data>
+  <data name="Customer {0} is not on Wialon yet (no WUserId)." xml:space="preserve">
+    <value>العميل {0} غير موجود على ويلون بعد (لا يوجد WUserId).</value>
+  </data>
+  <data name="Find the account" xml:space="preserve">
+    <value>البحث عن الحساب</value>
+  </data>
+  <data name="Find the shared reports resource" xml:space="preserve">
+    <value>البحث عن مورد التقارير المشترك</value>
+  </data>
+  <data name="Check access on item {0}" xml:space="preserve">
+    <value>فحص الوصول على العنصر {0}</value>
+  </data>
+  <data name="Customer {0} has no Wialon user, so it was given no access to the unit" xml:space="preserve">
+    <value>العميل {0} ليس له مستخدم ويلون، لذلك لم يُمنح وصولًا إلى الوحدة</value>
+  </data>
+  <data name="No unit access preset is set for {0} ({1} plan, {2}) on the Wialon Access Rights page" xml:space="preserve">
+    <value>لا يوجد قالب وصول للوحدات معين لـ {0} (خطة {1}، {2}) في صفحة صلاحيات الوصول على ويلون</value>
+  </data>
+  <data name="Find the API user" xml:space="preserve">
+    <value>البحث عن مستخدم API</value>
+  </data>
+  <data name="Read unit access" xml:space="preserve">
+    <value>قراءة الوصول إلى الوحدة</value>
+  </data>
+  <data name="Check unit access" xml:space="preserve">
+    <value>فحص الوصول إلى الوحدة</value>
+  </data>
+  <data name="Wialon user {0} still has access to unit {1}, although it belongs to another customer" xml:space="preserve">
+    <value>ما زال لدى مستخدم ويلون {0} وصول إلى الوحدة {1} رغم أنها تتبع عميلًا آخر</value>
+  </data>
+  <data name="Wialon did not save all the rights of user {0} on {1} {2}: sent 0x{3:X}, saved 0x{4:X}, missing 0x{5:X}" xml:space="preserve">
+    <value>لم يحفظ ويلون كل صلاحيات المستخدم {0} على {1} {2}: المرسل 0x{3:X}، المحفوظ 0x{4:X}، الناقص 0x{5:X}</value>
+  </data>
+  <data name="Access of user {0} on item {1}: {2}" xml:space="preserve">
+    <value>وصول المستخدم {0} على العنصر {1}: {2}</value>
+  </data>
+  <data name="The merge was rejected." xml:space="preserve">
+    <value>تم رفض الدمج.</value>
+  </data>
+  <data name="The unit was changed by another task. Re-run the task." xml:space="preserve">
+    <value>غيّرت مهمة أخرى هذه الوحدة. أعد تنفيذ المهمة.</value>
+  </data>
+  <data name="Saved, but Wialon was not fully updated ({0} task(s) still pending): {1}" xml:space="preserve">
+    <value>تم الحفظ، لكن لم يُحدَّث ويلون بالكامل (ما زالت {0} مهام معلقة): {1}</value>
+  </data>
+  <data name="Tracking unit model {0} was not found." xml:space="preserve">
+    <value>طراز وحدة التتبع {0} غير موجود.</value>
+  </data>
+  <data name="Customer {0} is on the advanced plan but has no parent to inherit prices from." xml:space="preserve">
+    <value>العميل {0} على الخطة المتقدمة لكن ليس له عميل رئيسي يرث منه الأسعار.</value>
+  </data>
+  <data name="Thier is no Libyana Sim Cards imported!" xml:space="preserve">
+    <value>لا توجد شرائح ليبيانا مستوردة!</value>
+  </data>
+  <data name="SimCard not found" xml:space="preserve">
+    <value>الشريحة غير موجودة</value>
+  </data>
+  <data name="Can not set this SimCard as used!" xml:space="preserve">
+    <value>لا يمكن تعيين هذه الشريحة كمستعملة!</value>
+  </data>
+  <data name="SimCard with id: [{0}] not found." xml:space="preserve">
+    <value>الشريحة بالمعرف [{0}] غير موجودة.</value>
+  </data>
+  <data name="SPackage with id: [{0}] not found." xml:space="preserve">
+    <value>الباقة بالمعرف [{0}] غير موجودة.</value>
+  </data>
+  <data name="Thier is no Wialon units imported!" xml:space="preserve">
+    <value>لا توجد وحدات ويلون مستوردة!</value>
+  </data>
+  <data name="TrackingUnit with id: [{0}] not found." xml:space="preserve">
+    <value>وحدة التتبع بالمعرف [{0}] غير موجودة.</value>
+  </data>
+  <data name="Tracking Unit status should be Installed to mark it as Lost." xml:space="preserve">
+    <value>يجب أن تكون وحدة التتبع مركبة لتعيينها كمفقودة.</value>
+  </data>
+  <data name="Deactivate TrackingUnit Faild!" xml:space="preserve">
+    <value>فشل إلغاء تفعيل وحدة التتبع!</value>
+  </data>
+  <data name="Replacing Sim Card for TrackingUnit Faild!" xml:space="preserve">
+    <value>فشل استبدال شريحة وحدة التتبع!</value>
+  </data>
+  <data name="Tracking Unit status shouldn't be New or Reserved to procced" xml:space="preserve">
+    <value>للمتابعة يجب ألا تكون حالة وحدة التتبع جديدة أو محجوزة</value>
+  </data>
+  <data name="Select the new owner of the Tracking Unit." xml:space="preserve">
+    <value>اختر المالك الجديد لوحدة التتبع.</value>
+  </data>
+  <data name="The selected customer already owns this Tracking Unit." xml:space="preserve">
+    <value>العميل المختار يملك وحدة التتبع هذه بالفعل.</value>
+  </data>
+  <data name="The new owner must be under the same parent account as the current owner ({0})." xml:space="preserve">
+    <value>يجب أن يكون المالك الجديد تحت نفس الحساب الرئيسي للمالك الحالي ({0}).</value>
+  </data>
+  <data name="Reassign Owner of TrackingUnit Faild!" xml:space="preserve">
+    <value>فشلت إعادة تعيين مالك وحدة التتبع!</value>
+  </data>
+  <data name="Tracking Unit status should be New or Reserved to procced. Use Reassign Owner for a Used unit." xml:space="preserve">
+    <value>للمتابعة يجب أن تكون حالة وحدة التتبع جديدة أو محجوزة. استخدم إعادة تعيين المالك للوحدة المستعملة.</value>
+  </data>
+  <data name="TransferTrackingUnit Faild!" xml:space="preserve">
+    <value>فشل نقل وحدة التتبع!</value>
+  </data>
+  <data name="Tracking Unit status should be New, Reserved or Recovered to procced" xml:space="preserve">
+    <value>للمتابعة يجب أن تكون حالة وحدة التتبع جديدة أو محجوزة أو مسترجعة</value>
+  </data>
+  <data name="MarkTrackingUnitAsDamaged Faild!" xml:space="preserve">
+    <value>فشل تعيين وحدة التتبع كمتضررة!</value>
+  </data>
+  <data name="Tracking Unit status should be Recovered or Damaged to procced" xml:space="preserve">
+    <value>للمتابعة يجب أن تكون حالة وحدة التتبع مسترجعة أو متضررة</value>
+  </data>
+  <data name="MarkTrackingUnitAsUsed Faild!" xml:space="preserve">
+    <value>فشل تعيين وحدة التتبع كمستعملة!</value>
+  </data>
+  <data name="StatusControlException" xml:space="preserve">
+    <value>لتجديد اشتراك وحدة التتبع يجب ان تكون حالنها فعالة، فعالة للإستضافة أو فعالة لجي بي ار اس </value>
+  </data>
+  <data name="All selected units Subscriptions greater than current period end date" xml:space="preserve">
+    <value>اشتراكات جميع الوحدات المحددة تتجاوز تاريخ نهاية الفترة الحالية</value>
+  </data>
+  <data name="RenewTrackingUnitSubscriptionFaild" xml:space="preserve">
+    <value>فشل تجديد اشتراك وحدة التتبع!</value>
+  </data>
+  <data name="Select an SMS config template." xml:space="preserve">
+    <value>اختر قالب رسالة إعدادات.</value>
+  </data>
+  <data name="You do not have permission to send config SMS." xml:space="preserve">
+    <value>ليس لديك صلاحية لإرسال رسائل الإعدادات.</value>
+  </data>
+  <data name="Tracking unit {0} not found." xml:space="preserve">
+    <value>وحدة التتبع {0} غير موجودة.</value>
+  </data>
+  <data name="Install a SIM card in the tracking unit first." xml:space="preserve">
+    <value>ركّب شريحة في وحدة التتبع أولًا.</value>
+  </data>
+  <data name="SMS config template {0} not found." xml:space="preserve">
+    <value>قالب رسالة الإعدادات {0} غير موجود.</value>
+  </data>
+  <data name="That template is for another tracking unit model." xml:space="preserve">
+    <value>هذا القالب مخصص لطراز آخر من وحدات التتبع.</value>
+  </data>
+  <data name="The template '{0}' has no text." xml:space="preserve">
+    <value>القالب '{0}' بدون نص.</value>
+  </data>
+  <data name="The SIM card number '{0}' is not a valid Libyan mobile number." xml:space="preserve">
+    <value>رقم الشريحة '{0}' ليس رقم هاتف محمول ليبيًا صالحًا.</value>
+  </data>
+  <data name="TrackingUnit not found" xml:space="preserve">
+    <value>وحدة التتبع غير موجودة</value>
+  </data>
+  <data name="Customer with id: [{0}] not found." xml:space="preserve">
+    <value>العميل بالمعرف [{0}] غير موجود.</value>
+  </data>
+  <data name="Only an available customer can be synced to Wialon." xml:space="preserve">
+    <value>لا يمكن مزامنة سوى عميل متاح إلى ويلون.</value>
+  </data>
+  <data name="This customer is already linked to a Wialon user." xml:space="preserve">
+    <value>هذا العميل مرتبط بمستخدم ويلون بالفعل.</value>
+  </data>
+  <data name="Parent customer {0} was not found." xml:space="preserve">
+    <value>العميل الرئيسي {0} غير موجود.</value>
+  </data>
+  <data name="Customer {0} is on the {1} billing plan; only Advanced customers can have child customers." xml:space="preserve">
+    <value>العميل {0} على خطة {1}؛ يمكن فقط لعملاء الخطة المتقدمة أن يكون لهم عملاء فرعيون.</value>
+  </data>
+  <data name="Customer saved, but not set up on Wialon: {0}" xml:space="preserve">
+    <value>تم حفظ العميل، لكن لم يتم إعداده على ويلون: {0}</value>
+  </data>
+  <data name="Can not Switch Customer Availability while some it's children is Available!" xml:space="preserve">
+    <value>لا يمكن تبديل إتاحية العميل ما دام بعض عملائه الفرعيين متاحين!</value>
+  </data>
+  <data name="Set Customer as Available  Faild!" xml:space="preserve">
+    <value>فشل تعيين العميل كمتاح!</value>
+  </data>
+  <data name="Customer not found" xml:space="preserve">
+    <value>العميل غير موجود</value>
+  </data>
+  <data name="Invoice not found" xml:space="preserve">
+    <value>الفاتورة غير موجودة</value>
+  </data>
+  <data name="Failed to set Invoice with id: [{0}] to next status." xml:space="preserve">
+    <value>فشل نقل الفاتورة بالمعرف [{0}] إلى الحالة التالية.</value>
+  </data>
+  <data name="Failed to add payment to Invoice with id: [{0}]." xml:space="preserve">
+    <value>فشلت إضافة دفعة إلى الفاتورة بالمعرف [{0}].</value>
+  </data>
+  <data name="Payment exceeds balance due" xml:space="preserve">
+    <value>الدفعة تتجاوز الرصيد المستحق</value>
+  </data>
+  <data name="Item group with ID {0} not found." xml:space="preserve">
+    <value>مجموعة العناصر بالمعرف {0} غير موجودة.</value>
+  </data>
+  <data name="Faild to delete Item group with id: [{0}]." xml:space="preserve">
+    <value>فشل حذف مجموعة العناصر بالمعرف [{0}].</value>
+  </data>
+  <data name="Error deleting item group {0}" xml:space="preserve">
+    <value>خطأ في حذف مجموعة العناصر {0}</value>
+  </data>
+  <data name="Failed to set Invoice with id: [{0}]  as Canceled." xml:space="preserve">
+    <value>فشل تعيين الفاتورة بالمعرف [{0}] كملغاة.</value>
+  </data>
+  <data name="Failed to set Invoice with id: [{0}] to previous status." xml:space="preserve">
+    <value>فشلت إعادة الفاتورة بالمعرف [{0}] إلى الحالة السابقة.</value>
+  </data>
+  <data name="Customer with ID {0} not found." xml:space="preserve">
+    <value>العميل بالمعرف {0} غير موجود.</value>
+  </data>
+  <data name="No unbilled service logs found for the specified criteria." xml:space="preserve">
+    <value>لا توجد سجلات خدمة غير مفوترة للمعايير المحددة.</value>
+  </data>
+  <data name="requested Invoice Type not implemented" xml:space="preserve">
+    <value>نوع الفاتورة المطلوب غير مدعوم</value>
+  </data>
+  <data name="Invoice with ID {0} not found." xml:space="preserve">
+    <value>الفاتورة بالمعرف {0} غير موجودة.</value>
+  </data>
+  <data name="Faild to delete Invoice with id: [{0}]." xml:space="preserve">
+    <value>فشل حذف الفاتورة بالمعرف [{0}].</value>
+  </data>
+  <data name="Error deleting invoice {0}" xml:space="preserve">
+    <value>خطأ في حذف الفاتورة {0}</value>
+  </data>
+  <data name="Faild to delete Item with id: [{0}]." xml:space="preserve">
+    <value>فشل حذف العنصر بالمعرف [{0}].</value>
+  </data>
+  <data name="Invoice with id: [{0}] not found." xml:space="preserve">
+    <value>الفاتورة بالمعرف [{0}] غير موجودة.</value>
+  </data>
+  <data name="CusPrice not found" xml:space="preserve">
+    <value>السعر المخصص غير موجود</value>
+  </data>
+  <data name="Tracking Unit status should be New, Reserved or used to procced" xml:space="preserve">
+    <value>للمتابعة يجب أن تكون حالة وحدة التتبع جديدة أو محجوزة أو مستعملة</value>
+  </data>
+  <data name="TrackedAsset with id: [{0}] not found." xml:space="preserve">
+    <value>الأصل بالمعرف [{0}] غير موجود.</value>
+  </data>
+  <data name="Install TrackingUnit Faild!" xml:space="preserve">
+    <value>فشل تركيب وحدة التتبع!</value>
+  </data>
+  <data name="Tracking Unit status should be Installed to Check it." xml:space="preserve">
+    <value>يجب أن تكون وحدة التتبع مركبة لفحصها.</value>
+  </data>
+  <data name="Check TrackingUnit Faild!" xml:space="preserve">
+    <value>فشل فحص وحدة التتبع!</value>
+  </data>
+  <data name="Tracking Unit status should be InstalledActive, InstalledActiveGprs or InstalledActiveHosting to sync it with Wialon." xml:space="preserve">
+    <value>يجب أن تكون وحدة التتبع مركبة ومفعلة، أو مفعلة للتمديد، أو مفعلة للاستضافة لمزامنتها مع ويلون.</value>
+  </data>
+  <data name="Tracking Unit {0} has no customer." xml:space="preserve">
+    <value>وحدة التتبع {0} ليس لها عميل.</value>
+  </data>
+  <data name="Sync TrackingUnit Faild!" xml:space="preserve">
+    <value>فشلت مزامنة وحدة التتبع!</value>
+  </data>
+  <data name="Tracking Unit status should be InstalledActive, InstalledActiveGprs Or InstalledActiveHosting to Deactivate it." xml:space="preserve">
+    <value>يجب أن تكون وحدة التتبع مركبة ومفعلة، أو مفعلة للتمديد، أو مفعلة للاستضافة لإلغاء تفعيلها.</value>
+  </data>
+  <data name="Tracking Unit status should be Installed to procced" xml:space="preserve">
+    <value>للمتابعة يجب أن تكون وحدة التتبع مركبة</value>
+  </data>
+  <data name="Tracking Unit status should be New/Reserved or used to procced" xml:space="preserve">
+    <value>للمتابعة يجب أن تكون حالة وحدة التتبع جديدة/محجوزة أو مستعملة</value>
+  </data>
+  <data name="Replace TrackingUnit Faild!" xml:space="preserve">
+    <value>فشل استبدال وحدة التتبع!</value>
+  </data>
+  <data name="Tracking Unit status should be InstalledInactive, InstalledActive Or InstalledActiveHosting to Activate it for Gprs." xml:space="preserve">
+    <value>يجب أن تكون وحدة التتبع مركبة وغير مفعلة، أو مركبة ومفعلة، أو مفعلة للاستضافة لتفعيلها للتمديد.</value>
+  </data>
+  <data name="Activate TrackingUnit For Gprs  Faild!" xml:space="preserve">
+    <value>فشل تفعيل وحدة التتبع للتمديد!</value>
+  </data>
+  <data name="Selected unit Subscription greater than current period end date" xml:space="preserve">
+    <value>اشتراك الوحدة المختارة يتجاوز تاريخ نهاية الفترة الحالية</value>
+  </data>
+  <data name="Renew Subscription Faild" xml:space="preserve">
+    <value>فشل تجديد الاشتراك</value>
+  </data>
+  <data name="Tracking Unit status shouldn't Installed active to procced" xml:space="preserve">
+    <value>للمتابعة يجب ألا تكون وحدة التتبع مركبة ومفعلة</value>
+  </data>
+  <data name="This Tracking Unit has not a Sim card installed you can recover it" xml:space="preserve">
+    <value>لا توجد في وحدة التتبع هذه شريحة مركبة لاسترجاعها</value>
+  </data>
+  <data name="Tracking Unit status should be Installed to Transfer it" xml:space="preserve">
+    <value>يجب أن تكون وحدة التتبع مركبة لنقلها</value>
+  </data>
+  <data name="Transfer TrackingUnit Faild!" xml:space="preserve">
+    <value>فشل نقل وحدة التتبع!</value>
+  </data>
+  <data name="SelectedSim Card status should be New or Used to procced" xml:space="preserve">
+    <value>للمتابعة يجب أن تكون حالة الشريحة المختارة جديدة أو مستعملة</value>
+  </data>
+  <data name="Installing or replacing TrackingUnit's Sim Card Faild!" xml:space="preserve">
+    <value>فشل تركيب أو استبدال شريحة وحدة التتبع!</value>
+  </data>
+  <data name="Tracking Unit status should be InstalledInactive, InstalledActiveGprs or InstalledActive to Active it for Hosting." xml:space="preserve">
+    <value>يجب أن تكون وحدة التتبع مركبة وغير مفعلة، أو مفعلة للتمديد، أو مركبة ومفعلة لتفعيلها للاستضافة.</value>
+  </data>
+  <data name="Activate TrackingUnit For Hosting  Faild!" xml:space="preserve">
+    <value>فشل تفعيل وحدة التتبع للاستضافة!</value>
+  </data>
+  <data name="Tracking Unit status should be Installed to Recover it." xml:space="preserve">
+    <value>يجب أن تكون وحدة التتبع مركبة لاسترجاعها.</value>
+  </data>
+  <data name="Recover TrackingUnit Faild!" xml:space="preserve">
+    <value>فشل استرجاع وحدة التتبع!</value>
+  </data>
+  <data name="Tracking Unit status should be InstalledInactive, InstalledActiveGprs Or InstalledActiveHosting to Activate it." xml:space="preserve">
+    <value>يجب أن تكون وحدة التتبع مركبة وغير مفعلة، أو مفعلة للتمديد، أو مفعلة للاستضافة لتفعيلها.</value>
+  </data>
+  <data name="Activate TrackingUnit Faild!" xml:space="preserve">
+    <value>فشل تفعيل وحدة التتبع!</value>
+  </data>
+  <data name="Failed to create unit: {0}" xml:space="preserve">
+    <value>فشل إنشاء الوحدة: {0}</value>
+  </data>
+  <data name="Unknown error" xml:space="preserve">
+    <value>خطأ غير معروف</value>
+  </data>
+  <data name="Failed to create resource: {0}" xml:space="preserve">
+    <value>فشل إنشاء المورد: {0}</value>
+  </data>
+  <data name="API Error: {0}" xml:space="preserve">
+    <value>خطأ في واجهة API: {0}</value>
+  </data>
+  <data name="Unexpected error: {0}" xml:space="preserve">
+    <value>خطأ غير متوقع: {0}</value>
+  </data>
+  <data name="Failed to create account: {0}" xml:space="preserve">
+    <value>فشل إنشاء الحساب: {0}</value>
+  </data>
+  <data name="Failed to delete item: {0}" xml:space="preserve">
+    <value>فشل حذف العنصر: {0}</value>
+  </data>
+  <data name="Failed to update unit device: {0}" xml:space="preserve">
+    <value>فشل تحديث جهاز الوحدة: {0}</value>
+  </data>
+  <data name="Token cannot be empty" xml:space="preserve">
+    <value>لا يمكن أن يكون الرمز فارغًا</value>
+  </data>
+  <data name="Failed to update token" xml:space="preserve">
+    <value>فشل تحديث الرمز</value>
+  </data>
+  <data name="Failed to update unit status: {0}" xml:space="preserve">
+    <value>فشل تحديث حالة الوحدة: {0}</value>
+  </data>
+  <data name="Failed to update phone number: {0}" xml:space="preserve">
+    <value>فشل تحديث رقم الهاتف: {0}</value>
+  </data>
+  <data name="Failed to create unit group: {0}" xml:space="preserve">
+    <value>فشل إنشاء مجموعة الوحدات: {0}</value>
+  </data>
+  <data name="Failed to update password: {0}" xml:space="preserve">
+    <value>فشل تحديث كلمة المرور: {0}</value>
+  </data>
+  <data name="Username and password are required to retrieve token" xml:space="preserve">
+    <value>اسم المستخدم وكلمة المرور مطلوبان للحصول على الرمز</value>
+  </data>
+  <data name="Failed to retrieve token from CMS login endpoint" xml:space="preserve">
+    <value>فشل الحصول على الرمز من صفحة دخول CMS</value>
+  </data>
+  <data name="Retrieved token but failed to update Wialon service" xml:space="preserve">
+    <value>تم الحصول على الرمز لكن فشل تحديث خدمة ويلون</value>
+  </data>
+  <data name="Error while retrieving token: {0}" xml:space="preserve">
+    <value>خطأ أثناء الحصول على الرمز: {0}</value>
+  </data>
+  <data name="Failed to create user: {0}" xml:space="preserve">
+    <value>فشل إنشاء المستخدم: {0}</value>
+  </data>
+  <data name="Units added to group successfully" xml:space="preserve">
+    <value>تمت إضافة الوحدات إلى المجموعة بنجاح</value>
+  </data>
+  <data name="Units removed from group successfully" xml:space="preserve">
+    <value>تمت إزالة الوحدات من المجموعة بنجاح</value>
+  </data>
+  <data name="Failed to update group: {0}" xml:space="preserve">
+    <value>فشل تحديث المجموعة: {0}</value>
+  </data>
+  <data name="Tracking units vs Wialon" xml:space="preserve">
+    <value>وحدات التتبع مقابل ويلون</value>
+  </data>
+  <data name="Scope: active local units, local units not active but active on Wialon, and Wialon units with no local unit. Wialon read live at {0:yyyy-MM-dd HH:mm} ({1} Wialon units)." xml:space="preserve">
+    <value>النطاق: الوحدات المحلية المفعلة، والوحدات المحلية غير المفعلة لكنها مفعلة على ويلون، ووحدات ويلون التي ليس لها وحدة محلية. تمت قراءة ويلون مباشرة في ‎{0:yyyy-MM-dd HH:mm} ({1} وحدة على ويلون).</value>
+  </data>
+  <data name="A local unit is matched by its stored Wialon id, else by serial number = Wialon unique id. Wialon phone must be +218 followed by the 9-digit local SIM card number. Owner: billed to the parent customer's Wialon account; Advanced customers' units in the parent's main group and the owner's sub group only." xml:space="preserve">
+    <value>تُطابق الوحدة المحلية بمعرف ويلون المخزن لها، وإلا فبالرقم التسلسلي = المعرف الفريد على ويلون. يجب أن يكون هاتف ويلون +218 متبوعًا برقم الشريحة المحلي المكون من 9 أرقام. المالك: تُحتسب الوحدة على حساب ويلون للعميل الرئيسي، ووحدات عملاء الخطة المتقدمة تكون في المجموعة الرئيسية للعميل الرئيسي والمجموعة الفرعية للمالك فقط.</value>
+  </data>
+  <data name="Key figures" xml:space="preserve">
+    <value>الأرقام الرئيسية</value>
+  </data>
+  <data name="Both" xml:space="preserve">
+    <value>في الاثنين</value>
+  </data>
+  <data name="Local only" xml:space="preserve">
+    <value>محلي فقط</value>
+  </data>
+  <data name="Wialon only" xml:space="preserve">
+    <value>ويلون فقط</value>
+  </data>
+  <data name="Issues and recommendations" xml:space="preserve">
+    <value>المشاكل والتوصيات</value>
+  </data>
+  <data name="Wialon Unique Id" xml:space="preserve">
+    <value>المعرف الفريد على ويلون</value>
+  </data>
+  <data name="Local Name" xml:space="preserve">
+    <value>الاسم المحلي</value>
+  </data>
+  <data name="Wialon Name" xml:space="preserve">
+    <value>الاسم على ويلون</value>
+  </data>
+  <data name="Local SIM" xml:space="preserve">
+    <value>الشريحة المحلية</value>
+  </data>
+  <data name="Wialon Phone" xml:space="preserve">
+    <value>الهاتف على ويلون</value>
+  </data>
+  <data name="Unit Status" xml:space="preserve">
+    <value>حالة الوحدة</value>
+  </data>
+  <data name="Wialon Active" xml:space="preserve">
+    <value>مفعلة على ويلون</value>
+  </data>
+  <data name="{0}: reading Wialon failed: {1}" xml:space="preserve">
+    <value>{0}: فشلت قراءة ويلون: {1}</value>
+  </data>
+  <data name="{0}: not found on Wialon." xml:space="preserve">
+    <value>{0}: غير موجودة على ويلون.</value>
+  </data>
+  <data name="Wialon id {0} stored locally was not found, nor serial {1}." xml:space="preserve">
+    <value>لم يتم العثور على معرف ويلون {0} المخزن محليًا، ولا على الرقم التسلسلي {1}.</value>
+  </data>
+  <data name="No Wialon id stored locally and serial {0} not found." xml:space="preserve">
+    <value>لا يوجد معرف ويلون مخزن محليًا، ولم يتم العثور على الرقم التسلسلي {0}.</value>
+  </data>
+  <data name="Wialon unit {0} '{1}' (unique id {2}) has no local tracking unit; active on Wialon." xml:space="preserve">
+    <value>وحدة ويلون {0} '{1}' (المعرف الفريد {2}) ليس لها وحدة تتبع محلية؛ مفعلة على ويلون.</value>
+  </data>
+  <data name="Wialon unit {0} '{1}' (unique id {2}) has no local tracking unit; inactive on Wialon." xml:space="preserve">
+    <value>وحدة ويلون {0} '{1}' (المعرف الفريد {2}) ليس لها وحدة تتبع محلية؛ غير مفعلة على ويلون.</value>
+  </data>
+  <data name="Deactivated on Wialon." xml:space="preserve">
+    <value>غير مفعلة على ويلون.</value>
+  </data>
+  <data name="Local status {0}, active on Wialon." xml:space="preserve">
+    <value>الحالة المحلية {0}، ومفعلة على ويلون.</value>
+  </data>
+  <data name="Unique id on Wialon '{0}', serial locally '{1}'." xml:space="preserve">
+    <value>المعرف الفريد على ويلون '{0}'، والرقم التسلسلي محليًا '{1}'.</value>
+  </data>
+  <data name="Stored Wialon id {0} not found; found as unit {1} by serial." xml:space="preserve">
+    <value>لم يتم العثور على معرف ويلون المخزن {0}؛ وُجدت بالرقم التسلسلي كوحدة {1}.</value>
+  </data>
+  <data name="No Wialon id stored; found as unit {0} by serial." xml:space="preserve">
+    <value>لا يوجد معرف ويلون مخزن؛ وُجدت بالرقم التسلسلي كوحدة {0}.</value>
+  </data>
+  <data name="Name on Wialon '{0}', locally '{1}'." xml:space="preserve">
+    <value>الاسم على ويلون '{0}'، ومحليًا '{1}'.</value>
+  </data>
+  <data name="Phone on Wialon {0}, but no SIM card locally." xml:space="preserve">
+    <value>الهاتف على ويلون {0}، لكن لا توجد شريحة محليًا.</value>
+  </data>
+  <data name="No phone on Wialon; expected {0}." xml:space="preserve">
+    <value>لا يوجد هاتف على ويلون؛ المتوقع {0}.</value>
+  </data>
+  <data name="Phone on Wialon {0} does not start with {1}; expected {2}." xml:space="preserve">
+    <value>الهاتف على ويلون {0} لا يبدأ بـ {1}؛ المتوقع {2}.</value>
+  </data>
+  <data name="Phone on Wialon {0}, expected {1}." xml:space="preserve">
+    <value>الهاتف على ويلون {0}، والمتوقع {1}.</value>
+  </data>
+  <data name="{0} has no Wialon user, so its account is unknown." xml:space="preserve">
+    <value>{0} ليس له مستخدم ويلون، لذلك حسابه غير معروف.</value>
+  </data>
+  <data name="The Wialon user of {0} ({1}) has no account." xml:space="preserve">
+    <value>مستخدم ويلون الخاص بـ {0} ({1}) ليس له حساب.</value>
+  </data>
+  <data name="Billed to account {0}; {1}'s account is {2}." xml:space="preserve">
+    <value>محتسبة على الحساب {0}؛ وحساب {1} هو {2}.</value>
+  </data>
+  <data name="Not in the group of {0}." xml:space="preserve">
+    <value>ليست في مجموعة {0}.</value>
+  </data>
+  <data name="In the group of {0}." xml:space="preserve">
+    <value>في مجموعة {0}.</value>
+  </data>
+  <data name="Reading Wialon failed: {0}" xml:space="preserve">
+    <value>فشلت قراءة ويلون: {0}</value>
+  </data>
+  <data name="Invoices: amounts, payments and checks" xml:space="preserve">
+    <value>الفواتير: المبالغ والمدفوعات والفحوصات</value>
+  </data>
+  <data name="invoice dates {0:yyyy-MM-dd} to {1:yyyy-MM-dd}" xml:space="preserve">
+    <value>تواريخ الفواتير من ‎{0:yyyy-MM-dd} إلى ‎{1:yyyy-MM-dd}</value>
+  </data>
+  <data name="all invoice dates" xml:space="preserve">
+    <value>جميع تواريخ الفواتير</value>
+  </data>
+  <data name="Scope: all invoices, {0}. Checks as of {1:yyyy-MM-dd}. Generated {2:yyyy-MM-dd HH:mm}." xml:space="preserve">
+    <value>النطاق: جميع الفواتير، {0}. الفحوصات بتاريخ ‎{1:yyyy-MM-dd}. أُنشئ في ‎{2:yyyy-MM-dd HH:mm}.</value>
+  </data>
+  <data name="Outstanding = Grand Total - Paid Amount (0 for canceled invoices). Days Overdue counts from the due date for invoices that are not Paid or Canceled." xml:space="preserve">
+    <value>المتبقي = الإجمالي الكلي - المبلغ المدفوع (0 للفواتير الملغاة). تُحسب أيام التأخير من تاريخ الاستحقاق للفواتير غير المدفوعة وغير الملغاة.</value>
+  </data>
+  <data name="Invoice status: {0}" xml:space="preserve">
+    <value>حالة الفاتورة: {0}</value>
+  </data>
+  <data name="{0}; due {1}, {2} days overdue, outstanding {3}." xml:space="preserve">
+    <value>{0}؛ تستحق في ‎{1}، متأخرة {2} يومًا، المتبقي {3}.</value>
+  </data>
+  <data name="Total {0} vs item groups {1}." xml:space="preserve">
+    <value>الإجمالي {0} مقابل مجموعات العناصر {1}.</value>
+  </data>
+  <data name="Grand total {0} vs Total - Discount + Tax {1}." xml:space="preserve">
+    <value>الإجمالي الكلي {0} مقابل الإجمالي - الخصم + الضريبة {1}.</value>
+  </data>
+  <data name="Paid {0} of {1}." xml:space="preserve">
+    <value>دُفع {0} من {1}.</value>
+  </data>
+  <data name="Paid without a payment date." xml:space="preserve">
+    <value>مدفوعة بدون تاريخ دفع.</value>
+  </data>
+  <data name="Partially paid with nothing paid." xml:space="preserve">
+    <value>مدفوعة جزئيًا دون أي مبلغ مدفوع.</value>
+  </data>
+  <data name="Partially paid but {0} of {1} paid." xml:space="preserve">
+    <value>مدفوعة جزئيًا لكن دُفع {0} من {1}.</value>
+  </data>
+  <data name="Not deserved: {0}." xml:space="preserve">
+    <value>غير مستحقة: {0}.</value>
+  </data>
+  <data name="Not billed: {0}." xml:space="preserve">
+    <value>غير مفوترة: {0}.</value>
+  </data>
+  <data name="Status legend" xml:space="preserve">
+    <value>دليل الحالات</value>
+  </data>
+  <data name="Deserved service logs and their invoices" xml:space="preserve">
+    <value>سجلات الخدمة المستحقة وفواتيرها</value>
+  </data>
+  <data name="service dates {0:yyyy-MM-dd} to {1:yyyy-MM-dd}" xml:space="preserve">
+    <value>تواريخ الخدمة من ‎{0:yyyy-MM-dd} إلى ‎{1:yyyy-MM-dd}</value>
+  </data>
+  <data name="all service dates" xml:space="preserve">
+    <value>جميع تواريخ الخدمة</value>
+  </data>
+  <data name="Scope: service logs with IsDeserved = Yes, {0}. Generated {1:yyyy-MM-dd HH:mm}." xml:space="preserve">
+    <value>النطاق: سجلات الخدمة المستحقة، {0}. أُنشئ في ‎{1:yyyy-MM-dd HH:mm}.</value>
+  </data>
+  <data name="A service log is invoiced when an invoice item group points to it, whatever the invoice status (a canceled invoice counts). Amount = the service log amount. Invoiced amount = the item group subtotal (service charge plus its subscription items). Paid amount = invoiced amount on Paid invoices." xml:space="preserve">
+    <value>يُعد سجل الخدمة في فاتورة عندما تشير إليه مجموعة عناصر فاتورة، مهما كانت حالة الفاتورة (الملغاة تُحتسب). المبلغ = مبلغ سجل الخدمة. المبلغ في الفاتورة = المجموع الفرعي لمجموعة العناصر (رسوم الخدمة مع عناصر اشتراكها). المبلغ المدفوع = المبلغ في الفاتورة للفواتير المدفوعة.</value>
+  </data>
+  <data name="Invoice state: {0}" xml:space="preserve">
+    <value>حالة الفوترة: {0}</value>
+  </data>
+  <data name="Not invoiced; amount {0}." xml:space="preserve">
+    <value>غير مفوتر؛ المبلغ {0}.</value>
+  </data>
+  <data name="Not invoiced; amount 0." xml:space="preserve">
+    <value>غير مفوتر؛ المبلغ 0.</value>
+  </data>
+  <data name="On invoice {0} but IsBilled is not set." xml:space="preserve">
+    <value>في الفاتورة {0} لكن لم يُعيَّن كمفوتر.</value>
+  </data>
+  <data name="Invoice {0} is canceled." xml:space="preserve">
+    <value>الفاتورة {0} ملغاة.</value>
+  </data>
+  <data name="Invoiced to {0}." xml:space="preserve">
+    <value>مفوتر على {0}.</value>
+  </data>
+  <data name="Service charged {0} on the invoice, service log amount {1}." xml:space="preserve">
+    <value>رسوم الخدمة {0} في الفاتورة، ومبلغ سجل الخدمة {1}.</value>
+  </data>
+  <data name="SIM cards expiry of installed units" xml:space="preserve">
+    <value>انتهاء صلاحية شرائح الوحدات المركبة</value>
+  </data>
+  <data name="Scope: tracking units Installed &amp; Active (Gprs, Hosting, Active) and their SIM cards. As of {0:yyyy-MM-dd}; expiring soon = within {1} days. Generated {2:yyyy-MM-dd HH:mm}." xml:space="preserve">
+    <value>النطاق: وحدات التتبع المركبة والمفعلة (للتمديد، للاستضافة، مفعلة) وشرائحها. بتاريخ ‎{0:yyyy-MM-dd}؛ قريبة الانتهاء = خلال {1} يومًا. أُنشئ في ‎{2:yyyy-MM-dd HH:mm}.</value>
+  </data>
+  <data name="Expiry date = SimCards.ExDate. Recharging sets it to today + 360 days, for SIM cards owned by the company." xml:space="preserve">
+    <value>تاريخ الانتهاء = SimCards.ExDate. تعبئة الرصيد تجعله اليوم + 360 يومًا، للشرائح المملوكة للشركة.</value>
+  </data>
+  <data name="Expired on {0} ({1} days ago)." xml:space="preserve">
+    <value>انتهت في ‎{0} (منذ {1} يومًا).</value>
+  </data>
+  <data name="Expires today." xml:space="preserve">
+    <value>تنتهي اليوم.</value>
+  </data>
+  <data name="Expires on {0} (in {1} days)." xml:space="preserve">
+    <value>تنتهي في ‎{0} (خلال {1} يومًا).</value>
+  </data>
+  <data name="Not owned by the company; cannot be recharged here." xml:space="preserve">
+    <value>غير مملوكة للشركة؛ لا يمكن تعبئتها هنا.</value>
+  </data>
+  <data name="Expired" xml:space="preserve">
+    <value>منتهية</value>
+  </data>
+  <data name="Due {0}" xml:space="preserve">
+    <value>مستحق {0}</value>
+  </data>
+  <data name="Active beyond {0}" xml:space="preserve">
+    <value>ساري بعد {0}</value>
+  </data>
+  <data name="Active units: last subscription" xml:space="preserve">
+    <value>الوحدات المفعلة: آخر اشتراك</value>
+  </data>
+  <data name="Scope: tracking units with an active installed status. Period: {0}, from {1:yyyy-MM-dd} to {2:yyyy-MM-dd}. Generated {3:yyyy-MM-dd HH:mm}." xml:space="preserve">
+    <value>النطاق: وحدات التتبع المركبة والمفعلة. الفترة: {0}، من ‎{1:yyyy-MM-dd} إلى ‎{2:yyyy-MM-dd}. أُنشئ في ‎{3:yyyy-MM-dd HH:mm}.</value>
+  </data>
+  <data name="Last subscription = latest SeDate, then SsDate, then id. IsBilled = service log's IsBilled flag; Invoiced = subscription is on an invoice item. Checks are evaluated as of today." xml:space="preserve">
+    <value>آخر اشتراك = أحدث SeDate ثم SsDate ثم المعرف. مفوتر = علامة IsBilled لسجل الخدمة؛ في فاتورة = الاشتراك ضمن عنصر فاتورة. تُقيَّم الفحوصات بتاريخ اليوم.</value>
+  </data>
+  <data name="Unit status: {0}" xml:space="preserve">
+    <value>حالة الوحدة: {0}</value>
+  </data>
+  <data name="Units without any subscription" xml:space="preserve">
+    <value>وحدات بدون أي اشتراك</value>
+  </data>
+  <data name="Limits" xml:space="preserve">
+    <value>الحدود</value>
+  </data>
+  <data name="Not checked: gaps between subscriptions (units can stay inactive and be activated later), the service log task of data-upload subscriptions and later service logs without a subscription (some service logs have none), and service logs under another customer of the same group." xml:space="preserve">
+    <value>لا يُفحص: الفجوات بين الاشتراكات (يمكن أن تبقى الوحدات غير مفعلة ثم تُفعل لاحقًا)، ومهمة سجل الخدمة لاشتراكات البيانات المرفوعة وسجلات الخدمة اللاحقة بدون اشتراك (بعضها ليس له اشتراك)، وسجلات الخدمة تحت عميل آخر من نفس المجموعة.</value>
+  </data>
+  <data name="DESC-DATE reads dates written as (dd-mm-yyyy) or m/d/yyyy; other description formats are not checked." xml:space="preserve">
+    <value>يقرأ DESC-DATE التواريخ المكتوبة بصيغة (dd-mm-yyyy) أو m/d/yyyy؛ ولا تُفحص صيغ الوصف الأخرى.</value>
+  </data>
+  <data name="Overlaps another subscription by {0} days (previous ends {1})." xml:space="preserve">
+    <value>يتداخل مع اشتراك آخر بمقدار {0} يومًا (ينتهي السابق في ‎{1}).</value>
+  </data>
+  <data name="Overlaps another subscription by {0} days." xml:space="preserve">
+    <value>يتداخل مع اشتراك آخر بمقدار {0} يومًا.</value>
+  </data>
+  <data name="start {0} vs SsDate {1}" xml:space="preserve">
+    <value>البداية ‎{0} مقابل SsDate ‎{1}</value>
+  </data>
+  <data name="end {0} vs SeDate {1}" xml:space="preserve">
+    <value>النهاية ‎{0} مقابل SeDate ‎{1}</value>
+  </data>
+  <data name="Description {0}." xml:space="preserve">
+    <value>الوصف {0}.</value>
+  </data>
+  <data name="Description {0}, {1}." xml:space="preserve">
+    <value>الوصف {0}، {1}.</value>
+  </data>
+  <data name="Service log under customer {0}, unit under {1}." xml:space="preserve">
+    <value>سجل الخدمة تحت العميل {0}، والوحدة تحت {1}.</value>
+  </data>
+  <data name="{0}/day, not billed." xml:space="preserve">
+    <value>{0}/يوم، غير مفوتر.</value>
+  </data>
+  <data name="Service log {0} carries {1} subscriptions." xml:space="preserve">
+    <value>سجل الخدمة {0} يحمل {1} اشتراكات.</value>
+  </data>
+  <data name="Customer not available." xml:space="preserve">
+    <value>العميل غير متاح.</value>
+  </data>
+  <data name="Renew from {0}." xml:space="preserve">
+    <value>جدّد من ‎{0}.</value>
+  </data>
+  <data name="Next renewal due {0}." xml:space="preserve">
+    <value>التجديد القادم مستحق في ‎{0}.</value>
+  </data>
+  <data name="Data upload with zero fees; nothing to invoice for this period." xml:space="preserve">
+    <value>بيانات مرفوعة برسوم صفرية؛ لا شيء للفوترة لهذه الفترة.</value>
+  </data>
+  <data name="The base URL must be an absolute http or https URL." xml:space="preserve">
+    <value>يجب أن يكون العنوان الأساسي رابط http أو https كاملًا.</value>
+  </data>
+  <data name="The webhook URL must be an absolute http or https URL, or empty." xml:space="preserve">
+    <value>يجب أن يكون رابط Webhook رابط http أو https كاملًا، أو فارغًا.</value>
+  </data>
+  <data name="A webhook secret is required when a webhook URL is set: the app refuses unsigned webhook calls." xml:space="preserve">
+    <value>كلمة سر Webhook مطلوبة عند تعيين رابط Webhook: يرفض التطبيق الاستدعاءات غير الموقعة.</value>
+  </data>
+  <data name="The orphan threshold must be at least the assembly window, or parts are deleted before their message can be assembled." xml:space="preserve">
+    <value>يجب ألا تقل مهلة الأجزاء اليتيمة عن فترة التجميع، وإلا حُذفت الأجزاء قبل تجميع رسالتها.</value>
+  </data>
+  <data name="You do not have permission to change the SMS gateway settings." xml:space="preserve">
+    <value>ليس لديك صلاحية لتغيير إعدادات بوابة الرسائل القصيرة.</value>
+  </data>
+  <data name="A webhook secret is required when a webhook URL is set." xml:space="preserve">
+    <value>كلمة سر Webhook مطلوبة عند تعيين رابط Webhook.</value>
+  </data>
+  <data name="You do not have permission to test the SMS gateway." xml:space="preserve">
+    <value>ليس لديك صلاحية لاختبار بوابة الرسائل القصيرة.</value>
+  </data>
+  <data name="The sender is missing." xml:space="preserve">
+    <value>المرسل مفقود.</value>
+  </data>
+  <data name="Enter a phone number: digits with an optional leading +." xml:space="preserve">
+    <value>أدخل رقم هاتف: أرقام مع + اختيارية في البداية.</value>
+  </data>
+  <data name="You do not have permission to send SMS." xml:space="preserve">
+    <value>ليس لديك صلاحية لإرسال الرسائل القصيرة.</value>
+  </data>
+  <data name="'{0}' is not a valid phone number." xml:space="preserve">
+    <value>'{0}' ليس رقم هاتف صالحًا.</value>
+  </data>
+  <data name="Reference '{0}' is already in use." xml:space="preserve">
+    <value>المرجع '{0}' مستخدم بالفعل.</value>
+  </data>
+  <data name="SMS id {0} has already been resent." xml:space="preserve">
+    <value>تمت إعادة إرسال الرسالة رقم {0} بالفعل.</value>
+  </data>
+  <data name="SMS not sent: {0}" xml:space="preserve">
+    <value>لم تُرسل الرسالة: {0}</value>
+  </data>
+  <data name="SMS outcome unknown: {0}" xml:space="preserve">
+    <value>نتيجة الرسالة غير معروفة: {0}</value>
+  </data>
+  <data name="The gateway gave an unexpected status ({0}). Check the phone before resending." xml:space="preserve">
+    <value>أعطت البوابة حالة غير متوقعة ({0}). تحقق من الهاتف قبل إعادة الإرسال.</value>
+  </data>
+  <data name="none" xml:space="preserve">
+    <value>لا شيء</value>
+  </data>
+  <data name="SMS id {0} not found." xml:space="preserve">
+    <value>الرسالة رقم {0} غير موجودة.</value>
+  </data>
+  <data name="SMS id {0} is {1}; only outbound messages that failed, have an unknown status, or are stuck in Queued can be resent." xml:space="preserve">
+    <value>حالة الرسالة رقم {0} هي {1}؛ يمكن فقط إعادة إرسال الرسائل الصادرة التي فشلت أو حالتها غير معروفة أو العالقة في الانتظار.</value>
+  </data>
+  <data name="SMS id {0} was already resent as SMS id {1}." xml:space="preserve">
+    <value>أُعيد إرسال الرسالة رقم {0} بالفعل كرسالة رقم {1}.</value>
+  </data>
+  <data name="SmsMessage with id: [{0}] not found." xml:space="preserve">
+    <value>الرسالة بالمعرف [{0}] غير موجودة.</value>
+  </data>
+  <data name="Select a tracking unit model." xml:space="preserve">
+    <value>اختر طراز وحدة تتبع.</value>
+  </data>
+  <data name="SmsConfigTemplate with id: [{0}] not found." xml:space="preserve">
+    <value>قالب رسالة الإعدادات بالمعرف [{0}] غير موجود.</value>
+  </data>
+  <data name="Subscription with id: [{0}] not found." xml:space="preserve">
+    <value>الاشتراك بالمعرف [{0}] غير موجود.</value>
+  </data>
+  <data name="This is Registred Task is not exist!!" xml:space="preserve">
+    <value>هذه المهمة المسجلة غير موجودة!</value>
+  </data>
+  <data name="This is Registred Task is already executed!" xml:space="preserve">
+    <value>هذه المهمة المسجلة منفذة بالفعل!</value>
+  </data>
+  <data name="This is Registred Task is defered!" xml:space="preserve">
+    <value>هذه المهمة المسجلة مؤجلة!</value>
+  </data>
+  <data name="For this unit, Execute the older Wialon Tasks first!" xml:space="preserve">
+    <value>لهذه الوحدة، نفّذ مهام ويلون الأقدم أولًا!</value>
+  </data>
+  <data name="This Registred Task has no Wialon action!" xml:space="preserve">
+    <value>هذه المهمة المسجلة ليس لها إجراء ويلون!</value>
+  </data>
+  <data name="TrackedAsset not found" xml:space="preserve">
+    <value>الأصل غير موجود</value>
+  </data>
+  <data name="ServiceLog not found" xml:space="preserve">
+    <value>سجل الخدمة غير موجود</value>
+  </data>
+  <data name="ServiceLog with id: [{0}] not found." xml:space="preserve">
+    <value>سجل الخدمة بالمعرف [{0}] غير موجود.</value>
+  </data>
+  <data name="WialonUnit not found" xml:space="preserve">
+    <value>وحدة ويلون غير موجودة</value>
+  </data>
+  <data name="WialonUnit with id: [{0}] not found." xml:space="preserve">
+    <value>وحدة ويلون بالمعرف [{0}] غير موجودة.</value>
+  </data>
+  <data name="Could not recharge Sim card which not beleong to Eagele eye." xml:space="preserve">
+    <value>لا يمكن تعبئة شريحة لا تملكها Eagle eye.</value>
+  </data>
+  <data name="No data to export." xml:space="preserve">
+    <value>لا توجد بيانات للتصدير.</value>
+  </data>
+  <data name="Faild" xml:space="preserve">
+    <value>فشل</value>
+  </data>
+  <data name="Faild to Import Subscriptions" xml:space="preserve">
+    <value>فشل استيراد الاشتراكات</value>
+  </data>
+  <data name="Faild to Import ServiceLogs" xml:space="preserve">
+    <value>فشل استيراد سجلات الخدمة</value>
+  </data>
+  <data name="Faild to Import TrackingUnits" xml:space="preserve">
+    <value>فشل استيراد وحدات التتبع</value>
+  </data>
+  <data name="Faild to Import CusPrices" xml:space="preserve">
+    <value>فشل استيراد الأسعار المخصصة</value>
+  </data>
+  <data name="Faild to Import Ccs" xml:space="preserve">
+    <value>فشل استيراد العملاء</value>
+  </data>
+  <data name="Faild to Import Assets" xml:space="preserve">
+    <value>فشل استيراد الأصول</value>
+  </data>
+  <data name="Faild to Import SimCardCardCards" xml:space="preserve">
+    <value>فشل استيراد الشرائح</value>
+  </data>
+  <data name="Faild to Import SPackages" xml:space="preserve">
+    <value>فشل استيراد الباقات</value>
+  </data>
+  <data name="Faild to Import TrackingUnitModels" xml:space="preserve">
+    <value>فشل استيراد طرازات وحدات التتبع</value>
+  </data>
+  <data name="Faild to Import SProviders" xml:space="preserve">
+    <value>فشل استيراد مزودي الخدمة</value>
+  </data>
+  <data name="Choose a backup to restore." xml:space="preserve">
+    <value>اختر نسخة احتياطية لاستعادتها.</value>
+  </data>
+  <data name="You do not have permission to restore backups." xml:space="preserve">
+    <value>ليس لديك صلاحية لاستعادة النسخ الاحتياطية.</value>
+  </data>
+  <data name="Enter a backup name." xml:space="preserve">
+    <value>أدخل اسمًا للنسخة الاحتياطية.</value>
+  </data>
+  <data name="Use only letters, digits, '-' and '_' in the backup name, and start it with a letter or digit." xml:space="preserve">
+    <value>استخدم الحروف الإنجليزية والأرقام و'-' و'_' فقط في اسم النسخة الاحتياطية، وابدأه بحرف أو رقم.</value>
+  </data>
+  <data name="Names starting with '{0}-' or '{1}-' are kept for automatic backups." xml:space="preserve">
+    <value>الأسماء التي تبدأ بـ '{0}-' أو '{1}-' محجوزة للنسخ الاحتياطية التلقائية.</value>
+  </data>
+  <data name="You do not have permission to create backups." xml:space="preserve">
+    <value>ليس لديك صلاحية لإنشاء نسخ احتياطية.</value>
+  </data>
+  <data name="Choose a backup to delete." xml:space="preserve">
+    <value>اختر نسخة احتياطية لحذفها.</value>
+  </data>
+  <data name="You do not have permission to delete backups." xml:space="preserve">
+    <value>ليس لديك صلاحية لحذف النسخ الاحتياطية.</value>
+  </data>
+  <data name="You do not have permission to view backups." xml:space="preserve">
+    <value>ليس لديك صلاحية لعرض النسخ الاحتياطية.</value>
+  </data>
+  <data name="TrackingUnitModel with id: [{0}] not found." xml:space="preserve">
+    <value>طراز وحدة التتبع بالمعرف [{0}] غير موجود.</value>
+  </data>
+  <data name="Ticket with id: [{0}] not found." xml:space="preserve">
+    <value>البطاقة بالمعرف [{0}] غير موجودة.</value>
+  </data>
+  <data name="Ticket Status should be Opened or Accepted to Reject it." xml:space="preserve">
+    <value>يجب أن تكون حالة البطاقة مفتوحة أو مقبولة لرفضها.</value>
+  </data>
+  <data name="Ticket Rejecation Faild!" xml:space="preserve">
+    <value>فشل رفض البطاقة!</value>
+  </data>
+  <data name="There is a Tracking Unit has incompleted Tickets." xml:space="preserve">
+    <value>توجد وحدة تتبع لها بطاقات غير مكتملة.</value>
+  </data>
+  <data name="All Tracking Unit status should be Installed to Check it." xml:space="preserve">
+    <value>يجب أن تكون جميع وحدات التتبع مركبة لفحصها.</value>
+  </data>
+  <data name="One of the selected Tracking Unit status is Not statisfy Install Process!." xml:space="preserve">
+    <value>حالة إحدى وحدات التتبع المحددة لا تسمح بعملية التركيب!</value>
+  </data>
+  <data name="One of the selected Tracking Unit status is Not statisfy ReInstall Process!." xml:space="preserve">
+    <value>حالة إحدى وحدات التتبع المحددة لا تسمح بعملية إعادة التركيب!</value>
+  </data>
+  <data name="All Tracking Unit status should be Installed to Transfer it." xml:space="preserve">
+    <value>يجب أن تكون جميع وحدات التتبع مركبة لنقلها.</value>
+  </data>
+  <data name="All Tracking Unit status should be Installed to Replace it." xml:space="preserve">
+    <value>يجب أن تكون جميع وحدات التتبع مركبة لاستبدالها.</value>
+  </data>
+  <data name="All Tracking Unit status should be Installed to Recover it." xml:space="preserve">
+    <value>يجب أن تكون جميع وحدات التتبع مركبة لاسترجاعها.</value>
+  </data>
+  <data name="One of the selected Tracking Unit status is Not statisfy Activate Process!." xml:space="preserve">
+    <value>حالة إحدى وحدات التتبع المحددة لا تسمح بعملية التفعيل!</value>
+  </data>
+  <data name="One of the selected Tracking Unit status is Not statisfy ActivateUnitForGprs Process!." xml:space="preserve">
+    <value>حالة إحدى وحدات التتبع المحددة لا تسمح بعملية التفعيل للتمديد!</value>
+  </data>
+  <data name="One of the selected Tracking Unit status is Not statisfy ActivateUnitForHosting Process!." xml:space="preserve">
+    <value>حالة إحدى وحدات التتبع المحددة لا تسمح بعملية التفعيل للاستضافة!</value>
+  </data>
+  <data name="One of the selected Tracking Unit status is Not statisfy Deactivate Process!." xml:space="preserve">
+    <value>حالة إحدى وحدات التتبع المحددة لا تسمح بعملية إلغاء التفعيل!</value>
+  </data>
+  <data name="One of the selected Tracking Unit status is Not statisfy Renew Process!." xml:space="preserve">
+    <value>حالة إحدى وحدات التتبع المحددة لا تسمح بعملية التجديد!</value>
+  </data>
+  <data name="One of the selected Tracking Unit status is Not statisfy ReplacSimCard Process!." xml:space="preserve">
+    <value>حالة إحدى وحدات التتبع المحددة لا تسمح بعملية استبدال الشريحة!</value>
+  </data>
+  <data name="One of the selected Tracking Unit has sim Assigned!." xml:space="preserve">
+    <value>إحدى وحدات التتبع المحددة لها شريحة بالفعل!</value>
+  </data>
+  <data name="One of the selected Tracking Unit not has sim Assigned!." xml:space="preserve">
+    <value>إحدى وحدات التتبع المحددة ليس لها شريحة!</value>
+  </data>
+  <data name="Ticket creation Faild!" xml:space="preserve">
+    <value>فشل إنشاء البطاقة!</value>
+  </data>
+  <data name="Ticket Status should be Accepted to Execute it." xml:space="preserve">
+    <value>يجب أن تكون حالة البطاقة مقبولة لتنفيذها.</value>
+  </data>
+  <data name="Ticket Closing Faild!" xml:space="preserve">
+    <value>فشل إغلاق البطاقة!</value>
+  </data>
+  <data name="Ticket Status should be Rejected to UnReject it." xml:space="preserve">
+    <value>يجب أن تكون حالة البطاقة مرفوضة لإلغاء رفضها.</value>
+  </data>
+  <data name="Ticket UnRejecation Faild!" xml:space="preserve">
+    <value>فشل إلغاء رفض البطاقة!</value>
+  </data>
+  <data name="Ticket Status should be Opened to Accept it." xml:space="preserve">
+    <value>يجب أن تكون حالة البطاقة مفتوحة لقبولها.</value>
+  </data>
+  <data name="Ticket Acceptance Faild!" xml:space="preserve">
+    <value>فشل قبول البطاقة!</value>
+  </data>
+  <data name="ServicePrice not found" xml:space="preserve">
+    <value>سعر الخدمة غير موجود</value>
+  </data>
+  <data name="ServicePrice with id: [{0}] not found." xml:space="preserve">
+    <value>سعر الخدمة بالمعرف [{0}] غير موجود.</value>
+  </data>
+  <data name="SProvider with id: [{0}] not found." xml:space="preserve">
+    <value>مزود الخدمة بالمعرف [{0}] غير موجود.</value>
+  </data>
+  <data name="Please wait, we are authorizing you..." xml:space="preserve">
+    <value>يرجى الانتظار، جاري التحقق من صلاحياتك...</value>
+  </data>
+  <data name="Server Error" xml:space="preserve">
+    <value>خطأ في الخادم</value>
+  </data>
+  <data name="Page Not Found" xml:space="preserve">
+    <value>الصفحة غير موجودة</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>فتح</value>
+  </data>
+  <data name="Active beyond" xml:space="preserve">
+    <value>ساري بعد</value>
+  </data>
+  <data name="Search SNo, unit, customer, service no" xml:space="preserve">
+    <value>بحث بالرقم التسلسلي أو الوحدة أو العميل أو رقم الخدمة</value>
+  </data>
+  <data name="Parent" xml:space="preserve">
+    <value>العميل الرئيسي</value>
+  </data>
+  <data name="Child" xml:space="preserve">
+    <value>العميل الفرعي</value>
+  </data>
+  <data name="Unit name" xml:space="preserve">
+    <value>اسم الوحدة</value>
+  </data>
+  <data name="Starts" xml:space="preserve">
+    <value>يبدأ</value>
+  </data>
+  <data name="Ends" xml:space="preserve">
+    <value>ينتهي</value>
+  </data>
+  <data name="Sub state" xml:space="preserve">
+    <value>حالة الاشتراك</value>
+  </data>
+  <data name="Service no" xml:space="preserve">
+    <value>رقم الخدمة</value>
+  </data>
+  <data name="Daily fees" xml:space="preserve">
+    <value>الرسوم اليومية</value>
+  </data>
+  <data name="Billed" xml:space="preserve">
+    <value>مفوتر</value>
+  </data>
+  <data name="Invoiced" xml:space="preserve">
+    <value>في فاتورة</value>
+  </data>
+  <data name="Issues" xml:space="preserve">
+    <value>المشاكل</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>اليوم</value>
+  </data>
+  <data name="Logarithmic scale" xml:space="preserve">
+    <value>مقياس لوغاريتمي</value>
+  </data>
+  <data name="No data" xml:space="preserve">
+    <value>لا بيانات</value>
+  </data>
+  <data name="Nothing new :(" xml:space="preserve">
+    <value>لا شيء جديد :(</value>
+  </data>
+  <data name="Server Restarting" xml:space="preserve">
+    <value>الخادم يعيد التشغيل</value>
+  </data>
+  <data name="Waiting for the application to start..." xml:space="preserve">
+    <value>في انتظار بدء التطبيق...</value>
+  </data>
+  <data name="Connection Lost" xml:space="preserve">
+    <value>انقطع الاتصال</value>
+  </data>
+  <data name="Waiting for server connection..." xml:space="preserve">
+    <value>في انتظار الاتصال بالخادم...</value>
+  </data>
+  <data name="The page will reload automatically." xml:space="preserve">
+    <value>سيُعاد تحميل الصفحة تلقائيًا.</value>
+  </data>
+  <data name="Loading..." xml:space="preserve">
+    <value>جاري التحميل...</value>
+  </data>
+  <data name="Choose files" xml:space="preserve">
+    <value>اختر الملفات</value>
+  </data>
+  <data name="Wialon rejected the API token ({0}). Wialon operations are paused until it is updated." xml:space="preserve">
+    <value>رفض ويلون رمز API ({0}). عمليات ويلون متوقفة حتى يتم تحديثه.</value>
+  </data>
+  <data name="Update token" xml:space="preserve">
+    <value>تحديث الرمز</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>إنشاء</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>تحديث</value>
+  </data>
+  <data name="Excel" xml:space="preserve">
+    <value>إكسل</value>
+  </data>
+  <data name="Image" xml:space="preserve">
+    <value>صورة</value>
+  </data>
+  <data name="PDF" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="Others" xml:space="preserve">
+    <value>أخرى</value>
+  </data>
+  <data name="Basic" xml:space="preserve">
+    <value>أساسي</value>
+  </data>
+  <data name="Advanced" xml:space="preserve">
+    <value>متقدم</value>
+  </data>
+  <data name="Advanced +" xml:space="preserve">
+    <value>متقدم +</value>
+  </data>
+  <data name="Advanced ++" xml:space="preserve">
+    <value>متقدم ++</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>جديد</value>
+  </data>
+  <data name="Reserved" xml:space="preserve">
+    <value>محجوزة</value>
+  </data>
+  <data name="Installed &amp; Active Gprs" xml:space="preserve">
+    <value>مركبة ومفعلة للتمديد</value>
+  </data>
+  <data name="Installed &amp; Active Hosting" xml:space="preserve">
+    <value>مركبة ومفعلة للاستضافة</value>
+  </data>
+  <data name="Installed &amp; Active" xml:space="preserve">
+    <value>مركبة ومفعلة</value>
+  </data>
+  <data name="Installed &amp; Inactive" xml:space="preserve">
+    <value>مركبة وغير مفعلة</value>
+  </data>
+  <data name="Recovered" xml:space="preserve">
+    <value>مسترجعة</value>
+  </data>
+  <data name="Used" xml:space="preserve">
+    <value>مستعملة</value>
+  </data>
+  <data name="Damaged" xml:space="preserve">
+    <value>متضررة</value>
+  </data>
+  <data name="Lost" xml:space="preserve">
+    <value>مفقودة</value>
+  </data>
+  <data name="Zero Fees" xml:space="preserve">
+    <value>بدون رسوم</value>
+  </data>
+  <data name="Gprs Fees" xml:space="preserve">
+    <value>رسوم التمديد</value>
+  </data>
+  <data name="Host Fees" xml:space="preserve">
+    <value>رسوم الاستضافة</value>
+  </data>
+  <data name="Full Fees" xml:space="preserve">
+    <value>الرسوم الكاملة</value>
+  </data>
+  <data name="Active Gprs" xml:space="preserve">
+    <value>مفعل للتمديد</value>
+  </data>
+  <data name="Active Hosting" xml:space="preserve">
+    <value>مفعل للاستضافة</value>
+  </data>
+  <data name="Installed" xml:space="preserve">
+    <value>مركبة</value>
+  </data>
+  <data name="Queued" xml:space="preserve">
+    <value>في الانتظار</value>
+  </data>
+  <data name="Sent" xml:space="preserve">
+    <value>مرسلة</value>
+  </data>
+  <data name="Delivered" xml:space="preserve">
+    <value>تم التسليم</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>غير معروفة</value>
+  </data>
+  <data name="Received" xml:space="preserve">
+    <value>مستلمة</value>
+  </data>
+  <data name="Accepted" xml:space="preserve">
+    <value>مقبولة</value>
+  </data>
+  <data name="Outbound" xml:space="preserve">
+    <value>صادرة</value>
+  </data>
+  <data name="Inbound" xml:space="preserve">
+    <value>واردة</value>
+  </data>
+  <data name="Manual" xml:space="preserve">
+    <value>يدوي</value>
+  </data>
+  <data name="One-Way Block" xml:space="preserve">
+    <value>حظر باتجاه واحد</value>
+  </data>
+  <data name="Two-Way Block" xml:space="preserve">
+    <value>حظر بالاتجاهين</value>
+  </data>
+  <data name="Frozen Block" xml:space="preserve">
+    <value>حظر مجمد</value>
+  </data>
+  <data name="Opened" xml:space="preserve">
+    <value>مفتوحة</value>
+  </data>
+  <data name="Rejected" xml:space="preserve">
+    <value>مرفوضة</value>
+  </data>
+  <data name="Closed" xml:space="preserve">
+    <value>مغلقة</value>
+  </data>
+  <data name="Check" xml:space="preserve">
+    <value>فحص</value>
+  </data>
+  <data name="Install New unit" xml:space="preserve">
+    <value>تركيب وحدة جديدة</value>
+  </data>
+  <data name="ReInstall Used unit" xml:space="preserve">
+    <value>إعادة تركيب وحدة مستعملة</value>
+  </data>
+  <data name="Recover Installed unit" xml:space="preserve">
+    <value>استرجاع وحدة مركبة</value>
+  </data>
+  <data name="Transfer Installed unit" xml:space="preserve">
+    <value>نقل وحدة مركبة</value>
+  </data>
+  <data name="Replace Installed unit" xml:space="preserve">
+    <value>استبدال وحدة مركبة</value>
+  </data>
+  <data name="Install SimCard card" xml:space="preserve">
+    <value>تركيب شريحة</value>
+  </data>
+  <data name="Recover SimCard card" xml:space="preserve">
+    <value>استرجاع شريحة</value>
+  </data>
+  <data name="Replace SimCard card" xml:space="preserve">
+    <value>استبدال شريحة</value>
+  </data>
+  <data name="Activate unit's Subscription" xml:space="preserve">
+    <value>تفعيل اشتراك الوحدة</value>
+  </data>
+  <data name="Activate unit's Subscription for GPRS" xml:space="preserve">
+    <value>تفعيل اشتراك الوحدة للتمديد</value>
+  </data>
+  <data name="Activate unit's Subscription FOR Hosting" xml:space="preserve">
+    <value>تفعيل اشتراك الوحدة للاستضافة</value>
+  </data>
+  <data name="Deactivate unit's Subscription" xml:space="preserve">
+    <value>إلغاء تفعيل اشتراك الوحدة</value>
+  </data>
+  <data name="Renew unit's Subscription" xml:space="preserve">
+    <value>تجديد اشتراك الوحدة</value>
+  </data>
+  <data name="UploadedData from TrdBx" xml:space="preserve">
+    <value>بيانات مرفوعة من TrdBx</value>
+  </data>
+  <data name="Status Update" xml:space="preserve">
+    <value>تحديث الحالة</value>
+  </data>
+  <data name="Sync unit with Wialon" xml:space="preserve">
+    <value>مزامنة الوحدة مع ويلون</value>
+  </data>
+  <data name="Reassign unit owner" xml:space="preserve">
+    <value>إعادة تعيين مالك الوحدة</value>
+  </data>
+  <data name="Check on Wialon" xml:space="preserve">
+    <value>فحص على ويلون</value>
+  </data>
+  <data name="Add To Wialon" xml:space="preserve">
+    <value>إضافة إلى ويلون</value>
+  </data>
+  <data name="Update On Wialon" xml:space="preserve">
+    <value>تحديث على ويلون</value>
+  </data>
+  <data name="Activate On Wialon" xml:space="preserve">
+    <value>تفعيل على ويلون</value>
+  </data>
+  <data name="Deactivate On Wialon" xml:space="preserve">
+    <value>إلغاء التفعيل على ويلون</value>
+  </data>
+  <data name="Remove From Wialon" xml:space="preserve">
+    <value>إزالة من ويلون</value>
+  </data>
+  <data name="Update Unit Phone On Wialon" xml:space="preserve">
+    <value>تحديث هاتف الوحدة على ويلون</value>
+  </data>
+  <data name="Switch Sub-UnitGroup On Wialon" xml:space="preserve">
+    <value>تبديل مجموعة الوحدات الفرعية على ويلون</value>
+  </data>
+  <data name="Unkown" xml:space="preserve">
+    <value>غير معروف</value>
+  </data>
+  <data name="Draft" xml:space="preserve">
+    <value>مسودة</value>
+  </data>
+  <data name="SentToTax" xml:space="preserve">
+    <value>مرسلة للضريبة</value>
+  </data>
+  <data name="Ready" xml:space="preserve">
+    <value>جاهزة</value>
+  </data>
+  <data name="Partailly Paid" xml:space="preserve">
+    <value>مدفوعة جزئيًا</value>
+  </data>
+  <data name="Paid" xml:space="preserve">
+    <value>مدفوعة</value>
+  </data>
+  <data name="Canceled" xml:space="preserve">
+    <value>ملغاة</value>
+  </data>
+  <data name="Support" xml:space="preserve">
+    <value>دعم</value>
+  </data>
+  <data name="Install" xml:space="preserve">
+    <value>تركيب</value>
+  </data>
+  <data name="Renew" xml:space="preserve">
+    <value>تجديد</value>
+  </data>
+  <data name="Replace" xml:space="preserve">
+    <value>استبدال</value>
+  </data>
+  <data name="Resource / Account" xml:space="preserve">
+    <value>مورد / حساب</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>مستخدم</value>
+  </data>
+  <data name="Unit" xml:space="preserve">
+    <value>وحدة</value>
+  </data>
+  <data name="Unit group" xml:space="preserve">
+    <value>مجموعة وحدات</value>
+  </data>
+  <data name="Route" xml:space="preserve">
+    <value>مسار</value>
+  </data>
+  <data name="Parent customer's user" xml:space="preserve">
+    <value>مستخدم العميل الرئيسي</value>
+  </data>
+  <data name="Child customer's user" xml:space="preserve">
+    <value>مستخدم العميل الفرعي</value>
+  </data>
+  <data name="Shared reports resource" xml:space="preserve">
+    <value>مورد التقارير المشترك</value>
+  </data>
+  <data name="Sub users (children's users)" xml:space="preserve">
+    <value>المستخدمون الفرعيون (مستخدمو العملاء الفرعيين)</value>
+  </data>
+  <data name="All unit groups" xml:space="preserve">
+    <value>كل مجموعات الوحدات</value>
+  </data>
+  <data name="Own unit group" xml:space="preserve">
+    <value>مجموعة وحداته الخاصة</value>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>الوحدات</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="Created_by_me" xml:space="preserve">
+    <value>أنشأتها أنا</value>
+  </data>
+  <data name="Created_today" xml:space="preserve">
+    <value>أُنشئت اليوم</value>
+  </data>
+  <data name="Created_in_the_last_30_days" xml:space="preserve">
+    <value>أُنشئت خلال آخر 30 يومًا</value>
+  </data>
+  <data name="My_change_histories" xml:space="preserve">
+    <value>سجل تغييراتي</value>
+  </data>
+  <data name="Before" xml:space="preserve">
+    <value>قبل</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>في</value>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>سنة</value>
+  </data>
+  <data name="Created Toady" xml:space="preserve">
+    <value>أُنشئت اليوم</value>
+  </data>
+  <data name="Created within the last 30 days" xml:space="preserve">
+    <value>أُنشئت خلال آخر 30 يومًا</value>
+  </data>
+  <data name="My" xml:space="preserve">
+    <value>الخاصة بي</value>
+  </data>
+  <data name="Not invoiced" xml:space="preserve">
+    <value>غير مفوتر</value>
+  </data>
+  <data name="Sent to tax" xml:space="preserve">
+    <value>مرسلة للضريبة</value>
+  </data>
+  <data name="Partially paid" xml:space="preserve">
+    <value>مدفوعة جزئيًا</value>
+  </data>
+  <data name="Expiring soon" xml:space="preserve">
+    <value>قريبة الانتهاء</value>
+  </data>
+  <data name="Valid" xml:space="preserve">
+    <value>سارية</value>
+  </data>
+  <data name="No expiry date" xml:space="preserve">
+    <value>بدون تاريخ انتهاء</value>
+  </data>
+  <data name="No SIM card" xml:space="preserve">
+    <value>بدون شريحة</value>
+  </data>
+  <data name="Created Today" xml:space="preserve">
+    <value>أُنشئت اليوم</value>
+  </data>
+  <data name="SimCards of Units Which are Exist On TrdBx &amp; Wialon" xml:space="preserve">
+    <value>شرائح الوحدات الموجودة على TrdBx وويلون</value>
+  </data>
+  <data name="SimCards of Units Which are not Exist On Wialon" xml:space="preserve">
+    <value>شرائح الوحدات غير الموجودة على ويلون</value>
+  </data>
+  <data name="SimCards of Units Which are not Exist On TrdBx" xml:space="preserve">
+    <value>شرائح الوحدات غير الموجودة على TrdBx</value>
+  </data>
+  <data name="SimCards of Units Which are not Exist On TrdBx or Wialon" xml:space="preserve">
+    <value>شرائح الوحدات غير الموجودة على TrdBx أو ويلون</value>
+  </data>
+  <data name="SimCards Not Exist On TrdBx" xml:space="preserve">
+    <value>شرائح غير موجودة على TrdBx</value>
+  </data>
+  <data name="SimCards Not Exist On Wialon" xml:space="preserve">
+    <value>شرائح غير موجودة على ويلون</value>
+  </data>
+  <data name="Units Not Exist On TrdBx" xml:space="preserve">
+    <value>وحدات غير موجودة على TrdBx</value>
+  </data>
+  <data name="Units With SimCard Not Exist On Libyana" xml:space="preserve">
+    <value>وحدات شرائحها غير موجودة لدى ليبيانا</value>
+  </data>
+  <data name="Matched By Unit And SimCard" xml:space="preserve">
+    <value>متطابقة بالوحدة والشريحة</value>
+  </data>
+  <data name="Matched By SimCard Only" xml:space="preserve">
+    <value>متطابقة بالشريحة فقط</value>
+  </data>
+  <data name="Matched By Unit Only" xml:space="preserve">
+    <value>متطابقة بالوحدة فقط</value>
+  </data>
+  <data name="Sim Cards ExpiryDate Time line" xml:space="preserve">
+    <value>الخط الزمني لانتهاء الشرائح</value>
+  </data>
+  <data name="Unit Sub. ExpiryDate Time line" xml:space="preserve">
+    <value>الخط الزمني لانتهاء اشتراكات الوحدات</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>الملخص</value>
+  </data>
+  <data name="By Parent" xml:space="preserve">
+    <value>حسب العميل الرئيسي</value>
+  </data>
+  <data name="Presence" xml:space="preserve">
+    <value>الوجود</value>
+  </data>
+  <data name="Local Wialon Id" xml:space="preserve">
+    <value>معرف ويلون المحلي</value>
+  </data>
+  <data name="Wialon Id" xml:space="preserve">
+    <value>معرف ويلون</value>
+  </data>
+  <data name="Expected Account" xml:space="preserve">
+    <value>الحساب المتوقع</value>
+  </data>
+  <data name="Wialon Account" xml:space="preserve">
+    <value>حساب ويلون</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>الملاحظات</value>
+  </data>
+  <data name="Recommendation" xml:space="preserve">
+    <value>التوصية</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>العميل</value>
+  </data>
+  <data name="On both" xml:space="preserve">
+    <value>في الاثنين</value>
+  </data>
+  <data name="Rows" xml:space="preserve">
+    <value>الصفوف</value>
+  </data>
+  <data name="Active local unit not found on Wialon (by its Wialon id or its serial number)" xml:space="preserve">
+    <value>وحدة محلية مفعلة غير موجودة على ويلون (بمعرف ويلون أو بالرقم التسلسلي)</value>
+  </data>
+  <data name="Create or sync the unit on Wialon." xml:space="preserve">
+    <value>أنشئ الوحدة على ويلون أو زامنها.</value>
+  </data>
+  <data name="Wialon unit with no local tracking unit" xml:space="preserve">
+    <value>وحدة على ويلون ليس لها وحدة تتبع محلية</value>
+  </data>
+  <data name="Add the unit locally, or remove it from Wialon." xml:space="preserve">
+    <value>أضف الوحدة محليًا، أو أزلها من ويلون.</value>
+  </data>
+  <data name="Active local unit is deactivated on Wialon" xml:space="preserve">
+    <value>وحدة محلية مفعلة لكنها غير مفعلة على ويلون</value>
+  </data>
+  <data name="Activate the unit on Wialon, or correct the local status." xml:space="preserve">
+    <value>فعّل الوحدة على ويلون، أو صحح الحالة المحلية.</value>
+  </data>
+  <data name="Unit is not active locally but active on Wialon" xml:space="preserve">
+    <value>الوحدة غير مفعلة محليًا لكنها مفعلة على ويلون</value>
+  </data>
+  <data name="Deactivate the unit on Wialon, or correct the local status." xml:space="preserve">
+    <value>ألغِ تفعيل الوحدة على ويلون، أو صحح الحالة المحلية.</value>
+  </data>
+  <data name="Wialon unique id differs from the local serial number" xml:space="preserve">
+    <value>المعرف الفريد على ويلون يختلف عن الرقم التسلسلي المحلي</value>
+  </data>
+  <data name="Correct the unique id on Wialon or the serial number locally." xml:space="preserve">
+    <value>صحح المعرف الفريد على ويلون أو الرقم التسلسلي محليًا.</value>
+  </data>
+  <data name="Wialon unit name differs from the local unit name" xml:space="preserve">
+    <value>اسم الوحدة على ويلون يختلف عن اسمها المحلي</value>
+  </data>
+  <data name="Sync the unit name." xml:space="preserve">
+    <value>زامن اسم الوحدة.</value>
+  </data>
+  <data name="Wialon phone is not +218 followed by the local SIM card number" xml:space="preserve">
+    <value>هاتف ويلون ليس +218 متبوعًا برقم الشريحة المحلي</value>
+  </data>
+  <data name="Set the Wialon phone to +218 and the 9-digit SIM card number." xml:space="preserve">
+    <value>عيّن هاتف ويلون إلى +218 متبوعًا برقم الشريحة المكون من 9 أرقام.</value>
+  </data>
+  <data name="Unit is billed to another Wialon account than its parent customer's" xml:space="preserve">
+    <value>الوحدة محتسبة على حساب ويلون غير حساب عميلها الرئيسي</value>
+  </data>
+  <data name="Move the unit to the parent customer's account." xml:space="preserve">
+    <value>انقل الوحدة إلى حساب العميل الرئيسي.</value>
+  </data>
+  <data name="Unit is missing from its customer's unit groups, or is in another child customer's group" xml:space="preserve">
+    <value>الوحدة غير موجودة في مجموعات وحدات عميلها، أو موجودة في مجموعة عميل فرعي آخر</value>
+  </data>
+  <data name="Correct the unit's group membership." xml:space="preserve">
+    <value>صحح انتماء الوحدة إلى المجموعات.</value>
+  </data>
+  <data name="Matched by serial number; the Wialon id stored locally is empty or different" xml:space="preserve">
+    <value>تمت المطابقة بالرقم التسلسلي؛ معرف ويلون المخزن محليًا فارغ أو مختلف</value>
+  </data>
+  <data name="Store the Wialon unit id on the tracking unit." xml:space="preserve">
+    <value>خزّن معرف وحدة ويلون في وحدة التتبع.</value>
+  </data>
+  <data name="(unknown account)" xml:space="preserve">
+    <value>(حساب غير معروف)</value>
+  </data>
+  <data name="Invoice No" xml:space="preserve">
+    <value>رقم الفاتورة</value>
+  </data>
+  <data name="Invoice Date" xml:space="preserve">
+    <value>تاريخ الفاتورة</value>
+  </data>
+  <data name="Due Date" xml:space="preserve">
+    <value>تاريخ الاستحقاق</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="Invoice Status" xml:space="preserve">
+    <value>حالة الفاتورة</value>
+  </data>
+  <data name="Service Logs" xml:space="preserve">
+    <value>سجلات الخدمة</value>
+  </data>
+  <data name="Discount" xml:space="preserve">
+    <value>الخصم</value>
+  </data>
+  <data name="Tax" xml:space="preserve">
+    <value>الضريبة</value>
+  </data>
+  <data name="Grand Total" xml:space="preserve">
+    <value>الإجمالي الكلي</value>
+  </data>
+  <data name="Paid Amount" xml:space="preserve">
+    <value>المبلغ المدفوع</value>
+  </data>
+  <data name="Outstanding" xml:space="preserve">
+    <value>المتبقي</value>
+  </data>
+  <data name="Payment Date" xml:space="preserve">
+    <value>تاريخ الدفع</value>
+  </data>
+  <data name="Days Overdue" xml:space="preserve">
+    <value>أيام التأخير</value>
+  </data>
+  <data name="Overdue" xml:space="preserve">
+    <value>متأخرة</value>
+  </data>
+  <data name="Overdue amount" xml:space="preserve">
+    <value>المبلغ المتأخر</value>
+  </data>
+  <data name="Invoices" xml:space="preserve">
+    <value>الفواتير</value>
+  </data>
+  <data name="Not paid or canceled, and the due date has passed" xml:space="preserve">
+    <value>غير مدفوعة وغير ملغاة، وقد مر تاريخ استحقاقها</value>
+  </data>
+  <data name="Collect the payment, or bring the draft forward." xml:space="preserve">
+    <value>حصّل الدفعة، أو أكمل إجراءات المسودة.</value>
+  </data>
+  <data name="Total differs from its item groups, or Grand Total differs from Total - Discount + Tax" xml:space="preserve">
+    <value>الإجمالي يختلف عن مجموعات العناصر، أو الإجمالي الكلي يختلف عن الإجمالي - الخصم + الضريبة</value>
+  </data>
+  <data name="Recalculate the invoice." xml:space="preserve">
+    <value>أعد حساب الفاتورة.</value>
+  </data>
+  <data name="Payment does not fit the status (Paid but not fully paid or no payment date; Partially paid with nothing or everything paid)" xml:space="preserve">
+    <value>الدفعة لا تتوافق مع الحالة (مدفوعة دون سداد كامل أو بدون تاريخ دفع؛ أو مدفوعة جزئيًا دون دفع شيء أو بعد دفع الكل)</value>
+  </data>
+  <data name="Correct the payment." xml:space="preserve">
+    <value>صحح الدفعة.</value>
+  </data>
+  <data name="The invoice has no service logs" xml:space="preserve">
+    <value>الفاتورة ليس لها سجلات خدمة</value>
+  </data>
+  <data name="Add its service logs, or cancel it." xml:space="preserve">
+    <value>أضف سجلات الخدمة إليها، أو ألغها.</value>
+  </data>
+  <data name="A service log on the invoice is not deserved or not billed" xml:space="preserve">
+    <value>سجل خدمة في الفاتورة غير مستحق أو غير مفوتر</value>
+  </data>
+  <data name="Align the service log flags." xml:space="preserve">
+    <value>وحّد علامات سجل الخدمة.</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>الرمز</value>
+  </data>
+  <data name="Meaning" xml:space="preserve">
+    <value>المعنى</value>
+  </data>
+  <data name="Severity" xml:space="preserve">
+    <value>الأهمية</value>
+  </data>
+  <data name="Data error or overdue action" xml:space="preserve">
+    <value>خطأ في البيانات أو إجراء متأخر</value>
+  </data>
+  <data name="Needs a business decision or check" xml:space="preserve">
+    <value>يحتاج إلى قرار أو تحقق</value>
+  </data>
+  <data name="No issue found" xml:space="preserve">
+    <value>لا توجد مشاكل</value>
+  </data>
+  <data name="No issue found; notes only" xml:space="preserve">
+    <value>لا توجد مشاكل؛ ملاحظات فقط</value>
+  </data>
+  <data name="this week" xml:space="preserve">
+    <value>هذا الأسبوع</value>
+  </data>
+  <data name="this month" xml:space="preserve">
+    <value>هذا الشهر</value>
+  </data>
+  <data name="this year" xml:space="preserve">
+    <value>هذه السنة</value>
+  </data>
+  <data name="all dates" xml:space="preserve">
+    <value>جميع التواريخ</value>
+  </data>
+  <data name="This week (Sat–Fri)" xml:space="preserve">
+    <value>هذا الأسبوع (السبت–الجمعة)</value>
+  </data>
+  <data name="Service Task" xml:space="preserve">
+    <value>مهمة الخدمة</value>
+  </data>
+  <data name="Service Date" xml:space="preserve">
+    <value>تاريخ الخدمة</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="Invoice Type" xml:space="preserve">
+    <value>نوع الفاتورة</value>
+  </data>
+  <data name="Invoice State" xml:space="preserve">
+    <value>حالة الفوترة</value>
+  </data>
+  <data name="Invoice Customer" xml:space="preserve">
+    <value>عميل الفاتورة</value>
+  </data>
+  <data name="Invoiced Amount" xml:space="preserve">
+    <value>المبلغ في الفاتورة</value>
+  </data>
+  <data name="Logs" xml:space="preserve">
+    <value>السجلات</value>
+  </data>
+  <data name="Not invoiced amount" xml:space="preserve">
+    <value>المبلغ غير المفوتر</value>
+  </data>
+  <data name="Deserved service log is not on any invoice" xml:space="preserve">
+    <value>سجل خدمة مستحق ليس في أي فاتورة</value>
+  </data>
+  <data name="Add it to the next invoice, or mark it not deserved." xml:space="preserve">
+    <value>أضفه إلى الفاتورة القادمة، أو عيّنه كغير مستحق.</value>
+  </data>
+  <data name="Review when the amount is 0" xml:space="preserve">
+    <value>مراجعة عندما يكون المبلغ 0</value>
+  </data>
+  <data name="IsBilled is set but the service log is not on any invoice" xml:space="preserve">
+    <value>معيّن كمفوتر لكن سجل الخدمة ليس في أي فاتورة</value>
+  </data>
+  <data name="Invoice it, or clear IsBilled." xml:space="preserve">
+    <value>أضفه إلى فاتورة، أو ألغِ علامة مفوتر.</value>
+  </data>
+  <data name="The service log is on an invoice but IsBilled is not set" xml:space="preserve">
+    <value>سجل الخدمة في فاتورة لكنه غير معيّن كمفوتر</value>
+  </data>
+  <data name="Set IsBilled." xml:space="preserve">
+    <value>عيّنه كمفوتر.</value>
+  </data>
+  <data name="By Date" xml:space="preserve">
+    <value>حسب التاريخ</value>
+  </data>
+  <data name="SIM Cards" xml:space="preserve">
+    <value>الشرائح</value>
+  </data>
+  <data name="SIM Card No" xml:space="preserve">
+    <value>رقم الشريحة</value>
+  </data>
+  <data name="Expiry Date" xml:space="preserve">
+    <value>تاريخ الانتهاء</value>
+  </data>
+  <data name="Days Left" xml:space="preserve">
+    <value>الأيام المتبقية</value>
+  </data>
+  <data name="Owned" xml:space="preserve">
+    <value>مملوكة</value>
+  </data>
+  <data name="Not owned" xml:space="preserve">
+    <value>غير مملوكة</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>الوضع</value>
+  </data>
+  <data name="Days From Today" xml:space="preserve">
+    <value>الأيام من اليوم</value>
+  </data>
+  <data name="The SIM card's expiry date has passed while the unit is installed and active" xml:space="preserve">
+    <value>انتهت صلاحية الشريحة بينما الوحدة مركبة ومفعلة</value>
+  </data>
+  <data name="Recharge the SIM card." xml:space="preserve">
+    <value>عبّئ رصيد الشريحة.</value>
+  </data>
+  <data name="The SIM card expires within the next 30 days" xml:space="preserve">
+    <value>تنتهي صلاحية الشريحة خلال 30 يومًا القادمة</value>
+  </data>
+  <data name="Plan the recharge." xml:space="preserve">
+    <value>خطط لتعبئة الرصيد.</value>
+  </data>
+  <data name="The SIM card has no expiry date" xml:space="preserve">
+    <value>الشريحة ليس لها تاريخ انتهاء</value>
+  </data>
+  <data name="Enter the SIM card's expiry date." xml:space="preserve">
+    <value>أدخل تاريخ انتهاء الشريحة.</value>
+  </data>
+  <data name="The installed unit has no SIM card" xml:space="preserve">
+    <value>الوحدة المركبة ليس لها شريحة</value>
+  </data>
+  <data name="Install or link the unit's SIM card." xml:space="preserve">
+    <value>ركّب شريحة الوحدة أو اربطها.</value>
+  </data>
+  <data name="The SIM card is not owned by the company" xml:space="preserve">
+    <value>الشريحة غير مملوكة للشركة</value>
+  </data>
+  <data name="Recharging is up to its owner; it cannot be recharged here." xml:space="preserve">
+    <value>تعبئتها مسؤولية مالكها؛ لا يمكن تعبئتها هنا.</value>
+  </data>
+  <data name="Last Subscriptions" xml:space="preserve">
+    <value>آخر الاشتراكات</value>
+  </data>
+  <data name="ServiceLog Id" xml:space="preserve">
+    <value>معرف سجل الخدمة</value>
+  </data>
+  <data name="ServiceLog Description" xml:space="preserve">
+    <value>وصف سجل الخدمة</value>
+  </data>
+  <data name="Sub Id" xml:space="preserve">
+    <value>معرف الاشتراك</value>
+  </data>
+  <data name="Subscription Description" xml:space="preserve">
+    <value>وصف الاشتراك</value>
+  </data>
+  <data name="Sub SsDate" xml:space="preserve">
+    <value>بداية الاشتراك</value>
+  </data>
+  <data name="Sub SeDate" xml:space="preserve">
+    <value>نهاية الاشتراك</value>
+  </data>
+  <data name="IsBilled = Yes" xml:space="preserve">
+    <value>مفوتر = نعم</value>
+  </data>
+  <data name="IsBilled = No" xml:space="preserve">
+    <value>مفوتر = لا</value>
+  </data>
+  <data name="On an invoice" xml:space="preserve">
+    <value>في فاتورة</value>
+  </data>
+  <data name="Zero daily fees" xml:space="preserve">
+    <value>رسوم يومية صفرية</value>
+  </data>
+  <data name="Subscription expired before today while the unit is active" xml:space="preserve">
+    <value>انتهى الاشتراك قبل اليوم بينما الوحدة مفعلة</value>
+  </data>
+  <data name="Renew the subscription, or deactivate the unit." xml:space="preserve">
+    <value>جدّد الاشتراك، أو ألغِ تفعيل الوحدة.</value>
+  </data>
+  <data name="Last subscription overlaps another subscription of the same unit" xml:space="preserve">
+    <value>آخر اشتراك يتداخل مع اشتراك آخر لنفس الوحدة</value>
+  </data>
+  <data name="Move the start date to the end of the previous period." xml:space="preserve">
+    <value>انقل تاريخ البداية إلى نهاية الفترة السابقة.</value>
+  </data>
+  <data name="Dates in the subscription description differ from SsDate/SeDate" xml:space="preserve">
+    <value>التواريخ في وصف الاشتراك تختلف عن تاريخي البداية والنهاية</value>
+  </data>
+  <data name="Rewrite the description with the real start and end dates." xml:space="preserve">
+    <value>أعد كتابة الوصف بتاريخي البداية والنهاية الفعليين.</value>
+  </data>
+  <data name="Service log belongs to a customer of another group" xml:space="preserve">
+    <value>سجل الخدمة يتبع عميلًا من مجموعة أخرى</value>
+  </data>
+  <data name="Move the service log to the unit's customer." xml:space="preserve">
+    <value>انقل سجل الخدمة إلى عميل الوحدة.</value>
+  </data>
+  <data name="Fee-bearing subscription not billed and not invoiced" xml:space="preserve">
+    <value>اشتراك برسوم غير مفوتر وليس في فاتورة</value>
+  </data>
+  <data name="Include it in the next invoice." xml:space="preserve">
+    <value>أدرجه في الفاتورة القادمة.</value>
+  </data>
+  <data name="Starts on the day the previous period ends (older uploads start the next day)" xml:space="preserve">
+    <value>يبدأ في يوم انتهاء الفترة السابقة (البيانات المرفوعة الأقدم تبدأ في اليوم التالي)</value>
+  </data>
+  <data name="Agree one start-date convention." xml:space="preserve">
+    <value>اتفقوا على قاعدة واحدة لتاريخ البداية.</value>
+  </data>
+  <data name="Customer is marked not available" xml:space="preserve">
+    <value>العميل معيّن كغير متاح</value>
+  </data>
+  <data name="Confirm the unit should stay active under this customer." xml:space="preserve">
+    <value>تأكد من أن الوحدة يجب أن تبقى مفعلة تحت هذا العميل.</value>
+  </data>
+  <data name="Unit name is empty" xml:space="preserve">
+    <value>اسم الوحدة فارغ</value>
+  </data>
+  <data name="Fill in the unit name." xml:space="preserve">
+    <value>أدخل اسم الوحدة.</value>
+  </data>
+  <data name="Cancelled while sending; check the gateway before resending." xml:space="preserve">
+    <value>أُلغيت أثناء الإرسال؛ تحقق من البوابة قبل إعادة الإرسال.</value>
+  </data>
+  <data name="The network reported the message as not delivered." xml:space="preserve">
+    <value>أفادت الشبكة بأن الرسالة لم تُسلَّم.</value>
+  </data>
+  <data name="SMS gateway settings are not configured." xml:space="preserve">
+    <value>لم يتم إعداد بوابة الرسائل القصيرة.</value>
+  </data>
+  <data name="SMS gateway Base URL is empty." xml:space="preserve">
+    <value>العنوان الأساسي لبوابة الرسائل القصيرة فارغ.</value>
+  </data>
+  <data name="SMS gateway timed out sending the message." xml:space="preserve">
+    <value>انتهت مهلة بوابة الرسائل القصيرة أثناء إرسال الرسالة.</value>
+  </data>
+  <data name="SMS gateway returned an invalid response for '/send'." xml:space="preserve">
+    <value>أرجعت بوابة الرسائل القصيرة ردًا غير صالح للأمر '/send'.</value>
+  </data>
+  <data name="SMS gateway timed out clearing the webhook." xml:space="preserve">
+    <value>انتهت مهلة بوابة الرسائل القصيرة أثناء إزالة Webhook.</value>
+  </data>
+  <data name="Login successful" xml:space="preserve">
+    <value>تم تسجيل الدخول بنجاح</value>
+  </data>
+  <data name="Logged out successfully" xml:space="preserve">
+    <value>تم تسجيل الخروج بنجاح</value>
+  </data>
+  <data name="Login operation was cancelled" xml:space="preserve">
+    <value>أُلغيت عملية تسجيل الدخول</value>
+  </data>
+  <data name="Session expired due to inactivity or connection error" xml:space="preserve">
+    <value>انتهت الجلسة بسبب الخمول أو خطأ في الاتصال</value>
+  </data>
+  <data name="A new API token was obtained automatically" xml:space="preserve">
+    <value>تم الحصول على رمز API جديد تلقائيًا</value>
+  </data>
+  <data name="Automatic token renewal failed: the CMS did not return a token. Please update the API token." xml:space="preserve">
+    <value>فشل تجديد الرمز تلقائيًا: لم يُرجع CMS رمزًا. يرجى تحديث رمز API.</value>
+  </data>
+  <data name="Blazor Application is ready" xml:space="preserve">
+    <value>تطبيق Blazor جاهز</value>
+  </data>
+  <data name="We are paving the way for the future of Blazor" xml:space="preserve">
+    <value>نمهد الطريق لمستقبل Blazor</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>متصل</value>
+  </data>
+  <data name="Disconnected" xml:space="preserve">
+    <value>غير متصل</value>
+  </data>
+  <data name="Token" xml:space="preserve">
+    <value>الرمز</value>
+  </data>
+  <data name="View object and its basic properties" xml:space="preserve">
+    <value>عرض العنصر وخصائصه الأساسية</value>
+  </data>
+  <data name="View detailed object properties" xml:space="preserve">
+    <value>عرض الخصائص التفصيلية للعنصر</value>
+  </data>
+  <data name="Manage access to this object" xml:space="preserve">
+    <value>إدارة الوصول إلى هذا العنصر</value>
+  </data>
+  <data name="Delete object" xml:space="preserve">
+    <value>حذف العنصر</value>
+  </data>
+  <data name="Rename object" xml:space="preserve">
+    <value>إعادة تسمية العنصر</value>
+  </data>
+  <data name="View custom fields" xml:space="preserve">
+    <value>عرض الحقول المخصصة</value>
+  </data>
+  <data name="Manage custom fields" xml:space="preserve">
+    <value>إدارة الحقول المخصصة</value>
+  </data>
+  <data name="View admin fields" xml:space="preserve">
+    <value>عرض الحقول الإدارية</value>
+  </data>
+  <data name="Manage admin fields" xml:space="preserve">
+    <value>إدارة الحقول الإدارية</value>
+  </data>
+  <data name="Edit not mentioned properties" xml:space="preserve">
+    <value>تعديل الخصائص غير المذكورة</value>
+  </data>
+  <data name="Change icon" xml:space="preserve">
+    <value>تغيير الأيقونة</value>
+  </data>
+  <data name="Request reports and messages" xml:space="preserve">
+    <value>طلب التقارير والرسائل</value>
+  </data>
+  <data name="Edit ACL-propagated objects" xml:space="preserve">
+    <value>تعديل العناصر ذات الصلاحيات الموروثة</value>
+  </data>
+  <data name="Manage object log" xml:space="preserve">
+    <value>إدارة سجل العنصر</value>
+  </data>
+  <data name="View and download files" xml:space="preserve">
+    <value>عرض الملفات وتنزيلها</value>
+  </data>
+  <data name="Upload and delete files" xml:space="preserve">
+    <value>رفع الملفات وحذفها</value>
+  </data>
+  <data name="View geofences" xml:space="preserve">
+    <value>عرض السياجات الجغرافية</value>
+  </data>
+  <data name="Create, edit, and delete geofences" xml:space="preserve">
+    <value>إنشاء السياجات الجغرافية وتعديلها وحذفها</value>
+  </data>
+  <data name="View jobs" xml:space="preserve">
+    <value>عرض المهام</value>
+  </data>
+  <data name="Create, edit, and delete jobs" xml:space="preserve">
+    <value>إنشاء المهام وتعديلها وحذفها</value>
+  </data>
+  <data name="View notifications" xml:space="preserve">
+    <value>عرض الإشعارات</value>
+  </data>
+  <data name="Create, edit, and delete notifications" xml:space="preserve">
+    <value>إنشاء الإشعارات وتعديلها وحذفها</value>
+  </data>
+  <data name="View drivers" xml:space="preserve">
+    <value>عرض السائقين</value>
+  </data>
+  <data name="Create, edit, and delete drivers" xml:space="preserve">
+    <value>إنشاء السائقين وتعديلهم وحذفهم</value>
+  </data>
+  <data name="View passengers" xml:space="preserve">
+    <value>عرض الركاب</value>
+  </data>
+  <data name="Create, edit, and delete passengers" xml:space="preserve">
+    <value>إنشاء الركاب وتعديلهم وحذفهم</value>
+  </data>
+  <data name="View trailers" xml:space="preserve">
+    <value>عرض المقطورات</value>
+  </data>
+  <data name="Create, edit, and delete trailers" xml:space="preserve">
+    <value>إنشاء المقطورات وتعديلها وحذفها</value>
+  </data>
+  <data name="View report templates" xml:space="preserve">
+    <value>عرض قوالب التقارير</value>
+  </data>
+  <data name="Create, edit, and delete report templates" xml:space="preserve">
+    <value>إنشاء قوالب التقارير وتعديلها وحذفها</value>
+  </data>
+  <data name="Manage account" xml:space="preserve">
+    <value>إدارة الحساب</value>
+  </data>
+  <data name="View orders" xml:space="preserve">
+    <value>عرض الطلبات</value>
+  </data>
+  <data name="Create, edit, and delete orders" xml:space="preserve">
+    <value>إنشاء الطلبات وتعديلها وحذفها</value>
+  </data>
+  <data name="Manage user's access rights" xml:space="preserve">
+    <value>إدارة صلاحيات وصول المستخدم</value>
+  </data>
+  <data name="Act on behalf of this user (create objects, log in, etc.)" xml:space="preserve">
+    <value>التصرف نيابة عن هذا المستخدم (إنشاء العناصر، تسجيل الدخول، إلخ)</value>
+  </data>
+  <data name="Change user's general properties" xml:space="preserve">
+    <value>تغيير الخصائص العامة للمستخدم</value>
+  </data>
+  <data name="View connectivity settings (device type, unique ID, phone, access password, message validity filtering, speed parameter)" xml:space="preserve">
+    <value>عرض إعدادات الاتصال (نوع الجهاز، المعرف الفريد، الهاتف، كلمة مرور الوصول، تصفية صلاحية الرسائل، معامل السرعة)</value>
+  </data>
+  <data name="Edit connectivity settings (device type, unique ID, phone, access password, message validity filtering, speed parameter)" xml:space="preserve">
+    <value>تعديل إعدادات الاتصال (نوع الجهاز، المعرف الفريد، الهاتف، كلمة مرور الوصول، تصفية صلاحية الرسائل، معامل السرعة)</value>
+  </data>
+  <data name="Create, edit, and delete sensors" xml:space="preserve">
+    <value>إنشاء الحساسات وتعديلها وحذفها</value>
+  </data>
+  <data name="Edit counters" xml:space="preserve">
+    <value>تعديل العدادات</value>
+  </data>
+  <data name="Delete messages" xml:space="preserve">
+    <value>حذف الرسائل</value>
+  </data>
+  <data name="Send commands" xml:space="preserve">
+    <value>إرسال الأوامر</value>
+  </data>
+  <data name="Manage events" xml:space="preserve">
+    <value>إدارة الأحداث</value>
+  </data>
+  <data name="View service intervals" xml:space="preserve">
+    <value>عرض فترات الصيانة</value>
+  </data>
+  <data name="Create, edit, and delete service intervals" xml:space="preserve">
+    <value>إنشاء فترات الصيانة وتعديلها وحذفها</value>
+  </data>
+  <data name="Import messages" xml:space="preserve">
+    <value>استيراد الرسائل</value>
+  </data>
+  <data name="Export messages" xml:space="preserve">
+    <value>تصدير الرسائل</value>
+  </data>
+  <data name="View commands" xml:space="preserve">
+    <value>عرض الأوامر</value>
+  </data>
+  <data name="Create, edit, and delete commands" xml:space="preserve">
+    <value>إنشاء الأوامر وتعديلها وحذفها</value>
+  </data>
+  <data name="Edit trip, driving and health check settings" xml:space="preserve">
+    <value>تعديل إعدادات الرحلات والقيادة وفحص السلامة</value>
+  </data>
+  <data name="Use unit in jobs, notifications, routes, retranslators" xml:space="preserve">
+    <value>استخدام الوحدة في المهام والإشعارات والمسارات ومعيدات الإرسال</value>
+  </data>
+  <data name="Edit route properties" xml:space="preserve">
+    <value>تعديل خصائص المسار</value>
+  </data>
+  <data name="ApiKey" xml:space="preserve">
+    <value>مفتاح API</value>
+  </data>
+  <data name="AssemblyWindowMinutes" xml:space="preserve">
+    <value>فترة التجميع</value>
+  </data>
+  <data name="BackupName" xml:space="preserve">
+    <value>اسم النسخة الاحتياطية</value>
+  </data>
+  <data name="BaseUrl" xml:space="preserve">
+    <value>العنوان الأساسي</value>
+  </data>
+  <data name="Body" xml:space="preserve">
+    <value>نص الرسالة</value>
+  </data>
+  <data name="Brand" xml:space="preserve">
+    <value>العلامة التجارية</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>البلد</value>
+  </data>
+  <data name="CreateDeservedServices" xml:space="preserve">
+    <value>إنشاء خدمات مستحقة</value>
+  </data>
+  <data name="CustomerId" xml:space="preserve">
+    <value>العميل</value>
+  </data>
+  <data name="Data" xml:space="preserve">
+    <value>البيانات</value>
+  </data>
+  <data name="DiscountRate" xml:space="preserve">
+    <value>نسبة الخصم</value>
+  </data>
+  <data name="DisplayCusName" xml:space="preserve">
+    <value>اسم العميل المعروض</value>
+  </data>
+  <data name="DocumentType" xml:space="preserve">
+    <value>نوع المستند</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="ExcDate" xml:space="preserve">
+    <value>تاريخ التنفيذ</value>
+  </data>
+  <data name="ICCID" xml:space="preserve">
+    <value>رقم ICCID</value>
+  </data>
+  <data name="Id" xml:space="preserve">
+    <value>المعرف</value>
+  </data>
+  <data name="Imei" xml:space="preserve">
+    <value>رقم IMEI</value>
+  </data>
+  <data name="InsMode" xml:space="preserve">
+    <value>نمط التركيب</value>
+  </data>
+  <data name="InstallerId" xml:space="preserve">
+    <value>فني التركيب</value>
+  </data>
+  <data name="InvoiceDate" xml:space="preserve">
+    <value>تاريخ الفاتورة</value>
+  </data>
+  <data name="InvoiceType" xml:space="preserve">
+    <value>نوع الفاتورة</value>
+  </data>
+  <data name="MaxGroupsPerSweep" xml:space="preserve">
+    <value>الحد الأقصى للمجموعات في كل دورة</value>
+  </data>
+  <data name="OrphanThresholdMinutes" xml:space="preserve">
+    <value>مهلة الأجزاء اليتيمة</value>
+  </data>
+  <data name="OverrideBody" xml:space="preserve">
+    <value>النص البديل</value>
+  </data>
+  <data name="OverrideSimSlot" xml:space="preserve">
+    <value>منفذ الشريحة البديل</value>
+  </data>
+  <data name="OverrideTo" xml:space="preserve">
+    <value>المستلم البديل</value>
+  </data>
+  <data name="ParentId" xml:space="preserve">
+    <value>العميل الرئيسي</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>رقم الهاتف</value>
+  </data>
+  <data name="Pictures" xml:space="preserve">
+    <value>الصور</value>
+  </data>
+  <data name="PollingIntervalSeconds" xml:space="preserve">
+    <value>فترة الاستعلام</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="Reference" xml:space="preserve">
+    <value>المرجع</value>
+  </data>
+  <data name="RetentionDays" xml:space="preserve">
+    <value>أيام الاحتفاظ</value>
+  </data>
+  <data name="SPackageId" xml:space="preserve">
+    <value>الباقة</value>
+  </data>
+  <data name="SProviderId" xml:space="preserve">
+    <value>مزود الخدمة</value>
+  </data>
+  <data name="SUnitId" xml:space="preserve">
+    <value>الوحدة المختارة</value>
+  </data>
+  <data name="ServiceTask" xml:space="preserve">
+    <value>مهمة الخدمة</value>
+  </data>
+  <data name="SimCardId" xml:space="preserve">
+    <value>الشريحة</value>
+  </data>
+  <data name="SimCardNo" xml:space="preserve">
+    <value>رقم الشريحة</value>
+  </data>
+  <data name="SimSlot" xml:space="preserve">
+    <value>منفذ الشريحة</value>
+  </data>
+  <data name="SmsConfigTemplateId" xml:space="preserve">
+    <value>قالب رسالة الإعدادات</value>
+  </data>
+  <data name="SmsTemplate" xml:space="preserve">
+    <value>قالب الرسالة</value>
+  </data>
+  <data name="StatusOnWialon" xml:space="preserve">
+    <value>الحالة على ويلون</value>
+  </data>
+  <data name="SubPackage" xml:space="preserve">
+    <value>باقة الاشتراك</value>
+  </data>
+  <data name="SweeperIntervalSeconds" xml:space="preserve">
+    <value>فترة دورة التنظيف</value>
+  </data>
+  <data name="TaxRate" xml:space="preserve">
+    <value>نسبة الضريبة</value>
+  </data>
+  <data name="TcDate" xml:space="preserve">
+    <value>تاريخ الإنشاء</value>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>النص</value>
+  </data>
+  <data name="TimeoutSeconds" xml:space="preserve">
+    <value>المهلة</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>المستلم</value>
+  </data>
+  <data name="TrackedAssetCode" xml:space="preserve">
+    <value>الرقم العرفي</value>
+  </data>
+  <data name="TrackedAssetDesc" xml:space="preserve">
+    <value>بيان الأصل</value>
+  </data>
+  <data name="TrackedAssetId" xml:space="preserve">
+    <value>الأصل</value>
+  </data>
+  <data name="TrackingUnitModelId" xml:space="preserve">
+    <value>طراز وحدة التتبع</value>
+  </data>
+  <data name="TsDate" xml:space="preserve">
+    <value>تاريخ التنفيذ</value>
+  </data>
+  <data name="UnitSNo" xml:space="preserve">
+    <value>الرقم التسلسلي للوحدة</value>
+  </data>
+  <data name="UploadPictures" xml:space="preserve">
+    <value>الصور المرفوعة</value>
+  </data>
+  <data name="UploadRequest" xml:space="preserve">
+    <value>الملف المرفوع</value>
+  </data>
+  <data name="UploadRequests" xml:space="preserve">
+    <value>الملفات المرفوعة</value>
+  </data>
+  <data name="UserName" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>القيمة</value>
+  </data>
+  <data name="WebhookPublicUrl" xml:space="preserve">
+    <value>رابط Webhook</value>
+  </data>
+  <data name="WebhookSecret" xml:space="preserve">
+    <value>كلمة سر Webhook</value>
+  </data>
+  <data name="WialonName" xml:space="preserve">
+    <value>الاسم على ويلون</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="Balance" xml:space="preserve">
+    <value>الرصيد</value>
+  </data>
+  <data name="BillingPlan" xml:space="preserve">
+    <value>خطة العمل</value>
+  </data>
+  <data name="CaseCode" xml:space="preserve">
+    <value>كود الحالة</value>
+  </data>
+  <data name="Client" xml:space="preserve">
+    <value>العميل</value>
+  </data>
+  <data name="CreatedAt" xml:space="preserve">
+    <value>تاريخ الإنشاء</value>
+  </data>
+  <data name="CusPrices" xml:space="preserve">
+    <value>الأسعار المخصصة</value>
+  </data>
+  <data name="CustomerName" xml:space="preserve">
+    <value>اسم العميل</value>
+  </data>
+  <data name="Customers" xml:space="preserve">
+    <value>الزبائن</value>
+  </data>
+  <data name="DailyFees" xml:space="preserve">
+    <value>الرسوم اليومية</value>
+  </data>
+  <data name="Data Expiry Date" xml:space="preserve">
+    <value>ت انتهاء ص البيانات</value>
+  </data>
+  <data name="Data Offer" xml:space="preserve">
+    <value>عرض البيانات</value>
+  </data>
+  <data name="Data Offer Expired" xml:space="preserve">
+    <value>انتهاء عرض البيانات</value>
+  </data>
+  <data name="DataDiagnosis" xml:space="preserve">
+    <value>تشخيص البيانات</value>
+  </data>
+  <data name="DataMatches" xml:space="preserve">
+    <value>توافق البيانات</value>
+  </data>
+  <data name="Days" xml:space="preserve">
+    <value>الأيام</value>
+  </data>
+  <data name="Deactivation" xml:space="preserve">
+    <value>إلغاء التنشيط</value>
+  </data>
+  <data name="DefaultGprs" xml:space="preserve">
+    <value>رسوم التمديد الافتراضية</value>
+  </data>
+  <data name="DefaultHost" xml:space="preserve">
+    <value>رسوم الاستضافة الافتراضية</value>
+  </data>
+  <data name="DefaultPrice" xml:space="preserve">
+    <value>سعر الوحدة الافتراضي</value>
+  </data>
+  <data name="Direction" xml:space="preserve">
+    <value>الاتجاه</value>
+  </data>
+  <data name="DueDate" xml:space="preserve">
+    <value>ت. الاستحقاق</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>الخطأ</value>
+  </data>
+  <data name="ExDate" xml:space="preserve">
+    <value>ت انتهاء الصلاحية</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>من</value>
+  </data>
+  <data name="Gprs" xml:space="preserve">
+    <value>رسوم التمديد</value>
+  </data>
+  <data name="Host" xml:space="preserve">
+    <value>رسوم الإستضافة</value>
+  </data>
+  <data name="IStatus" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="InvoiceNo" xml:space="preserve">
+    <value>ر. الفاتورة</value>
+  </data>
+  <data name="IsAvailable" xml:space="preserve">
+    <value>الإتاحية</value>
+  </data>
+  <data name="IsBilled" xml:space="preserve">
+    <value>مفوترة؟</value>
+  </data>
+  <data name="IsDeserved" xml:space="preserve">
+    <value>مستحقة؟</value>
+  </data>
+  <data name="IsExecuted" xml:space="preserve">
+    <value>تم التنفيذ؟</value>
+  </data>
+  <data name="IsOnWialon" xml:space="preserve">
+    <value>على المنصة؟</value>
+  </data>
+  <data name="IsOwned" xml:space="preserve">
+    <value>مملكة</value>
+  </data>
+  <data name="IsRenewable" xml:space="preserve">
+    <value>تجديد تلقائي؟</value>
+  </data>
+  <data name="IsTaxable" xml:space="preserve">
+    <value>خاضع للضريبة؟</value>
+  </data>
+  <data name="Join Date" xml:space="preserve">
+    <value>ت اللإنظمام</value>
+  </data>
+  <data name="LDExDate" xml:space="preserve">
+    <value>ت انتهاء ص البيانات</value>
+  </data>
+  <data name="LDOExpired" xml:space="preserve">
+    <value>انتهاء عرض البيانات</value>
+  </data>
+  <data name="LastPaidFees" xml:space="preserve">
+    <value>آخر رسوم مدفوعة</value>
+  </data>
+  <data name="LibyanaSimCards" xml:space="preserve">
+    <value>شرائح ليبيانا</value>
+  </data>
+  <data name="Main Bal" xml:space="preserve">
+    <value>الرصيد</value>
+  </data>
+  <data name="Main Bal Expiry Date" xml:space="preserve">
+    <value>ت انتهاء ص. الرصيد</value>
+  </data>
+  <data name="Mobile1" xml:space="preserve">
+    <value>ر. المحمول 1</value>
+  </data>
+  <data name="Mobile2" xml:space="preserve">
+    <value>ر . المحمول 2</value>
+  </data>
+  <data name="OldId" xml:space="preserve">
+    <value>معرف قديم</value>
+  </data>
+  <data name="OldVehicleNo" xml:space="preserve">
+    <value>رقم الاصل القديم</value>
+  </data>
+  <data name="PlateNo" xml:space="preserve">
+    <value>رقم اللوحة</value>
+  </data>
+  <data name="PortNo1" xml:space="preserve">
+    <value>رقم المنفذ 1</value>
+  </data>
+  <data name="PortNo2" xml:space="preserve">
+    <value>رقم المنفذ 2</value>
+  </data>
+  <data name="Product Name" xml:space="preserve">
+    <value>اسم المنتج</value>
+  </data>
+  <data name="SPackages" xml:space="preserve">
+    <value>الباقات</value>
+  </data>
+  <data name="SProviders" xml:space="preserve">
+    <value>مزودو الخدمة</value>
+  </data>
+  <data name="SStatus" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="SeDate" xml:space="preserve">
+    <value>ت. الانتهاء</value>
+  </data>
+  <data name="SerDate" xml:space="preserve">
+    <value>ت. التنفيد</value>
+  </data>
+  <data name="Service Number" xml:space="preserve">
+    <value>رقم الشريحة</value>
+  </data>
+  <data name="ServiceLogId" xml:space="preserve">
+    <value>معرف سجل الخدمة</value>
+  </data>
+  <data name="ServiceLogs" xml:space="preserve">
+    <value>سجلات الخدمات</value>
+  </data>
+  <data name="ServiceNo" xml:space="preserve">
+    <value>ر. سجل الخدمة</value>
+  </data>
+  <data name="ServicePrices" xml:space="preserve">
+    <value>اسعار الخدمات</value>
+  </data>
+  <data name="SimCardStatus" xml:space="preserve">
+    <value>الحالة عند المزود</value>
+  </data>
+  <data name="SimCards" xml:space="preserve">
+    <value>شرائح الاتصال</value>
+  </data>
+  <data name="SimNo" xml:space="preserve">
+    <value>رقم الشريحة</value>
+  </data>
+  <data name="SmsMessages" xml:space="preserve">
+    <value>الرسائل القصيرة</value>
+  </data>
+  <data name="SsDate" xml:space="preserve">
+    <value>ت. الابتداء</value>
+  </data>
+  <data name="StatusOnTrdBx" xml:space="preserve">
+    <value>الحالة على المنظومة</value>
+  </data>
+  <data name="Subscriptions" xml:space="preserve">
+    <value>الاشتراكات</value>
+  </data>
+  <data name="TSimCardNo" xml:space="preserve">
+    <value>ر الشريحة على المنظومة</value>
+  </data>
+  <data name="TUnitSNo" xml:space="preserve">
+    <value>ر المتسلسل على المنظومة</value>
+  </data>
+  <data name="TaDate" xml:space="preserve">
+    <value>تاريخ التخصيص</value>
+  </data>
+  <data name="Taxable Amount" xml:space="preserve">
+    <value>المبلغ الخاضع للضريبة</value>
+  </data>
+  <data name="TeDate" xml:space="preserve">
+    <value>تاريخ الانهاء</value>
+  </data>
+  <data name="TicketNo" xml:space="preserve">
+    <value>رقم البطاقة</value>
+  </data>
+  <data name="TicketStatus" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Tickets" xml:space="preserve">
+    <value>بطاقات الدعم</value>
+  </data>
+  <data name="TrackedAssetNo" xml:space="preserve">
+    <value>رقم الأصل</value>
+  </data>
+  <data name="TrackedAssets" xml:space="preserve">
+    <value>الأصول</value>
+  </data>
+  <data name="TrackingUnitId" xml:space="preserve">
+    <value>معرف وحدة التتبع</value>
+  </data>
+  <data name="TrackingUnitModels" xml:space="preserve">
+    <value>طرازات وحدات التتبع</value>
+  </data>
+  <data name="TrackingUnits" xml:space="preserve">
+    <value>وحدات التتبع</value>
+  </data>
+  <data name="UID" xml:space="preserve">
+    <value>المعرف الفريد</value>
+  </data>
+  <data name="UStatus" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="UnitName" xml:space="preserve">
+    <value>اسم الوحدة</value>
+  </data>
+  <data name="VinSerNo" xml:space="preserve">
+    <value>الرقم متسلسل</value>
+  </data>
+  <data name="WNote" xml:space="preserve">
+    <value>ملاحظة</value>
+  </data>
+  <data name="WSimCardNo" xml:space="preserve">
+    <value>ر الشريحة على المنصة</value>
+  </data>
+  <data name="WStatus" xml:space="preserve">
+    <value>الحالة على المنصة</value>
+  </data>
+  <data name="WUnitGroupId" xml:space="preserve">
+    <value>معرف المجموعة على ويلون</value>
+  </data>
+  <data name="WUnitSNo" xml:space="preserve">
+    <value>ر المتسلسل على المنصة</value>
+  </data>
+  <data name="WUserId" xml:space="preserve">
+    <value>المعرف على ويلون</value>
+  </data>
+  <data name="WhwTypeId" xml:space="preserve">
+    <value>معرف المنصة</value>
+  </data>
+  <data name="WialonAPIAction" xml:space="preserve">
+    <value>إجراء ويلون</value>
+  </data>
+  <data name="WialonTasks" xml:space="preserve">
+    <value>مهام ويلون</value>
+  </data>
+  <data name="WialonUnits" xml:space="preserve">
+    <value>الوحدات على المنصة</value>
+  </data>
+  <data name="WryDate" xml:space="preserve">
+    <value>ت. الضمان</value>
+  </data>
+  <data name="WunitId" xml:space="preserve">
+    <value>معرف الوحدة على ويلون</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>الرئيسية</value>
+  </data>
+  <data name="Reports" xml:space="preserve">
+    <value>التقارير</value>
+  </data>
+  <data name="SIM Cards Expiry" xml:space="preserve">
+    <value>انتهاء صلاحية الشرائح</value>
+  </data>
+  <data name="Units vs Wialon" xml:space="preserve">
+    <value>الوحدات مقابل ويلون</value>
+  </data>
+  <data name="Deserved Service Logs" xml:space="preserve">
+    <value>سجلات الخدمة المستحقة</value>
+  </data>
+  <data name="Please select at least one tenant." xml:space="preserve">
+    <value>يرجى اختيار مستأجر واحد على الأقل.</value>
+  </data>
+  <data name="Not Started" xml:space="preserve">
+    <value>لم تبدأ</value>
+  </data>
+  <data name="Queuing" xml:space="preserve">
+    <value>في الانتظار</value>
+  </data>
+  <data name="In Progress" xml:space="preserve">
+    <value>قيد التنفيذ</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>مكتملة</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>معلقة</value>
+  </data>
+  <data name="'{0}' is not a valid date. Use yyyy-MM-dd." xml:space="preserve">
+    <value>'{0}' ليس تاريخًا صحيحًا. استخدم الصيغة ‎yyyy-MM-dd.</value>
+  </data>
+</root>

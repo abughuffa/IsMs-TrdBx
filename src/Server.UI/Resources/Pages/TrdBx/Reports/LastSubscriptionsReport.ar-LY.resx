@@ -234,4 +234,31 @@
   <data name="Export failed" xml:space="preserve">
     <value>فشل التصدير</value>
   </data>
+  <data name="This report has not been generated for these settings yet. Press Generate to build it." xml:space="preserve">
+    <value>لم يتم إنشاء هذا التقرير بهذه الإعدادات بعد. اضغط على "إنشاء التقرير" لإعداده.</value>
+  </data>
+  <data name="No subscription end dates to show." xml:space="preserve">
+    <value>لا توجد تواريخ انتهاء اشتراك لعرضها.</value>
+  </data>
+  <data name="{0} end dates · logarithmic scale · red = expired, orange = due {1}, blue = active beyond" xml:space="preserve">
+    <value>{0} تواريخ انتهاء · مقياس لوغاريتمي · الأحمر = منتهٍ، البرتقالي = مستحق {1}، الأزرق = ساري بعد ذلك</value>
+  </data>
+  <data name="Ending on {0}" xml:space="preserve">
+    <value>تنتهي في ‎{0}</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="{0} to fix" xml:space="preserve">
+    <value>{0} للتصحيح</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>سليم</value>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>مراجعة</value>
+  </data>
+  <data name="Fix" xml:space="preserve">
+    <value>تصحيح</value>
+  </data>
 </root>

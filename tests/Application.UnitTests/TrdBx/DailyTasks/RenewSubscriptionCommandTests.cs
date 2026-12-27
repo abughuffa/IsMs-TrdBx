@@ -47,7 +47,7 @@ public class RenewSubscriptionCommandTests : DailyTaskCommandTestBase
         var renewal = await context.Subscriptions.SingleAsync(s => s.Id != 10);
         renewal.DescriptionKey.Should().Be(key);
         renewal.Days.Should().Be(365);
-        renewal.Description.Should().Be($"تجديد اشتراك {label} بدءًا بـ (01-01-2026) وانتهاءً بـ (31-12-2026).");
+        renewal.Description.Should().Be($"تجديد اشتراك {label} بدءًا بـ (\u200E2026-01-01) وانتهاءً بـ (\u200E2026-12-31).");
     }
 
     [TestCase(UStatus.InstalledActiveGprs, "Renewal.F1", "ف1")]

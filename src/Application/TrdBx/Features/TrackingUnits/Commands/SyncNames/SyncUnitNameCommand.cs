@@ -28,7 +28,7 @@ public class SyncNamesCommandHandler : IRequestHandler<SyncNamesCommand, Result<
 
         var wialon = await context.WialonUnits.ToListAsync(cancellationToken);
 
-        if (!wialon.Any()) return await Result<int>.FailureAsync("Thier is no Wialon units imported!");
+        if (!wialon.Any()) return await Result<int>.FailureAsync(AppText.Get("Thier is no Wialon units imported!"));
 
             var units = await context.TrackingUnits.ToListAsync(cancellationToken);
             foreach (var unit in units)

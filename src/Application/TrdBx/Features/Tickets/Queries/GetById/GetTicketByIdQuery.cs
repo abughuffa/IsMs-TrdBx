@@ -30,7 +30,7 @@ public class GetTicketByIdQueryHandler :
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var data = await context.Tickets.Include(t => t.TrackingUnit).ApplySpecification(new TicketByIdSpecification(request.Id))
                             .ProjectToType<TicketDto>(_typeAdapterConfig)
-                              .FirstAsync(cancellationToken) ?? throw new NotFoundException($"Ticket with id: [{request.Id}] not found.");
+                              .FirstAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("Ticket with id: [{0}] not found.", request.Id));
         return await Result<TicketDto>.SuccessAsync(data);
     }
 }

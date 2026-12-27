@@ -103,7 +103,7 @@
                         @if (_accessRights.Edit)
                         {
                             <MudMenuItem Disabled="(!((context.Item.SStatus == SStatus.Recovered) || (context.Item.SStatus == SStatus.Lost)))"
-                                OnClick="@(()=>OnSetAsUsed(context.Item))">Set as Used</MudMenuItem>
+                                OnClick="@(()=>OnSetAsUsed(context.Item))">@L["Set as Used"]</MudMenuItem>
                         }
 
                         @if (_accessRights.Delete)
@@ -132,7 +132,7 @@
             </PropertyColumn>
             <PropertyColumn Property="x => x.ICCID" Title="@L[_currentDto.GetMemberDisplayName(x=>x.ICCID)]" />
             <PropertyColumn Property="x => x.SPackage" Title="@L[_currentDto.GetMemberDisplayName(x => x.SPackage)]" />
-            <PropertyColumn Property="x => x.SStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.SStatus)]" />
+            <PropertyColumn Property="x => x.SStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.SStatus)]"><CellTemplate>@context.Item.SStatus.GetLocalizedName()</CellTemplate></PropertyColumn>
             <PropertyColumn Property="x => x.ExDate" Format="yyyy-MM-dd" Title="@L[_currentDto.GetMemberDisplayName(x=>x.ExDate)]" />
             <PropertyColumn Property="x => x.IsOwned" Title="@L[_currentDto.GetMemberDisplayName(x => x.IsOwned)]" />
 
@@ -328,7 +328,7 @@
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Export failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Export failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{
@@ -360,7 +360,7 @@
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Import failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Import failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{

@@ -68,6 +68,10 @@ public class LastSubscriptionsWorkbookTests
     }
 
     [Test]
+    public Task Arabic_CalculatesLikeEnglish() =>
+        ArabicWorkbook.ShouldCalculateLikeEnglish(() => LastSubscriptionsWorkbook.Build(Report(), new DateTime(2026, 12, 22, 10, 0, 0)));
+
+    [Test]
     public async Task Render_WritesFormulasWithCalculatedCounts()
     {
         var workbook = LastSubscriptionsWorkbook.Build(Report(), new DateTime(2026, 12, 22, 10, 0, 0));

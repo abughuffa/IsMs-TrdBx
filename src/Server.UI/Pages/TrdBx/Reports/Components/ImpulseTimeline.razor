@@ -20,7 +20,7 @@ else
         <MudIconButton Icon="@Icons.Material.Filled.FilterCenterFocus" Size="Size.Small" OnClick="@CenterSelectedAsync" Disabled="SelectedIndex < 0" />
     </MudStack>
 
-    <div @ref="_container" style="position:relative; height:@(ChartHeight)px; width:100%; overflow-x:auto; overflow-y:hidden;">
+    <div @ref="_container" dir="ltr" style="position:relative; height:@(ChartHeight)px; width:100%; overflow-x:auto; overflow-y:hidden;">
         <svg width="@SvgWidth" height="@ChartHeight" style="display:block;">
             @* Y axis with a logarithmic scale *@
             <line x1="@AxisX" y1="@Top" x2="@AxisX" y2="@Baseline" stroke="var(--mud-palette-text-secondary)" stroke-width="1" />
@@ -49,9 +49,8 @@ else
                 var x = XOf(i);
                 var top = Baseline - HeightOf(point.Count);
                 var selected = i == SelectedIndex;
-                var newYear = i == 0 || Points[i - 1].Date.Year != point.Date.Year;
                 <g @key="point.Date" style="cursor:pointer;" @onclick="@(() => SelectAsync(index))">
-                    <title>@($"{point.Date:dd MMM yyyy} ({point.Date.DayOfWeek}): {point.Count:N0}{(point.Tooltip is null ? "" : " — " + point.Tooltip)}")</title>
+                    <title>@($"{DateFormats.InText(point.Date.ToString(DateFormats.Date))} ({point.Date:dddd}): {point.Count:N0}{(point.Tooltip is null ? "" : " — " + point.Tooltip)}")</title>
                     @* wide transparent hit area, so thin lines are easy to click *@
                     <rect x="@F(x - Spacing / 2)" y="@Top" width="@F(Spacing)" height="@(Baseline - Top + 30)" fill="transparent" />
                     <line x1="@F(x)" y1="@Baseline" x2="@F(x)" y2="@F(top)" stroke="@point.Color" stroke-width="@(selected ? 4 : 2)" />
@@ -60,17 +59,13 @@ else
                     {
                         <g><text x="@F(x)" y="@F(top - 10)" text-anchor="middle" font-size="9" fill="@point.Color" font-weight="@(selected ? "bold" : "normal")">@point.Count.ToString("N0")</text></g>
                     }
-                    <text x="@F(x)" y="@(Baseline + 14)" text-anchor="middle" font-size="9" fill="var(--mud-palette-text-secondary)" font-weight="@(selected ? "bold" : "normal")">@point.Date.ToString("dd-MM", CultureInfo.InvariantCulture)</text>
-                    @if (newYear)
-                    {
-                        <g><text x="@F(x)" y="@(Baseline + 27)" text-anchor="middle" font-size="9" font-weight="bold" fill="var(--mud-palette-text-secondary)">@point.Date.Year</text></g>
-                    }
+                    <text x="@F(x)" y="@(Baseline + 14)" text-anchor="end" transform="rotate(-45 @F(x) @(Baseline + 14))" font-size="9" fill="var(--mud-palette-text-secondary)" font-weight="@(selected ? "bold" : "normal")">@point.Date.ToString(DateFormats.Date, CultureInfo.InvariantCulture)</text>
                 </g>
             }
         </svg>
     </div>
 
-    <MudStack Row Spacing="1" AlignItems="AlignItems.Center" Justify="Justify.Center" Class="mt-2" Wrap="Wrap.Wrap">
+    <MudStack Row Spacing="1" AlignItems="AlignItems.Center" Justify="Justify.Center" Class="mt-2" Wrap="Wrap.Wrap" dir="ltr">
         <MudIconButton Icon="@Icons.Material.Filled.FirstPage" Size="Size.Small" OnClick="@(() => SelectAsync(0))" Disabled="SelectedIndex <= 0" />
         <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="@(() => SelectAsync(SelectedIndex - 1))" Disabled="SelectedIndex <= 0" />
         <MudSlider T="int" Min="0" Max="@(Points.Count - 1)" Value="@Math.Max(0, SelectedIndex)" ValueChanged="SelectAsync" Immediate="true" Style="width:280px" />
@@ -89,11 +84,11 @@ else
     [Parameter] public int SelectedIndex { get; set; } = -1;
     [Parameter] public EventCallback<int> SelectedIndexChanged { get; set; }
     [Parameter] public DateOnly Today { get; set; } = DateOnly.FromDateTime(DateTime.Today);
-    [Parameter] public string TodayLabel { get; set; } = "Today";
-    [Parameter] public string Caption { get; set; } = "Logarithmic scale";
-    [Parameter] public string EmptyText { get; set; } = "No data";
+    [Parameter] public string TodayLabel { get; set; } = AppText.Get("Today");
+    [Parameter] public string Caption { get; set; } = AppText.Get("Logarithmic scale");
+    [Parameter] public string EmptyText { get; set; } = AppText.Get("No data");
 
-    private const int ChartHeight = 300;
+    private const int ChartHeight = 315;
     private const int Top = 40;
     private const int Baseline = 250;
     private const int PlotHeight = 190;

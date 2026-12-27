@@ -1,0 +1,532 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Converter_ConversionError" xml:space="preserve">
+    <value>خطأ في التحويل: {0}</value>
+  </data>
+  <data name="Converter_ConversionFailed" xml:space="preserve">
+    <value>فشل التحويل من {0} إلى {1}: {2}</value>
+  </data>
+  <data name="Converter_ConversionNotImplemented" xml:space="preserve">
+    <value>التحويل إلى النوع {0} غير مدعوم</value>
+  </data>
+  <data name="Converter_InvalidBoolean" xml:space="preserve">
+    <value>قيمة منطقية غير صحيحة</value>
+  </data>
+  <data name="Converter_InvalidDateTime" xml:space="preserve">
+    <value>تاريخ أو وقت غير صحيح</value>
+  </data>
+  <data name="Converter_InvalidGUID" xml:space="preserve">
+    <value>معرف GUID غير صحيح</value>
+  </data>
+  <data name="Converter_InvalidNumber" xml:space="preserve">
+    <value>رقم غير صحيح</value>
+  </data>
+  <data name="Converter_InvalidTimeSpan" xml:space="preserve">
+    <value>مدة زمنية غير صحيحة</value>
+  </data>
+  <data name="Converter_InvalidType" xml:space="preserve">
+    <value>قيمة {0} غير صحيحة</value>
+  </data>
+  <data name="Converter_NotValueOf" xml:space="preserve">
+    <value>ليست قيمة من {0}</value>
+  </data>
+  <data name="Converter_UnableToConvert" xml:space="preserve">
+    <value>تعذر التحويل إلى {0} من النوع {1}</value>
+  </data>
+  <data name="HeatMap_Less" xml:space="preserve">
+    <value>أقل</value>
+  </data>
+  <data name="HeatMap_More" xml:space="preserve">
+    <value>أكثر</value>
+  </data>
+  <data name="MudAlert_Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="MudBaseDatePicker_NextMonth" xml:space="preserve">
+    <value>الشهر التالي {0}</value>
+  </data>
+  <data name="MudBaseDatePicker_NextYear" xml:space="preserve">
+    <value>السنة التالية {0}</value>
+  </data>
+  <data name="MudBaseDatePicker_Open" xml:space="preserve">
+    <value>فتح</value>
+  </data>
+  <data name="MudBaseDatePicker_PrevMonth" xml:space="preserve">
+    <value>الشهر السابق {0}</value>
+  </data>
+  <data name="MudBaseDatePicker_PrevYear" xml:space="preserve">
+    <value>السنة السابقة {0}</value>
+  </data>
+  <data name="MudBreadcrumbs_Label" xml:space="preserve">
+    <value>مسار التنقل</value>
+  </data>
+  <data name="MudCarousel_Index" xml:space="preserve">
+    <value>العنصر {0}</value>
+  </data>
+  <data name="MudCarousel_Next" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="MudCarousel_Previous" xml:space="preserve">
+    <value>السابق</value>
+  </data>
+  <data name="MudChip_Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="MudColorPicker_Alpha" xml:space="preserve">
+    <value>الشفافية</value>
+  </data>
+  <data name="MudColorPicker_AlphaSlider" xml:space="preserve">
+    <value>شريط الشفافية</value>
+  </data>
+  <data name="MudColorPicker_Blue" xml:space="preserve">
+    <value>أزرق</value>
+  </data>
+  <data name="MudColorPicker_Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="MudColorPicker_Green" xml:space="preserve">
+    <value>أخضر</value>
+  </data>
+  <data name="MudColorPicker_GridView" xml:space="preserve">
+    <value>شبكة</value>
+  </data>
+  <data name="MudColorPicker_Hex" xml:space="preserve">
+    <value>ست عشري</value>
+  </data>
+  <data name="MudColorPicker_HideSwatches" xml:space="preserve">
+    <value>إخفاء العينات</value>
+  </data>
+  <data name="MudColorPicker_Hue" xml:space="preserve">
+    <value>تدرج اللون</value>
+  </data>
+  <data name="MudColorPicker_HueSlider" xml:space="preserve">
+    <value>شريط تدرج اللون</value>
+  </data>
+  <data name="MudColorPicker_Lightness" xml:space="preserve">
+    <value>الإضاءة</value>
+  </data>
+  <data name="MudColorPicker_ModeSwitch" xml:space="preserve">
+    <value>تبديل الوضع</value>
+  </data>
+  <data name="MudColorPicker_Open" xml:space="preserve">
+    <value>فتح</value>
+  </data>
+  <data name="MudColorPicker_PaletteView" xml:space="preserve">
+    <value>لوحة الألوان</value>
+  </data>
+  <data name="MudColorPicker_Red" xml:space="preserve">
+    <value>أحمر</value>
+  </data>
+  <data name="MudColorPicker_Saturation" xml:space="preserve">
+    <value>التشبع</value>
+  </data>
+  <data name="MudColorPicker_ShowSwatches" xml:space="preserve">
+    <value>إظهار العينات</value>
+  </data>
+  <data name="MudColorPicker_SpectrumView" xml:space="preserve">
+    <value>الطيف</value>
+  </data>
+  <data name="MudDataGrid_AddFilter" xml:space="preserve">
+    <value>إضافة عامل تصفية</value>
+  </data>
+  <data name="MudDataGrid_Apply" xml:space="preserve">
+    <value>تطبيق</value>
+  </data>
+  <data name="MudDataGrid_Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="MudDataGrid_Clear" xml:space="preserve">
+    <value>مسح</value>
+  </data>
+  <data name="MudDataGrid_ClearFilter" xml:space="preserve">
+    <value>مسح التصفية</value>
+  </data>
+  <data name="MudDataGrid_CollapseAllGroups" xml:space="preserve">
+    <value>طي كل المجموعات</value>
+  </data>
+  <data name="MudDataGrid_CollapseGroup" xml:space="preserve">
+    <value>طي المجموعة</value>
+  </data>
+  <data name="MudDataGrid_Column" xml:space="preserve">
+    <value>العمود</value>
+  </data>
+  <data name="MudDataGrid_Columns" xml:space="preserve">
+    <value>الأعمدة</value>
+  </data>
+  <data name="MudDataGrid_Contains" xml:space="preserve">
+    <value>يحتوي على</value>
+  </data>
+  <data name="MudDataGrid_EndsWith" xml:space="preserve">
+    <value>ينتهي بـ</value>
+  </data>
+  <data name="MudDataGrid_Equals" xml:space="preserve">
+    <value>يساوي</value>
+  </data>
+  <data name="MudDataGrid_ExpandAllGroups" xml:space="preserve">
+    <value>توسيع كل المجموعات</value>
+  </data>
+  <data name="MudDataGrid_ExpandGroup" xml:space="preserve">
+    <value>توسيع المجموعة</value>
+  </data>
+  <data name="MudDataGrid_False" xml:space="preserve">
+    <value>لا</value>
+  </data>
+  <data name="MudDataGrid_Filter" xml:space="preserve">
+    <value>تصفية</value>
+  </data>
+  <data name="MudDataGrid_FilterValue" xml:space="preserve">
+    <value>قيمة التصفية</value>
+  </data>
+  <data name="MudDataGrid_Group" xml:space="preserve">
+    <value>تجميع</value>
+  </data>
+  <data name="MudDataGrid_HideAll" xml:space="preserve">
+    <value>إخفاء الكل</value>
+  </data>
+  <data name="MudDataGrid_Hide" xml:space="preserve">
+    <value>إخفاء</value>
+  </data>
+  <data name="MudDataGrid_IsAfter" xml:space="preserve">
+    <value>بعد</value>
+  </data>
+  <data name="MudDataGrid_IsAnyOf" xml:space="preserve">
+    <value>أي من</value>
+  </data>
+  <data name="MudDataGrid_IsBefore" xml:space="preserve">
+    <value>قبل</value>
+  </data>
+  <data name="MudDataGrid_IsEmpty" xml:space="preserve">
+    <value>فارغ</value>
+  </data>
+  <data name="MudDataGrid_Is" xml:space="preserve">
+    <value>هو</value>
+  </data>
+  <data name="MudDataGrid_IsNotEmpty" xml:space="preserve">
+    <value>غير فارغ</value>
+  </data>
+  <data name="MudDataGrid_IsNot" xml:space="preserve">
+    <value>ليس</value>
+  </data>
+  <data name="MudDataGrid_IsOnOrAfter" xml:space="preserve">
+    <value>في أو بعد</value>
+  </data>
+  <data name="MudDataGrid_IsOnOrBefore" xml:space="preserve">
+    <value>في أو قبل</value>
+  </data>
+  <data name="MudDataGrid_Loading" xml:space="preserve">
+    <value>جاري التحميل…</value>
+  </data>
+  <data name="MudDataGrid_MoveDown" xml:space="preserve">
+    <value>نقل لأسفل</value>
+  </data>
+  <data name="MudDataGrid_MoveUp" xml:space="preserve">
+    <value>نقل لأعلى</value>
+  </data>
+  <data name="MudDataGrid_NotContains" xml:space="preserve">
+    <value>لا يحتوي على</value>
+  </data>
+  <data name="MudDataGrid_NotEquals" xml:space="preserve">
+    <value>لا يساوي</value>
+  </data>
+  <data name="MudDataGrid_OpenFilters" xml:space="preserve">
+    <value>فتح عوامل التصفية</value>
+  </data>
+  <data name="MudDataGrid_Operator" xml:space="preserve">
+    <value>المعامل</value>
+  </data>
+  <data name="MudDataGridPager_AllItems" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="MudDataGridPager_FirstPage" xml:space="preserve">
+    <value>الصفحة الأولى</value>
+  </data>
+  <data name="MudDataGridPager_InfoFormat" xml:space="preserve">
+    <value>{0}-{1} من {2}</value>
+  </data>
+  <data name="MudDataGridPager_LastPage" xml:space="preserve">
+    <value>الصفحة الأخيرة</value>
+  </data>
+  <data name="MudDataGridPager_NextPage" xml:space="preserve">
+    <value>الصفحة التالية</value>
+  </data>
+  <data name="MudDataGridPager_PreviousPage" xml:space="preserve">
+    <value>الصفحة السابقة</value>
+  </data>
+  <data name="MudDataGridPager_RowsPerPage" xml:space="preserve">
+    <value>عدد الصفوف في الصفحة:</value>
+  </data>
+  <data name="MudDataGrid_RefreshData" xml:space="preserve">
+    <value>تحديث البيانات</value>
+  </data>
+  <data name="MudDataGrid_RemoveFilter" xml:space="preserve">
+    <value>إزالة عامل التصفية</value>
+  </data>
+  <data name="MudDataGrid_ReorderColumn" xml:space="preserve">
+    <value>إعادة ترتيب العمود</value>
+  </data>
+  <data name="MudDataGrid_Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="MudDataGrid_SelectAllRows" xml:space="preserve">
+    <value>تحديد كل الصفوف</value>
+  </data>
+  <data name="MudDataGrid_SelectRow" xml:space="preserve">
+    <value>تحديد الصف</value>
+  </data>
+  <data name="MudDataGrid_ShowAll" xml:space="preserve">
+    <value>إظهار الكل</value>
+  </data>
+  <data name="MudDataGrid_ShowColumnOptions" xml:space="preserve">
+    <value>خيارات العمود</value>
+  </data>
+  <data name="MudDataGrid_Sort" xml:space="preserve">
+    <value>فرز</value>
+  </data>
+  <data name="MudDataGrid_StartsWith" xml:space="preserve">
+    <value>يبدأ بـ</value>
+  </data>
+  <data name="MudDataGrid_ToggleGroupExpansion" xml:space="preserve">
+    <value>توسيع أو طي المجموعة</value>
+  </data>
+  <data name="MudDataGrid_True" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="MudDataGrid_Ungroup" xml:space="preserve">
+    <value>إلغاء التجميع</value>
+  </data>
+  <data name="MudDataGrid_Unsort" xml:space="preserve">
+    <value>إلغاء الفرز</value>
+  </data>
+  <data name="MudDataGrid_Value" xml:space="preserve">
+    <value>القيمة</value>
+  </data>
+  <data name="MudDateRangePicker_End" xml:space="preserve">
+    <value>تاريخ النهاية</value>
+  </data>
+  <data name="MudDateRangePicker_Start" xml:space="preserve">
+    <value>تاريخ البداية</value>
+  </data>
+  <data name="MudDialog_Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="MudExitPrompt_Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="MudExitPrompt_Exit" xml:space="preserve">
+    <value>موافق</value>
+  </data>
+  <data name="MudExitPrompt_Text" xml:space="preserve">
+    <value>هل تريد مغادرة الصفحة؟ قد لا تُحفظ التغييرات التي أجريتها.</value>
+  </data>
+  <data name="MudExitPrompt_Title" xml:space="preserve">
+    <value>تأكيد الانتقال</value>
+  </data>
+  <data name="MudFileUpload_Button" xml:space="preserve">
+    <value>استعراض الملفات</value>
+  </data>
+  <data name="MudFileUpload_DragAndDrop" xml:space="preserve">
+    <value>اسحب الملفات إلى هنا أو اضغط للاستعراض</value>
+  </data>
+  <data name="MudFileUpload_FileSizeError" xml:space="preserve">
+    <value>يتجاوز الملف '{0}' الحجم الأقصى المسموح وهو {1} بايت.</value>
+  </data>
+  <data name="MudFileUpload_MaximumFileCountExceeded" xml:space="preserve">
+    <value>تم اختيار {0} ملفات، وهو ما يتجاوز الحد الأقصى {1}</value>
+  </data>
+  <data name="MudFormComponent_Required" xml:space="preserve">
+    <value>مطلوب</value>
+  </data>
+  <data name="MudInput_Clear" xml:space="preserve">
+    <value>مسح</value>
+  </data>
+  <data name="MudInput_Decrement" xml:space="preserve">
+    <value>إنقاص</value>
+  </data>
+  <data name="MudInput_Increment" xml:space="preserve">
+    <value>زيادة</value>
+  </data>
+  <data name="MudNavGroup_ToggleExpand" xml:space="preserve">
+    <value>توسيع أو طي {0}</value>
+  </data>
+  <data name="MudPageContentNavigation_NavMenu" xml:space="preserve">
+    <value>المحتويات</value>
+  </data>
+  <data name="MudPagination_CurrentPage" xml:space="preserve">
+    <value>الصفحة الحالية {0}</value>
+  </data>
+  <data name="MudPagination_FirstPage" xml:space="preserve">
+    <value>الصفحة الأولى</value>
+  </data>
+  <data name="MudPagination_LastPage" xml:space="preserve">
+    <value>الصفحة الأخيرة</value>
+  </data>
+  <data name="MudPagination_NextPage" xml:space="preserve">
+    <value>الصفحة التالية</value>
+  </data>
+  <data name="MudPagination_PageIndex" xml:space="preserve">
+    <value>الصفحة {0}</value>
+  </data>
+  <data name="MudPagination_PreviousPage" xml:space="preserve">
+    <value>الصفحة السابقة</value>
+  </data>
+  <data name="MudRangeInput_End" xml:space="preserve">
+    <value>النهاية</value>
+  </data>
+  <data name="MudRangeInput_Start" xml:space="preserve">
+    <value>البداية</value>
+  </data>
+  <data name="MudRatingItem_Label" xml:space="preserve">
+    <value>تقييم {0}</value>
+  </data>
+  <data name="MudRating_Label" xml:space="preserve">
+    <value>التقييم</value>
+  </data>
+  <data name="MudSelect_SelectAll" xml:space="preserve">
+    <value>تحديد الكل</value>
+  </data>
+  <data name="MudSnackbar_Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="MudSplitPanel_ResizePanels" xml:space="preserve">
+    <value>تغيير حجم الألواح</value>
+  </data>
+  <data name="MudStepper_Complete" xml:space="preserve">
+    <value>إنهاء</value>
+  </data>
+  <data name="MudStepper_Next" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="MudStepper_Previous" xml:space="preserve">
+    <value>السابق</value>
+  </data>
+  <data name="MudStepper_Reset" xml:space="preserve">
+    <value>إعادة ضبط</value>
+  </data>
+  <data name="MudStepper_Skip" xml:space="preserve">
+    <value>تخطي</value>
+  </data>
+  <data name="MudTable_CancelEditRow" xml:space="preserve">
+    <value>إلغاء التعديل</value>
+  </data>
+  <data name="MudTable_CollapseGroup" xml:space="preserve">
+    <value>طي المجموعة</value>
+  </data>
+  <data name="MudTable_CommitRow" xml:space="preserve">
+    <value>تأكيد التعديل</value>
+  </data>
+  <data name="MudTable_EditRow" xml:space="preserve">
+    <value>تعديل الصف</value>
+  </data>
+  <data name="MudTable_ExpandGroup" xml:space="preserve">
+    <value>توسيع المجموعة</value>
+  </data>
+  <data name="MudTable_Loading" xml:space="preserve">
+    <value>جاري التحميل…</value>
+  </data>
+  <data name="MudTablePager_FirstPage" xml:space="preserve">
+    <value>الصفحة الأولى</value>
+  </data>
+  <data name="MudTablePager_LastPage" xml:space="preserve">
+    <value>الصفحة الأخيرة</value>
+  </data>
+  <data name="MudTablePager_NextPage" xml:space="preserve">
+    <value>الصفحة التالية</value>
+  </data>
+  <data name="MudTablePager_PreviousPage" xml:space="preserve">
+    <value>الصفحة السابقة</value>
+  </data>
+  <data name="MudTable_SelectAllRows" xml:space="preserve">
+    <value>تحديد كل الصفوف</value>
+  </data>
+  <data name="MudTable_SelectGroup" xml:space="preserve">
+    <value>تحديد المجموعة</value>
+  </data>
+  <data name="MudTable_SelectRow" xml:space="preserve">
+    <value>تحديد الصف</value>
+  </data>
+  <data name="MudTabs_AddTab" xml:space="preserve">
+    <value>إضافة تبويب</value>
+  </data>
+  <data name="MudTabs_CloseTab" xml:space="preserve">
+    <value>إغلاق التبويب</value>
+  </data>
+  <data name="MudTabs_ScrollDown" xml:space="preserve">
+    <value>تمرير التبويبات لأسفل</value>
+  </data>
+  <data name="MudTabs_ScrollLeft" xml:space="preserve">
+    <value>تمرير التبويبات يسارًا</value>
+  </data>
+  <data name="MudTabs_ScrollRight" xml:space="preserve">
+    <value>تمرير التبويبات يمينًا</value>
+  </data>
+  <data name="MudTabs_ScrollUp" xml:space="preserve">
+    <value>تمرير التبويبات لأعلى</value>
+  </data>
+  <data name="MudTimePicker_Open" xml:space="preserve">
+    <value>فتح</value>
+  </data>
+  <data name="MudTreeView_CollapseItem" xml:space="preserve">
+    <value>طي</value>
+  </data>
+  <data name="MudTreeView_ExpandItem" xml:space="preserve">
+    <value>توسيع</value>
+  </data>
+</root>

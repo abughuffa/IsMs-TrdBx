@@ -363,4 +363,52 @@
   <data name="Tenants" xml:space="preserve">
     <value>المستأجرون</value>
   </data>
+  <data name="Manage user profiles, role assignments, and system access rights." xml:space="preserve">
+    <value>إدارة ملفات المستخدمين وإسناد الأدوار وصلاحيات الوصول إلى النظام.</value>
+  </data>
+  <data name="User filters" xml:space="preserve">
+    <value>عوامل تصفية المستخدمين</value>
+  </data>
+  <data name="List View" xml:space="preserve">
+    <value>عرض القائمة</value>
+  </data>
+  <data name="ALL" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>الدور</value>
+  </data>
+  <data name="Selected" xml:space="preserve">
+    <value>محدد</value>
+  </data>
+  <data name="Application" xml:space="preserve">
+    <value>التطبيق</value>
+  </data>
+  <data name="Authorization" xml:space="preserve">
+    <value>التفويض</value>
+  </data>
+  <data name="User updated successfully" xml:space="preserve">
+    <value>تم تحديث المستخدم بنجاح</value>
+  </data>
+  <data name="User not found: {0}" xml:space="preserve">
+    <value>المستخدم غير موجود: {0}</value>
+  </data>
+  <data name="A new password for {0} has been sent via email. The user will be required to change it upon first login" xml:space="preserve">
+    <value>تم إرسال كلمة مرور جديدة إلى {0} عبر البريد الإلكتروني. سيُطلب من المستخدم تغييرها عند أول تسجيل دخول</value>
+  </data>
+  <data name="Id" xml:space="preserve">
+    <value>معرف</value>
+  </data>
+  <data name="Tenant Id" xml:space="preserve">
+    <value>معرف المستأجر</value>
+  </data>
+  <data name="Superior Id" xml:space="preserve">
+    <value>معرف الرئيس المباشر</value>
+  </data>
+  <data name="Click upload a image" xml:space="preserve">
+    <value>انقر لرفع صورة</value>
+  </data>
+  <data name="[Verify]" xml:space="preserve">
+    <value>[تحقق]</value>
+  </data>
 </root>

@@ -42,11 +42,11 @@ public class RejectTicketCommandHandler : IRequestHandler<RejectTicketCommand, R
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var ticket = await context.Tickets.Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException($"Ticket with id: [{request.Id}] not found.");
+        var ticket = await context.Tickets.Where(x => x.Id == request.Id).FirstAsync() ?? throw new NotFoundException(AppText.Get("Ticket with id: [{0}] not found.", request.Id));
 
         if (!(ticket.TicketStatus == TicketStatus.Opened || ticket.TicketStatus == TicketStatus.Accepted))
         {
-            return await Result<int>.FailureAsync("Ticket Status should be Opened or Accepted to Reject it.");
+            return await Result<int>.FailureAsync(AppText.Get("Ticket Status should be Opened or Accepted to Reject it."));
         }
 
         ticket.TicketStatus = TicketStatus.Rejected;
@@ -63,7 +63,7 @@ public class RejectTicketCommandHandler : IRequestHandler<RejectTicketCommand, R
             return await Result<int>.SuccessAsync(ticket.Id);
         }
         else
-            return await Result<int>.FailureAsync("Ticket Rejecation Faild!");
+            return await Result<int>.FailureAsync(AppText.Get("Ticket Rejecation Faild!"));
 
     }
 }

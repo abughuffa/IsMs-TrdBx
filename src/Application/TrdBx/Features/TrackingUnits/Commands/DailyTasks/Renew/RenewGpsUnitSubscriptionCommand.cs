@@ -40,7 +40,7 @@ public class RenewTrackingUnitSubscriptionCommandHandler : IRequestHandler<Renew
 
         if (!units.Any(u => u.UStatus == UStatus.InstalledActiveHosting || u.UStatus == UStatus.InstalledActiveGprs || u.UStatus == UStatus.InstalledActive))
         {
-            return await Result<int>.FailureAsync("StatusControlException");
+            return await Result<int>.FailureAsync(AppText.Get("StatusControlException"));
         }
 
         var items = units.Where(u => u.Subscriptions?.OrderBy(x => x.Id).LastOrDefault().SeDate < DateOnly.FromDateTime(new DateTime(request.TsDate.Year, 12, 31)));
@@ -48,7 +48,7 @@ public class RenewTrackingUnitSubscriptionCommandHandler : IRequestHandler<Renew
         if (!items.Any())
         {
             //throw new Exception("Tracking Unit Subscription End date should be less than current period end date to Renew it.");
-            return await Result<int>.FailureAsync("All selected units Subscriptions greater than current period end date");
+            return await Result<int>.FailureAsync(AppText.Get("All selected units Subscriptions greater than current period end date"));
         }
 
         var dailyFees = 0.0m;
@@ -198,7 +198,7 @@ public class RenewTrackingUnitSubscriptionCommandHandler : IRequestHandler<Renew
             return await Result<int>.SuccessAsync(result);
         }
         else
-            return await Result<int>.FailureAsync("RenewTrackingUnitSubscriptionFaild");
+            return await Result<int>.FailureAsync(AppText.Get("RenewTrackingUnitSubscriptionFaild"));
 
 
 

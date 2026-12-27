@@ -22,12 +22,12 @@ public partial class SubscriptionServices
         var customer = await _cnx.Customers
             .AsNoTracking()
             .SingleOrDefaultAsync(c => c.Id == customerId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Customer {customerId} was not found.");
+            ?? throw new KeyNotFoundException(AppText.Get("Customer {0} was not found.", customerId));
 
         var model = await _cnx.TrackingUnitModels
             .AsNoTracking()
             .SingleOrDefaultAsync(m => m.Id == modelId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Tracking unit model {modelId} was not found.");
+            ?? throw new KeyNotFoundException(AppText.Get("Tracking unit model {0} was not found.", modelId));
 
         var priceOwnerId = PriceOwner(customer);
 
@@ -60,7 +60,7 @@ public partial class SubscriptionServices
     {
         BillingPlan.Advanced => customer.ParentId
             ?? throw new InvalidOperationException(
-                $"Customer {customer.Id} is on the advanced plan but has no parent to inherit prices from."),
+                AppText.Get("Customer {0} is on the advanced plan but has no parent to inherit prices from.", customer.Id)),
         _ => customer.Id
     };
 

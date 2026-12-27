@@ -36,11 +36,11 @@ public class ActivateTrackingUnitCommandHandler : IRequestHandler<ActivateTracki
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(x => x.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(x => x.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("TrackingUnit with id: [{0}] not found.", request.Id));
 
         if (!(unit.UStatus == UStatus.InstalledActiveHosting || unit.UStatus == UStatus.InstalledActiveGprs || unit.UStatus == UStatus.InstalledInactive))
         {
-            return await Result<int>.FailureAsync("Tracking Unit status should be InstalledInactive, InstalledActiveGprs Or InstalledActiveHosting to Activate it.");
+            return await Result<int>.FailureAsync(AppText.Get("Tracking Unit status should be InstalledInactive, InstalledActiveGprs Or InstalledActiveHosting to Activate it."));
         }
 
 
@@ -83,7 +83,7 @@ public class ActivateTrackingUnitCommandHandler : IRequestHandler<ActivateTracki
         }
         else
             //return await Result<int>.FailureAsync("Install TrackingUnit Faild!");
-            return await Result<int>.FailureAsync(result.Reason ?? "Activate TrackingUnit Faild!");
+            return await Result<int>.FailureAsync(result.Reason ?? AppText.Get("Activate TrackingUnit Faild!"));
         }
         else
               return await Result<int>.SuccessAsync(unit.Id); //return report instead

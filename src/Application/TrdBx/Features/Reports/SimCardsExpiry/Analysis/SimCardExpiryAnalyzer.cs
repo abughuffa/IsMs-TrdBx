@@ -11,7 +11,7 @@ public static class SimCardExpiryAnalyzer
     public static SimCardExpiryRowDto Analyze(SimCardExpirySource s, DateOnly today)
     {
         var issues = new List<SimCardExpiryIssue>();
-        var notes = new List<string>();
+        var notes = new List<LocalizedText>();
         int? daysLeft = s.ExDate is { } ex ? ex.DayNumber - today.DayNumber : null;
 
         SimExpiryState state;
@@ -29,13 +29,13 @@ public static class SimCardExpiryAnalyzer
         {
             state = SimExpiryState.Expired;
             issues.Add(SimCardExpiryIssue.Expired);
-            notes.Add($"Expired on {Fmt(s.ExDate!.Value)} ({-days} days ago).");
+            notes.Add(new LocalizedText("Expired on {0} ({1} days ago).", Fmt(s.ExDate!.Value), -days));
         }
         else if (days <= ExpiringWithinDays)
         {
             state = SimExpiryState.ExpiringSoon;
             issues.Add(SimCardExpiryIssue.ExpiringSoon);
-            notes.Add(days == 0 ? "Expires today." : $"Expires on {Fmt(s.ExDate!.Value)} (in {days} days).");
+            notes.Add(days == 0 ? new LocalizedText("Expires today.") : new LocalizedText("Expires on {0} (in {1} days).", Fmt(s.ExDate!.Value), days));
         }
         else
         {
@@ -45,7 +45,7 @@ public static class SimCardExpiryAnalyzer
         if (s.SimCardId is not null && !s.IsOwned)
         {
             issues.Add(SimCardExpiryIssue.NotOwned);
-            notes.Add("Not owned by the company; cannot be recharged here.");
+            notes.Add(new LocalizedText("Not owned by the company; cannot be recharged here."));
         }
 
         var infos = issues.Select(SimCardExpiryIssues.Get).ToList();
@@ -54,7 +54,7 @@ public static class SimCardExpiryAnalyzer
         var recommendations = infos
             .Where(i => i.Severity > IssueSeverity.Note || i.Issue == SimCardExpiryIssue.NotOwned)
             .Where(i => s.IsOwned || i.Issue != SimCardExpiryIssue.Expired)
-            .Select(i => i.Recommendation)
+            .Select(i => new LocalizedText(i.Recommendation))
             .ToList();
 
         return new SimCardExpiryRowDto
@@ -75,8 +75,8 @@ public static class SimCardExpiryAnalyzer
             State = state,
             Status = ReportStatuses.FromSeverity(severity),
             Issues = issues,
-            Notes = string.Join(" ", notes),
-            Recommendation = string.Join(" ", recommendations)
+            NoteItems = notes,
+            Recommendations = recommendations
         };
     }
 

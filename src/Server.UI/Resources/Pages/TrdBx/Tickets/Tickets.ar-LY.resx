@@ -201,4 +201,91 @@
     <data name="Description" xml:space="preserve">
       <value>بيــأن</value>
     </data>
+  <data name="Activate TrackingUnit" xml:space="preserve">
+    <value>تفعيل وحدة التتبع</value>
+  </data>
+  <data name="Activate TrackingUnit {0}" xml:space="preserve">
+    <value>تفعيل الوحدة {0}</value>
+  </data>
+  <data name="Activate TrackingUnit for hosting" xml:space="preserve">
+    <value>تفعيل وحدة التتبع للاستضافة</value>
+  </data>
+  <data name="Activate TrackingUnit {0} for hosting" xml:space="preserve">
+    <value>تفعيل الوحدة {0} للاستضافة</value>
+  </data>
+  <data name="Activate TrackingUnit for Gprs" xml:space="preserve">
+    <value>تفعيل وحدة التتبع للتمديد</value>
+  </data>
+  <data name="Activate TrackingUnit {0} for Gprs" xml:space="preserve">
+    <value>تفعيل الوحدة {0} للتمديد</value>
+  </data>
+  <data name="Deactivate TrackingUnit for Gprs" xml:space="preserve">
+    <value>إلغاء تفعيل وحدة التتبع للتمديد</value>
+  </data>
+  <data name="Deactivate TrackingUnit {0}" xml:space="preserve">
+    <value>إلغاء تفعيل الوحدة {0}</value>
+  </data>
+  <data name="Install TrackingUnit" xml:space="preserve">
+    <value>تركيب وحدة تتبع</value>
+  </data>
+  <data name="Install TrackingUnit {0}" xml:space="preserve">
+    <value>تركيب وحدة التتبع {0}</value>
+  </data>
+  <data name="Transfer TrackingUnit" xml:space="preserve">
+    <value>نقل وحدة التتبع</value>
+  </data>
+  <data name="Transfer TrackingUnit {0}" xml:space="preserve">
+    <value>نقل وحدة التتبع {0}</value>
+  </data>
+  <data name="Replace TrackingUnit" xml:space="preserve">
+    <value>استبدال وحدة تتبع</value>
+  </data>
+  <data name="Replace TrackingUnit {0}" xml:space="preserve">
+    <value>استبدال وحدة التتبع {0}</value>
+  </data>
+  <data name="Recover TrackingUnit" xml:space="preserve">
+    <value>استرجاع وحدة تتبع</value>
+  </data>
+  <data name="Recover TrackingUnit {0}" xml:space="preserve">
+    <value>استرجاع وحدة التتبع {0}</value>
+  </data>
+  <data name="Renew Subscription" xml:space="preserve">
+    <value>تجديد الاشتراك</value>
+  </data>
+  <data name="Renew Subscription of TrackingUnit {0}" xml:space="preserve">
+    <value>تجديد اشتراك وحدة التتبع {0}</value>
+  </data>
+  <data name="Install Sim card" xml:space="preserve">
+    <value>تركيب شريحة اتصال</value>
+  </data>
+  <data name="Install Sim to TrackingUnit {0}" xml:space="preserve">
+    <value>تركيب شريحة في وحدة التتبع {0}</value>
+  </data>
+  <data name="Replace Sim card" xml:space="preserve">
+    <value>استبدال شريحة اتصال</value>
+  </data>
+  <data name="Replace Sim of TrackingUnit {0}" xml:space="preserve">
+    <value>استبدال شريحة وحدة التتبع {0}</value>
+  </data>
+  <data name="Check TrackingUnit" xml:space="preserve">
+    <value>فحص وحدة التتبع</value>
+  </data>
+  <data name="Check TrackingUnit {0}" xml:space="preserve">
+    <value>فحص وحدة التتبع {0}</value>
+  </data>
+  <data name="Recover Sim Card" xml:space="preserve">
+    <value>استرجاع شريحة الاتصال</value>
+  </data>
+  <data name="Recover Sim Card from TrackingUnit {0}" xml:space="preserve">
+    <value>استرجاع الشريحة من وحدة التتبع {0}</value>
+  </data>
+  <data name="Accept" xml:space="preserve">
+    <value>قبول</value>
+  </data>
+  <data name="Export failed: {0}" xml:space="preserve">
+    <value>فشل التصدير: {0}</value>
+  </data>
+  <data name="Date Is Required!" xml:space="preserve">
+    <value>التاريخ مطلوب!</value>
+  </data>
 </root>

@@ -31,11 +31,11 @@ public class CheckTrackingUnitCommandHandler : IRequestHandler<CheckTrackingUnit
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(x => x.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).Include(x => x.Subscriptions).ThenInclude(s => s.ServiceLog).FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("TrackingUnit with id: [{0}] not found.", request.Id));
 
         if (!(unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveHosting || unit.UStatus == UStatus.InstalledActiveGprs || unit.UStatus == UStatus.InstalledInactive))
         {
-            return await Result<int>.FailureAsync("Tracking Unit status should be Installed to Check it.");
+            return await Result<int>.FailureAsync(AppText.Get("Tracking Unit status should be Installed to Check it."));
         }
 
         var sprice = await _subscriptionServices.ServicPriceeResolverAsync(context,ServiceTask.Check);
@@ -68,7 +68,7 @@ public class CheckTrackingUnitCommandHandler : IRequestHandler<CheckTrackingUnit
         if (result > 0)
             return await Result<int>.SuccessAsync(unit.Id);
         else
-            return await Result<int>.FailureAsync("Check TrackingUnit Faild!");
+            return await Result<int>.FailureAsync(AppText.Get("Check TrackingUnit Faild!"));
 
     }
 }

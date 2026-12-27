@@ -39,11 +39,11 @@ public static partial class OutboundSmsSender
     {
         var to = NormalizeNumber(sms.To);
         if (!IsValidNumber(to))
-            return await Result<SendSmsResult>.FailureAsync($"'{sms.To}' is not a valid phone number.");
+            return await Result<SendSmsResult>.FailureAsync(AppText.Get("'{0}' is not a valid phone number.", sms.To));
 
         var reference = string.IsNullOrWhiteSpace(sms.Reference) ? Guid.NewGuid().ToString("N") : sms.Reference.Trim();
         if (await db.SmsMessages.AnyAsync(x => x.Reference == reference, ct))
-            return await Result<SendSmsResult>.FailureAsync($"Reference '{reference}' is already in use.");
+            return await Result<SendSmsResult>.FailureAsync(AppText.Get("Reference '{0}' is already in use.", reference));
 
         // Phase 1: store it as Queued, so it is on record even if the app stops mid-send.
         var item = new SmsMessage
@@ -66,8 +66,8 @@ public static partial class OutboundSmsSender
         catch (UniqueConstraintException)
         {
             return await Result<SendSmsResult>.FailureAsync(sms.RetryOfId is not null
-                ? $"SMS id {sms.RetryOfId} has already been resent."
-                : $"Reference '{reference}' is already in use.");
+                ? AppText.Get("SMS id {0} has already been resent.", sms.RetryOfId)
+                : AppText.Get("Reference '{0}' is already in use.", reference));
         }
 
         // Phase 2: hand it to the gateway. The outcome is kept in locals, not on the tracked row:
@@ -172,10 +172,10 @@ public static partial class OutboundSmsSender
         {
             SmsStatus.Accepted or SmsStatus.Sent or SmsStatus.Delivered => await Result<SendSmsResult>.SuccessAsync(
                 result ?? new SendSmsResult(final.GatewayId ?? reference, final.Status.ToString().ToLowerInvariant(), reference, null)),
-            SmsStatus.Failed => await Result<SendSmsResult>.FailureAsync($"SMS not sent: {final.Error}"),
+            SmsStatus.Failed => await Result<SendSmsResult>.FailureAsync(AppText.Get("SMS not sent: {0}", AppText.Get(final.Error ?? string.Empty))),
             _ => await Result<SendSmsResult>.FailureAsync(final.Error is { Length: > 0 }
-                ? $"SMS outcome unknown: {final.Error}"
-                : $"The gateway gave an unexpected status ({result?.Status ?? "none"}). Check the phone before resending."),
+                ? AppText.Get("SMS outcome unknown: {0}", AppText.Get(final.Error))
+                : AppText.Get("The gateway gave an unexpected status ({0}). Check the phone before resending.", result?.Status ?? AppText.Get("none"))),
         };
     }
 

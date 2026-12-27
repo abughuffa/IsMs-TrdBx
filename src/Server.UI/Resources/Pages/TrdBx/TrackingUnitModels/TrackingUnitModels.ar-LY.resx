@@ -171,4 +171,7 @@
   <data name="WialonName" xml:space="preserve">
     <value>اسم المنصة</value>
   </data>
+  <data name="Wialon Name is required!" xml:space="preserve">
+    <value>اسم ويلون مطلوب!</value>
+  </data>
 </root>

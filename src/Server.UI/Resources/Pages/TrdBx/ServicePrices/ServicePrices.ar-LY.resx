@@ -132,4 +132,7 @@
   <data name="Update Service Price" xml:space="preserve">
     <value>تحديث سعر خدمة</value>
   </data>
+  <data name="Export failed: {0}" xml:space="preserve">
+    <value>فشل التصدير: {0}</value>
+  </data>
 </root>

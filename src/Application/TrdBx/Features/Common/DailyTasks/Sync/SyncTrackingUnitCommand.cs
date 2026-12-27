@@ -38,16 +38,16 @@ public class SyncTrackingUnitCommandHandler : IRequestHandler<SyncTrackingUnitCo
 
         var unit = await context.TrackingUnits.FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
         if (unit is null)
-            return await Result<int>.FailureAsync($"TrackingUnit with id: [{request.Id}] not found.");
+            return await Result<int>.FailureAsync(AppText.Get("TrackingUnit with id: [{0}] not found.", request.Id));
 
         // BLogic LocalStatusVsWialonStatus: only these statuses are on Wialon. InstalledInactive
         // (and every other status) is not, so it cannot be synced.
         if (unit.UStatus is not (UStatus.InstalledActive or UStatus.InstalledActiveGprs or UStatus.InstalledActiveHosting))
             return await Result<int>.FailureAsync(
-                "Tracking Unit status should be InstalledActive, InstalledActiveGprs or InstalledActiveHosting to sync it with Wialon.");
+                AppText.Get("Tracking Unit status should be InstalledActive, InstalledActiveGprs or InstalledActiveHosting to sync it with Wialon."));
 
         if (unit.CustomerId is not int customerId)
-            return await Result<int>.FailureAsync($"Tracking Unit {unit.SNo} has no customer.");
+            return await Result<int>.FailureAsync(AppText.Get("Tracking Unit {0} has no customer.", unit.SNo));
 
         var serviceLog = new ServiceLog()
         {
@@ -90,7 +90,7 @@ public class SyncTrackingUnitCommandHandler : IRequestHandler<SyncTrackingUnitCo
         context.ServiceLogs.Add(serviceLog);
 
         if (await context.SaveChangesAsync(cancellationToken) <= 0)
-            return await Result<int>.FailureAsync("Sync TrackingUnit Faild!");
+            return await Result<int>.FailureAsync(AppText.Get("Sync TrackingUnit Faild!"));
 
         if (!request.ApplyChangesOnWialon)
             return await Result<int>.SuccessAsync(unit.Id);

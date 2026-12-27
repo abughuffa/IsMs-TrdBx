@@ -10,7 +10,7 @@ public static partial class UnitsVsWialonAnalyzer
     public static UnitsVsWialonRowDto Analyze(UnitsVsWialonSource s)
     {
         var issues = new List<UnitsVsWialonIssue>();
-        var notes = new List<string>();
+        var notes = new List<LocalizedText>();
         var local = s.Local;
         var wialon = s.Wialon;
 
@@ -18,14 +18,15 @@ public static partial class UnitsVsWialonAnalyzer
         {
             issues.Add(UnitsVsWialonIssue.NotOnWialon);
             notes.Add(local.WUnitId is long id
-                ? $"Wialon id {id} stored locally was not found, nor serial {local.SNo}."
-                : $"No Wialon id stored locally and serial {local.SNo} not found.");
+                ? new LocalizedText("Wialon id {0} stored locally was not found, nor serial {1}.", id, local.SNo)
+                : new LocalizedText("No Wialon id stored locally and serial {0} not found.", local.SNo));
         }
         else if (local is null && wialon is not null)
         {
             issues.Add(UnitsVsWialonIssue.NotLocal);
-            notes.Add($"Wialon unit {wialon.Id} '{wialon.Name}' (unique id {wialon.UniqueId}) has no local tracking unit" +
-                      (wialon.IsActive ? "; active on Wialon." : "; inactive on Wialon."));
+            notes.Add(wialon.IsActive
+                ? new LocalizedText("Wialon unit {0} '{1}' (unique id {2}) has no local tracking unit; active on Wialon.", wialon.Id, wialon.Name, wialon.UniqueId)
+                : new LocalizedText("Wialon unit {0} '{1}' (unique id {2}) has no local tracking unit; inactive on Wialon.", wialon.Id, wialon.Name, wialon.UniqueId));
         }
         else if (local is not null && wialon is not null)
         {
@@ -57,31 +58,31 @@ public static partial class UnitsVsWialonAnalyzer
             Match = s.Match,
             Status = ReportStatuses.FromSeverity(severity),
             Issues = issues,
-            Notes = string.Join(" ", notes),
-            Recommendation = string.Join(" ", infos.Select(i => i.Recommendation).Distinct())
+            NoteItems = notes,
+            Recommendations = infos.Select(i => i.Recommendation).Distinct().Select(r => new LocalizedText(r)).ToList()
         };
     }
 
     private static void Compare(LocalUnitSide local, WialonUnitSide wialon, UnitMatch match,
-        List<UnitsVsWialonIssue> issues, List<string> notes)
+        List<UnitsVsWialonIssue> issues, List<LocalizedText> notes)
     {
         // Active state
         if (local.IsActive && !wialon.IsActive)
         {
             issues.Add(UnitsVsWialonIssue.WialonInactive);
-            notes.Add("Deactivated on Wialon.");
+            notes.Add(new LocalizedText("Deactivated on Wialon."));
         }
         else if (!local.IsActive && wialon.IsActive)
         {
             issues.Add(UnitsVsWialonIssue.LocalInactive);
-            notes.Add($"Local status {local.Status.GetDisplayName()}, active on Wialon.");
+            notes.Add(new LocalizedText("Local status {0}, active on Wialon.", new LocalizedText(local.Status.GetDisplayName())));
         }
 
         // Serial number
         if (!string.Equals(local.SNo.Trim(), wialon.UniqueId?.Trim(), StringComparison.OrdinalIgnoreCase))
         {
             issues.Add(UnitsVsWialonIssue.SerialNumber);
-            notes.Add($"Unique id on Wialon '{wialon.UniqueId}', serial locally '{local.SNo}'.");
+            notes.Add(new LocalizedText("Unique id on Wialon '{0}', serial locally '{1}'.", wialon.UniqueId, local.SNo));
         }
 
         // Stored Wialon id
@@ -89,15 +90,15 @@ public static partial class UnitsVsWialonAnalyzer
         {
             issues.Add(UnitsVsWialonIssue.WialonIdLink);
             notes.Add(local.WUnitId is long stored
-                ? $"Stored Wialon id {stored} not found; found as unit {wialon.Id} by serial."
-                : $"No Wialon id stored; found as unit {wialon.Id} by serial.");
+                ? new LocalizedText("Stored Wialon id {0} not found; found as unit {1} by serial.", stored, wialon.Id)
+                : new LocalizedText("No Wialon id stored; found as unit {0} by serial.", wialon.Id));
         }
 
         // Name
         if (local.ExpectedName is { } expectedName && NormalizeName(expectedName) != NormalizeName(wialon.Name))
         {
             issues.Add(UnitsVsWialonIssue.Name);
-            notes.Add($"Name on Wialon '{wialon.Name}', locally '{expectedName}'.");
+            notes.Add(new LocalizedText("Name on Wialon '{0}', locally '{1}'.", wialon.Name, expectedName));
         }
 
         // Phone: "+218" + the 9-digit local SIM number
@@ -108,11 +109,11 @@ public static partial class UnitsVsWialonAnalyzer
             issues.Add(UnitsVsWialonIssue.Phone);
             notes.Add((expectedPhone, wialonPhone) switch
             {
-                (null, _) => $"Phone on Wialon {wialonPhone}, but no SIM card locally.",
-                (_, null) => $"No phone on Wialon; expected {expectedPhone}.",
+                (null, _) => new LocalizedText("Phone on Wialon {0}, but no SIM card locally.", wialonPhone),
+                (_, null) => new LocalizedText("No phone on Wialon; expected {0}.", expectedPhone),
                 _ when !wialonPhone.StartsWith(WialonPhone.CountryPrefix, StringComparison.Ordinal) =>
-                    $"Phone on Wialon {wialonPhone} does not start with {WialonPhone.CountryPrefix}; expected {expectedPhone}.",
-                _ => $"Phone on Wialon {wialonPhone}, expected {expectedPhone}."
+                    new LocalizedText("Phone on Wialon {0} does not start with {1}; expected {2}.", wialonPhone, WialonPhone.CountryPrefix, expectedPhone),
+                _ => new LocalizedText("Phone on Wialon {0}, expected {1}.", wialonPhone, expectedPhone)
             });
         }
 
@@ -121,13 +122,13 @@ public static partial class UnitsVsWialonAnalyzer
         {
             issues.Add(UnitsVsWialonIssue.OwnerAccount);
             notes.Add(local.RootWUserId is null
-                ? $"{local.ParentName} has no Wialon user, so its account is unknown."
-                : $"The Wialon user of {local.ParentName} ({local.RootWUserId}) has no account.");
+                ? new LocalizedText("{0} has no Wialon user, so its account is unknown.", local.ParentName)
+                : new LocalizedText("The Wialon user of {0} ({1}) has no account.", local.ParentName, local.RootWUserId));
         }
         else if (wialon.AccountId != expectedAccount)
         {
             issues.Add(UnitsVsWialonIssue.OwnerAccount);
-            notes.Add($"Billed to account {wialon.AccountId}; {local.ParentName}'s account is {expectedAccount}.");
+            notes.Add(new LocalizedText("Billed to account {0}; {1}'s account is {2}.", wialon.AccountId, local.ParentName, expectedAccount));
         }
 
         // Owner: unit groups
@@ -136,8 +137,8 @@ public static partial class UnitsVsWialonAnalyzer
         if (missing.Count > 0 || extra.Count > 0)
         {
             issues.Add(UnitsVsWialonIssue.OwnerGroup);
-            if (missing.Count > 0) notes.Add($"Not in the group of {string.Join(", ", missing.Select(g => g.CustomerName))}.");
-            if (extra.Count > 0) notes.Add($"In the group of {string.Join(", ", extra.Select(g => g.CustomerName))}.");
+            if (missing.Count > 0) notes.Add(new LocalizedText("Not in the group of {0}.", string.Join(", ", missing.Select(g => g.CustomerName))));
+            if (extra.Count > 0) notes.Add(new LocalizedText("In the group of {0}.", string.Join(", ", extra.Select(g => g.CustomerName))));
         }
     }
 

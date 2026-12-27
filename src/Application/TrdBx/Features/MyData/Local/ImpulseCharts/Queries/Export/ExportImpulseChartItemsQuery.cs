@@ -64,7 +64,7 @@ public class ExportImpulseChartItemsQueryHandler :
 
         if (data == null || !data.Any())
         {
-            return await Result<byte[]>.FailureAsync("No data to export.");
+            return await Result<byte[]>.FailureAsync(AppText.Get("No data to export."));
         }   
 
         var result = await _excelService.ExportAsync(data,

@@ -50,12 +50,12 @@ public class UpdateUnitPhoneCommandHandler : IRequestHandler<UpdateUnitPhoneComm
             }
 
             return Result<bool>.Failure(
-                $"Failed to update phone number: {response?.ErrorReason ?? "Unknown error"}");
+                AppText.Get("Failed to update phone number: {0}", response?.ErrorReason ?? AppText.Get("Unknown error")));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating unit phone number for unit {ItemId}", request.ItemId);
-            return Result<bool>.Failure($"Error: {ex.Message}");
+            return Result<bool>.Failure(AppText.Get("Error: {0}", ex.Message));
         }
     }
 }

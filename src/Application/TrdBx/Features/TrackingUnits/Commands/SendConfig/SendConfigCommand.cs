@@ -22,7 +22,7 @@ public class SendConfigCommandValidator : AbstractValidator<SendConfigCommand>
     public SendConfigCommandValidator()
     {
         RuleFor(x => x.Id).GreaterThan(0);
-        RuleFor(x => x.SmsConfigTemplateId).GreaterThan(0).WithMessage("Select an SMS config template.");
+        RuleFor(x => x.SmsConfigTemplateId).GreaterThan(0).WithMessage(_ => AppText.Get("Select an SMS config template."));
         RuleFor(x => x.SimSlot).InclusiveBetween(0, OutboundSmsSender.MaxSimSlot);
     }
 }
@@ -57,7 +57,7 @@ public class SendConfigCommandHandler : IRequestHandler<SendConfigCommand, Resul
     public async ValueTask<Result<SendSmsResult>> Handle(SendConfigCommand request, CancellationToken ct)
     {
         if (!await _permissions.HasPermissionAsync(Permissions.TrackingUnits.SendConfig))
-            return await Result<SendSmsResult>.FailureAsync("You do not have permission to send config SMS.");
+            return await Result<SendSmsResult>.FailureAsync(AppText.Get("You do not have permission to send config SMS."));
 
         await using var db = await _dbFactory.CreateAsync(ct);
 
@@ -65,24 +65,24 @@ public class SendConfigCommandHandler : IRequestHandler<SendConfigCommand, Resul
             .ApplySpecification(new TrackingUnitByIdSpecification(request.Id))
             .FirstOrDefaultAsync(ct);
         if (unit is null)
-            return await Result<SendSmsResult>.FailureAsync($"Tracking unit {request.Id} not found.");
+            return await Result<SendSmsResult>.FailureAsync(AppText.Get("Tracking unit {0} not found.", request.Id));
         if (unit.SimCard is null || string.IsNullOrWhiteSpace(unit.SimCard.SimCardNo))
-            return await Result<SendSmsResult>.FailureAsync("Install a SIM card in the tracking unit first.");
+            return await Result<SendSmsResult>.FailureAsync(AppText.Get("Install a SIM card in the tracking unit first."));
 
         var template = await db.SmsConfigTemplates
             .ApplySpecification(new SmsConfigTemplateByIdSpecification(request.SmsConfigTemplateId))
             .FirstOrDefaultAsync(ct);
         if (template is null)
-            return await Result<SendSmsResult>.FailureAsync($"SMS config template {request.SmsConfigTemplateId} not found.");
+            return await Result<SendSmsResult>.FailureAsync(AppText.Get("SMS config template {0} not found.", request.SmsConfigTemplateId));
         if (template.TrackingUnitModelId != unit.TrackingUnitModelId)
-            return await Result<SendSmsResult>.FailureAsync("That template is for another tracking unit model.");
+            return await Result<SendSmsResult>.FailureAsync(AppText.Get("That template is for another tracking unit model."));
         if (string.IsNullOrWhiteSpace(template.SmsTemplate))
-            return await Result<SendSmsResult>.FailureAsync($"The template '{template.Name}' has no text.");
+            return await Result<SendSmsResult>.FailureAsync(AppText.Get("The template '{0}' has no text.", template.Name));
 
         var to = ToInternational(unit.SimCard.SimCardNo);
         if (to is null)
             return await Result<SendSmsResult>.FailureAsync(
-                $"The SIM card number '{unit.SimCard.SimCardNo}' is not a valid Libyan mobile number.");
+                AppText.Get("The SIM card number '{0}' is not a valid Libyan mobile number.", unit.SimCard.SimCardNo));
 
         return await OutboundSmsSender.SendAsync(db, _gateway, _hub, _log,
             new OutboundSms(to, template.SmsTemplate, request.SimSlot), ct);

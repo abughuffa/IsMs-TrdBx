@@ -59,7 +59,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
 
         if (incompletedTickets.Any())
         {
-            return await Result<int>.FailureAsync("There is a Tracking Unit has incompleted Tickets.");
+            return await Result<int>.FailureAsync(AppText.Get("There is a Tracking Unit has incompleted Tickets."));
         }
 
         var desc = string.Empty;
@@ -77,7 +77,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
                 {
                     if (!items.Any(u => u.UStatus == UStatus.InstalledActiveHosting || u.UStatus == UStatus.InstalledActiveGprs || u.UStatus == UStatus.InstalledActive || u.UStatus == UStatus.InstalledInactive))
                     {
-                        return await Result<int>.FailureAsync("All Tracking Unit status should be Installed to Check it.");
+                        return await Result<int>.FailureAsync(AppText.Get("All Tracking Unit status should be Installed to Check it."));
                     }
 
                     desc = "كشف على الوحدة ({0}).";
@@ -87,7 +87,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
                 {
                     if (!items.Any(u => u.UStatus == UStatus.New || u.UStatus == UStatus.Reserved))
                     {
-                        return await Result<int>.FailureAsync("One of the selected Tracking Unit status is Not statisfy Install Process!.");
+                        return await Result<int>.FailureAsync(AppText.Get("One of the selected Tracking Unit status is Not statisfy Install Process!."));
                     }
                     desc = "تركيب الوحدة ({0}).";
                     break;
@@ -96,7 +96,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
                 {
                     if (!items.Any(u => u.UStatus == UStatus.Used))
                     {
-                        return await Result<int>.FailureAsync("One of the selected Tracking Unit status is Not statisfy ReInstall Process!.");
+                        return await Result<int>.FailureAsync(AppText.Get("One of the selected Tracking Unit status is Not statisfy ReInstall Process!."));
                     }
                     desc = "إعادة تركيب الوحدة ({0}).";
                     break;
@@ -106,7 +106,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
                 {
                     if (!items.Any(u => u.UStatus == UStatus.InstalledActiveHosting || u.UStatus == UStatus.InstalledActiveGprs || u.UStatus == UStatus.InstalledActive || u.UStatus == UStatus.InstalledInactive))
                     {
-                        return await Result<int>.FailureAsync("All Tracking Unit status should be Installed to Transfer it.");
+                        return await Result<int>.FailureAsync(AppText.Get("All Tracking Unit status should be Installed to Transfer it."));
                     }
                     desc = "نقل الوحدة ({0}).";
                     break;
@@ -116,7 +116,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
                 {
                     if (!items.Any(u => u.UStatus == UStatus.InstalledActiveHosting || u.UStatus == UStatus.InstalledActiveGprs || u.UStatus == UStatus.InstalledActive || u.UStatus == UStatus.InstalledInactive))
                     {
-                        return await Result<int>.FailureAsync("All Tracking Unit status should be Installed to Replace it.");
+                        return await Result<int>.FailureAsync(AppText.Get("All Tracking Unit status should be Installed to Replace it."));
                     }
                     desc = "استبدال الوحدة ({0}).";
                     break;
@@ -126,7 +126,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
                 {
                     if (!items.Any(u => u.UStatus == UStatus.InstalledActiveHosting || u.UStatus == UStatus.InstalledActiveGprs || u.UStatus == UStatus.InstalledActive || u.UStatus == UStatus.InstalledInactive))
                     {
-                        return await Result<int>.FailureAsync("All Tracking Unit status should be Installed to Recover it.");
+                        return await Result<int>.FailureAsync(AppText.Get("All Tracking Unit status should be Installed to Recover it."));
                     }
                     desc = "استرجاع الوحدة ({0}).";
                     break;
@@ -136,7 +136,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
                 {
                     if (!items.Any(u => u.UStatus == UStatus.InstalledActiveHosting || u.UStatus == UStatus.InstalledActiveGprs || u.UStatus == UStatus.InstalledInactive))
                     {
-                        return await Result<int>.FailureAsync("One of the selected Tracking Unit status is Not statisfy Activate Process!.");
+                        return await Result<int>.FailureAsync(AppText.Get("One of the selected Tracking Unit status is Not statisfy Activate Process!."));
                     }
                     desc = "تفعيل الوحدة ({0}).";
                     break;
@@ -146,7 +146,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
                 {
                     if (!items.Any(u => u.UStatus == UStatus.InstalledActiveHosting || u.UStatus == UStatus.InstalledActive || u.UStatus == UStatus.InstalledInactive))
                     {
-                        return await Result<int>.FailureAsync("One of the selected Tracking Unit status is Not statisfy ActivateUnitForGprs Process!.");
+                        return await Result<int>.FailureAsync(AppText.Get("One of the selected Tracking Unit status is Not statisfy ActivateUnitForGprs Process!."));
                     }
                     desc = "تفعيل الوحدة ({0}) للتمديد.";
                     break;
@@ -156,7 +156,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
                 {
                     if (!items.Any(u => u.UStatus == UStatus.InstalledActiveGprs || u.UStatus == UStatus.InstalledActive || u.UStatus == UStatus.InstalledInactive))
                     {
-                        return await Result<int>.FailureAsync("One of the selected Tracking Unit status is Not statisfy ActivateUnitForHosting Process!.");
+                        return await Result<int>.FailureAsync(AppText.Get("One of the selected Tracking Unit status is Not statisfy ActivateUnitForHosting Process!."));
                     }
                     desc = "تفعيل الوحدة ({0}) للإستضافة.";
                     break;
@@ -166,7 +166,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
                 {
                     if (!items.Any(u => u.UStatus == UStatus.InstalledActiveHosting || u.UStatus == UStatus.InstalledActiveGprs || u.UStatus == UStatus.InstalledActive))
                     {
-                        return await Result<int>.FailureAsync("One of the selected Tracking Unit status is Not statisfy Deactivate Process!.");
+                        return await Result<int>.FailureAsync(AppText.Get("One of the selected Tracking Unit status is Not statisfy Deactivate Process!."));
                     }
                     desc = "إلغاء تفعيل الوحدة ({0}).";
                     break;
@@ -176,7 +176,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
                 {
                     if (!items.Any(u => u.UStatus == UStatus.InstalledActiveHosting || u.UStatus == UStatus.InstalledActiveGprs || u.UStatus == UStatus.InstalledActive))
                     {
-                        return await Result<int>.FailureAsync("One of the selected Tracking Unit status is Not statisfy Renew Process!.");
+                        return await Result<int>.FailureAsync(AppText.Get("One of the selected Tracking Unit status is Not statisfy Renew Process!."));
                     }
                     desc = "تجديد اشتراك الوحدة ({0}).";
                     break;
@@ -186,7 +186,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
                 {
                     if (!items.Any(u => u.UStatus == UStatus.InstalledActiveHosting || u.UStatus == UStatus.InstalledActiveGprs || u.UStatus == UStatus.InstalledActive))
                     {
-                        return await Result<int>.FailureAsync("One of the selected Tracking Unit status is Not statisfy ReplacSimCard Process!.");
+                        return await Result<int>.FailureAsync(AppText.Get("One of the selected Tracking Unit status is Not statisfy ReplacSimCard Process!."));
                     }
                     desc = "استبدال شريحة الوحدة ({0}).";
                     break;
@@ -196,7 +196,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
                 {
                     if (!items.Any(u => u.SimCardId is null))
                     {
-                        return await Result<int>.FailureAsync("One of the selected Tracking Unit has sim Assigned!.");
+                        return await Result<int>.FailureAsync(AppText.Get("One of the selected Tracking Unit has sim Assigned!."));
                     }
                     desc = "تركيب شريحة للوحدة ({0}).";
                     break;
@@ -206,7 +206,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
                 {
                     if (items.Any(u => u.SimCardId is null))
                     {
-                        return await Result<int>.FailureAsync("One of the selected Tracking Unit not has sim Assigned!.");
+                        return await Result<int>.FailureAsync(AppText.Get("One of the selected Tracking Unit not has sim Assigned!."));
                     }
                     desc = "استرجاع شريحة من الوحدة ({0}).";
                     break;
@@ -247,7 +247,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
             return await Result<int>.SuccessAsync(result);
         }
         else
-            return await Result<int>.FailureAsync("Ticket creation Faild!");
+            return await Result<int>.FailureAsync(AppText.Get("Ticket creation Faild!"));
 
     }
 }

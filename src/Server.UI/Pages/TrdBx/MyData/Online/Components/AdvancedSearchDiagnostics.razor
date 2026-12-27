@@ -53,7 +53,7 @@
 
 
         <MudItem md="3">
-            <MudDatePicker Editable @bind-Date="TRequest.ExpiersBefore" 
+            <MudDatePicker TitleDateFormat="yyyy-MM-dd" Editable @bind-Date="TRequest.ExpiersBefore" 
                            Placeholder="@L["Filter by Expires Before"]"
                            Clearable="true"
                            TextChanged="OnExpiersBeforeChanged">

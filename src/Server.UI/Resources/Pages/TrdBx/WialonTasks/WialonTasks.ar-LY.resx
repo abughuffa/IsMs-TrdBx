@@ -135,4 +135,22 @@
   <data name="WialonTasks" xml:space="preserve">
     <value>مهام ويلون</value>
   </data>
+  <data name="Actions" xml:space="preserve">
+    <value>الإجراءات</value>
+  </data>
+  <data name="Execute Wialon Task" xml:space="preserve">
+    <value>تنفيذ مهمة ويلون</value>
+  </data>
+  <data name="Select Execution date to Execute Wialon Task and mark it as executed." xml:space="preserve">
+    <value>اختر تاريخ التنفيذ لتنفيذ مهمة ويلون وتعيينها كمنفذة.</value>
+  </data>
+  <data name="Apply Changes To Wialon server?" xml:space="preserve">
+    <value>تطبيق التغييرات على خادم ويلون؟</value>
+  </data>
+  <data name="Execute date Is Required!" xml:space="preserve">
+    <value>تاريخ التنفيذ مطلوب!</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
 </root>

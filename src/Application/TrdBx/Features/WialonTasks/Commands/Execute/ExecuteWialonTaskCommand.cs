@@ -39,9 +39,9 @@ public class ExecuteWialonTaskCommandHandler :
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
         var item = await context.WialonTasks.Where(x => x.Id == request.Id).FirstOrDefaultAsync(cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("This is Registred Task is not exist!!");
-        if (item.IsExecuted) return await Result<int>.FailureAsync("This is Registred Task is already executed!");
-        if (item.ExcDate > request.ExcDate) return await Result<int>.FailureAsync("This is Registred Task is defered!");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("This is Registred Task is not exist!!"));
+        if (item.IsExecuted) return await Result<int>.FailureAsync(AppText.Get("This is Registred Task is already executed!"));
+        if (item.ExcDate > request.ExcDate) return await Result<int>.FailureAsync(AppText.Get("This is Registred Task is defered!"));
 
         var oldItems = await context.WialonTasks.Where(x =>
         x.TrackingUnitId == item.TrackingUnitId &&
@@ -49,7 +49,7 @@ public class ExecuteWialonTaskCommandHandler :
         x.IsExecuted == false &&
         !(x.ExcDate > item.ExcDate)).ToListAsync(cancellationToken);
 
-        if (oldItems.Count != 0) return await Result<int>.FailureAsync("For this unit, Execute the older Wialon Tasks first!");
+        if (oldItems.Count != 0) return await Result<int>.FailureAsync(AppText.Get("For this unit, Execute the older Wialon Tasks first!"));
 
 
         if (request.ApplyChangesToWialon)
@@ -86,7 +86,7 @@ public class ExecuteWialonTaskCommandHandler :
                 unit.WUnitId = null;
                 break;
             default:
-                return await Result<int>.FailureAsync("This Registred Task has no Wialon action!");
+                return await Result<int>.FailureAsync(AppText.Get("This Registred Task has no Wialon action!"));
         }
 
         unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));

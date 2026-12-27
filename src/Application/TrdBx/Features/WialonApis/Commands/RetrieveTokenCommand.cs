@@ -27,7 +27,7 @@ public class RetrieveTokenCommandHandler : IRequestHandler<RetrieveTokenCommand,
         {
             if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
             {
-                return Result<bool>.Failure("Username and password are required to retrieve token");
+                return Result<bool>.Failure(AppText.Get("Username and password are required to retrieve token"));
             }
 
             _logger.LogInformation("Attempting to retrieve token for user {User}", request.Username);
@@ -37,7 +37,7 @@ public class RetrieveTokenCommandHandler : IRequestHandler<RetrieveTokenCommand,
             if (string.IsNullOrWhiteSpace(token))
             {
                 _logger.LogWarning("Token retrieval failed or returned empty token for user {User}", request.Username);
-                return Result<bool>.Failure("Failed to retrieve token from CMS login endpoint");
+                return Result<bool>.Failure(AppText.Get("Failed to retrieve token from CMS login endpoint"));
             }
 
             _logger.LogInformation("Token retrieved successfully for user {User}, updating Wialon service", request.Username);
@@ -50,12 +50,12 @@ public class RetrieveTokenCommandHandler : IRequestHandler<RetrieveTokenCommand,
             }
 
             _logger.LogWarning("Failed to update Wialon service with new token");
-            return Result<bool>.Failure("Retrieved token but failed to update Wialon service");
+            return Result<bool>.Failure(AppText.Get("Retrieved token but failed to update Wialon service"));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while retrieving token");
-            return Result<bool>.Failure($"Error while retrieving token: {ex.Message}");
+            return Result<bool>.Failure(AppText.Get("Error while retrieving token: {0}", ex.Message));
         }
     }
 }

@@ -37,19 +37,19 @@ public class RecoverSimCommandHandler : IRequestHandler<RecoverSimCommand, Resul
 
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException(AppText.Get("TrackingUnit with id: [{0}] not found.", request.Id));
 
         if (unit.UStatus == UStatus.InstalledActive || unit.UStatus == UStatus.InstalledActiveGprs || unit.UStatus == UStatus.InstalledActiveHosting)
         {
-            return await Result<int>.FailureAsync("Tracking Unit status shouldn't Installed active to procced");
+            return await Result<int>.FailureAsync(AppText.Get("Tracking Unit status shouldn't Installed active to procced"));
         }
 
         if (unit.SimCardId is null)
         {
-            return await Result<int>.FailureAsync("This Tracking Unit has not a Sim card installed you can recover it");
+            return await Result<int>.FailureAsync(AppText.Get("This Tracking Unit has not a Sim card installed you can recover it"));
         }
 
-        var sim = await context.SimCards.Where(x => x.Id == unit.SimCardId).FirstOrDefaultAsync() ?? throw new NotFoundException($"SimCard with id: [{unit.SimCardId}] not found.");
+        var sim = await context.SimCards.Where(x => x.Id == unit.SimCardId).FirstOrDefaultAsync() ?? throw new NotFoundException(AppText.Get("SimCard with id: [{0}] not found.", unit.SimCardId));
 
         sim.SStatus = SStatus.Recovered;
 
@@ -100,7 +100,7 @@ public class RecoverSimCommandHandler : IRequestHandler<RecoverSimCommand, Resul
             return await Result<int>.SuccessAsync(unit.Id);
         }
         else
-            return await Result<int>.FailureAsync("Replacing Sim Card for TrackingUnit Faild!");
+            return await Result<int>.FailureAsync(AppText.Get("Replacing Sim Card for TrackingUnit Faild!"));
 
 
     }

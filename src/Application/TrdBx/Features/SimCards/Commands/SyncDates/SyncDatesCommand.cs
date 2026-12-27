@@ -26,7 +26,7 @@ public class SyncDatesCommandHandler : IRequestHandler<SyncDatesCommand, Result>
 
         var libyana = await context.LibyanaSimCards.ToListAsync(cancellationToken);
 
-        if (!libyana.Any()) return await Result.FailureAsync("Thier is no Libyana Sim Cards imported!");
+        if (!libyana.Any()) return await Result.FailureAsync(AppText.Get("Thier is no Libyana Sim Cards imported!"));
 
             var simcards = await context.SimCards.Where(s=>s.IsOwned==true).ToListAsync(cancellationToken);
 

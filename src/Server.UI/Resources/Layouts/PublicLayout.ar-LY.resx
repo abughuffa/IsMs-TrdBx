@@ -119,4 +119,7 @@
   <data name="Logout" xml:space="preserve">
     <value>تسجيل الخروج</value>
   </data>
+  <data name="Navigate to GitHub" xml:space="preserve">
+    <value>الانتقال إلى GitHub</value>
+  </data>
 </root>

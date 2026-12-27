@@ -300,4 +300,19 @@
     <data name="SIM Cards Expiry" xml:space="preserve">
       <value>انتهاء صلاحية الشرائح</value>
     </data>
+  <data name="SMS Messages" xml:space="preserve">
+    <value>الرسائل القصيرة</value>
+  </data>
+  <data name="SMS Gateway Settings" xml:space="preserve">
+    <value>إعدادات بوابة الرسائل القصيرة</value>
+  </data>
+  <data name="SMS Templates" xml:space="preserve">
+    <value>قوالب الرسائل القصيرة</value>
+  </data>
+  <data name="Wialon Settings &amp; Health" xml:space="preserve">
+    <value>إعدادات ويلون وحالته</value>
+  </data>
+  <data name="Wialon Access Rights" xml:space="preserve">
+    <value>صلاحيات الوصول على ويلون</value>
+  </data>
 </root>

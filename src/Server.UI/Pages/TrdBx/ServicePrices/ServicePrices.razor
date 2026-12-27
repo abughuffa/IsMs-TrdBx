@@ -80,7 +80,7 @@
             </CellTemplate>
         </TemplateColumn>
 
-        <PropertyColumn Property="x => x.ServiceTask" Title="@L[_currentDto.GetMemberDisplayName(x=>x.ServiceTask)]" />
+        <PropertyColumn Property="x => x.ServiceTask" Title="@L[_currentDto.GetMemberDisplayName(x=>x.ServiceTask)]"><CellTemplate>@context.Item.ServiceTask.GetLocalizedName()</CellTemplate></PropertyColumn>
         <PropertyColumn Property="x => x.Price" Title="@L[_currentDto.GetMemberDisplayName(x=>x.Price)]" />
 
 
@@ -198,7 +198,7 @@
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Export failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Export failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{

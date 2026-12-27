@@ -25,11 +25,11 @@
                 <MudForm Model="@_model" @ref="@_form" Validation="@(Validator.ValidateValue(_model))">
                     <MudGrid Spacing="2">
                         <MudItem md="12">
-                            <MudText>Selected Unit Serial No</MudText>
+                            <MudText>@L["Selected Unit Serial No"]</MudText>
                         </MudItem>
 
                         <MudItem md="12">
-                            <MudDatePicker Class="pa-4"
+                            <MudDatePicker TitleDateFormat="yyyy-MM-dd" Class="pa-4"
                             PickerVariant="PickerVariant.Dialog"
                             Editable @bind-Date="_date"
                             For="@(() => _date)"

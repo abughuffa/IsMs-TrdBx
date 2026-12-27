@@ -43,7 +43,7 @@ public class UpdateInvoiceCommandHandler : IRequestHandler<UpdateInvoiceCommand,
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
         var item = await context.Invoices.FindAsync(request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("Invoice not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("Invoice not found"));
 
 
         item = _objectMapper.Map(request, item);

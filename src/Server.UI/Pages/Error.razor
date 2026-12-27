@@ -2,7 +2,7 @@
 @using System.Diagnostics
 @inject IStringLocalizer<Error> L
 
-<PageTitle>@ApplicationSettings.AppName - Server Error</PageTitle>
+<PageTitle>@ApplicationSettings.AppName - @AppText.Get("Server Error")</PageTitle>
 
 <div style="display: flex; justify-content: center; align-items: center; min-height: 80vh; padding: 2rem;">
     <MudPaper Class="pa-8" Elevation="1" Style="max-width: 600px; text-align: center;">
@@ -20,14 +20,14 @@
 
         @if (IsDevelopment)
         {
-            <MudAlert Severity="Severity.Warning" Class="mb-6" Style="text-align: left;">
-                <MudText Typo="Typo.subtitle2" Class="mb-2">Development Mode</MudText>
+            <MudAlert Severity="Severity.Warning" Class="mb-6" Style="text-align:start;">
+                <MudText Typo="Typo.subtitle2" Class="mb-2">@L["Development Mode"]</MudText>
                 <MudText Typo="Typo.body2" Class="mb-2">
-                    Swapping to <strong>Development</strong> environment will display more detailed information about the error that occurred.
+                    Swapping to <strong>@L["Development"]</strong> @L["environment will display more detailed information about the error that occurred."]
                 </MudText>
                 <MudText Typo="Typo.body2">
-                    <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
-                    It can result in displaying sensitive information from exceptions to end users.
+                    <strong>@L["The Development environment shouldn't be enabled for deployed applications."]</strong>
+                    @L["It can result in displaying sensitive information from exceptions to end users."]
                 </MudText>
             </MudAlert>
         }

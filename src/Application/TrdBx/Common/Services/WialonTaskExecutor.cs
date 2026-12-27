@@ -76,7 +76,7 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
 
         var task = await TasksWithUnits(context).FirstOrDefaultAsync(t => t.Id == wialonTaskId, cancellationToken);
         if (task is null)
-            return new WialonSyncReport(0, 0, [$"Wialon task {wialonTaskId} was not found."]);
+            return new WialonSyncReport(0, 0, [AppText.Get("Wialon task {0} was not found.", wialonTaskId)]);
         if (task.IsExecuted)
             return WialonSyncReport.Nothing;
 
@@ -139,7 +139,7 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
     private async Task ExecuteAsync(IApplicationDbContext context, WialonTask task, Dictionary<long, long?> accountCache, CancellationToken ct)
     {
         var unit = task.TrackingUnit
-            ?? throw new InvalidOperationException($"Tracking unit {task.TrackingUnitId} was not found.");
+            ?? throw new InvalidOperationException(AppText.Get("Tracking unit {0} was not found.", task.TrackingUnitId));
 
         switch (task.WialonAPIAction)
         {
@@ -184,7 +184,7 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
             }
 
             default:
-                throw new InvalidOperationException($"Wialon task {task.Id} has no action to execute.");
+                throw new InvalidOperationException(AppText.Get("Wialon task {0} has no action to execute.", task.Id));
         }
 
         unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
@@ -203,12 +203,12 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
         {
             var creatorId = CreatorOf(unit)
                 ?? throw new InvalidOperationException(
-                    $"Customer of unit {unit.SNo} has no Wialon user id (WUserId), so the unit cannot be created on Wialon.");
+                    AppText.Get("Customer of unit {0} has no Wialon user id (WUserId), so the unit cannot be created on Wialon.", unit.SNo));
 
             var hwTypeId = unit.TrackingUnitModel?.WhwTypeId ?? 0;
             if (hwTypeId <= 0)
                 throw new InvalidOperationException(
-                    $"Model of unit {unit.SNo} has no Wialon device type (WhwTypeId).");
+                    AppText.Get("Model of unit {0} has no Wialon device type (WhwTypeId).", unit.SNo));
 
             var name = NameOf(unit);
             var newId = await _wialon.CreateUnitAsync(creatorId, name, hwTypeId, ct);
@@ -252,7 +252,7 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
         if (BelongsOnWialon(unit))
             return await AddAsync(context, unit, accountCache, ct);
 
-        throw new InvalidOperationException($"Unit {unit.SNo} was not found on Wialon.");
+        throw new InvalidOperationException(AppText.Get("Unit {0} was not found on Wialon.", unit.SNo));
     }
 
     /// <summary>
@@ -269,7 +269,7 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
                         && context.WialonTasks.Any(t => t.ServiceLogId == task.ServiceLogId && t.TrackingUnitId == u.Id))
             .FirstOrDefaultAsync(ct)
             ?? throw new InvalidOperationException(
-                $"The replacement unit of service log {task.ServiceLogId} was not found.");
+                AppText.Get("The replacement unit of service log {0} was not found.", task.ServiceLogId));
 
         var wunit = await ResolveAsync(replaced, ct);
         MarkNotOnWialon(replaced);
@@ -380,7 +380,7 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
         var itemId = checked((int)wunit.Id);
         var errors = new List<string>();
 
-        await StepAsync(errors, "Device", async () =>
+        await StepAsync(errors, AppText.Get("Device"), async () =>
         {
             var hwTypeId = unit.TrackingUnitModel?.WhwTypeId ?? 0;
             if (hwTypeId <= 0) hwTypeId = (int)wunit.HwTypeId;
@@ -388,18 +388,18 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
                 await _wialon.UpdateUnitDeviceTypeUniqueId(itemId, hwTypeId, unit.SNo, ct);
         });
 
-        await StepAsync(errors, "Phone", () => SyncPhoneAsync(unit, wunit, ct));
+        await StepAsync(errors, AppText.Get("Phone"), () => SyncPhoneAsync(unit, wunit, ct));
 
         if (BelongsOnWialon(unit))
         {
-            await StepAsync(errors, "Name", async () =>
+            await StepAsync(errors, AppText.Get("Name"), async () =>
             {
                 var name = NameOf(unit);
                 if (!string.Equals(name, wunit.Name, StringComparison.Ordinal))
                     await _wialon.UpdateItemNameAsync(wunit.Id, name, ct);
             });
 
-            await StepAsync(errors, "Account", () => SyncAccountAsync(unit, wunit, accountCache, ct));
+            await StepAsync(errors, AppText.Get("Account"), () => SyncAccountAsync(unit, wunit, accountCache, ct));
             await SyncOwnershipAsync(context, unit, wunit, errors, ct);
         }
 
@@ -416,11 +416,11 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
     {
         if (unit.Customer is null)
         {
-            errors.Add("the unit has no customer, so its groups and access rights were not set");
+            errors.Add(AppText.Get("the unit has no customer, so its groups and access rights were not set"));
             return;
         }
 
-        await StepAsync(errors, "Groups", () => SyncGroupsAsync(context, unit, wunit.Id, errors, ct));
+        await StepAsync(errors, AppText.Get("Groups"), () => SyncGroupsAsync(context, unit, wunit.Id, errors, ct));
         errors.AddRange(await _accessRights.ApplyUnitAsync(context, unit, wunit.Id, ct));
     }
 
@@ -436,14 +436,14 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
         }
         catch (Exception ex) when (ex is WialonApiException or InvalidUnitDataException or WialonNotSavedException)
         {
-            errors.Add($"{step}: {ex.Message}");
+            errors.Add(AppText.Get("{0}: {1}", step, ex.Message));
         }
     }
 
     private static void ThrowIfAny(TrackingUnit unit, List<string> errors)
     {
         if (errors.Count > 0)
-            throw new InvalidOperationException($"Unit {unit.SNo} was not fully set on Wialon: {string.Join("; ", errors)}");
+            throw new InvalidOperationException(AppText.Get("Unit {0} was not fully set on Wialon: {1}", unit.SNo, string.Join("; ", errors)));
     }
 
     /// <summary>Writes "+218" and the installed SIM card's number; Wialon rejects a phone without the country code.</summary>
@@ -492,7 +492,7 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
             if (customer.WUnitGroupId is int groupId)
                 wanted.Add(groupId);
             else if (root.BillingPlan == BillingPlan.Advanced)
-                errors.Add($"Groups: customer {customer.Name} has no Wialon unit group");
+                errors.Add(AppText.Get("Groups: customer {0} has no Wialon unit group", customer.Name));
         }
 
         var customerGroups = await context.Customers
@@ -506,9 +506,9 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
         foreach (var groupId in wanted)
         {
             if (!groups.TryGetValue(groupId, out var members))
-                errors.Add($"Groups: unit group {groupId} was not found on Wialon");
+                errors.Add(AppText.Get("Groups: unit group {0} was not found on Wialon", groupId));
             else if (!members.Contains(wialonUnitId))
-                await StepAsync(errors, $"Adding to group {groupId}",
+                await StepAsync(errors, AppText.Get("Adding to group {0}", groupId),
                     () => SetGroupAsync(groupId, members.Append(wialonUnitId), wialonUnitId, member: true, ct));
         }
 
@@ -517,7 +517,7 @@ public sealed class WialonTaskExecutor : IWialonTaskExecutor
             if (!groups.TryGetValue(groupId, out var members) || !members.Contains(wialonUnitId)) continue;
 
             _logger.LogInformation("Removing Wialon unit {UnitId} from unit group {GroupId}", wialonUnitId, groupId);
-            await StepAsync(errors, $"Removing from group {groupId}",
+            await StepAsync(errors, AppText.Get("Removing from group {0}", groupId),
                 () => SetGroupAsync(groupId, members.Where(m => m != wialonUnitId), wialonUnitId, member: false, ct));
         }
     }

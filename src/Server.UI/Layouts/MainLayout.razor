@@ -1,13 +1,17 @@
 ﻿@inherits LayoutComponentBase
 @using CleanArchitecture.Blazor.Server.UI.Themes
 <PageTitle>@ApplicationSettings.AppName</PageTitle>
-<MudPopoverProvider />
-<MudDialogProvider />
-<MudSnackbarProvider />
-<MudThemeProvider Theme="@_theme" IsDarkMode="false" />
-@Body
+<MudRTLProvider RightToLeft="@_rightToLeft">
+    <MudPopoverProvider />
+    <MudDialogProvider />
+    <MudSnackbarProvider />
+    <MudThemeProvider Theme="@_theme" IsDarkMode="false" />
+    @Body
+</MudRTLProvider>
 
 @code
 {
+    // The page is reloaded when the language changes, so this does not change while it is open.
+    private readonly bool _rightToLeft = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
     private readonly MudTheme _theme = Theme.ApplicationTheme();
 }

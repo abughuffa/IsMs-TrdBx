@@ -59,7 +59,7 @@ public class UpdateChildCommandHandler : IRequestHandler<UpdateChildCommand, Res
        await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
         var item = await context.Customers.FindAsync(request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync("Customer not found");
+        if (item == null) return await Result<int>.FailureAsync(AppText.Get("Customer not found"));
 
         item = _objectMapper.Map(request, item);
 

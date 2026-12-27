@@ -338,7 +338,7 @@
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Export failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Export failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{
@@ -369,7 +369,7 @@ private async Task OnImportData(IBrowserFile file)
         }
 		catch (Exception ex)
 		{
-			Snackbar.Add($"Import failed: {ex.Message}", MudBlazor.Severity.Error);
+			Snackbar.Add(L["Import failed: {0}", ex.Message], MudBlazor.Severity.Error);
 		}
 		finally
 		{

@@ -47,11 +47,11 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var unit = await context.TrackingUnits.Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException($"TrackingUnit with id: [{request.Id}] not found.");
+        var unit = await context.TrackingUnits.Include(u => u.Subscriptions).ThenInclude(s => s.ServiceLog).Where(x => x.Id == request.Id).FirstOrDefaultAsync() ?? throw new NotFoundException(AppText.Get("TrackingUnit with id: [{0}] not found.", request.Id));
 
         if (!(unit.UStatus == UStatus.New || unit.UStatus == UStatus.Reserved || unit.UStatus == UStatus.Used))
         {
-            return await Result<int>.FailureAsync("Tracking Unit status should be New, Reserved or used to procced");
+            return await Result<int>.FailureAsync(AppText.Get("Tracking Unit status should be New, Reserved or used to procced"));
         }
 
         if (unit.UStatus == UStatus.New || unit.UStatus == UStatus.Reserved)
@@ -59,9 +59,9 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
             unit.Subscriptions = new List<Subscription>();
         }
 
-        var sim = await context.SimCards.FindAsync(new object[] { request.SimCardId }, cancellationToken) ?? throw new NotFoundException($"SimCard with id: [{request.SimCardId}] not found.");
+        var sim = await context.SimCards.FindAsync(new object[] { request.SimCardId }, cancellationToken) ?? throw new NotFoundException(AppText.Get("SimCard with id: [{0}] not found.", request.SimCardId));
 
-        var asset = await context.TrackedAssets.FindAsync(new object[] { request.TrackedAssetId }, cancellationToken) ?? throw new NotFoundException($"TrackedAsset with id: [{request.TrackedAssetId}] not found.");
+        var asset = await context.TrackedAssets.FindAsync(new object[] { request.TrackedAssetId }, cancellationToken) ?? throw new NotFoundException(AppText.Get("TrackedAsset with id: [{0}] not found.", request.TrackedAssetId));
 
         var price = await _subscriptionServices.PriceResolverForCustomerAsync(context, (int)request.CustomerId, unit.TrackingUnitModelId);
 
@@ -151,7 +151,7 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
         }
         else
             //return await Result<int>.FailureAsync("Install TrackingUnit Faild!");
-            return await Result<int>.FailureAsync(result.Reason ?? "Install TrackingUnit Faild!");
+            return await Result<int>.FailureAsync(result.Reason ?? AppText.Get("Install TrackingUnit Faild!"));
         }
         else
               return await Result<int>.SuccessAsync(unit.Id); //return report instead

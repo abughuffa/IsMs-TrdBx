@@ -22,7 +22,7 @@
                     Color="Color.Primary" 
                     Size="Size.Large" />
                 <MudText Class="text-center mt-4" Style="position: absolute; bottom: 30%; left: 0; right: 0;">
-                    Loading installation data...
+                    @L["Loading installation data..."]
                 </MudText>
             </div>
         }
@@ -116,7 +116,7 @@
                     </MudItem>
 
                     <MudItem md="6">
-                        <MudDatePicker 
+                        <MudDatePicker TitleDateFormat="yyyy-MM-dd" 
                             Class="pa-4"
                             PickerVariant="PickerVariant.Dialog"
                             Editable 
@@ -205,7 +205,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Failed to load SIM cards: {ex.Message}", Severity.Warning);
+            Snackbar.Add(L["Failed to load SIM cards: {0}", ex.Message], Severity.Warning);
         }
         finally
         {
@@ -221,7 +221,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Failed to load tracked assets: {ex.Message}", Severity.Warning);
+            Snackbar.Add(L["Failed to load tracked assets: {0}", ex.Message], Severity.Warning);
         }
         finally
         {
@@ -241,7 +241,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Failed to load customers: {ex.Message}", Severity.Warning);
+            Snackbar.Add(L["Failed to load customers: {0}", ex.Message], Severity.Warning);
         }
         finally
         {

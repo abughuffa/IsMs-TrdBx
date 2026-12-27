@@ -189,4 +189,40 @@
     <data name="Erase image" xml:space="preserve">
         <value>حذف الصورة</value>
     </data>
+  <data name="Manage product catalog, inventory items, and pricing specifications." xml:space="preserve">
+    <value>إدارة كتالوج المنتجات وعناصر المخزون ومواصفات الأسعار.</value>
+  </data>
+  <data name="Product filters" xml:space="preserve">
+    <value>عوامل تصفية المنتجات</value>
+  </data>
+  <data name="No Products Found" xml:space="preserve">
+    <value>لا توجد منتجات</value>
+  </data>
+  <data name="Try adjusting your search or filter to find what you're looking for." xml:space="preserve">
+    <value>حاول تعديل البحث أو الفلتر للعثور على ما تبحث عنه.</value>
+  </data>
+  <data name="Loading Products..." xml:space="preserve">
+    <value>جاري تحميل المنتجات...</value>
+  </data>
+  <data name="Application" xml:space="preserve">
+    <value>التطبيق</value>
+  </data>
+  <data name="E-Commerce" xml:space="preserve">
+    <value>التجارة الإلكترونية</value>
+  </data>
+  <data name="New product" xml:space="preserve">
+    <value>منتج جديد</value>
+  </data>
+  <data name="Clone the product" xml:space="preserve">
+    <value>استنساخ المنتج</value>
+  </data>
+  <data name="Edit the product" xml:space="preserve">
+    <value>تعديل المنتج</value>
+  </data>
+  <data name="product name is required." xml:space="preserve">
+    <value>اسم المنتج مطلوب.</value>
+  </data>
+  <data name="choose image or pdf" xml:space="preserve">
+    <value>اختر صورة أو ملف PDF</value>
+  </data>
 </root>

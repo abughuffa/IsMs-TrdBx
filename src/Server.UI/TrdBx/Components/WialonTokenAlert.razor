@@ -2,12 +2,14 @@
     App-wide notice shown to users who can manage Wialon settings when Wialon rejects
     the API token (e.g. "INVALID_AUTH_TOKEN"). Rendered once in AppLayout; renders no markup itself.
 *@
+@using System.Globalization
 @implements IDisposable
 @inject IWialonService WialonService
 
 @code {
     private const string SettingsUrl = "/pages/TrdBx/MyData/Online/WialonSettings";
 
+    private readonly CultureInfo _uiCulture = CultureInfo.CurrentUICulture;
     private bool _subscribed;
     private Snackbar? _snackbar;
 
@@ -25,11 +27,17 @@
         // The token may already have been rejected before this circuit started.
         var health = await WialonService.GetHealthStatusAsync();
         if (health.IsTokenRejected)
-            ShowAlert($"Wialon rejected the API token ({health.TokenRejectedReason}). Wialon operations are paused until it is updated.");
+            ShowAlert(RejectedText(health.TokenRejectedReason));
     }
 
     private void OnTokenExpiring(object? sender, WialonSessionEventArgs e) =>
-        _ = InvokeAsync(() => ShowAlert(e.Message ?? "Wialon rejected the API token. Please update it."));
+        _ = InvokeAsync(async () =>
+        {
+            // Raised on a background thread, which does not carry this user's culture.
+            CultureInfo.CurrentUICulture = _uiCulture;
+            var health = await WialonService.GetHealthStatusAsync();
+            ShowAlert(RejectedText(health.TokenRejectedReason));
+        });
 
     private void OnSessionStatusChanged(object? sender, WialonSessionEventArgs e)
     {
@@ -46,6 +54,9 @@
         });
     }
 
+    private static string RejectedText(string? reason) =>
+        AppText.Get("Wialon rejected the API token ({0}). Wialon operations are paused until it is updated.", reason);
+
     private void ShowAlert(string message)
     {
         // Don't stack duplicates while the previous notice is still visible.
@@ -56,7 +67,7 @@
         {
             config.RequireInteraction = true;
             config.CloseAfterNavigation = false;
-            config.Action = "Update token";
+            config.Action = AppText.Get("Update token");
             config.ActionColor = Color.Inherit;
             config.OnClick = _ =>
             {

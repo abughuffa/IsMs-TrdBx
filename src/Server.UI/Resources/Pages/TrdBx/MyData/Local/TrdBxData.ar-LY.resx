@@ -168,4 +168,7 @@
   <data name="Wialon Tasks" xml:space="preserve">
     <value>مهام المنصة</value>
   </data>
+  <data name="TrdBx Data" xml:space="preserve">
+    <value>بيانات TrdBx</value>
+  </data>
 </root>

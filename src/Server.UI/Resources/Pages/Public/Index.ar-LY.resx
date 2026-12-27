@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="POWERED BY .NET 10" xml:space="preserve">
+    <value>مدعوم بـ .NET 10</value>
+  </data>
+  <data name="Clean Architecture" xml:space="preserve">
+    <value>البنية النظيفة</value>
+  </data>
+  <data name="Reimagined" xml:space="preserve">
+    <value>بمفهوم جديد</value>
+  </data>
+  <data name="Experience the next evolution of enterprise web development. Built on the bleeding edge of .NET 10, combining extreme performance with robust Clean Architecture principles." xml:space="preserve">
+    <value>اختبر الجيل القادم من تطوير الويب للمؤسسات. مبني على أحدث إصدارات .NET 10، ويجمع بين الأداء الفائق ومبادئ البنية النظيفة المتينة.</value>
+  </data>
+  <data name="Launch Demo" xml:space="preserve">
+    <value>تشغيل العرض التجريبي</value>
+  </data>
+  <data name="View Source" xml:space="preserve">
+    <value>عرض الشيفرة المصدرية</value>
+  </data>
+  <data name="Solid Foundation" xml:space="preserve">
+    <value>أساس متين</value>
+  </data>
+  <data name="Strict adherence to Clean Architecture and SOLID principles ensuring long-term maintainability and scalability for large teams." xml:space="preserve">
+    <value>التزام صارم بمبادئ البنية النظيفة وSOLID لضمان سهولة الصيانة وقابلية التوسع على المدى الطويل للفرق الكبيرة.</value>
+  </data>
+  <data name="Ironclad Security" xml:space="preserve">
+    <value>أمان محكم</value>
+  </data>
+  <data name="Identity v10 integration with granular RBAC, JWT tokens, MFA support, and comprehensive audit trails for compliance." xml:space="preserve">
+    <value>تكامل مع Identity v10 مع صلاحيات RBAC دقيقة ورموز JWT ودعم المصادقة متعددة العوامل وسجلات تدقيق شاملة للامتثال.</value>
+  </data>
+  <data name="Extreme Performance" xml:space="preserve">
+    <value>أداء فائق</value>
+  </data>
+  <data name="Engineered for speed with .NET 10 optimizations, compiled queries, lazy loading, and distributed Redis caching." xml:space="preserve">
+    <value>مصمم للسرعة مع تحسينات .NET 10 والاستعلامات المترجمة مسبقًا والتحميل عند الحاجة والتخزين المؤقت الموزع عبر Redis.</value>
+  </data>
+  <data name="Modern UI/UX" xml:space="preserve">
+    <value>واجهة وتجربة استخدام حديثة</value>
+  </data>
+  <data name="Beautiful, responsive interface built with MudBlazor components and a consistent visual system." xml:space="preserve">
+    <value>واجهة جميلة ومتجاوبة مبنية بمكونات MudBlazor ونظام مرئي متسق.</value>
+  </data>
+  <data name="Global Scale" xml:space="preserve">
+    <value>نطاق عالمي</value>
+  </data>
+  <data name="Enterprise-grade localization infrastructure supporting dynamic language switching out of the box." xml:space="preserve">
+    <value>بنية تعدد لغات على مستوى المؤسسات تدعم تبديل اللغة ديناميكيًا دون إعداد إضافي.</value>
+  </data>
+  <data name="Real-time Core" xml:space="preserve">
+    <value>نواة لحظية</value>
+  </data>
+  <data name="Native SignalR integration enabling live notifications, chat systems, and real-time collaborative features." xml:space="preserve">
+    <value>تكامل أصيل مع SignalR يتيح الإشعارات المباشرة وأنظمة المحادثة وميزات التعاون اللحظي.</value>
+  </data>
+  <data name="Technological Singularity" xml:space="preserve">
+    <value>التقاء التقنيات</value>
+  </data>
+  <data name="Orchestrating the most advanced stack available in 2025" xml:space="preserve">
+    <value>تنسيق أكثر مجموعة تقنيات تقدمًا متاحة في عام 2025</value>
+  </data>
+  <data name="Enterprise Modules" xml:space="preserve">
+    <value>وحدات المؤسسات</value>
+  </data>
+  <data name="Don't start from scratch. Our template comes packed with production-ready modules to jumpstart your development cycle." xml:space="preserve">
+    <value>لا تبدأ من الصفر. يأتي قالبنا مزودًا بوحدات جاهزة للإنتاج لتسريع دورة التطوير لديك.</value>
+  </data>
+  <data name="Ready to Deploy?" xml:space="preserve">
+    <value>جاهز للنشر؟</value>
+  </data>
+  <data name="Join the future of enterprise development today." xml:space="preserve">
+    <value>انضم إلى مستقبل تطوير تطبيقات المؤسسات اليوم.</value>
+  </data>
+  <data name="Demo Credentials:" xml:space="preserve">
+    <value>بيانات الدخول التجريبية:</value>
+  </data>
+  <data name="Get Started Now" xml:space="preserve">
+    <value>ابدأ الآن</value>
+  </data>
+  <data name="Advanced User Management" xml:space="preserve">
+    <value>إدارة متقدمة للمستخدمين</value>
+  </data>
+  <data name="Role-Based Access Control (RBAC)" xml:space="preserve">
+    <value>التحكم في الوصول حسب الأدوار (RBAC)</value>
+  </data>
+  <data name="Audit Logging &amp; Tracking" xml:space="preserve">
+    <value>سجلات التدقيق والتتبع</value>
+  </data>
+  <data name="File Management System" xml:space="preserve">
+    <value>نظام إدارة الملفات</value>
+  </data>
+  <data name="Background Job Processing" xml:space="preserve">
+    <value>معالجة المهام في الخلفية</value>
+  </data>
+  <data name="Multi-tenant Architecture" xml:space="preserve">
+    <value>بنية متعددة المستأجرين</value>
+  </data>
+</root>

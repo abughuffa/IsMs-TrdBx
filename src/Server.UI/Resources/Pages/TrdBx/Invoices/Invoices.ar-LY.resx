@@ -276,4 +276,49 @@
   <data name="Display Name Is Required!" xml:space="preserve">
     <value>الاسم بالفاتورة مطلوب!</value>
   </data>
+  <data name="Previous" xml:space="preserve">
+    <value>السابق</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="Payment" xml:space="preserve">
+    <value>الدفع</value>
+  </data>
+  <data name="Update Service Price" xml:space="preserve">
+    <value>تحديث سعر خدمة</value>
+  </data>
+  <data name="Add payment" xml:space="preserve">
+    <value>إضافة دفعة</value>
+  </data>
+  <data name="Create SimCard" xml:space="preserve">
+    <value>انشاء شريحة اتصال</value>
+  </data>
+  <data name="Export failed: {0}" xml:space="preserve">
+    <value>فشل التصدير: {0}</value>
+  </data>
+  <data name="Invoice # " xml:space="preserve">
+    <value>فاتورة رقم </value>
+  </data>
+  <data name="Subtotal : " xml:space="preserve">
+    <value>المجموع الفرعي : </value>
+  </data>
+  <data name="{0} items" xml:space="preserve">
+    <value>{0} عناصر</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>الإجراءات</value>
+  </data>
+  <data name="Print functionality would open print dialog" xml:space="preserve">
+    <value>سيتم فتح نافذة الطباعة</value>
+  </data>
+  <data name="TaxRate is required!" xml:space="preserve">
+    <value>نسبة الضريبة مطلوبة!</value>
+  </data>
+  <data name="DiscountRate is required!" xml:space="preserve">
+    <value>نسبة الخصم مطلوبة!</value>
+  </data>
+  <data name="Tax Rate" xml:space="preserve">
+    <value>نسبة الضريبة</value>
+  </data>
 </root>

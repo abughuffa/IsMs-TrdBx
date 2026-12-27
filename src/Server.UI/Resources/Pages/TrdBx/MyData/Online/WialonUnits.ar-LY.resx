@@ -147,4 +147,25 @@
   <data name="WialonUnits" xml:space="preserve">
     <value>الوحدات على المنصة</value>
   </data>
+  <data name="UnitSNo is required!" xml:space="preserve">
+    <value>الرقم التسلسلي للوحدة مطلوب!</value>
+  </data>
+  <data name="SimCardNo is required!" xml:space="preserve">
+    <value>رقم الشريحة مطلوب!</value>
+  </data>
+  <data name="Export failed: {0}" xml:space="preserve">
+    <value>فشل التصدير: {0}</value>
+  </data>
+  <data name="Import failed: {0}" xml:space="preserve">
+    <value>فشل الاستيراد: {0}</value>
+  </data>
+  <data name="UID" xml:space="preserve">
+    <value>المعرف الفريد</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>الهاتف</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
 </root>

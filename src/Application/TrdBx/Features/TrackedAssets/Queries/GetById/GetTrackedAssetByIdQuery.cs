@@ -31,7 +31,7 @@ public class GetTrackedAssetByIdQueryHandler :
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var data = await context.TrackedAssets.ApplySpecification(new TrackedAssetByIdSpecification(request.Id))
                          .ProjectToType<TrackedAssetDto>(_typeAdapterConfig)
-                           .FirstAsync(cancellationToken) ?? throw new NotFoundException($"TrackedAsset with id: [{request.Id}] not found.");
+                           .FirstAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("TrackedAsset with id: [{0}] not found.", request.Id));
         return await Result<TrackedAssetDto>.SuccessAsync(data);
 
 

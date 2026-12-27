@@ -73,7 +73,7 @@
 	public Dictionary<string, object?>? UserAttributes { get; set; }
 
 	// Loading state
-	[Parameter] public string LoadingText { get; set; } = "Loading...";
+	[Parameter] public string LoadingText { get; set; } = AppText.Get("Loading...");
 	private bool _loading = true;
 
 	// Prevent UI updates after the component is disposed

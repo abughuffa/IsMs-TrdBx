@@ -20,7 +20,7 @@
             <MudCardActions>
                 <MudButtonGroup Variant="Variant.Outlined">
 
-                    <MudButton OnClick="GoBack" StartIcon="@Icons.Material.Filled.ArrowBack">  @AppStrings.GoBack </MudButton>
+                    <MudButton OnClick="GoBack" StartIcon="@Icons.Material.Filled.ArrowBack" IconClass="rtl-flip">  @AppStrings.GoBack </MudButton>
 
                     @if (_accessRights.Delete)
                     {
@@ -57,7 +57,7 @@
                     </MudItem>
                     <MudItem xs="12" sm="6" md="4">
                         <MudText Typo="Typo.body2" Color="Color.Secondary">@L["InvoiceDate"]</MudText>
-                        <MudText Typo="Typo.body1">@model.InvoiceDate.ToString("dd-MM-yyyy")</MudText>
+                        <MudText Typo="Typo.body1">@model.InvoiceDate.ToString("yyyy-MM-dd")</MudText>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="4">
                         <MudText Typo="Typo.body2" Color="Color.Secondary">@L["IStatus"]</MudText>
@@ -108,7 +108,7 @@
                                         <MudText Typo="Typo.subtitle2"> @L["Items"]</MudText>
                                         <MudSpacer />
                                         <MudText Typo="Typo.body2">
-                                            @itemGroup.InvoiceItems.Count items
+                                            @L["{0} items", itemGroup.InvoiceItems.Count]
                                         </MudText>
                                     </ToolBarContent>
                                     
@@ -116,7 +116,7 @@
                                         <PropertyColumn Property="x => x.SubSerialIndex" Title="#" Sortable="true" />
                                         <PropertyColumn Property="x => x.Description"  Title=@L["Description"] Sortable="true" />
                                         <PropertyColumn Property="x => x.Amount" Title=@L["Amount"] Sortable="true" Format="N3" />  
-                                        <TemplateColumn Title="Actions">
+                                        <TemplateColumn Title="@L["Actions"]">
                                             <CellTemplate>
                                                 @if (_accessRights.DeleteItem)
                                                 {
@@ -264,7 +264,7 @@
     private async Task PrintInvoice()
     {
         // Implement print functionality
-        Snackbar.Add("Print functionality would open print dialog", Severity.Info);
+        Snackbar.Add(L["Print functionality would open print dialog"], Severity.Info);
 
         // You could also open a print-optimized view
         // NavigationManager.NavigateTo($"/invoices/print/{InvoiceId}");

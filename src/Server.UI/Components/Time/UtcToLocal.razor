@@ -2,7 +2,7 @@
 @inject IJSRuntime JSRuntime
 @if (UTCDateTime != null && localTime!=null)
 {
-   <MudText Typo="@Typo" Class="@Class">@localTime.Value.ToString(Format)</MudText>
+   <MudText Typo="@Typo" Class="@Class"><bdi dir="ltr">@localTime.Value.ToString(Format)</bdi></MudText>
 }
 
 @code {

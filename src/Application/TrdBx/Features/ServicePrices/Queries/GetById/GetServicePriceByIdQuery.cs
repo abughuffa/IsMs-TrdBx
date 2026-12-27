@@ -43,7 +43,7 @@ public class GetServicePriceByIdQueryHandler :
        await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
         var data = await context.ServicePrices.ApplySpecification(new ServicePriceByIdSpecification(request.Id))
                                 .ProjectToType<ServicePriceDto>(_typeAdapterConfig)
-                                  .FirstAsync(cancellationToken) ?? throw new NotFoundException($"ServicePrice with id: [{request.Id}] not found.");
+                                  .FirstAsync(cancellationToken) ?? throw new NotFoundException(AppText.Get("ServicePrice with id: [{0}] not found.", request.Id));
         return await Result<ServicePriceDto>.SuccessAsync(data);
 
 

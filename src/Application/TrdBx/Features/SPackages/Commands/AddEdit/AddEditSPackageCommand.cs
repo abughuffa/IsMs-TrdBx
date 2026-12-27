@@ -45,7 +45,7 @@ public class AddEditSPackageCommandHandler : IRequestHandler<AddEditSPackageComm
             var item = await context.SPackages.FindAsync(request.Id, cancellationToken);
             if (item == null)
             {
-                return await Result<int>.FailureAsync($"SPackage with id: [{request.Id}] not found.");
+                return await Result<int>.FailureAsync(AppText.Get("SPackage with id: [{0}] not found.", request.Id));
             }
            item = _objectMapper.Map(request, item);
             // raise a update domain event

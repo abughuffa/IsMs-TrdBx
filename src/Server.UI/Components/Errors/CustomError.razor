@@ -21,7 +21,7 @@
         
         <MudPaper Elevation="0" Class="mb-4 pa-2" Style="background-color: var(--mud-palette-background-grey);">
             <MudText Typo="Typo.caption" Color="Color.Secondary">
-                @L["Time"]: @DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+                @L["Time"]: <bdi dir="ltr">@DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")</bdi>
             </MudText>
         </MudPaper>
 
@@ -37,7 +37,7 @@
 
         @if (ShowStackTrace)
         {
-            <MudPaper Elevation="0" Class="mb-4 pa-4" Style="background-color: var(--mud-palette-background-grey); text-align: left;">
+            <MudPaper Elevation="0" Class="mb-4 pa-4" Style="background-color: var(--mud-palette-background-grey); text-align:start;">
                 
                 <!-- Original Exception Message (For IT/Debug) -->
                 <MudText Typo="Typo.subtitle2" Class="mb-1" Color="Color.Error">@L["Error Message"]:</MudText>

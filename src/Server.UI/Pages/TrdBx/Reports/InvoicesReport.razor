@@ -19,7 +19,7 @@
             <div class="page-card__breadcrumb d-flex align-center">
                 <MudBreadcrumbs Items="_breadcrumbItems">
                     <SeparatorTemplate>
-                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="rtl-flip" />
                     </SeparatorTemplate>
                 </MudBreadcrumbs>
             </div>
@@ -28,7 +28,7 @@
                 @L["Every invoice with its totals, payment and what is overdue, checked as of today."]
                 @if (_report?.From is { } from)
                 {
-                    <span> @L["Invoice dates"]: @from.ToString("yyyy-MM-dd") – @_report.To?.ToString("yyyy-MM-dd")</span>
+                    <span>@(" ")@L["Invoice dates"]: <bdi dir="ltr">@from.ToString("yyyy-MM-dd")</bdi> – <bdi dir="ltr">@_report.To?.ToString("yyyy-MM-dd")</bdi></span>
                 }
             </MudText>
         </div>
@@ -65,19 +65,19 @@
         </MudItem>
         <MudItem xs="12" sm="6" md="2">
             <MudSelect T="InvoiceType?" Label="@L["Invoice type"]" @bind-Value="_type" Clearable="true" Dense="true" Variant="Variant.Outlined"
-                       ToStringFunc="@(t => t?.GetDisplayName() ?? string.Empty)">
+                       ToStringFunc="@(t => t?.GetLocalizedName() ?? string.Empty)">
                 @foreach (var type in Enum.GetValues<InvoiceType>())
                 {
-                    <MudSelectItem T="InvoiceType?" Value="type">@type.GetDisplayName()</MudSelectItem>
+                    <MudSelectItem T="InvoiceType?" Value="type">@type.GetLocalizedName()</MudSelectItem>
                 }
             </MudSelect>
         </MudItem>
         <MudItem xs="12" sm="6" md="2">
             <MudSelect T="IStatus?" Label="@L["Invoice status"]" @bind-Value="_invoiceStatus" Clearable="true" Dense="true" Variant="Variant.Outlined"
-                       ToStringFunc="@(s => s is { } status ? InvoiceStates.Text(status) : string.Empty)">
+                       ToStringFunc="@(s => s is { } status ? InvoiceStates.From(status).GetLocalizedName() : string.Empty)">
                 @foreach (var status in Enum.GetValues<IStatus>())
                 {
-                    <MudSelectItem T="IStatus?" Value="status">@InvoiceStates.Text(status)</MudSelectItem>
+                    <MudSelectItem T="IStatus?" Value="status">@InvoiceStates.From(status).GetLocalizedName()</MudSelectItem>
                 }
             </MudSelect>
         </MudItem>
@@ -85,7 +85,7 @@
             <MudSelect T="ReportStatus?" Label="@L["Status"]" @bind-Value="_status" Clearable="true" Dense="true" Variant="Variant.Outlined">
                 @foreach (var status in Enum.GetValues<ReportStatus>().Reverse())
                 {
-                    <MudSelectItem T="ReportStatus?" Value="status">@status</MudSelectItem>
+                    <MudSelectItem T="ReportStatus?" Value="status">@L[status.ToString()]</MudSelectItem>
                 }
             </MudSelect>
         </MudItem>
@@ -114,15 +114,15 @@
             <ReportSummaryCard Label="@L["Outstanding"]" Value="@Money(view.Outstanding)" Color="Color.Info" />
             <ReportSummaryCard Label="@L["Overdue"]" Value="@view.Overdue.ToString()" Detail="@Money(view.OverdueAmount)" Color="Color.Error"
                                OnClick="@(() => ToggleIssue(InvoiceIssue.Overdue))" />
-            <ReportSummaryCard Label="Fix" Value="@view.Fix.ToString()" Color="Color.Error" OnClick="@(() => ToggleStatus(ReportStatus.Fix))" />
-            <ReportSummaryCard Label="Review" Value="@view.Review.ToString()" Color="Color.Warning" OnClick="@(() => ToggleStatus(ReportStatus.Review))" />
-            <ReportSummaryCard Label="OK" Value="@view.Ok.ToString()" Color="Color.Success" OnClick="@(() => ToggleStatus(ReportStatus.OK))" />
+            <ReportSummaryCard Label="@L["Fix"]" Value="@view.Fix.ToString()" Color="Color.Error" OnClick="@(() => ToggleStatus(ReportStatus.Fix))" />
+            <ReportSummaryCard Label="@L["Review"]" Value="@view.Review.ToString()" Color="Color.Warning" OnClick="@(() => ToggleStatus(ReportStatus.Review))" />
+            <ReportSummaryCard Label="@L["OK"]" Value="@view.Ok.ToString()" Color="Color.Success" OnClick="@(() => ToggleStatus(ReportStatus.OK))" />
         </MudStack>
 
         <MudStack Row Wrap="Wrap.Wrap" Spacing="1" Class="mb-3">
             @foreach (var (info, rows) in view.IssueCounts.Where(x => x.Rows > 0))
             {
-                <MudTooltip Text="@($"{info.Meaning}. {info.Recommendation}")">
+                <MudTooltip Text="@($"{AppText.Get(info.Meaning)}. {AppText.Get(info.Recommendation)}")">
                     <MudChip T="string" Size="Size.Small" Color="@(info.Severity == IssueSeverity.Fix ? Color.Error : Color.Warning)"
                              Variant="@(_issue == info.Issue ? Variant.Filled : Variant.Outlined)" OnClick="@(() => ToggleIssue(info.Issue))">
                         @info.Code: @rows
@@ -145,7 +145,7 @@
             <HierarchyColumn T="InvoiceRowDto" />
             <PropertyColumn Property="x => x.Status" Title="@L["Status"]">
                 <CellTemplate>
-                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@context.Item.Status</MudChip>
+                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@L[context.Item.Status.ToString()]</MudChip>
                 </CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.InvoiceNo" Title="@L["Invoice no"]">
@@ -157,7 +157,7 @@
             <PropertyColumn Property="x => x.InvoiceDate" Title="@L["Invoice date"]" Format="yyyy-MM-dd" />
             <PropertyColumn Property="x => x.DueDate" Title="@L["Due date"]" Format="yyyy-MM-dd" />
             <PropertyColumn Property="x => x.Type" Title="@L["Invoice type"]">
-                <CellTemplate>@context.Item.Type.GetDisplayName()</CellTemplate>
+                <CellTemplate>@context.Item.Type.GetLocalizedName()</CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.InvoiceStatus" Title="@L["Invoice status"]">
                 <CellTemplate>@context.Item.InvoiceStatusText</CellTemplate>
@@ -190,9 +190,9 @@
 @code {
     private readonly List<BreadcrumbItem> _breadcrumbItems =
     [
-        new("Home", "/"),
-        new("Reports", "/pages/TrdBx/Reports"),
-        new("Invoices", null, true)
+        new(AppText.Get("Home"), "/"),
+        new(AppText.Get("Reports"), "/pages/TrdBx/Reports"),
+        new(AppText.Get("Invoices"), null, true)
     ];
 
     private static readonly (string Key, string Label)[] PeriodOptions =

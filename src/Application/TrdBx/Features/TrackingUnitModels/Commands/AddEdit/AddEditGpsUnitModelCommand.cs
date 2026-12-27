@@ -52,7 +52,7 @@ public class AddEditTrackingUnitModelCommandHandler : IRequestHandler<AddEditTra
             var item = await context.TrackingUnitModels.FindAsync(request.Id, cancellationToken);
             if (item == null)
             {
-                return await Result<int>.FailureAsync($"TrackingUnitModel with id: [{request.Id}] not found.");
+                return await Result<int>.FailureAsync(AppText.Get("TrackingUnitModel with id: [{0}] not found.", request.Id));
             }
             item = _objectMapper.Map(request, item);
             // raise a update domain event
