@@ -7,13 +7,10 @@ namespace CleanArchitecture.Blazor.Infrastructure.Services;
 /// Background service that manages Wialon session lifecycle
 /// Ensures session is maintained and automatically reconnects when needed
 /// </summary>
-public class WialonSessionBackgroundService : BackgroundService, IDisposable
+public class WialonSessionBackgroundService : BackgroundService
 {
     private readonly IWialonService _sessionService;
     private readonly ILogger<WialonSessionBackgroundService> _logger;
-    private readonly SemaphoreSlim _startupLock = new(1, 1);
-    private bool _isStarted;
-    private bool _disposed;
     
     // Event handlers for cleanup
     private EventHandler<WialonSessionEventArgs>? _statusHandler;
@@ -61,20 +58,7 @@ public class WialonSessionBackgroundService : BackgroundService, IDisposable
 
         try
         {
-            // Ensure only one initialization attempt
-            await _startupLock.WaitAsync(stoppingToken);
-            try
-            {
-                if (!_isStarted)
-                {
-                    await InitializeSessionWithRetryAsync(stoppingToken);
-                    _isStarted = true;
-                }
-            }
-            finally
-            {
-                _startupLock.Release();
-            }
+            await InitializeSessionWithRetryAsync(stoppingToken);
 
             // Main monitoring loop
             while (!stoppingToken.IsCancellationRequested)
@@ -197,24 +181,4 @@ public class WialonSessionBackgroundService : BackgroundService, IDisposable
         _logger.LogInformation("Wialon Session Background Service is stopping");
         await base.StopAsync(cancellationToken);
     }
-
-    public override void Dispose()
-    {
-        if (!_disposed)
-        {
-            _startupLock?.Dispose();
-            _disposed = true;
-        }
-        base.Dispose();
-    }
-/* 
-    protected override void Dispose(bool disposing)
-    {
-        if (!_disposed && disposing)
-        {
-            _startupLock?.Dispose();
-            _disposed = true;
-        }
-        base.Dispose(disposing);
-    } */
 }
