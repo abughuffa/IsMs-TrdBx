@@ -108,4 +108,15 @@ public class UpdateCustomerCommandTests
         validator.Validate(new UpdateCustomerCommand { Id = 1, Name = "A" }).IsValid.Should().BeFalse();
         validator.Validate(new UpdateCustomerCommand { Id = 4, ParentId = 1, Name = "A" }).IsValid.Should().BeTrue();
     }
+
+    [Test]
+    public void Contact_details_must_fit_their_columns()
+    {
+        var command = new UpdateCustomerCommand
+        {
+            Id = 4, ParentId = 1, Name = "A", Mobile1 = new string('1', 51), Mobile2 = new string('1', 51), Email = new string('e', 101)
+        };
+
+        new UpdateCustomerCommandValidator().Validate(command).Errors.Should().HaveCount(3);
+    }
 }
