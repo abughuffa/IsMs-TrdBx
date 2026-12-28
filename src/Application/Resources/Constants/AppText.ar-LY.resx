@@ -670,6 +670,9 @@
   <data name="Faild to delete Invoice with id: [{0}]." xml:space="preserve">
     <value>فشل حذف الفاتورة بالمعرف [{0}].</value>
   </data>
+  <data name="Not deleted because of their status: {0}" xml:space="preserve">
+    <value>لم يتم الحذف بسبب الحالة: {0}</value>
+  </data>
   <data name="Error deleting invoice {0}" xml:space="preserve">
     <value>خطأ في حذف الفاتورة {0}</value>
   </data>

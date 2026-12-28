@@ -5,7 +5,7 @@ public class DeleteInvoiceCommandValidator : AbstractValidator<DeleteInvoiceComm
     public DeleteInvoiceCommandValidator()
     {
 
-        RuleFor(v => v.Id).NotNull().GreaterThan(0);
+        RuleFor(v => v.Id).NotEmpty().ForEach(v => v.GreaterThan(0));
 
     }
 }

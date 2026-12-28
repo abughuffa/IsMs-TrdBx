@@ -10,6 +10,7 @@ using CleanArchitecture.Blazor.Domain.Common;
 using CleanArchitecture.Blazor.Domain.Common.Entities;
 using CleanArchitecture.Blazor.Domain.Entities;
 using CleanArchitecture.Blazor.Domain.Events;
+using CleanArchitecture.Blazor.Domain.Identity;
 using CleanArchitecture.Blazor.Infrastructure.Persistence;
 using CleanArchitecture.Blazor.Infrastructure.Persistence.Interceptors;
 using Mediator;
@@ -33,22 +34,22 @@ public class SaveChangesInterceptorRegressionTests
 
         await using var context = await CreateContextAsync(new DispatchDomainEventsInterceptor(mediator.Object));
 
-        var contact = new Contact { Name = "Regression Test Contact" };
-        contact.AddDomainEvent(new ContactCreatedEvent(contact));
+        var asset = new TrackedAsset { TrackedAssetNo = "Regression Test TrackedAsset" };
+        asset.AddDomainEvent(new TrackedAssetCreatedEvent(asset));
 
-        context.Contacts.Add(contact);
+        context.TrackedAssets.Add(asset);
         await context.SaveChangesAsync();
 
         mediator.Verify(x => x.Publish(
-                It.Is<DomainEvent>(evt => evt.GetType() == typeof(ContactCreatedEvent) &&
-                                          ((ContactCreatedEvent)evt).Item == contact),
+                It.Is<DomainEvent>(evt => evt.GetType() == typeof(TrackedAssetCreatedEvent) &&
+                                          ((TrackedAssetCreatedEvent)evt).Item == asset),
                 It.IsAny<CancellationToken>()),
             Times.Once);
-        Assert.That(contact.DomainEvents, Is.Empty);
+        Assert.That(asset.DomainEvents, Is.Empty);
     }
 
     [Test]
-    public async Task DispatchDomainEventsInterceptor_ShouldPublishUpdatedContactDomainEvents()
+    public async Task DispatchDomainEventsInterceptor_ShouldPublishUpdatedTrackedAssetDomainEvents()
     {
         var mediator = new Mock<IMediator>();
         mediator.Setup(x => x.Publish(It.IsAny<DomainEvent>(), It.IsAny<CancellationToken>()))
@@ -56,29 +57,29 @@ public class SaveChangesInterceptorRegressionTests
 
         await using var context = await CreateContextAsync(new DispatchDomainEventsInterceptor(mediator.Object));
 
-        var contact = new Contact { Name = "Updated Contact" };
-        context.Contacts.Add(contact);
+        var asset = new TrackedAsset { TrackedAssetNo = "Updated TrackedAsset" };
+        context.TrackedAssets.Add(asset);
         await context.SaveChangesAsync();
 
         mediator.Reset();
         mediator.Setup(x => x.Publish(It.IsAny<DomainEvent>(), It.IsAny<CancellationToken>()))
             .Returns(ValueTask.CompletedTask);
 
-        contact.Description = "Updated description";
-        contact.AddDomainEvent(new ContactUpdatedEvent(contact));
+        asset.TrackedAssetDesc = "Updated description";
+        asset.AddDomainEvent(new TrackedAssetUpdatedEvent(asset));
 
         await context.SaveChangesAsync();
 
         mediator.Verify(x => x.Publish(
-                It.Is<DomainEvent>(evt => evt.GetType() == typeof(ContactUpdatedEvent) &&
-                                          ((ContactUpdatedEvent)evt).Item == contact),
+                It.Is<DomainEvent>(evt => evt.GetType() == typeof(TrackedAssetUpdatedEvent) &&
+                                          ((TrackedAssetUpdatedEvent)evt).Item == asset),
                 It.IsAny<CancellationToken>()),
             Times.Once);
-        Assert.That(contact.DomainEvents, Is.Empty);
+        Assert.That(asset.DomainEvents, Is.Empty);
     }
 
     [Test]
-    public async Task DispatchDomainEventsInterceptor_ShouldPublishDeletedContactDomainEvents()
+    public async Task DispatchDomainEventsInterceptor_ShouldPublishDeletedTrackedAssetDomainEvents()
     {
         var mediator = new Mock<IMediator>();
         mediator.Setup(x => x.Publish(It.IsAny<DomainEvent>(), It.IsAny<CancellationToken>()))
@@ -86,25 +87,25 @@ public class SaveChangesInterceptorRegressionTests
 
         await using var context = await CreateContextAsync(new DispatchDomainEventsInterceptor(mediator.Object));
 
-        var contact = new Contact { Name = "Deleted Contact" };
-        context.Contacts.Add(contact);
+        var asset = new TrackedAsset { TrackedAssetNo = "Deleted TrackedAsset" };
+        context.TrackedAssets.Add(asset);
         await context.SaveChangesAsync();
 
         mediator.Reset();
         mediator.Setup(x => x.Publish(It.IsAny<DomainEvent>(), It.IsAny<CancellationToken>()))
             .Returns(ValueTask.CompletedTask);
 
-        contact.AddDomainEvent(new ContactDeletedEvent(contact));
-        context.Contacts.Remove(contact);
+        asset.AddDomainEvent(new TrackedAssetDeletedEvent(asset));
+        context.TrackedAssets.Remove(asset);
 
         await context.SaveChangesAsync();
 
         mediator.Verify(x => x.Publish(
-                It.Is<DomainEvent>(evt => evt.GetType() == typeof(ContactDeletedEvent) &&
-                                          ((ContactDeletedEvent)evt).Item == contact),
+                It.Is<DomainEvent>(evt => evt.GetType() == typeof(TrackedAssetDeletedEvent) &&
+                                          ((TrackedAssetDeletedEvent)evt).Item == asset),
                 It.IsAny<CancellationToken>()),
             Times.Once);
-        Assert.That(contact.DomainEvents, Is.Empty);
+        Assert.That(asset.DomainEvents, Is.Empty);
     }
 
     [Test]
@@ -126,11 +127,13 @@ public class SaveChangesInterceptorRegressionTests
         await using var context = await CreateContextAsync(
             new AuditableEntityInterceptor(userContextAccessor.Object, dateTime.Object, mediator.Object));
 
-        context.PicklistSets.Add(new PicklistSet
+        // Document.CreatedById is a foreign key to the current user
+        context.Users.Add(new ApplicationUser { Id = "user-123", UserName = "regression-user" });
+        await context.SaveChangesAsync();
+
+        context.Documents.Add(new Document
         {
-            Name = Picklist.Brand,
-            Value = "regression-value",
-            Text = "Regression Value",
+            Title = "Regression document",
             Description = "audit regression"
         });
 
@@ -140,7 +143,7 @@ public class SaveChangesInterceptorRegressionTests
         Assert.That(publishedEvent, Is.Not.Null);
         Assert.That(publishedEvent!.AuditTrails, Has.Count.EqualTo(1));
         var auditTrail = publishedEvent.AuditTrails.First();
-        Assert.That(auditTrail.TableName, Is.EqualTo(nameof(PicklistSet)));
+        Assert.That(auditTrail.TableName, Is.EqualTo(nameof(Document)));
         Assert.That(auditTrail.UserId, Is.EqualTo("user-123"));
     }
 

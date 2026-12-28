@@ -20,7 +20,6 @@ using Npgsql;
 using NUnit.Framework;
 using Respawn;
 using Respawn.Graph;
-using CleanArchitecture.Blazor.Application.Features.PicklistSets.DTOs;
 using CleanArchitecture.Blazor.Infrastructure.Services;
 using CleanArchitecture.Blazor.Application.Features.Tenants.DTOs;
 using CleanArchitecture.Blazor.Infrastructure.Services.MultiTenant;
@@ -219,12 +218,6 @@ public class Testing
         using var scope = _scopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetService<ApplicationDbContext>();
         return await context.Set<TEntity>().CountAsync();
-    }
-
-    public static IDataSourceService<PicklistSetDto> CreatePicklistService()
-    {
-        var scope = _scopeFactory.CreateScope();
-        return scope.ServiceProvider.GetRequiredService<IDataSourceService<PicklistSetDto>>();
     }
 
     public static IDataSourceService<TenantDto> CreateTenantsService()

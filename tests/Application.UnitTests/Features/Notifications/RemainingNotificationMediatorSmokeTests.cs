@@ -4,14 +4,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using CleanArchitecture.Blazor.Application.Common.Interfaces;
 using CleanArchitecture.Blazor.Application.Common.PublishStrategies;
-using CleanArchitecture.Blazor.Application.Features.PicklistSets.DTOs;
 using CleanArchitecture.Blazor.Domain.Entities;
 using CleanArchitecture.Blazor.Domain.Events;
 using CleanArchitecture.Blazor.Domain.Identity;
 using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Moq;
 using NUnit.Framework;
 
 namespace CleanArchitecture.Blazor.Application.UnitTests.Features.Notifications;
@@ -20,15 +18,15 @@ namespace CleanArchitecture.Blazor.Application.UnitTests.Features.Notifications;
 public class RemainingNotificationMediatorSmokeTests
 {
     [Test]
-    public async Task Publish_ShouldReach_ProductUpdatedEventHandler()
+    public async Task Publish_ShouldReach_CustomerUpdatedEventHandler()
     {
-        var notification = new ProductUpdatedEvent(new Product { Id = 7, Name = "Updated Product" });
+        var notification = new CustomerUpdatedEvent(new Customer { Id = 7, Name = "Updated Customer" });
         var message = await PublishAndCaptureAsync(
-            "CleanArchitecture.Blazor.Application.Features.Products.EventHandlers.ProductUpdatedEventHandler",
-            "ProductUpdatedEvent",
+            "CleanArchitecture.Blazor.Application.Features.Customers.EventHandlers.CustomerUpdatedEventHandler",
+            "CustomerUpdatedEvent",
             notification);
 
-        Assert.That(message, Does.Contain("ProductUpdatedEvent"));
+        Assert.That(message, Does.Contain("CustomerUpdatedEvent"));
     }
 
     [Test]
@@ -42,27 +40,6 @@ public class RemainingNotificationMediatorSmokeTests
 
         Assert.That(message, Does.Contain("skipping file deletion"));
     }
-
-    [Test]
-    public async Task Publish_ShouldReach_PicklistSetChangedEventHandler()
-    {
-        var refreshed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var dataSource = new Mock<IDataSourceService<PicklistSetDto>>();
-        dataSource.SetupGet(x => x.DataSource).Returns(Array.Empty<PicklistSetDto>());
-        dataSource.Setup(x => x.RefreshAsync())
-            .Returns(Task.CompletedTask)
-            .Callback(() => refreshed.TrySetResult(true));
-
-        await PublishAndAwaitAsync(
-            new PicklistSetUpdatedEvent(new PicklistSet { Id = 11 }),
-            services => services.AddSingleton(dataSource.Object));
-
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        await refreshed.Task.WaitAsync(timeout.Token);
-        dataSource.Verify(x => x.RefreshAsync(), Times.Once);
-    }
-
-     
 
     private static async Task<string> PublishAndCaptureAsync<TNotification>(
         string categoryName,

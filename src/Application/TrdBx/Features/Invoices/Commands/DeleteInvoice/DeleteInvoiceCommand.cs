@@ -6,9 +6,9 @@ namespace CleanArchitecture.Blazor.Application.Features.Invoices.Commands.Delete
 
 public class DeleteInvoiceCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public int Id { get; }
+    public int[] Id { get; }
     public IEnumerable<string> Tags => InvoiceCacheKey.Tags;
-    public DeleteInvoiceCommand(int id)
+    public DeleteInvoiceCommand(int[] id)
     {
         Id = id;
     }
@@ -33,75 +33,66 @@ public class DeleteInvoiceCommandHandler :
     // {
     //     _context = context;
     // }
+    /// <summary>
+    /// Deletes the requested invoices whose status allows it. The others are kept and named in the result:
+    /// as warnings when something was deleted, as the error when nothing was.
+    /// </summary>
     public async ValueTask<Result<int>> Handle(DeleteInvoiceCommand request, CancellationToken cancellationToken)
     {
-        
         try
         {
             await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
-            // Load invoice with all related data for cleanup
-            var invoice = await context.Invoices
+            // Load invoices with all related data for cleanup
+            var invoices = await context.Invoices
                 .Include(i => i.InvoiceItemGroups) // Load item groups
                     .ThenInclude(ig => ig.ServiceLog) // Load service log for each group
                 .Include(i => i.InvoiceItemGroups)
                     .ThenInclude(ig => ig.InvoiceItems) // Load items in each group
-                .FirstOrDefaultAsync(i => i.Id == request.Id);
+                .Where(i => request.Id.Contains(i.Id))
+                .ToListAsync(cancellationToken);
 
-            if (invoice == null) return await Result<int>.FailureAsync(AppText.Get("Invoice with ID {0} not found.", request.Id));
+            if (invoices.Count == 0)
+                return await Result<int>.FailureAsync(AppText.Get("Invoice with ID {0} not found.", string.Join(", ", request.Id)));
 
-       
+            var deletable = invoices.Where(CanDelete).ToList();
+            var kept = invoices.Except(deletable).Select(i => i.InvoiceNo).ToList();
+            var warnings = kept.Count == 0
+                ? Array.Empty<string>()
+                : new[] { AppText.Get("Not deleted because of their status: {0}", string.Join(", ", kept)) };
 
-            if (invoice.IStatus == IStatus.SentToTax
-                          || invoice.IsTaxable && (invoice.IStatus == IStatus.Ready
-                                              || invoice.IStatus == IStatus.Billed
-                                              || invoice.IStatus == IStatus.Canceled)
-                          || invoice.IStatus == IStatus.PartaillyPaid
-                          || invoice.IStatus == IStatus.Paid)
+            if (deletable.Count == 0) return await Result<int>.FailureAsync(warnings);
+
+            foreach (var invoice in deletable)
             {
-                return await Result<int>.FailureAsync(AppText.Get("Faild to delete Invoice with id: [{0}].", request.Id));
-            }
-
-            // Before deleting invoice, mark all service logs as unbilled
-            // This allows them to be included in future invoices
-            foreach (var itemGroup in invoice.InvoiceItemGroups)
-            {
-                if (itemGroup.ServiceLog != null)
+                foreach (var itemGroup in invoice.InvoiceItemGroups)
                 {
-                    itemGroup.ServiceLog.IsBilled = false; // Reset billing status
+                    // Mark the service log as unbilled so it can be included in future invoices
+                    if (itemGroup.ServiceLog != null)
+                    {
+                        itemGroup.ServiceLog.IsBilled = false;
+                    }
+                    context.InvoiceItems.RemoveRange(itemGroup.InvoiceItems); // Delete items first
                 }
+                context.InvoiceItemGroups.RemoveRange(invoice.InvoiceItemGroups); // Delete item groups
+
+                invoice.AddDomainEvent(new InvoiceDeletedEvent(invoice));
+                context.Invoices.Remove(invoice); // Delete invoice
             }
 
-            // Remove all related entities in correct order (child-first)
-            foreach (var itemGroup in invoice.InvoiceItemGroups)
-            {
-                context.InvoiceItems.RemoveRange(itemGroup.InvoiceItems); // Delete items first
-            }
-            context.InvoiceItemGroups.RemoveRange(invoice.InvoiceItemGroups); // Delete item groups
-
-
-            invoice.AddDomainEvent(new InvoiceDeletedEvent(invoice));
-
-            context.Invoices.Remove(invoice); // Delete invoice
-
-
-
-            //await _context.SaveChangesAsync(); 
-            //await transaction.CommitAsync(); // Commit transaction
-
-            //_logger.LogInformation($"Invoice {invoice.InvoiceNo} deleted successfully");
-            var result = await context.SaveChangesAsync(cancellationToken); // Save all deletions
-            return await Result<int>.SuccessAsync(result);
+            var result = await context.SaveChangesAsync(cancellationToken); // Save all deletions together
+            return Result<int>.SuccessWithWarnings(result, warnings);
         }
-        catch 
+        catch
         {
-            //await transaction.RollbackAsync(); // Rollback on error
-
-            return await Result<int>.FailureAsync(AppText.Get("Error deleting invoice {0}", request.Id));
-            //_logger.LogError(ex, $"Error deleting invoice {invoiceId}");
-            //throw;
+            return await Result<int>.FailureAsync(AppText.Get("Error deleting invoice {0}", string.Join(", ", request.Id)));
         }
     }
 
-
+    private static bool CanDelete(Invoice invoice) =>
+        !(invoice.IStatus == IStatus.SentToTax
+          || invoice.IsTaxable && (invoice.IStatus == IStatus.Ready
+                                   || invoice.IStatus == IStatus.Billed
+                                   || invoice.IStatus == IStatus.Canceled)
+          || invoice.IStatus == IStatus.PartaillyPaid
+          || invoice.IStatus == IStatus.Paid);
 }
-

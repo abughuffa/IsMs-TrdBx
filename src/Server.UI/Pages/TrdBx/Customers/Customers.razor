@@ -348,7 +348,7 @@
     }
     private Task OnDelete(CustomerDto dto)
     {
-        var contentText = string.Format(AppStrings.DeleteConfirmationWithId, dto.Id);
+        var contentText = string.Format(AppStrings.DeleteConfirmationWithId, dto.Name);
         var command = new DeleteCustomerCommand(new int[] { dto.Id });
           return DialogServiceHelper.ShowDeleteConfirmationDialogAsync(
             command,

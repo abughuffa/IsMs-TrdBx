@@ -14,6 +14,7 @@ public class DeleteTrackedAssetCommand : ICacheInvalidatorRequest<Result>
     }
 }
 
+
 public class DeleteTrackedAssetCommandHandler :
              IRequestHandler<DeleteTrackedAssetCommand, Result>
 

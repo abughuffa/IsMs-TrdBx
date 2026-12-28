@@ -11,6 +11,8 @@
 @using CleanArchitecture.Blazor.Application.Features.Invoices.Queries.Export
 @using CleanArchitecture.Blazor.Application.Features.Invoices.Queries.Pagination
 @using CleanArchitecture.Blazor.Application.Features.Invoices.Specifications
+@using CleanArchitecture.Blazor.Application.Features.Invoices.Commands.Delete
+
 @using CleanArchitecture.Blazor.Domain.Enums
 @using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Invoices.Components
 
@@ -36,8 +38,6 @@
              SelectOnRowClick="false"
              @bind-SelectedItems="_selectedItems"
              Hover="true" @ref="_table">
-             
-             @* RowClick="@(s=>OnView(s.Item))" *@
 
     <ToolBarContent>
         <MudStack Row Spacing="0" Class="flex-grow-1" Justify="Justify.SpaceBetween">
@@ -71,6 +71,15 @@
                                 @AppStrings.Export
                             </MudMenuItem>
                         }
+
+                     
+                        @if (_accessRights.Delete)
+                        {
+                            <MudMenuItem Disabled="@(!(_selectedItems.Count > 0))"
+                                         OnClick="OnDeleteChecked">
+                                @AppStrings.Delete
+                            </MudMenuItem>
+                        }
                     </MudMenu>
                 </MudToolBar>
                 <MudStack Row Spacing="1">
@@ -89,9 +98,35 @@
                   <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                 Color="Color.Default"
                                 Size="Size.Small"
-                                Disabled="(!_accessRights.Edit)"
+                                Disabled="!(_accessRights.Edit && (context.Item.IStatus is IStatus.Draft))"
                                 OnClick="@(() => OnEdit(context.Item))"
                                 Class="ms-1" />
+            </CellTemplate>
+        </TemplateColumn>
+
+               <TemplateColumn HeaderStyle="width:30px" Title="@AppStrings.Delete" Sortable="false">
+            <CellTemplate>
+                @if (_accessRights.Delete)
+                {
+                    <MudMenu Icon="@Icons.Material.Filled.Delete" Variant="Variant.Filled" Size="Size.Small"
+                    Dense="true"
+                    EndIcon="@Icons.Material.Filled.KeyboardArrowDown" IconColor="Color.Info" AnchorOrigin="Origin.CenterLeft">
+                        @if (_accessRights.Delete)
+                        {
+                            <MudMenuItem OnClick="@(()=>OnDelete(context.Item))">@AppStrings.Delete</MudMenuItem>
+                        }
+                    </MudMenu>
+                }
+                else
+                {
+                    <MudIconButton Variant="Variant.Filled"  
+                    Disabled="true"
+                    Icon="@Icons.Material.Filled.DoNotTouch"
+                    Size="Size.Small"
+                    Color="Color.Surface">
+                        @AppStrings.NoAllowed
+                    </MudIconButton>
+                }
             </CellTemplate>
         </TemplateColumn>
 
@@ -100,7 +135,7 @@
                   <MudIconButton Icon="@Icons.Material.Filled.Download"
                                 Color="Color.Default"
                                 Size="Size.Small"
-                                Disabled="!_accessRights.Download"
+                                Disabled="@(!_accessRights.Download || _downloading)"
                                 OnClick="@(() => OnDownLoad(context.Item))"
                                 Class="ms-1" />
             </CellTemplate>
@@ -243,12 +278,18 @@
 
     @* private Task OnView(InvoiceDto dto)
     {
-        Navigation.NavigateTo($"/pages/TrdBx/Invoices/{dto.Id}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
+        Navigation.NavigateTo($"/pages/TrdBx/Invoices/{dto.Id}/test?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
         //Navigation.NavigateTo($"/pages/TrdBx/Invoices/{dto.Id}/view");
         return Task.CompletedTask;
-    } *@
+    }  *@
 
     private Task OnEdit(InvoiceDto dto)
+    {
+        Navigation.NavigateTo($"/pages/TrdBx/Invoices/{dto.Id}/edit?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
+        return Task.CompletedTask;
+    } 
+
+    private Task OnEditx(InvoiceDto dto)
     {
    var command = ObjectMapper.Map<UpdateInvoiceCommand>(dto);
   
@@ -265,8 +306,8 @@
 			{
 				p.Add(x => x._model, command);
 			},
-			options);
-    }
+			options); 
+    } 
 
     private Task OnAddPayment(InvoiceDto dto)
     {
@@ -437,14 +478,19 @@
 
     private async Task OnDownLoad(InvoiceDto dto)
     {
+        if (_downloading) return;
 
         try
 		{
 			_downloading = true;
 			var file = await Mediator.Send(new DownloadInvoiceByIdQuery(dto.Id));
-			if (file.Succeeded != null)
+			if (file.Succeeded)
 			{
-				await _downloadFileService.DownloadFileAsync(dto.InvoiceNo, file.Data, "application/octet-stream");
+				await _downloadFileService.DownloadFileAsync($"{dto.InvoiceNo}.pdf", file.Data!, "application/pdf");
+			}
+			else
+			{
+				Snackbar.Add(file.ErrorMessage, Severity.Error);
 			}
 		}
 		catch (Exception ex)
@@ -455,28 +501,44 @@
 		{
 			_downloading = false;
 		}
-
-
-          @* try
-        {
-            _downloading = true;
-            var result = await Mediator.Send(new DownloadInvoiceByIdQuery(dto.Id));
-            
-            if (result.Succeeded)
+}
+    private Task OnDelete(InvoiceDto dto)
+    {
+        var contentText = string.Format(AppStrings.DeleteConfirmationWithId, dto.InvoiceNo);
+        var command = new DeleteInvoiceCommand([dto.Id]);
+          return DialogServiceHelper.ShowDeleteConfirmationDialogAsync(
+            command,
+            AppStrings.DeleteConfirmationTitle,
+            contentText,
+            async () =>
             {
-                Snackbar.Add(L[$"{AppStrings.ExportSuccess}"], MudBlazor.Severity.Info); 
-            }
-            else
-            {
-                Snackbar.Add(result.ErrorMessage, MudBlazor.Severity.Error);
-            }
-        }
-        finally
-        {
-            _downloading = false;
-        } *@
-
+                 await _table.ReloadServerData();
+                _selectedItems.Clear();
+            });
     }
+
+    private Task OnDeleteChecked()
+    {
+        var contentText = string.Format(AppStrings.DeleteConfirmWithSelected, _selectedItems.Count);
+        var command = new DeleteInvoiceCommand(_selectedItems.Select(x => x.Id).ToArray());
+        return DialogServiceHelper.ShowDeleteConfirmationDialogAsync(
+            command, 
+            AppStrings.DeleteConfirmationTitle, 
+            contentText, 
+            async () =>
+        {
+            await InvokeAsync(async () =>
+            {
+                await _table.ReloadServerData();
+                _selectedItems.Clear();
+            });
+        });
+    }
+
+
+    
+
+
 
 
 }

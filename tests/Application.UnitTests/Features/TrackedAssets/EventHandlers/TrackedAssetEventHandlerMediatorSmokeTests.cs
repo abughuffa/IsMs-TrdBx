@@ -10,45 +10,45 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NUnit.Framework;
 
-namespace CleanArchitecture.Blazor.Application.UnitTests.Features.Contacts.EventHandlers;
+namespace CleanArchitecture.Blazor.Application.UnitTests.Features.TrackedAssets.EventHandlers;
 
 [TestFixture]
-public class ContactUpdatedEventHandlerMediatorSmokeTests
+public class TrackedAssetEventHandlerMediatorSmokeTests
 {
     [Test]
-    public async Task Publish_ShouldReach_ContactCreatedEventHandler()
+    public async Task Publish_ShouldReach_TrackedAssetCreatedEventHandler()
     {
-        var notification = new ContactCreatedEvent(new Contact { Name = "Created" });
+        var notification = new TrackedAssetCreatedEvent(new TrackedAsset { TrackedAssetNo = "Created" });
         var message = await PublishAndCaptureAsync(
-            "CleanArchitecture.Blazor.Application.Features.Contacts.EventHandlers.ContactCreatedEventHandler",
-            "ContactCreatedEvent",
+            "CleanArchitecture.Blazor.Application.Features.TrackedAssets.EventHandlers.TrackedAssetCreatedEventHandler",
+            "TrackedAssetCreatedEvent",
             notification);
 
-        Assert.That(message, Does.Contain("ContactCreatedEvent"));
+        Assert.That(message, Does.Contain("TrackedAssetCreatedEvent"));
     }
 
     [Test]
-    public async Task Publish_ShouldReach_ContactUpdatedEventHandler()
+    public async Task Publish_ShouldReach_TrackedAssetUpdatedEventHandler()
     {
-        var notification = new ContactUpdatedEvent(new Contact { Name = "Updated" });
+        var notification = new TrackedAssetUpdatedEvent(new TrackedAsset { TrackedAssetNo = "Updated" });
         var message = await PublishAndCaptureAsync(
-            "CleanArchitecture.Blazor.Application.Features.Contacts.EventHandlers.ContactUpdatedEventHandler",
-            "ContactUpdatedEvent",
+            "CleanArchitecture.Blazor.Application.Features.TrackedAssets.EventHandlers.TrackedAssetUpdatedEventHandler",
+            "TrackedAssetUpdatedEvent",
             notification);
 
-        Assert.That(message, Does.Contain("ContactUpdatedEvent"));
+        Assert.That(message, Does.Contain("TrackedAssetUpdatedEvent"));
     }
 
     [Test]
-    public async Task Publish_ShouldReach_ContactDeletedEventHandler()
+    public async Task Publish_ShouldReach_TrackedAssetDeletedEventHandler()
     {
-        var notification = new ContactDeletedEvent(new Contact { Name = "Deleted" });
+        var notification = new TrackedAssetDeletedEvent(new TrackedAsset { TrackedAssetNo = "Deleted" });
         var message = await PublishAndCaptureAsync(
-            "CleanArchitecture.Blazor.Application.Features.Contacts.EventHandlers.ContactDeletedEventHandler",
-            "ContactDeletedEvent",
+            "CleanArchitecture.Blazor.Application.Features.TrackedAssets.EventHandlers.TrackedAssetDeletedEventHandler",
+            "TrackedAssetDeletedEvent",
             notification);
 
-        Assert.That(message, Does.Contain("ContactDeletedEvent"));
+        Assert.That(message, Does.Contain("TrackedAssetDeletedEvent"));
     }
 
     private static async Task<string> PublishAndCaptureAsync<TNotification>(

@@ -271,20 +271,7 @@
 			},
 			options);
     }
-    private Task OnDelete(TrackedAssetDto dto)
-    {
-        var contentText = string.Format(AppStrings.DeleteConfirmationWithId, dto.Id);
-        var command = new DeleteTrackedAssetCommand(new int[] { dto.Id });
-          return DialogServiceHelper.ShowDeleteConfirmationDialogAsync(
-            command,
-            AppStrings.DeleteConfirmationTitle,
-            contentText,
-            async () =>
-            {
-                 await _table.ReloadServerData();
-                _selectedItems.Clear();
-            });
-    }
+
     private Task OnDeleteChecked()
     {
         var contentText = string.Format(AppStrings.DeleteConfirmWithSelected, _selectedItems.Count);

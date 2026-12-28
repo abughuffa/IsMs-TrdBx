@@ -476,7 +476,7 @@
 
     private Task OnDelete(TrackingUnitDto dto)
     {
-        var contentText = string.Format(AppStrings.DeleteConfirmationWithId, dto.Id);
+        var contentText = string.Format(AppStrings.DeleteConfirmationWithId, dto.SNo);
         var command = new DeleteTrackingUnitCommand(new int[] { dto.Id });
           return DialogServiceHelper.ShowDeleteConfirmationDialogAsync(
             command,
