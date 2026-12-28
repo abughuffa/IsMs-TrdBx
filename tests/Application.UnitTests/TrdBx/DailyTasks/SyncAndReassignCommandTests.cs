@@ -32,7 +32,7 @@ public abstract class DailyTaskCommandTestBase
             .ReturnsAsync(new WialonSyncReport(1, 0, []));
         Services = new Mock<ISubscriptionServices>();
         Services.Setup(s => s.GetSerialNumberAsync(It.IsAny<IApplicationDbContext>(), It.IsAny<SerialFor>(), It.IsAny<DateOnly?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync("SL-1");
+            .ReturnsAsync("202601-001");
 
         await Db.SeedAsync(
             new TrackingUnitModel { Id = 1, Name = "M1", WialonName = "M1" },

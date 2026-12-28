@@ -107,6 +107,7 @@ public class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         
         // Indexes
         builder.HasIndex(e => e.InvoiceNo)
+            .IsUnique()
             .HasDatabaseName("IX_Invoice_InvoiceNo");
         
         builder.HasIndex(e => new { e.CustomerId, e.IStatus, e.InvoiceDate })

@@ -82,6 +82,7 @@ public class TicketConfiguration : IEntityTypeConfiguration<Ticket>
             .HasDatabaseName("IX_Ticket_TrackingUnitId_TicketStatus");
         
         builder.HasIndex(e => e.TicketNo)
+            .IsUnique()
             .HasDatabaseName("IX_Ticket_TicketNo");
         
         builder.HasIndex(e => e.TicketStatus)

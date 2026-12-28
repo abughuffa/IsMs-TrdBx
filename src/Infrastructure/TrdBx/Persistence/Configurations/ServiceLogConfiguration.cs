@@ -62,6 +62,7 @@ public class ServiceLogConfiguration : IEntityTypeConfiguration<ServiceLog>
             .HasDatabaseName("IX_ServiceLog_CustomerId_SerDate");
         
         builder.HasIndex(e => e.ServiceNo)
+            .IsUnique()
             .HasDatabaseName("IX_ServiceLog_ServiceNo");
         
         builder.HasIndex(e => e.ServiceTask)

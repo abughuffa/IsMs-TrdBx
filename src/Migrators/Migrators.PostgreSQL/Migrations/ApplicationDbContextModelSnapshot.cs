@@ -17,13 +17,13 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228064222_WialonAndLibyanaTablesRemoved";
+    public override string LastMigrationId => "20261228112037_UniqueSerialNumbers";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -462,6 +462,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_Invoice_InvoiceDate");
 
                 b.HasIndex("InvoiceNo")
+                    .IsUnique()
                     .HasDatabaseName("IX_Invoice_InvoiceNo");
 
                 b.HasIndex("CustomerId", "IStatus", "InvoiceDate")
@@ -694,6 +695,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_service_logs_created_by_id");
 
                 b.HasIndex("ServiceNo")
+                    .IsUnique()
                     .HasDatabaseName("IX_ServiceLog_ServiceNo");
 
                 b.HasIndex("ServiceTask")
@@ -1489,6 +1491,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_tickets_last_modified_by_id");
 
                 b.HasIndex("TicketNo")
+                    .IsUnique()
                     .HasDatabaseName("IX_Ticket_TicketNo");
 
                 b.HasIndex("TicketStatus")
@@ -1577,6 +1580,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_TrackedAsset_TrackedAssetCode");
 
                 b.HasIndex("TrackedAssetNo")
+                    .IsUnique()
                     .HasDatabaseName("IX_TrackedAsset_TrackedAssetNo");
 
                 b.HasIndex("VinSerNo")

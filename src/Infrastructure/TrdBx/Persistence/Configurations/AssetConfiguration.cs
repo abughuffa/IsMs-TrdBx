@@ -53,6 +53,7 @@ public class TrackedAssetConfiguration : IEntityTypeConfiguration<TrackedAsset>
         // Indexes
         
             builder.HasIndex(e => e.TrackedAssetNo)
+                .IsUnique()
                 .HasDatabaseName("IX_TrackedAsset_TrackedAssetNo");
 
             builder.HasIndex(e => e.TrackedAssetCode)

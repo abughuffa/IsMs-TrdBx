@@ -1,5 +1,4 @@
-﻿using System.Text.RegularExpressions;
-using CleanArchitecture.Blazor.Application.Features.Tickets.Caching;
+﻿using CleanArchitecture.Blazor.Application.Features.Tickets.Caching;
 using CleanArchitecture.Blazor.Application.Features.Tickets.DTOs;
 using CleanArchitecture.Blazor.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
@@ -231,10 +230,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, R
             t.AddDomainEvent(new TicketCreatedEvent(t));
             context.Tickets.Add(t);
 
-            var match = Regex.Match(ticketNo, @"^(\d{6}-)(\d{3})$");
-            var prefix = match.Groups[1].Value;
-            var sequence = int.Parse(match.Groups[2].Value);
-            ticketNo = $"{prefix}{sequence + 1:D3}";
+            ticketNo = SerialNumbers.After(ticketNo);
 
         }
 

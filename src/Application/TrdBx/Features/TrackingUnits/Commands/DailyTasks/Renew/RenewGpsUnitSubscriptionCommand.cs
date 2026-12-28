@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+﻿using CleanArchitecture.Blazor.Application.Common.Services;
 using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Caching;
 using CleanArchitecture.Blazor.Application.Common.Shared;
 using CleanArchitecture.Blazor.Domain.Enums;
@@ -54,27 +54,10 @@ public class RenewTrackingUnitSubscriptionCommandHandler : IRequestHandler<Renew
         var dailyFees = 0.0m;
         var OLF = SubPackageFees.ZeroFees;
 
-        var prefix = $"{request.TsDate:yyyyMM}-";
-        var sequenceNumber = 1;
-        var serialNo = string.Empty;
-        //var serviceNo = await _subscriptionServices.GetSerialNumberAsync(context, SerialFor.ServiceLog, request.TsDate);
-        var lastserviceLog = await context.ServiceLogs.Where(i => i.ServiceNo.StartsWith(prefix)).AsNoTracking().OrderByDescending(i => i.ServiceNo).FirstOrDefaultAsync();
-        if (lastserviceLog != null)
-            {
-                var match = Regex.Match(lastserviceLog.ServiceNo, @$"^{prefix}(\d+)$");
-                if (match.Success && int.TryParse(match.Groups[1].Value, out int lastSequence))
-                {
-                    sequenceNumber = lastSequence +1;
-                }
-            }
-
-
-
+        var serviceNo = await _subscriptionServices.GetSerialNumberAsync(context, SerialFor.ServiceLog, request.TsDate, cancellationToken);
 
         foreach (var item in items)
         { 
-            var xserviceNo  = $"{prefix}{sequenceNumber:D3}";
-
             var price = await _subscriptionServices.PriceResolverForCustomerAsync(context, (int)item.CustomerId!, item.TrackingUnitModelId);
 
             var currentSubscription = item.Subscriptions?.OrderBy(x => x.Id).LastOrDefault();
@@ -91,7 +74,7 @@ public class RenewTrackingUnitSubscriptionCommandHandler : IRequestHandler<Renew
                 {
                     Description = $"تجديد اشتراك الوحدة ({item.SNo}) بالمركبة ({item.UnitName}).",
                     //Desc = string.Format("تجديد اشتراك الوحدة ({0}).", item.SNo),
-                    ServiceNo = xserviceNo,
+                    ServiceNo = serviceNo,
                     ServiceTask = ServiceTask.RenewUnitSub,
                     CustomerId = (int)item.CustomerId,
                     //InstallerId = request.InstallerId,
@@ -186,7 +169,7 @@ public class RenewTrackingUnitSubscriptionCommandHandler : IRequestHandler<Renew
 
                 context.ServiceLogs.Add(serviceLog);
 
-                sequenceNumber++;
+                serviceNo = SerialNumbers.After(serviceNo);
 
             }
         }
