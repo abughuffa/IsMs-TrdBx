@@ -364,6 +364,16 @@ dotnet user-secrets set "Wialon:Password" "<cms-password>" --project src/Server.
 
 The app makes at most one renewal attempt every `Wialon:TokenRefreshCooldownMinutes` (default 10). A token changed on the page or renewed automatically is only used until the app restarts. To keep it, update `Wialon:Token` in user secrets or the environment.
 
+### Passwords of new customer users
+
+A new customer's Wialon user gets the password `<prefix><user name>`. The prefix is a secret: keep it in user secrets, or on a server in the `Wialon__CustomerPasswordPrefix` environment variable (in Docker: `WIALON_CUSTOMER_PASSWORD_PREFIX`), not in `appsettings.json`:
+
+```bash
+dotnet user-secrets set "Wialon:CustomerPasswordPrefix" "<prefix>" --project src/Server.UI
+```
+
+Restart the app after changing it. Without a prefix, new Wialon users are not created and the customer setup reports why; set it, then sync the customer to Wialon again. Existing Wialon users keep their passwords. Anyone who knows their own initial password can work out the prefix, so change each password in the Wialon CMS when handing the account over.
+
 ### Wialon access rights
 
 **Online Data → Wialon Access Rights** (`/pages/TrdBx/MyData/Online/WialonAccessRights`) sets the rights customers' Wialon users get. It uses the same `WialonSettings` permissions (View to see it, Manage to change it). Apply the `WialonAccessRights` migration first; the presets and rules are seeded at startup.

@@ -1674,6 +1674,9 @@ public class WialonService : IWialonService, IDisposable
     public string SharedReportsResourceName => _config.SharedReportsResourceName;
 
     /// <inheritdoc />
+    public string CustomerPasswordPrefix => _config.CustomerPasswordPrefix;
+
+    /// <inheritdoc />
     public async Task SetItemAccessAsync(long userId, long itemId, long accessMask, CancellationToken cancellationToken = default)
         => await ExecuteJsonAsync("user/update_item_access", new { userId, itemId, accessMask }, cancellationToken);
 

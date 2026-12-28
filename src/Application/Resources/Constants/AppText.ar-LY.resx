@@ -361,6 +361,9 @@
   <data name="The customer has no account name." xml:space="preserve">
     <value>ليس للعميل اسم حساب.</value>
   </data>
+  <data name="The password prefix for new Wialon users is not set (Wialon:CustomerPasswordPrefix)." xml:space="preserve">
+    <value>لم يتم ضبط بادئة كلمة المرور لمستخدمي ويلون الجدد (Wialon:CustomerPasswordPrefix).</value>
+  </data>
   <data name="No Wialon session: check the Wialon connection on the Wialon Settings page." xml:space="preserve">
     <value>لا توجد جلسة ويلون: تحقق من الاتصال في صفحة إعدادات ويلون.</value>
   </data>

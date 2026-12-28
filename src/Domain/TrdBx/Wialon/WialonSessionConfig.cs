@@ -80,4 +80,10 @@ public class WialonSessionConfig
     /// "0-Major-SharedReportsRes"). Every customer user gets the "Shared reports resource" rule on it.
     /// </summary>
     public string SharedReportsResourceName { get; set; } = "0-Major-SharedReportsRes";
+
+    /// <summary>
+    /// Secret prefix of the initial password of new customer users: prefix + user name.
+    /// Keep it in user secrets or environment variables, not in appsettings.json.
+    /// </summary>
+    public string CustomerPasswordPrefix { get; set; } = string.Empty;
 }

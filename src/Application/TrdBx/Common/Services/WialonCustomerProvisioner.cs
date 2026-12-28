@@ -122,37 +122,18 @@ public sealed class WialonCustomerProvisioner : IWialonCustomerProvisioner
         return group?.Id ?? await _wialon.CreateUnitGroupAsync(creatorId, name, ct);
     }
 
-    private const string Upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";   // no I, O
-    private const string Lower = "abcdefghijkmnpqrstuvwxyz";   // no l, o
-    private const string Digits = "23456789";                  // no 0, 1
-    private const string Symbols = "!@#$%*";
-
     /// <summary>
-    /// Initial password of a new Wialon user: 8 random characters with at least one upper-case
-    /// letter, lower-case letter, digit and symbol. It is not stored or shown: set the customer's
-    /// password in the Wialon CMS before handing the account over.
+    /// Initial password of a new Wialon user: the secret prefix (Wialon:CustomerPasswordPrefix
+    /// setting) followed by the user name. Without a prefix no user is created, because the
+    /// password would be just the user name.
     /// </summary>
-    private static string DefaultPassword(string userName)
+    private string DefaultPassword(string userName)
     {
-        const int length = 8;
-        var all = Upper + Lower + Digits + Symbols;
+        var prefix = _wialon.CustomerPasswordPrefix;
+        if (string.IsNullOrWhiteSpace(prefix))
+            throw new InvalidOperationException(
+                AppText.Get("The password prefix for new Wialon users is not set (Wialon:CustomerPasswordPrefix)."));
 
-        var chars = new List<char>(length)
-        {
-            Pick(Upper), Pick(Lower), Pick(Digits), Pick(Symbols)
-        };
-        while (chars.Count < length)
-            chars.Add(Pick(all));
-
-        // Shuffle so the required character classes are not always in the same positions
-        for (var i = chars.Count - 1; i > 0; i--)
-        {
-            var j = System.Security.Cryptography.RandomNumberGenerator.GetInt32(i + 1);
-            (chars[i], chars[j]) = (chars[j], chars[i]);
-        }
-
-        return new string(chars.ToArray());
-
-        static char Pick(string set) => set[System.Security.Cryptography.RandomNumberGenerator.GetInt32(set.Length)];
+        return prefix + userName;
     }
 }

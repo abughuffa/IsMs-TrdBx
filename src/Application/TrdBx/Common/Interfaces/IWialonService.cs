@@ -274,6 +274,12 @@ public interface IWialonService
     string SharedReportsResourceName { get; }
 
     /// <summary>
+    /// Secret prefix of a new customer user's password (Wialon:CustomerPasswordPrefix setting);
+    /// empty when not set. Do not log or show it.
+    /// </summary>
+    string CustomerPasswordPrefix { get; }
+
+    /// <summary>
     /// Sets the access a user has to an item (user/update_item_access). A mask of 0 removes the access.
     /// </summary>
     Task SetItemAccessAsync(long userId, long itemId, long accessMask, CancellationToken cancellationToken = default);

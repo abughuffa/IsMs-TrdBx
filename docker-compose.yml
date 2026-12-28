@@ -15,6 +15,7 @@
       - DatabaseSettings__DBProvider=${DB_PROVIDER}
       - DatabaseSettings__ConnectionString=${DB_CONNECTION_STRING}
       - Wialon__Token=${WIALON_TOKEN}
+      - Wialon__CustomerPasswordPrefix=${WIALON_CUSTOMER_PASSWORD_PREFIX}
       - DatabaseSettings__BackupSettings__CopyToPath=${BACKUP_COPY_PATH}
       - AISettings__GeminiApiKey=${GEMINI_API_KEY}
       - AISettings__OpenAIApiKey=${OPENAI_API_KEY}
