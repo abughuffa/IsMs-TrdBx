@@ -186,15 +186,6 @@
   <data name="Select a Customer" xml:space="preserve">
     <value>Select a Customer</value>
   </data>
-  <data name="Select Parent" xml:space="preserve">
-    <value>Select Parent</value>
-  </data>
-  <data name="Update Child" xml:space="preserve">
-    <value>Update Child</value>
-  </data>
-  <data name="Update Parent" xml:space="preserve">
-    <value>Update Parent</value>
-  </data>
   <data name="UserName" xml:space="preserve">
     <value>UserName</value>
   </data>
@@ -215,5 +206,8 @@
   </data>
   <data name="Select Parent to create child" xml:space="preserve">
     <value>Select a parent to create a child customer</value>
+  </data>
+  <data name="Update Customer" xml:space="preserve">
+    <value>Update Customer</value>
   </data>
 </root>

@@ -2977,4 +2977,7 @@
   <data name="'{0}' is not a valid date. Use yyyy-MM-dd." xml:space="preserve">
     <value>'{0}' ليس تاريخًا صحيحًا. استخدم الصيغة ‎yyyy-MM-dd.</value>
   </data>
+  <data name="A parent customer cannot become a child customer, or a child a parent." xml:space="preserve">
+    <value>لا يمكن تحويل العميل الرئيسي إلى عميل فرعي، ولا العميل الفرعي إلى عميل رئيسي.</value>
+  </data>
 </root>

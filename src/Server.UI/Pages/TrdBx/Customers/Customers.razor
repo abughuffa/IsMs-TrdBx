@@ -252,17 +252,16 @@
 			},
 			options);
     }
+
     private Task OnEdit(CustomerDto dto)
     {
-        if (dto.ParentId is null)
-        {
-
-        var command = ObjectMapper.Map<UpdateParentCommand>(dto);
+       
+        var command = ObjectMapper.Map<UpdateCustomerCommand>(dto);
   
         var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
 
-        return DialogServiceHelper.ShowDialogAsync<ParentCustomerEditFormDialog>(
-            L["Update Parent"],
+        return DialogServiceHelper.ShowDialogAsync<CustomerEditFormDialog>(
+            L["Update Customer"],
             async _ =>
             {
                 await _table.ReloadServerData();
@@ -271,33 +270,13 @@
 			p =>
 			{
 				p.Add(x => x._command, command);
+				p.Add(x => x.ParentName, dto.Parent);
 			},
 			options);
 
-
-
-        }
-        else
-        {
-        var command = ObjectMapper.Map<UpdateChildCommand>(dto);
-  
-        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
-
-        return DialogServiceHelper.ShowDialogAsync<ChildCustomerEditFormDialog>(
-            L["Update Parent"],
-            async _ =>
-            {
-                await _table.ReloadServerData();
-                 _selectedItems.Clear();
-            },
-			p =>
-			{
-				p.Add(x => x._command, command);
-			},
-			options);
-
-        }
+        
     }
+
     private Task OnCreateCusPrice(CustomerDto dto)
     {
 

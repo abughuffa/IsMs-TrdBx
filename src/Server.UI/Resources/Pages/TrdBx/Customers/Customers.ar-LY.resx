@@ -186,15 +186,6 @@
   <data name="Select a Customer" xml:space="preserve">
     <value>اختر زبون</value>
   </data>
-  <data name="Select Parent" xml:space="preserve">
-    <value>اختر الأب</value>
-  </data>
-  <data name="Update Child" xml:space="preserve">
-    <value>تحديث الأبن</value>
-  </data>
-  <data name="Update Parent" xml:space="preserve">
-    <value>تحديث الأب</value>
-  </data>
   <data name="UserName" xml:space="preserve">
     <value>اسم المستخدم</value>
   </data>
@@ -242,5 +233,8 @@
   </data>
   <data name="Select Parent to create child" xml:space="preserve">
     <value>اختر الأب لإنشاء عميل ابن</value>
+  </data>
+  <data name="Update Customer" xml:space="preserve">
+    <value>تحديث العميل</value>
   </data>
 </root>
