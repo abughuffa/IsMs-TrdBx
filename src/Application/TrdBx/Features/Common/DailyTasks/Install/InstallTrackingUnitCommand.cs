@@ -134,6 +134,8 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
         };
 
 
+        unit.AddDomainEvent(new TrackingUnitUpdatedEvent(unit));
+
         if (request.ApplyChangesToDatabase)
         {
         var result = await _subscriptionServices.ApplyAsync(context, unit, serviceLog, sresult, cancellationToken);
@@ -145,12 +147,10 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
             if (request.ApplyChangesOnWialon)
                     {
                         return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
-                    }
-            
+                    }        
             return await Result<int>.SuccessAsync(unit.Id); 
         }
         else
-            //return await Result<int>.FailureAsync("Install TrackingUnit Faild!");
             return await Result<int>.FailureAsync(result.Reason ?? AppText.Get("Install TrackingUnit Faild!"));
         }
         else

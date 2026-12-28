@@ -119,21 +119,7 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
         };
 
 
-        //var result = await _subscriptionServices.ApplyAsync(context, unit, serviceLog, sresult, cancellationToken);
 
-
-        // if (result.Status == ApplyStatus.Applied)
-
-        // {
-        //     if (request.ApplyChangesOnWialon)
-        //             {
-        //                 return (await _wialonTaskExecutor.ExecuteServiceLogTasksAsync(serviceLog.Id, cancellationToken)).ToResult(unit.Id);
-        //             }
-            
-        //     return await Result<int>.SuccessAsync(unit.Id); 
-        // }
-        // else
-        //     return await Result<int>.FailureAsync(result.Reason ?? "Transfer TrackingUnit Faild!");
 
         if (request.ApplyChangesToDatabase)
         {
