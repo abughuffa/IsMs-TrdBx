@@ -77,4 +77,15 @@ public class CreateCustomerCommandTests
 
         result.Errors.Should().Contain(e => e.PropertyName == nameof(CreateCustomerCommand.Account));
     }
+
+    [Test]
+    public void Contact_details_must_fit_their_columns()
+    {
+        var command = new CreateCustomerCommand
+        {
+            ParentId = 1, Name = "A", Mobile1 = new string('1', 51), Mobile2 = new string('1', 51), Email = new string('e', 101)
+        };
+
+        new CreateCustomerCommandValidator().Validate(command).Errors.Should().HaveCount(3);
+    }
 }
