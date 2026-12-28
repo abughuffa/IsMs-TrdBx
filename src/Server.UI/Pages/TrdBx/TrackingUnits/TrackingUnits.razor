@@ -267,26 +267,23 @@
         </PropertyColumn>
 
 
-        <PropertyColumn Property="x => x.SimCard" Title="@L[_currentDto.GetMemberDisplayName(x=>x.SimCard)]">
-            <CellTemplate>
-                <MudLink Href="@($"/pages/TrdBx/SimCards/{context.Item.SimCardId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")"
-                 Typo="Typo.body2">@context.Item.SimCard</MudLink>
-            </CellTemplate>
-        </PropertyColumn>
+
 
         <PropertyColumn Property="x => x.UnitName" Title="@L[_currentDto.GetMemberDisplayName(x=>x.UnitName)]" />
         <PropertyColumn Property="x => x.TrackingUnitModel" Title="@L[_currentDto.GetMemberDisplayName(x => x.TrackingUnitModel)]" />
         <PropertyColumn Property="x => x.UStatus" Title="@L[_currentDto.GetMemberDisplayName(x=>x.UStatus)]"><CellTemplate>@context.Item.UStatus.GetLocalizedName()</CellTemplate></PropertyColumn>
-
         <PropertyColumn Property="x => x.Customer" Title="@L[_currentDto.GetMemberDisplayName(x=>x.Customer)]" >
             <CellTemplate>
                 <MudLink Href="@($"/pages/TrdBx/Customers/{context.Item.CustomerId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")"
                 Typo="Typo.body2">@context.Item.Customer</MudLink>
             </CellTemplate>
         </PropertyColumn> 
-
-        <PropertyColumn Property="x => x.Customer" Title="@L[_currentDto.GetMemberDisplayName(x => x.Customer)]" Groupable="true" />
-
+        <PropertyColumn Property="x => x.SimCard" Title="@L[_currentDto.GetMemberDisplayName(x=>x.SimCard)]">
+            <CellTemplate>
+                <MudLink Href="@($"/pages/TrdBx/SimCards/{context.Item.SimCardId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")"
+                 Typo="Typo.body2">@context.Item.SimCard</MudLink>
+            </CellTemplate>
+        </PropertyColumn>
         <PropertyColumn Property="x => x.TrackedAsset" Title="@L[_currentDto.GetMemberDisplayName(x=>x.TrackedAsset)]" >
             <CellTemplate>
               <MudLink Href="@($"/pages/TrdBx/TrackedAssets/{context.Item.TrackedAssetId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")"
@@ -416,15 +413,18 @@
 
     private void OnViewWialonTasks(TrackingUnitDto dto)
     {
-        Navigation.NavigateTo($"/pages/TrdBx/WialonTasks/{dto.Id}/0?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
+        //Navigation.NavigateTo($"/pages/TrdBx/WialonTasks/{dto.Id}/0?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
+         Navigation.NavigateTo($"/pages/TrdBx/TrackingUnits/{dto.Id}/0/WialonTasks?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
     }
     private void OnViewSubscriptions(TrackingUnitDto dto)
     {
-        Navigation.NavigateTo($"/pages/TrdBx/Subscriptions/{dto.Id}/0?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
+        Navigation.NavigateTo($"/pages/TrdBx/TrackingUnits/{dto.Id}/0/Subscriptions?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
+       // Navigation.NavigateTo($"/pages/TrdBx/Subscriptions/{dto.Id}/0?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
     }
     private void OnViewServiceLogs(TrackingUnitDto dto)
-    {
+    {  
         Navigation.NavigateTo($"/pages/TrdBx/TrackingUnits/{dto.Id}/ServiceLogs?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
+        //Navigation.NavigateTo($"/pages/TrdBx/TrackingUnits/{dto.Id}/ServiceLogs?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
     }
 
 

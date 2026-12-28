@@ -81,7 +81,7 @@ public class MenuService : IMenuService
                         new()
                         {
                             Title = "Services Log",
-                            Href = $"/pages/TrdBx/TrackingUnits/0/ServiceLogs?returnUrl={Uri.EscapeDataString("/")}",
+                            Href = $"/pages/TrdBx/ServiceLogs",
                             PageStatus = PageStatus.Completed
                         },
                         new()
