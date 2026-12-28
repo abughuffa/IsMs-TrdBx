@@ -104,31 +104,7 @@
             </CellTemplate>
         </TemplateColumn>
 
-               <TemplateColumn HeaderStyle="width:30px" Title="@AppStrings.Delete" Sortable="false">
-            <CellTemplate>
-                @if (_accessRights.Delete)
-                {
-                    <MudMenu Icon="@Icons.Material.Filled.Delete" Variant="Variant.Filled" Size="Size.Small"
-                    Dense="true"
-                    EndIcon="@Icons.Material.Filled.KeyboardArrowDown" IconColor="Color.Info" AnchorOrigin="Origin.CenterLeft">
-                        @if (_accessRights.Delete)
-                        {
-                            <MudMenuItem OnClick="@(()=>OnDelete(context.Item))">@AppStrings.Delete</MudMenuItem>
-                        }
-                    </MudMenu>
-                }
-                else
-                {
-                    <MudIconButton Variant="Variant.Filled"  
-                    Disabled="true"
-                    Icon="@Icons.Material.Filled.DoNotTouch"
-                    Size="Size.Small"
-                    Color="Color.Surface">
-                        @AppStrings.NoAllowed
-                    </MudIconButton>
-                }
-            </CellTemplate>
-        </TemplateColumn>
+
 
         <TemplateColumn Title=@AppStrings.Download Sortable="false" headerStyle="width:180px">
             <CellTemplate>

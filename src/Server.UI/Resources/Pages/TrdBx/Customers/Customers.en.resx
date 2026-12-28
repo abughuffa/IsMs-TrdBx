@@ -129,14 +129,8 @@
   <data name="BillingPlan" xml:space="preserve">
     <value>BillingPlan</value>
   </data>
-  <data name="Create Child" xml:space="preserve">
-    <value>Create Child</value>
-  </data>
   <data name="Create CusPrice" xml:space="preserve">
     <value>Create CusPrice</value>
-  </data>
-  <data name="Create Parent" xml:space="preserve">
-    <value>Create Parent</value>
   </data>
   <data name="Customer details" xml:space="preserve">
     <value>Customer Details</value>
@@ -215,5 +209,11 @@
   </data>
   <data name="WUserId" xml:space="preserve">
     <value>User Id</value>
+  </data>
+  <data name="Create Customer" xml:space="preserve">
+    <value>Create Customer</value>
+  </data>
+  <data name="Select Parent to create child" xml:space="preserve">
+    <value>Select a parent to create a child customer</value>
   </data>
 </root>

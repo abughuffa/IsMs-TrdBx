@@ -129,14 +129,8 @@
   <data name="BillingPlan" xml:space="preserve">
     <value>خطة العمل</value>
   </data>
-  <data name="Create Child" xml:space="preserve">
-    <value>انشاء كإبن</value>
-  </data>
   <data name="Create CusPrice" xml:space="preserve">
     <value>انشاء سعر مخصص</value>
-  </data>
-  <data name="Create Parent" xml:space="preserve">
-    <value>انشاء كأب</value>
   </data>
   <data name="Customer details" xml:space="preserve">
     <value>تفاصيل الزبون</value>
@@ -242,5 +236,11 @@
   </data>
   <data name="Parent Customer" xml:space="preserve">
     <value>العميل الرئيسي</value>
+  </data>
+  <data name="Create Customer" xml:space="preserve">
+    <value>إنشاء عميل</value>
+  </data>
+  <data name="Select Parent to create child" xml:space="preserve">
+    <value>اختر الأب لإنشاء عميل ابن</value>
   </data>
 </root>

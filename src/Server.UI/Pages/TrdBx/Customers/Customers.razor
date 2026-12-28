@@ -51,11 +51,7 @@
                         @if (_accessRights.Create)
                         {
                         <MudButton StartIcon="@Icons.Material.Outlined.Add"
-                                   OnClick="OnCreateParent">
-                            @AppStrings.New
-                        </MudButton>
-                        <MudButton StartIcon="@Icons.Material.Outlined.Add"
-                                   OnClick="OnCreateChild">
+                                   OnClick="OnCreate">
                             @AppStrings.New
                         </MudButton>
                         }
@@ -236,33 +232,15 @@
     {
         Navigation.NavigateTo($"/pages/TrdBx/Customers/{dto.Id}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");      
     }
-    private Task OnCreateParent()
+
+    private Task OnCreate()
     {
-        var command = new CreateParentCommand();
+        var command = new CreateCustomerCommand();
   
         var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
 
-        return DialogServiceHelper.ShowDialogAsync<ParentCustomerCreateFormDialog>(
-            L["Create Parent"],
-            async _ =>
-            {
-                await _table.ReloadServerData();
-                 _selectedItems.Clear();
-            },
-			p =>
-			{
-				p.Add(x => x._command, command);
-			},
-			options);
-    }
-    private Task OnCreateChild()
-    {
-        var command = new CreateChildCommand();
-  
-        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
-
-        return DialogServiceHelper.ShowDialogAsync<ChildCustomerCreateFormDialog>(
-            L["Create Child"],
+        return DialogServiceHelper.ShowDialogAsync<CustomerCreateFormDialog>(
+            L["Create Customer"],
             async _ =>
             {
                 await _table.ReloadServerData();

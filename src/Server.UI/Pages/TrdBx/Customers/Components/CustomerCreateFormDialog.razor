@@ -1,0 +1,201 @@
+﻿@using CleanArchitecture.Blazor.Application.Features.Customers.Commands.Create
+@using CleanArchitecture.Blazor.Application.Features.Customers.DTOs
+@using CleanArchitecture.Blazor.Application.Features.Customers.Queries.GetAvaliable
+@using CleanArchitecture.Blazor.Domain.Enums
+@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Customers
+
+@inherits MudComponentBase
+@inject IValidationService Validator
+@inject IStringLocalizer<Customers> L
+@attribute [Authorize(Policy = Permissions.Customers.Create)]
+
+
+<MudDialog>
+    <DialogContent>
+        <MudForm Model="@_command" @ref="@_form" Validation="@(Validator.ValidateValue(_command))">
+            <MudGrid>
+                <MudItem xs="12">
+                    <MudSelect T="int?"
+                               Label="@L["Parent"]"
+                               Value="_command.ParentId"
+                               ValueChanged="OnParentChanged"
+                               For="@(() => _command.ParentId)"
+                               Clearable="true"
+                               HelperText="@L["Select Parent to create child"]">
+                        @foreach (var parent in Parents)
+                        {
+                            <MudSelectItem T="int?" Value="@parent.Id">@parent.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+
+                <MudItem xs="12">
+                    <MudTextField Label="@L[_command.GetMemberDisplayName(x => x.Name)]"
+                                  @bind-Value="_command.Name"
+                                  For="@(() => _command.Name)"
+                                  Required="true"
+                                  RequiredError="@L["Name is required!"]" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField Label="@L[_command.GetMemberDisplayName(x => x.Account)]"
+                                  @bind-Value="_command.Account"
+                                  For="@(() => _command.Account)"
+                                  Disabled="@IsChild"
+                                  Required="@(!IsChild)"
+                                  RequiredError="@L["Account is required!"]" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField Label="@L[_command.GetMemberDisplayName(x => x.UserName)]"
+                                  @bind-Value="_command.UserName"
+                                  For="@(() => _command.UserName)"
+                                  Required="true"
+                                  RequiredError="@L["UserName is required!"]" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudEnumSelect TEnum="BillingPlan"
+                                   Label="@L["BillingPlan"]"
+                                   Value="_command.BillingPlan"
+                                   ValueChanged="OnChangedBillingPlan"
+                                   Disabled="@IsChild" />
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <MudTextField Label="@L[_command.GetMemberDisplayName(x => x.Mobile1)]" @bind-Value="_command.Mobile1" For="@(() => _command.Mobile1)" />
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <MudTextField Label="@L[_command.GetMemberDisplayName(x => x.Mobile2)]" @bind-Value="_command.Mobile2" For="@(() => _command.Mobile2)" />
+                </MudItem>
+
+                <MudItem xs="12">
+                    <MudTextField Label="@L[_command.GetMemberDisplayName(x => x.Email)]" @bind-Value="_command.Email" For="@(() => _command.Email)" />
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <MudCheckBox Label="@L[_command.GetMemberDisplayName(x => x.IsTaxable)]" @bind-Value="_command.IsTaxable" For="@(() => _command.IsTaxable)" Disabled="@IsChild" />
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <MudCheckBox Label="@L[_command.GetMemberDisplayName(x => x.IsRenewable)]" @bind-Value="_command.IsRenewable" For="@(() => _command.IsRenewable)" Disabled="@IsChild" />
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+
+        <MudLoadingButton Loading="@_savingnew" Disabled="@IsBusy" OnClick="OnSaveAndNew">@AppStrings.SaveAndNew</MudLoadingButton>
+        <MudLoadingButton Loading="@_saving" Disabled="@IsBusy" OnClick="OnSave">@AppStrings.Save</MudLoadingButton>
+        <MudButton Disabled="@IsBusy" OnClick="Cancel">@AppStrings.Cancel</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    MudForm _form = new();
+    private bool _saving = false;
+    private bool _savingnew = false;
+    [CascadingParameter]
+    IMudDialogInstance MudDialog { get; set; } = default!;
+    [EditorRequired][Parameter] public CreateCustomerCommand _command { get; set; } = null!;
+    private IEnumerable<CustomerDto> Parents = new List<CustomerDto>();
+
+    private bool IsChild => _command.ParentId is not null;
+    private bool IsBusy => _saving || _savingnew;
+
+    // A child takes these values from its parent (the handler enforces it), so show them here.
+    private async Task OnParentChanged(int? parentId)
+    {
+        var parent = Parents.FirstOrDefault(p => p.Id == parentId);
+        var defaults = new CreateCustomerCommand();
+
+        _command.ParentId = parent?.Id;
+        _command.Account = parent?.Account ?? defaults.Account;
+        _command.BillingPlan = parent?.BillingPlan ?? defaults.BillingPlan;
+        _command.IsTaxable = parent?.IsTaxable ?? defaults.IsTaxable;
+        _command.IsRenewable = parent?.IsRenewable ?? defaults.IsRenewable;
+
+        // Account may show "required" from an earlier save attempt.
+        await _form.ResetValidationAsync();
+    }
+
+    private Task OnChangedBillingPlan(BillingPlan billingPlan)
+    {
+        _command.BillingPlan = billingPlan;
+
+        return Task.CompletedTask;
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        // Only Advanced parents can have children (BLogic: CustomersVsAccounts).
+        Parents = (await Mediator.Send(new GetAvaliableParentsQuery()))
+            .Where(p => p.BillingPlan == CleanArchitecture.Blazor.Domain.Enums.BillingPlan.Advanced)
+            .ToList();
+    }
+
+    async Task OnSave()
+    {
+        try
+        {
+            _saving = true;
+            await _form.ValidateAsync();
+            if (!_form.IsValid)
+                return;
+            var result = await Mediator.Send(_command);
+            // Customer saved, but its Wialon setup failed: shown as a warning.
+            if (result.Succeeded && result.Errors.Count > 0)
+                Snackbar.Add(result.ErrorMessage, MudBlazor.Severity.Warning);
+            result.Match(data =>
+            {
+                MudDialog.Close(DialogResult.Ok(true));
+                Snackbar.Add(AppStrings.SaveSuccess, MudBlazor.Severity.Info);
+            }, errors =>
+            {
+                Snackbar.Add(errors, MudBlazor.Severity.Error);
+            });
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    async Task OnSaveAndNew()
+    { 
+        try
+        {
+            _savingnew = true;
+            await _form.ValidateAsync();
+            if (!_form.IsValid)
+                return;
+            var result = await Mediator.Send(_command);
+            // Customer saved, but its Wialon setup failed: shown as a warning.
+            if (result.Succeeded && result.Errors.Count > 0)
+                Snackbar.Add(result.ErrorMessage, MudBlazor.Severity.Warning);
+            result.Match(data =>
+            { 
+                Snackbar.Add(AppStrings.SaveSuccess, MudBlazor.Severity.Info);
+
+                _command = new CreateCustomerCommand
+                {
+                    ParentId = _command.ParentId,
+                    Account = IsChild ? _command.Account : null,
+                    BillingPlan = _command.BillingPlan,
+                    IsTaxable = _command.IsTaxable,
+                    IsRenewable = _command.IsRenewable
+                };
+            }, errors =>
+            {
+                Snackbar.Add(errors, MudBlazor.Severity.Error);
+            });
+        }
+        finally
+        {
+            _savingnew = false;
+        }
+
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}

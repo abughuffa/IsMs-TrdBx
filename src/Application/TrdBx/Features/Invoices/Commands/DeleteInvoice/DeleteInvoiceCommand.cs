@@ -26,13 +26,7 @@ public class DeleteInvoiceCommandHandler :
        _dbContextFactory = dbContextFactory;
     }
 
-    // private readonly IApplicationDbContext _context;
-    // public DeleteInvoiceCommandHandler(
-    //     IApplicationDbContext context
-    // )
-    // {
-    //     _context = context;
-    // }
+
     /// <summary>
     /// Deletes the requested invoices whose status allows it. The others are kept and named in the result:
     /// as warnings when something was deleted, as the error when nothing was.
