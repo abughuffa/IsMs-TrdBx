@@ -1,4 +1,4 @@
-﻿@page "/pages/contacts/view/{id:int}"
+﻿@* @page "/pages/contacts/view/{id:int}"
 @using CleanArchitecture.Blazor.Application.Features.Contacts.Commands.Delete
 @using CleanArchitecture.Blazor.Application.Features.Contacts.DTOs
 @using CleanArchitecture.Blazor.Application.Features.Contacts.Queries.GetById
@@ -158,4 +158,4 @@
                ?? _contact?.CreatedBy?.UserName
                ?? Users.Administrator;
     }
-}
+} *@

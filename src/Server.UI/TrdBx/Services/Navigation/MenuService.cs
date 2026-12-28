@@ -86,10 +86,16 @@ public class MenuService : IMenuService
                         },
                         new()
                         {
-                           Title = "Invoices",
+                            Title = "Invoices",
                             Href = "/pages/TrdBx/Invoices",
                             PageStatus = PageStatus.Completed
-                        } 
+                        },
+                        new()
+                        {
+                            Title = "Wialon Tasks",
+                            Href = "/pages/TrdBx/WialonTasks/0/0",
+                            PageStatus = PageStatus.Completed
+                        }
                     }
                 },
                 new()
@@ -141,7 +147,7 @@ public class MenuService : IMenuService
                 },
                 new()
                 {
-                    Title = "Local Data",
+                    Title = "Tools",
                     Roles = new[] { Roles.Admin},
                     Icon = Icons.Material.Filled.Dataset,
                     PageStatus = PageStatus.Completed,
@@ -150,98 +156,42 @@ public class MenuService : IMenuService
                     {
                         new()
                         {
-                            Title = "My Data",
-                            Href = "/pages/TrdBx/MyData/Local/TrdBxData",
-                            PageStatus = PageStatus.Completed
-                        },
-                        new()
-                        {
-                            Title = "Impulse Charts",
-                            Href = "/pages/TrdBx/MyData/Local/ImpulseCharts",
-                            PageStatus = PageStatus.Completed
-                        },
-                        new()
-                        {
                             Title = "SMS Messages",
-                            Href = "/pages/TrdBx/SmsMessages",
+                            Href = "/pages/TrdBx/XTools/SmsMessages",
                             PageStatus = PageStatus.Completed
                         },
 
                         new()
                         {
                             Title = "SMS Gateway Settings",
-                            Href  = "/pages/TrdBx/SmsGatewaySettings",
+                            Href  = "/pages/TrdBx/XTools/SmsGatewaySettings",
                             PageStatus = PageStatus.Completed
                         },
                         new()
                         {
                             Title = "SMS Templates",
-                            Href  = "/pages/TrdBx/SmsConfigTemplates",
+                            Href  = "/pages/TrdBx/XTools/SmsConfigTemplates",
                             PageStatus = PageStatus.Completed
                         },
-                        
-                        new()
-                        {
-                            Title = "Backup & Restore",
-                            Href = "/pages/TrdBx/MyData/Local/RestoreBackup",
-                            PageStatus = PageStatus.Completed
-                        }
-                    }
-                },
-                new()
-                {
-                    Title = "Online Data",
-                    Roles = new[] { Roles.Admin},
-                    Icon = Icons.Material.Filled.Api,
-                    PageStatus = PageStatus.Completed,
-                    IsParent = true,
-                    MenuItems = new List<MenuSectionSubItemModel>
-                    {
                         new()
                         {
                             Title = "Wialon Settings & Health",
-                            Href = "/pages/TrdBx/MyData/Online/WialonSettings",
+                            Href = "/pages/TrdBx/XTools/WialonSettings",
                             PageStatus = PageStatus.Completed
                         },
                         new()
                         {
                             Title = "Wialon Access Rights",
-                            Href = "/pages/TrdBx/MyData/Online/WialonAccessRights",
+                            Href = "/pages/TrdBx/XTools/WialonAccessRights",
                             PageStatus = PageStatus.Completed
                         },
                         new()
                         {
-                            Title = "Wialon Units",
-                            Href = "/pages/TrdBx/MyData/Online/WialonUnits",
-                            PageStatus = PageStatus.Completed
-                        },
-                        new()
-                        {
-                            Title = "Libyana Sim Cards",
-                            Href = "/pages/TrdBx/MyData/Online/LibyanaSimCards",
-                            PageStatus = PageStatus.Completed
-                        },
-                        new()
-                        {
-                           Title = "Data Matches",
-                            Href =  "/pages/TrdBx/MyData/Online/DataMatches",
-                            PageStatus = PageStatus.Completed
-                        },
-                        new()
-                        {
-                           Title = "Data Diagnosises",
-                            Href =  "/pages/TrdBx/MyData/Online/DataDiagnosises",
+                            Title = "Backup & Restore",
+                            Href = "/pages/TrdBx/XTools/RestoreBackup",
                             PageStatus = PageStatus.Completed
                         }
                     }
-                },
-                new()
-                {
-                    Title = "Wialon Tasks",
-                    Roles = new[] { Roles.Admin},
-                    Icon = Icons.Material.Filled.Web,
-                     Href = "/pages/TrdBx/WialonTasks/0/0",
-                    PageStatus = PageStatus.Completed
                 }
             }
                
@@ -298,12 +248,12 @@ public class MenuService : IMenuService
                     Icon = Icons.Material.Filled.Devices,
                     MenuItems = new List<MenuSectionSubItemModel>
                     {
-                        new()
-                        {
-                            Title = "Picklist",
-                            Href = "/system/picklistset",
-                            PageStatus = PageStatus.Completed
-                        },
+                        // new()
+                        // {
+                        //     Title = "Picklist",
+                        //     Href = "/system/picklistset",
+                        //     PageStatus = PageStatus.Completed
+                        // },
                         new()
                         {
                             Title = "Audit Trails",

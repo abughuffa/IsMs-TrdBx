@@ -1,4 +1,4 @@
-@using CleanArchitecture.Blazor.Server.UI.Services.JsInterop
+@* @using CleanArchitecture.Blazor.Server.UI.Services.JsInterop
 <MudButton Variant="Variant.Outlined" DropShadow="false" StartIcon="@Icons.Material.Filled.Preview" OnClick="Download">@Label</MudButton>
 @inject IJSRuntime JSRuntime
 @code {
@@ -15,4 +15,4 @@
         }
         await new Fancybox(JSRuntime).Preview(url, Array.Empty<string>());
     }
-}
+} *@

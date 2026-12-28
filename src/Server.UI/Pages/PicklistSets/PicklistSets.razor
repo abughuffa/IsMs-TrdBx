@@ -1,4 +1,4 @@
-﻿@page "/system/picklistset"
+﻿@* @page "/system/picklistset"
 @using CleanArchitecture.Blazor.Application.Features.PicklistSets.DTOs
 @using CleanArchitecture.Blazor.Application.Features.PicklistSets.Queries.Export
 @using CleanArchitecture.Blazor.Application.Features.PicklistSets.Queries.PaginationQuery
@@ -27,7 +27,7 @@
             </div>
             <MudText Typo="Typo.h4">@L[SelectedItem.GetClassDescription()]</MudText>
             <MudText Typo="Typo.body2" Class="mud-text-secondary mt-1">
-                @L["Manage system picklists, lookup values, and dictionary entries."]
+                @L["Manage system picklists, lookup valuesa, and dictionary entries."]
             </MudText>
         </div>
 
@@ -362,4 +362,4 @@
     }
 
     #endregion
-}
+} *@

@@ -1,8 +1,6 @@
-﻿using CleanArchitecture.Blazor.Application.Features.Contacts.DTOs;
-using CleanArchitecture.Blazor.Application.Features.Contacts.Specifications;
+﻿
 using CleanArchitecture.Blazor.Application.Features.Customers.Caching;
 using CleanArchitecture.Blazor.Application.Features.Customers.DTOs;
-// using CleanArchitecture.Blazor.Application.Features.Customers.Mappers;
 using CleanArchitecture.Blazor.Application.Features.Customers.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.Customers.Queries.GetById;

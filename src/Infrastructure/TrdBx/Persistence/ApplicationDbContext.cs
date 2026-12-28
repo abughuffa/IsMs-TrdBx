@@ -28,8 +28,8 @@ public partial class ApplicationDbContext
     public DbSet<WialonAccessPreset> WialonAccessPresets { get; set; }
     public DbSet<WialonAccessRule> WialonAccessRules { get; set; }
     public DbSet<Ticket> Tickets { get; set; }
-    public DbSet<LibyanaSimCard> LibyanaSimCards { get; set; }
-    public DbSet<WialonUnit> WialonUnits { get; set; }
+    // public DbSet<LibyanaSimCard> LibyanaSimCards { get; set; }
+    // public DbSet<WialonUnit> WialonUnits { get; set; }
     #endregion
 
     public DbSet<Invoice> Invoices { get; set; }

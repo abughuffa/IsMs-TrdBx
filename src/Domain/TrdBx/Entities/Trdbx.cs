@@ -404,90 +404,90 @@ public class Ticket : BaseAuditableEntity
 
 #region Database Diagnostic
 
-public class LibyanaSimCard : BaseEntity
-{
-    public string? SimCardNo { get; set; }
-    public SLStatus? SimCardStatus { get; set; }
-    public decimal? Balance { get; set; } = 0.0m;
-    public DateTime? BExDate { get; set; }
-    public DateTime? JoinDate { get; set; }
-    public string? Package { get; set; }
-    public DateTime? DExDate { get; set; }
-    public string? DataOffer { get; set; }
-    public DateTime? DOExpired { get; set; }
-}
+// public class LibyanaSimCard : BaseEntity
+// {
+//     public string? SimCardNo { get; set; }
+//     public SLStatus? SimCardStatus { get; set; }
+//     public decimal? Balance { get; set; } = 0.0m;
+//     public DateTime? BExDate { get; set; }
+//     public DateTime? JoinDate { get; set; }
+//     public string? Package { get; set; }
+//     public DateTime? DExDate { get; set; }
+//     public string? DataOffer { get; set; }
+//     public DateTime? DOExpired { get; set; }
+// }
 
-// WialonUnit.cs - Clean POCO
-public class WialonUnit : BaseEntity
-{
-    public string? UnitName { get; set; }
-    public string? Account { get; set; }
-    public string? UnitSNo { get; set; }
-    public DateTime? Deactivation { get; set; }
-    public string? SimCardNo { get; set; }
-    public WStatus? StatusOnWialon { get; set; }
-    public string? Note { get; set; }
-}
+// // WialonUnit.cs - Clean POCO
+// public class WialonUnit : BaseEntity
+// {
+//     public string? UnitName { get; set; }
+//     public string? Account { get; set; }
+//     public string? UnitSNo { get; set; }
+//     public DateTime? Deactivation { get; set; }
+//     public string? SimCardNo { get; set; }
+//     public WStatus? StatusOnWialon { get; set; }
+//     public string? Note { get; set; }
+// }
 
 
 
 
 // DataMatch.cs - Keyless Entity for Read-Only View
-public class DataMatch : IEntity
-{
-    public string? Account { get; set; }
-    public string? Client { get; set; }
-    public string? Customer { get; set; }
-    public string? WUnitSNo { get; set; }
-    public string? TUnitSNo { get; set; }
-    public string? WSimCardNo { get; set; }
-    public string? TSimCardNo { get; set; }
-    public WStatus? StatusOnWialon { get; set; }
-    public UStatus? StatusOnTrdBx { get; set; }
-    public string? TNote { get; set; }
-    public string? WNote { get; set; }
-}
+// public class DataMatch : IEntity
+// {
+//     public string? Account { get; set; }
+//     public string? Client { get; set; }
+//     public string? Customer { get; set; }
+//     public string? WUnitSNo { get; set; }
+//     public string? TUnitSNo { get; set; }
+//     public string? WSimCardNo { get; set; }
+//     public string? TSimCardNo { get; set; }
+//     public WStatus? StatusOnWialon { get; set; }
+//     public UStatus? StatusOnTrdBx { get; set; }
+//     public string? TNote { get; set; }
+//     public string? WNote { get; set; }
+// }
 
 
 
-public class DataDiagnosis : IEntity
-{
-    [Display(Name = "Account")]
-    public string? Account { get; set; }
+// public class DataDiagnosis : IEntity
+// {
+//     [Display(Name = "Account")]
+//     public string? Account { get; set; }
     
-    [Display(Name = "Client")]
-    public string? Client { get; set; }
+//     [Display(Name = "Client")]
+//     public string? Client { get; set; }
     
-    [Display(Name = "Customer")]
-    public string? Customer { get; set; }
+//     [Display(Name = "Customer")]
+//     public string? Customer { get; set; }
     
-    [Display(Name = "UnitSNo")]
-    public string? UnitSNo { get; set; }
+//     [Display(Name = "UnitSNo")]
+//     public string? UnitSNo { get; set; }
     
-    [Display(Name = "SimCardNo")]
-    public string? SimCardNo { get; set; }
+//     [Display(Name = "SimCardNo")]
+//     public string? SimCardNo { get; set; }
     
-    [Display(Name = "StatusOnWialon")]
-    public WStatus? StatusOnWialon { get; set; }
+//     [Display(Name = "StatusOnWialon")]
+//     public WStatus? StatusOnWialon { get; set; }
     
-    [Display(Name = "StatusOnTrdBx")]
-    public UStatus? StatusOnTrdBx { get; set; }
+//     [Display(Name = "StatusOnTrdBx")]
+//     public UStatus? StatusOnTrdBx { get; set; }
     
-    [Display(Name = "SimCardStatus")]
-    public SLStatus? SimCardStatus { get; set; }
+//     [Display(Name = "SimCardStatus")]
+//     public SLStatus? SimCardStatus { get; set; }
     
-    [Display(Name = "LDExDate")]
-    public DateTime? LDExDate { get; set; }
+//     [Display(Name = "LDExDate")]
+//     public DateTime? LDExDate { get; set; }
     
-    [Display(Name = "LDOExpired")]
-    public DateTime? LDOExpired { get; set; }
+//     [Display(Name = "LDOExpired")]
+//     public DateTime? LDOExpired { get; set; }
     
-    [Display(Name = "WNote")]
-    public string? WNote { get; set; }
+//     [Display(Name = "WNote")]
+//     public string? WNote { get; set; }
     
-    [Display(Name = "Balance")]
-    public decimal? Balance { get; set; }
-}
+//     [Display(Name = "Balance")]
+//     public decimal? Balance { get; set; }
+// }
 
 #endregion
 

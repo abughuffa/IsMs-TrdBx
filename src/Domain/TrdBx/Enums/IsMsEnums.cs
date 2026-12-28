@@ -72,13 +72,7 @@ public enum SmsDirection
     [Display(Name = "Outbound")] Outbound = 0,
     [Display(Name = "Inbound")] Inbound = 1
 }
-public enum SmsProvider
-{
-   [Display(Name = "Manual")] Manual = 0,
-   [Display(Name = "TpLinkLte")] TpLinkLte = 1,
-   [Display(Name = "GsmModem")] GsmModem = 2,
-   [Display(Name = "Smpp")] Smpp = 3
-}
+
 public enum SLStatus
 {
     [Display(Name = "Active")] Active = 0,

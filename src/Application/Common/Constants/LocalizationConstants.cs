@@ -23,16 +23,6 @@ public static class LocalizationConstants
         {
             Code = "en-US",
             DisplayName = "English (United States)"
-        },
-        new()
-        {
-            Code = "de-DE",
-            DisplayName = "Deutsch (Deutschland)"
-        },
-        new()
-        {
-            Code = "zh-CN",
-            DisplayName = "中文（简体，中国）"
         }
  
     };

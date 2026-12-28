@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227095134_AnnualFeePrecision";
+    public override string LastMigrationId => "20261228064222_WialonAndLibyanaTablesRemoved";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -76,71 +76,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_audit_trails_user_id");
 
                 b.ToTable("audit_trails");
-            });
-
-        modelBuilder.Entity("CleanArchitecture.Blazor.Domain.Entities.Contact", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("integer")
-                    .HasColumnName("id");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
-
-                b.Property<string>("Country")
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)")
-                    .HasColumnName("country");
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("timestamp without time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<string>("CreatedById")
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)")
-                    .HasColumnName("created_by_id");
-
-                b.Property<string>("Description")
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)")
-                    .HasColumnName("description");
-
-                b.Property<string>("Email")
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)")
-                    .HasColumnName("email");
-
-                b.Property<DateTime?>("LastModifiedAt")
-                    .HasColumnType("timestamp without time zone")
-                    .HasColumnName("last_modified_at");
-
-                b.Property<string>("LastModifiedById")
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)")
-                    .HasColumnName("last_modified_by_id");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("character varying(50)")
-                    .HasColumnName("name");
-
-                b.Property<string>("PhoneNumber")
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)")
-                    .HasColumnName("phone_number");
-
-                b.HasKey("Id")
-                    .HasName("pk_contacts");
-
-                b.HasIndex("CreatedById")
-                    .HasDatabaseName("ix_contacts_created_by_id");
-
-                b.HasIndex("LastModifiedById")
-                    .HasDatabaseName("ix_contacts_last_modified_by_id");
-
-                b.ToTable("contacts");
             });
 
         modelBuilder.Entity("CleanArchitecture.Blazor.Domain.Entities.CusPrice", b =>
@@ -627,188 +562,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_InvoiceItemGroup_ServiceLogId");
 
                 b.ToTable("InvoiceItemGroups");
-            });
-
-        modelBuilder.Entity("CleanArchitecture.Blazor.Domain.Entities.LibyanaSimCard", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("integer")
-                    .HasColumnName("id");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
-
-                b.Property<DateTime?>("BExDate")
-                    .HasColumnType("timestamp without time zone")
-                    .HasColumnName("BExDate");
-
-                b.Property<decimal?>("Balance")
-                    .HasPrecision(9, 3)
-                    .HasColumnType("numeric(9,3)")
-                    .HasColumnName("Balance");
-
-                b.Property<DateTime?>("DExDate")
-                    .HasColumnType("timestamp without time zone")
-                    .HasColumnName("DExDate");
-
-                b.Property<DateTime?>("DOExpired")
-                    .HasColumnType("timestamp without time zone")
-                    .HasColumnName("DOExpired");
-
-                b.Property<string>("DataOffer")
-                    .HasMaxLength(200)
-                    .HasColumnType("character varying(200)")
-                    .HasColumnName("DataOffer");
-
-                b.Property<DateTime?>("JoinDate")
-                    .HasColumnType("timestamp without time zone")
-                    .HasColumnName("JoinDate");
-
-                b.Property<string>("Package")
-                    .HasMaxLength(200)
-                    .HasColumnType("character varying(200)")
-                    .HasColumnName("Package");
-
-                b.Property<string>("SimCardNo")
-                    .HasMaxLength(50)
-                    .HasColumnType("character varying(50)")
-                    .HasColumnName("SimCardNo");
-
-                b.Property<int?>("SimCardStatus")
-                    .HasColumnType("integer")
-                    .HasColumnName("SimCardStatus");
-
-                b.HasKey("Id")
-                    .HasName("pk_libyana_sim_cards");
-
-                b.HasIndex("SimCardNo")
-                    .HasDatabaseName("IX_LibyanaSimCard_SimCardNo");
-
-                b.ToTable("LibyanaSimCards");
-            });
-
-        modelBuilder.Entity("CleanArchitecture.Blazor.Domain.Entities.PicklistSet", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("integer")
-                    .HasColumnName("id");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("timestamp without time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<string>("CreatedById")
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)")
-                    .HasColumnName("created_by_id");
-
-                b.Property<string>("Description")
-                    .HasMaxLength(255)
-                    .HasColumnType("character varying(255)")
-                    .HasColumnName("description");
-
-                b.Property<DateTime?>("LastModifiedAt")
-                    .HasColumnType("timestamp without time zone")
-                    .HasColumnName("last_modified_at");
-
-                b.Property<string>("LastModifiedById")
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)")
-                    .HasColumnName("last_modified_by_id");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasMaxLength(30)
-                    .HasColumnType("character varying(30)")
-                    .HasColumnName("name");
-
-                b.Property<string>("Text")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)")
-                    .HasColumnName("text");
-
-                b.Property<string>("Value")
-                    .HasMaxLength(50)
-                    .HasColumnType("character varying(50)")
-                    .HasColumnName("value");
-
-                b.HasKey("Id")
-                    .HasName("pk_picklist_sets");
-
-                b.HasIndex("Name", "Value")
-                    .IsUnique()
-                    .HasDatabaseName("ix_picklist_sets_name_value");
-
-                b.ToTable("picklist_sets");
-            });
-
-        modelBuilder.Entity("CleanArchitecture.Blazor.Domain.Entities.Product", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("integer")
-                    .HasColumnName("id");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
-
-                b.Property<string>("Brand")
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)")
-                    .HasColumnName("brand");
-
-                b.Property<DateTime?>("CreatedAt")
-                    .HasColumnType("timestamp without time zone")
-                    .HasColumnName("created_at");
-
-                b.Property<string>("CreatedById")
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)")
-                    .HasColumnName("created_by_id");
-
-                b.Property<string>("Description")
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)")
-                    .HasColumnName("description");
-
-                b.Property<DateTime?>("LastModifiedAt")
-                    .HasColumnType("timestamp without time zone")
-                    .HasColumnName("last_modified_at");
-
-                b.Property<string>("LastModifiedById")
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)")
-                    .HasColumnName("last_modified_by_id");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasMaxLength(80)
-                    .HasColumnType("character varying(80)")
-                    .HasColumnName("name");
-
-                b.Property<string>("Pictures")
-                    .HasColumnType("text")
-                    .HasColumnName("pictures");
-
-                b.Property<decimal>("Price")
-                    .HasColumnType("numeric")
-                    .HasColumnName("price");
-
-                b.Property<string>("Unit")
-                    .HasMaxLength(450)
-                    .HasColumnType("character varying(450)")
-                    .HasColumnName("unit");
-
-                b.HasKey("Id")
-                    .HasName("pk_products");
-
-                b.HasIndex("Name")
-                    .IsUnique()
-                    .HasDatabaseName("ix_products_name");
-
-                b.ToTable("products");
             });
 
         modelBuilder.Entity("CleanArchitecture.Blazor.Domain.Entities.SPackage", b =>
@@ -2171,60 +1924,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("WialonTasks");
             });
 
-        modelBuilder.Entity("CleanArchitecture.Blazor.Domain.Entities.WialonUnit", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("integer")
-                    .HasColumnName("id");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
-
-                b.Property<string>("Account")
-                    .HasMaxLength(50)
-                    .HasColumnType("character varying(50)")
-                    .HasColumnName("Account");
-
-                b.Property<DateTime?>("Deactivation")
-                    .HasColumnType("timestamp without time zone")
-                    .HasColumnName("Deactivation");
-
-                b.Property<string>("Note")
-                    .HasMaxLength(2000)
-                    .HasColumnType("character varying(2000)")
-                    .HasColumnName("Note");
-
-                b.Property<string>("SimCardNo")
-                    .HasMaxLength(50)
-                    .HasColumnType("character varying(50)")
-                    .HasColumnName("SimCardNo");
-
-                b.Property<int?>("StatusOnWialon")
-                    .HasColumnType("integer")
-                    .HasColumnName("StatusOnWialon");
-
-                b.Property<string>("UnitName")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)")
-                    .HasColumnName("UnitName");
-
-                b.Property<string>("UnitSNo")
-                    .HasMaxLength(50)
-                    .HasColumnType("character varying(50)")
-                    .HasColumnName("UnitSNo");
-
-                b.HasKey("Id")
-                    .HasName("pk_wialon_units");
-
-                b.HasIndex("SimCardNo")
-                    .HasDatabaseName("IX_WialonUnit_SimCardNo");
-
-                b.HasIndex("UnitSNo")
-                    .HasDatabaseName("IX_WialonUnit_UnitSNo");
-
-                b.ToTable("WialonUnits");
-            });
-
         modelBuilder.Entity("CleanArchitecture.Blazor.Domain.Identity.ApplicationRole", b =>
             {
                 b.Property<string>("Id")
@@ -2677,25 +2376,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_audit_trails_asp_net_users_user_id");
 
                 b.Navigation("Owner");
-            });
-
-        modelBuilder.Entity("CleanArchitecture.Blazor.Domain.Entities.Contact", b =>
-            {
-                b.HasOne("CleanArchitecture.Blazor.Domain.Identity.ApplicationUser", "CreatedBy")
-                    .WithMany()
-                    .HasForeignKey("CreatedById")
-                    .OnDelete(DeleteBehavior.NoAction)
-                    .HasConstraintName("fk_contacts_users_created_by_id");
-
-                b.HasOne("CleanArchitecture.Blazor.Domain.Identity.ApplicationUser", "LastModifiedBy")
-                    .WithMany()
-                    .HasForeignKey("LastModifiedById")
-                    .OnDelete(DeleteBehavior.NoAction)
-                    .HasConstraintName("fk_contacts_users_last_modified_by_id");
-
-                b.Navigation("CreatedBy");
-
-                b.Navigation("LastModifiedBy");
             });
 
         modelBuilder.Entity("CleanArchitecture.Blazor.Domain.Entities.CusPrice", b =>

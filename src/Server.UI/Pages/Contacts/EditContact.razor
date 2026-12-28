@@ -1,4 +1,4 @@
-﻿@page "/pages/contacts/edit/{id:int}"
+﻿@* @page "/pages/contacts/edit/{id:int}"
 @using CleanArchitecture.Blazor.Application.Features.Contacts.Commands.Update
 @using CleanArchitecture.Blazor.Application.Features.Contacts.DTOs
 @using CleanArchitecture.Blazor.Application.Features.Contacts.Queries.GetById
@@ -165,4 +165,4 @@
                ?? _command?.CreatedBy?.UserName
                ?? Users.Administrator;
     }
-}
+} *@

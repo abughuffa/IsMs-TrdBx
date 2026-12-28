@@ -1,13 +1,13 @@
-﻿using CleanArchitecture.Blazor.Domain.Common;
+﻿// using CleanArchitecture.Blazor.Domain.Common;
 
-namespace CleanArchitecture.Blazor.Domain.Events;
+// namespace CleanArchitecture.Blazor.Domain.Events;
 
-public sealed class PicklistSetDeletedEvent : DomainEvent
-{
-    public PicklistSetDeletedEvent(PicklistSet item)
-    {
-        Item = item;
-    }
+// public sealed class PicklistSetDeletedEvent : DomainEvent
+// {
+//     public PicklistSetDeletedEvent(PicklistSet item)
+//     {
+//         Item = item;
+//     }
 
-    public PicklistSet Item { get; }
-}
+//     public PicklistSet Item { get; }
+// }
