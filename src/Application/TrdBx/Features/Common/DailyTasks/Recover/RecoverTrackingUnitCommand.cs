@@ -49,7 +49,7 @@ public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTracking
 
         var serviceLog = new ServiceLog()
         {
-            Description = string.Format("استرجاع الوحدة ({0}) من الأصل ({1}).", unit.SNo, asset.TrackedAssetCode),
+            Description = string.Format("استرجاع الوحدة ({0}) من الأصل ({1}).", unit.SNo, asset.GetCodeOrNo()),
             ServiceNo = serviceNo,
             ServiceTask = ServiceTask.Recover,
             CustomerId = (int)unit.CustomerId,

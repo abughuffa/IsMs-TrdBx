@@ -211,6 +211,9 @@ public class TrackedAsset : BaseAuditableEntity
     
     // Navigation Properties
     public  List<TrackingUnit> TrackingUnits { get; set; } = new List<TrackingUnit>();
+
+    /// <summary>The asset code, or the asset number when the asset has no code.</summary>
+    public string GetCodeOrNo() => string.IsNullOrWhiteSpace(TrackedAssetCode) ? TrackedAssetNo : TrackedAssetCode;
 }
 
 #endregion

@@ -107,7 +107,7 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
         {
             case UStatus.Used:
                 {
-                    serviceLog.Description = string.Format("استبدال الوحدة ({0}) بالوحدة المستعملة ({1}) للأصل ({2})", runit.SNo, sunit.SNo, asset.TrackedAssetCode);
+                    serviceLog.Description = string.Format("استبدال الوحدة ({0}) بالوحدة المستعملة ({1}) للأصل ({2})", runit.SNo, sunit.SNo, asset.GetCodeOrNo());
                     serviceLog.Amount = await _subscriptionServices.ServicPriceeResolverAsync(context, ServiceTask.Replace);
 
                     sunit.WryDate = newSelectedWarrenty ? request.TsDate : sunit.WryDate;
@@ -124,7 +124,7 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
             case UStatus.Reserved:
             case UStatus.New:
                 {
-                    serviceLog.Description = string.Format("استبدال الوحدة ({0}) بالوحدة الجديدة ({1}) للأصل ({2})", runit.SNo, sunit.SNo, asset.TrackedAssetNo);
+                    serviceLog.Description = string.Format("استبدال الوحدة ({0}) بالوحدة الجديدة ({1}) للأصل ({2})", runit.SNo, sunit.SNo, asset.GetCodeOrNo());
                     sunit.WryDate = newSelectedWarrenty ? request.TsDate : request.TsDate.AddYears(1);
 
                     serviceLog.Amount = sprice.Price;

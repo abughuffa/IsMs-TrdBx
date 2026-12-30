@@ -83,7 +83,7 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
             case UStatus.Used:
                 {
                     serviceLog.ServiceTask = ServiceTask.ReInstall;
-                    serviceLog.Description = string.Format("إعادة تركيب الوحدة المستعملة ({0}) في الأصل ({1}).", unit.SNo, asset.TrackedAssetCode);
+                    serviceLog.Description = string.Format("إعادة تركيب الوحدة المستعملة ({0}) في الأصل ({1}).", unit.SNo, asset.GetCodeOrNo());
                     serviceLog.IsDeserved = request.CreateDeservedServices;
                     serviceLog.Amount = await _subscriptionServices.ServicPriceeResolverAsync(context,ServiceTask.ReInstall);
 
@@ -101,7 +101,7 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
             case UStatus.Reserved:
                 {
                     serviceLog.ServiceTask = ServiceTask.Install;
-                    serviceLog.Description = string.Format("تركيب الوحدة الجديدة ({0}) في الأصل ({1}).", unit.SNo, asset.TrackedAssetCode);
+                    serviceLog.Description = string.Format("تركيب الوحدة الجديدة ({0}) في الأصل ({1}).", unit.SNo, asset.GetCodeOrNo());
                     serviceLog.IsDeserved = true;
 
                     serviceLog.Amount = price.Price;

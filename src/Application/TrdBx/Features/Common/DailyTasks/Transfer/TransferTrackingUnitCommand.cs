@@ -91,7 +91,7 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
 
         oasset.AddDomainEvent(new TrackedAssetUpdatedEvent(oasset));
 
-        serviceLog.Description = string.Format("نقل الوحدة ({0}) من الاصل ({1}) إلى الاصل ({2}).", unit.SNo, oasset.TrackedAssetCode, asset.TrackedAssetCode);
+        serviceLog.Description = string.Format("نقل الوحدة ({0}) من الاصل ({1}) إلى الاصل ({2}).", unit.SNo, oasset.GetCodeOrNo(), asset.GetCodeOrNo());
         serviceLog.IsDeserved = request.CreateDeservedServices;
 
 
