@@ -321,4 +321,7 @@
     <data name="Tickets Report" xml:space="preserve">
       <value>تقرير البطاقات</value>
     </data>
+    <data name="Tools" xml:space="preserve">
+      <value>الأدوات</value>
+    </data>
 </root>
