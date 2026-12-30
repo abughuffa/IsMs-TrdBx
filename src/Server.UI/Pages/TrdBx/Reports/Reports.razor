@@ -15,75 +15,147 @@
         </div>
     </header>
 
-    @* Three columns: Tickets alone in the middle, then one report on each side of an empty middle cell.
-       The empty cells are only there on wide screens; narrower ones show the cards two or one per row. *@
     <MudGrid Spacing="3" Class="mt-2">
-        <MudItem md="4" Class="d-none d-md-block" />
-        <MudItem xs="12" md="4">@ReportCard(Tickets)</MudItem>
-        <MudItem md="4" Class="d-none d-md-block" />
-
-        @foreach (var (start, end) in Pairs)
-        {
-            <MudItem xs="12" sm="6" md="4">@ReportCard(start)</MudItem>
-            <MudItem md="4" Class="d-none d-md-block" />
-            <MudItem xs="12" sm="6" md="4">@ReportCard(end)</MudItem>
-        }
+        
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardHeader>
+                    <CardHeaderAvatar>
+                        <MudIcon Icon="@Icons.Material.Filled.EventRepeat" Color="Color.Primary" />
+                    </CardHeaderAvatar>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">@L["Last Subscriptions"]</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.body2">
+                        @L["The last subscription of each active unit: what expires or is due for renewal, and data problems to fix or review."]
+                    </MudText>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton Href="/pages/TrdBx/Reports/LastSubscriptions" Variant="Variant.Text" Color="Color.Primary">@L["Open"]</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardHeader>
+                    <CardHeaderAvatar>
+                        <MudIcon Icon="@Icons.Material.Filled.ReceiptLong" Color="Color.Primary" />
+                    </CardHeaderAvatar>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">@L["Deserved Service Logs"]</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.body2">
+                        @L["Every deserved service log and whether it has been invoiced and paid."]
+                    </MudText>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton Href="/pages/TrdBx/Reports/DeservedServiceLogs" Variant="Variant.Text" Color="Color.Primary">@L["Open"]</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardHeader>
+                    <CardHeaderAvatar>
+                        <MudIcon Icon="@Icons.Material.Filled.RequestQuote" Color="Color.Primary" />
+                    </CardHeaderAvatar>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">@L["Invoices"]</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.body2">
+                        @L["Every invoice with its totals, payment and what is overdue."]
+                    </MudText>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton Href="/pages/TrdBx/Reports/Invoices" Variant="Variant.Text" Color="Color.Primary">@L["Open"]</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardHeader>
+                    <CardHeaderAvatar>
+                        <MudIcon Icon="@Icons.Material.Filled.ConfirmationNumber" Color="Color.Primary" />
+                    </CardHeaderAvatar>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">@L["Tickets"]</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.body2">
+                        @L["Every ticket with its progress, unit, customer and service log."]
+                    </MudText>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton Href="/pages/TrdBx/Reports/Tickets" Variant="Variant.Text" Color="Color.Primary">@L["Open"]</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardHeader>
+                    <CardHeaderAvatar>
+                        <MudIcon Icon="@Icons.Material.Filled.CompareArrows" Color="Color.Primary" />
+                    </CardHeaderAvatar>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">@L["Units vs Wialon"]</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.body2">
+                        @L["Tracking units compared with live Wialon: serial number, name, phone and owner customer."]
+                    </MudText>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton Href="/pages/TrdBx/Reports/UnitsVsWialon" Variant="Variant.Text" Color="Color.Primary">@L["Open"]</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardHeader>
+                    <CardHeaderAvatar>
+                        <MudIcon Icon="@Icons.Material.Filled.ManageAccounts" Color="Color.Primary" />
+                    </CardHeaderAvatar>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">@L["Customers vs Wialon"]</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.body2">
+                        @L["Customers compared with live Wialon: user, account, unit group and stored Wialon ids."]
+                    </MudText>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton Href="/pages/TrdBx/Reports/CustomersVsWialon" Variant="Variant.Text" Color="Color.Primary">@L["Open"]</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardHeader>
+                    <CardHeaderAvatar>
+                        <MudIcon Icon="@Icons.Material.Filled.SimCard" Color="Color.Primary" />
+                    </CardHeaderAvatar>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">@L["SIM Cards Expiry"]</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudText Typo="Typo.body2">
+                        @L["SIM card expiry dates of installed units on an impulse chart, with recharge of expired SIM cards."]
+                    </MudText>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton Href="/pages/TrdBx/Reports/SimCardsExpiry" Variant="Variant.Text" Color="Color.Primary">@L["Open"]</MudButton>
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
     </MudGrid>
 </MudPaper>
-
-@code {
-    /// <summary>A report on this page; the title and description are resource keys.</summary>
-    private sealed record ReportLink(string Title, string Description, string Href, string Icon);
-
-    private static readonly ReportLink Tickets =
-        new("Tickets",
-            "Every ticket with its progress, unit, customer and service log.",
-            "/pages/TrdBx/Reports/Tickets", Icons.Material.Filled.ConfirmationNumber);
-
-    /// <summary>The rows under Tickets: the report at the start side and the one at the end side.</summary>
-    private static readonly (ReportLink Start, ReportLink End)[] Pairs =
-    [
-        (
-            new("Deserved Service Logs",
-                "Every deserved service log and whether it has been invoiced and paid.",
-                "/pages/TrdBx/Reports/DeservedServiceLogs", Icons.Material.Filled.ReceiptLong),
-            new("Invoices",
-                "Every invoice with its totals, payment and what is overdue.",
-                "/pages/TrdBx/Reports/Invoices", Icons.Material.Filled.RequestQuote)
-        ),
-        (
-            new("SIM Cards Expiry",
-                "SIM card expiry dates of installed units on an impulse chart, with recharge of expired SIM cards.",
-                "/pages/TrdBx/Reports/SimCardsExpiry", Icons.Material.Filled.SimCard),
-            new("Last Subscriptions",
-                "The last subscription of each active unit: what expires or is due for renewal, and data problems to fix or review.",
-                "/pages/TrdBx/Reports/LastSubscriptions", Icons.Material.Filled.EventRepeat)
-        ),
-        (
-            new("Customers vs Wialon",
-                "Customers compared with live Wialon: user, account, unit group and stored Wialon ids.",
-                "/pages/TrdBx/Reports/CustomersVsWialon", Icons.Material.Filled.ManageAccounts),
-            new("Units vs Wialon",
-                "Tracking units compared with live Wialon: serial number, name, phone and owner customer.",
-                "/pages/TrdBx/Reports/UnitsVsWialon", Icons.Material.Filled.CompareArrows)
-        )
-    ];
-
-    private RenderFragment ReportCard(ReportLink report) =>
-        @<MudCard Outlined="true" Class="d-flex flex-column" Style="height:100%">
-            <MudCardHeader>
-                <CardHeaderAvatar>
-                    <MudIcon Icon="@report.Icon" Color="Color.Primary" />
-                </CardHeaderAvatar>
-                <CardHeaderContent>
-                    <MudText Typo="Typo.h6">@L[report.Title]</MudText>
-                </CardHeaderContent>
-            </MudCardHeader>
-            <MudCardContent Class="flex-grow-1">
-                <MudText Typo="Typo.body2">@L[report.Description]</MudText>
-            </MudCardContent>
-            <MudCardActions>
-                <MudButton Href="@report.Href" Variant="Variant.Text" Color="Color.Primary">@L["Open"]</MudButton>
-            </MudCardActions>
-        </MudCard>;
-}
