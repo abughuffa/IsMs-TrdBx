@@ -1257,4 +1257,10 @@
   <data name="This permission is inherited and cannot be modified." xml:space="preserve">
     <value>هذه الصلاحية موروثة ولا يمكن تعديلها.</value>
   </data>
+  <data name="Allows updating customers from Wialon in the Customers vs Wialon report." xml:space="preserve">
+    <value>يسمح بتحديث العملاء من ويلون في تقرير العملاء مقابل ويلون.</value>
+  </data>
+  <data name="Sync customers" xml:space="preserve">
+    <value>مزامنة العملاء</value>
+  </data>
 </root>

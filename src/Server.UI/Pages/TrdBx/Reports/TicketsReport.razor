@@ -1,0 +1,365 @@
+@page "/pages/TrdBx/Reports/Tickets"
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Common
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Tickets.Analysis
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Tickets.DTOs
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Tickets.Queries
+@using CleanArchitecture.Blazor.Domain.Enums
+@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Reports.Components
+
+@attribute [Authorize(Policy = Permissions.Reports.View)]
+@inject IStringLocalizer<TicketsReport> L
+@inject BlazorDownloadFileService DownloadFileService
+@inject ReportResultCache ReportCache
+
+<PageTitle>@L["Tickets Report"]</PageTitle>
+
+<MudPaper Class="page-card" Elevation="0">
+    <header class="page-card__header d-flex flex-column flex-sm-row align-start justify-space-between gap-4">
+        <div class="page-card__heading">
+            <div class="page-card__breadcrumb d-flex align-center">
+                <MudBreadcrumbs Items="_breadcrumbItems">
+                    <SeparatorTemplate>
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="rtl-flip" />
+                    </SeparatorTemplate>
+                </MudBreadcrumbs>
+            </div>
+            <MudText Typo="Typo.h4">@L["Tickets Report"]</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary mt-1">
+                @L["Every ticket with its progress, unit, customer and service log, checked as of today."]
+                @if (_report?.From is { } from)
+                {
+                    <span>@(" ")@L["Creation dates"]: <bdi dir="ltr">@from.ToString("yyyy-MM-dd")</bdi> – <bdi dir="ltr">@_report.To?.ToString("yyyy-MM-dd")</bdi></span>
+                }
+            </MudText>
+        </div>
+        <MudStack Row Spacing="2">
+            <ReportGenerateButton GeneratedAtUtc="_generatedAtUtc" Loading="_loading" OnClick="LoadAsync" />
+            @if (_accessRights.Export)
+            {
+                <MudLoadingButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Custom.FileFormats.FileExcel"
+                                  Loading="_exporting" Disabled="_loading || _report is null" OnClick="ExportAsync">
+                    @L["Export to Excel"]
+                </MudLoadingButton>
+            }
+        </MudStack>
+    </header>
+
+    @* The period is applied when the report is generated (each period is cached separately); the other filters work on the loaded rows. *@
+    <MudGrid Spacing="2" Class="mt-2">
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="string" Label="@L["Period"]" Value="_periodKey" ValueChanged="OnPeriodChanged" Dense="true" Variant="Variant.Outlined">
+                @foreach (var (key, label) in PeriodOptions)
+                {
+                    <MudSelectItem Value="key">@L[label]</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="int?" Label="@L["Parent customer"]" @bind-Value="_parentId" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(id => id is int p ? _parents.GetValueOrDefault(p, $"#{p}") : string.Empty)">
+                @foreach (var parent in _parents.OrderBy(p => p.Value, StringComparer.CurrentCulture))
+                {
+                    <MudSelectItem T="int?" Value="parent.Key">@parent.Value</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="ServiceTask?" Label="@L["Service task"]" @bind-Value="_task" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(t => t?.GetLocalizedName() ?? string.Empty)">
+                @foreach (var type in Enum.GetValues<ServiceTask>())
+                {
+                    <MudSelectItem T="ServiceTask?" Value="type">@type.GetLocalizedName()</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="TicketStatus?" Label="@L["Ticket status"]" @bind-Value="_ticketStatus" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(s => s is { } status ? status.GetLocalizedName() : string.Empty)">
+                @foreach (var status in Enum.GetValues<TicketStatus>())
+                {
+                    <MudSelectItem T="TicketStatus?" Value="status">@status.GetLocalizedName()</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="1">
+            <MudSelect T="ReportStatus?" Label="@L["Status"]" @bind-Value="_status" Clearable="true" Dense="true" Variant="Variant.Outlined">
+                @foreach (var status in Enum.GetValues<ReportStatus>().Reverse())
+                {
+                    <MudSelectItem T="ReportStatus?" Value="status">@L[status.ToString()]</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="TicketIssue?" Label="@L["Issue"]" @bind-Value="_issue" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(i => i is { } issue ? TicketIssues.Get(issue).Code : string.Empty)">
+                @foreach (var info in TicketIssues.All)
+                {
+                    <MudSelectItem T="TicketIssue?" Value="info.Issue">@info.Code — @info.Meaning</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </MudGrid>
+
+    @if (_report is null && !_loading)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" Class="my-4">@L["This report has not been generated for these settings yet. Press Generate to build it."]</MudAlert>
+    }
+
+    @if (_report is not null)
+    {
+        var view = View;
+        <MudStack Row Wrap="Wrap.Wrap" Spacing="2" Class="my-4">
+            <ReportSummaryCard Label="@L["Tickets"]" Value="@view.Tickets.ToString()" />
+            @foreach (var ticketStatus in Enum.GetValues<TicketStatus>())
+            {
+                <ReportSummaryCard Label="@ticketStatus.GetLocalizedName()" Value="@view.Count(ticketStatus).ToString()"
+                                   Color="@TicketStatusColor(ticketStatus)" OnClick="@(() => ToggleTicketStatus(ticketStatus))" />
+            }
+            <ReportSummaryCard Label="@L["Fix"]" Value="@view.Fix.ToString()" Color="Color.Error" OnClick="@(() => ToggleStatus(ReportStatus.Fix))" />
+            <ReportSummaryCard Label="@L["Review"]" Value="@view.Review.ToString()" Color="Color.Warning" OnClick="@(() => ToggleStatus(ReportStatus.Review))" />
+            <ReportSummaryCard Label="@L["OK"]" Value="@view.Ok.ToString()" Color="Color.Success" OnClick="@(() => ToggleStatus(ReportStatus.OK))" />
+        </MudStack>
+
+        <MudStack Row Wrap="Wrap.Wrap" Spacing="1" Class="mb-3">
+            @foreach (var (info, rows) in view.IssueCounts.Where(x => x.Rows > 0))
+            {
+                <MudTooltip Text="@($"{AppText.Get(info.Meaning)}. {AppText.Get(info.Recommendation)}")">
+                    <MudChip T="string" Size="Size.Small" Color="@(info.Severity == IssueSeverity.Fix ? Color.Error : Color.Warning)"
+                             Variant="@(_issue == info.Issue ? Variant.Filled : Variant.Outlined)" OnClick="@(() => ToggleIssue(info.Issue))">
+                        @info.Code: @rows
+                    </MudChip>
+                </MudTooltip>
+            }
+        </MudStack>
+    }
+
+    <MudDataGrid T="TicketRowDto" Items="@(_report is null ? [] : View.Rows)" Loading="_loading"
+                 QuickFilter="QuickFilter" Dense="true" Hover="true" FixedHeader="true" Height="calc(100vh - 420px)"
+                 SortMode="SortMode.Single" RowsPerPage="50" ColumnResizeMode="ResizeMode.Column">
+        <ToolBarContent>
+            <MudText Typo="Typo.subtitle2">@L["Rows"]: @(_report is null ? 0 : View.Tickets)</MudText>
+            <MudSpacer />
+            <MudTextField T="string" @bind-Value="_search" Placeholder="@L["Search ticket no, SNo, customer, service log"]" Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" DebounceInterval="300" Clearable="true" Class="mt-0" />
+        </ToolBarContent>
+        <Columns>
+            <HierarchyColumn T="TicketRowDto" />
+            <PropertyColumn Property="x => x.Status" Title="@L["Status"]">
+                <CellTemplate>
+                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@L[context.Item.Status.ToString()]</MudChip>
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.TicketNo" Title="@L["Ticket no"]">
+                <CellTemplate>
+                    <MudLink Href="@($"/pages/TrdBx/Tickets/{context.Item.TicketId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")" Typo="Typo.body2">@context.Item.TicketNo</MudLink>
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.ServiceTask" Title="@L["Service task"]">
+                <CellTemplate>@context.Item.ServiceTask.GetLocalizedName()</CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.TicketStatus" Title="@L["Ticket status"]">
+                <CellTemplate>@context.Item.TicketStatus.GetLocalizedName()</CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.CreatedDate" Title="@L["Created"]" Format="yyyy-MM-dd" />
+            <PropertyColumn Property="x => x.ClosedDate" Title="@L["Closed"]" Format="yyyy-MM-dd" />
+            <PropertyColumn Property="x => x.DaysWaiting" Title="@L["Days waiting"]" />
+            <PropertyColumn Property="x => x.SNo" Title="@L["SNo"]">
+                <CellTemplate>
+                    <MudLink Href="@($"/pages/TrdBx/TrackingUnits/{context.Item.UnitId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")" Typo="Typo.body2">@context.Item.SNo</MudLink>
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.Parent" Title="@L["Parent"]" />
+            <PropertyColumn Property="x => x.Customer" Title="@L["Customer"]" />
+            <PropertyColumn Property="x => x.ServiceNo" Title="@L["Service log"]" />
+            <PropertyColumn Property="x => x.IssueCodes" Title="@L["Issues"]" />
+        </Columns>
+        <ChildRowContent>
+            <MudSimpleTable Dense="true" Elevation="0" Class="ma-2">
+                <tbody>
+                    <tr><th style="width:200px">@L["Description"]</th><td>@context.Item.Description</td></tr>
+                    <tr><th>@L["Unit status"]</th><td>@context.Item.UnitStatus.GetLocalizedName()</td></tr>
+                    <tr><th>@L["Accepted"]</th><td>@context.Item.AcceptedDate?.ToString("yyyy-MM-dd")</td></tr>
+                    <tr><th>@L["Days to close"]</th><td>@context.Item.DaysToClose</td></tr>
+                    <tr><th>@L["Service log date"]</th><td>@context.Item.ServiceDate?.ToString("yyyy-MM-dd")</td></tr>
+                    <tr><th>@L["Ticket note"]</th><td>@context.Item.TicketNote</td></tr>
+                    <tr><th>@L["Notes"]</th><td>@context.Item.Notes</td></tr>
+                    <tr><th>@L["Recommendation"]</th><td>@context.Item.Recommendation</td></tr>
+                </tbody>
+            </MudSimpleTable>
+        </ChildRowContent>
+        <PagerContent>
+            <MudDataGridPager T="TicketRowDto" PageSizeOptions="@(new[] { 25, 50, 100, 500, 1000 })" />
+        </PagerContent>
+    </MudDataGrid>
+</MudPaper>
+
+@code {
+    private readonly List<BreadcrumbItem> _breadcrumbItems =
+    [
+        new(AppText.Get("Home"), "/"),
+        new(AppText.Get("Reports"), "/pages/TrdBx/Reports"),
+        new(AppText.Get("Tickets"), null, true)
+    ];
+
+    private static readonly (string Key, string Label)[] PeriodOptions =
+    [
+        ("All", "All dates"),
+        (nameof(ReportPeriod.Today), "Today"),
+        (nameof(ReportPeriod.ThisWeek), "This week (Sat–Fri)"),
+        (nameof(ReportPeriod.ThisMonth), "This month"),
+        (nameof(ReportPeriod.ThisYear), "This year")
+    ];
+
+    private ReportsAccessRights _accessRights = new();
+    private TicketsReportDto? _report;
+    private DateTime? _generatedAtUtc;
+    private Dictionary<int, string> _parents = new();
+    private bool _loading;
+    private bool _exporting;
+
+    private string _periodKey = "All";
+    private int? _parentId;
+    private ServiceTask? _task;
+    private TicketStatus? _ticketStatus;
+    private ReportStatus? _status;
+    private TicketIssue? _issue;
+    private string? _search;
+
+    private ReportPeriod? Period => Enum.TryParse<ReportPeriod>(_periodKey, out var period) ? period : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _accessRights = await PermissionService.GetAccessRightsAsync<ReportsAccessRights>();
+        ShowCached();
+    }
+
+    /// <summary>The period is applied in the database, so each period has its own cached result.</summary>
+    private string CacheParameters => _periodKey;
+
+    /// <summary>Shows the cached result for the current settings, or nothing until it is generated.</summary>
+    private void ShowCached()
+    {
+        var cached = ReportCache.Get<TicketsReportDto>(CacheParameters);
+        _generatedAtUtc = cached?.GeneratedAtUtc;
+        if (cached is null) _report = null;
+        else Apply(cached.Report);
+    }
+
+    private void Apply(TicketsReportDto report)
+    {
+        _report = report;
+        _parents = _report.Rows.GroupBy(r => r.ParentId).ToDictionary(g => g.Key, g => g.First().Parent);
+        if (_parentId is int p && !_parents.ContainsKey(p)) _parentId = null;
+    }
+
+    /// <summary>Generates the report from the database and caches it.</summary>
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            var result = await Mediator.Send(new GetTicketsReportQuery { Period = Period });
+            if (result.Succeeded)
+            {
+                var cached = ReportCache.Set(CacheParameters, result.Data!);
+                _generatedAtUtc = cached.GeneratedAtUtc;
+                Apply(cached.Report);
+            }
+            else
+            {
+                Snackbar.Add(result.ErrorMessage, Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"{L["Loading the report failed"]}: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void OnPeriodChanged(string key)
+    {
+        _periodKey = key;
+        ShowCached();
+    }
+
+    /// <summary>The loaded report narrowed by the other filters; summary figures follow it.</summary>
+    private TicketsReportDto View => new()
+    {
+        Today = _report!.Today,
+        Period = _report.Period,
+        From = _report.From,
+        To = _report.To,
+        Rows = _report.Rows
+            .Where(r => _parentId is null || r.ParentId == _parentId)
+            .Where(r => _task is null || r.ServiceTask == _task)
+            .Where(r => _ticketStatus is null || r.TicketStatus == _ticketStatus)
+            .Where(r => _status is null || r.Status == _status)
+            .Where(r => _issue is null || r.Issues.Contains(_issue.Value))
+            .ToList()
+    };
+
+    private bool QuickFilter(TicketRowDto row) =>
+        string.IsNullOrWhiteSpace(_search)
+        || new[] { row.TicketNo, row.SNo, row.Parent, row.Customer, row.ServiceNo }
+            .Any(v => v?.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase) == true);
+
+    private async Task ExportAsync()
+    {
+        _exporting = true;
+        try
+        {
+            var result = await Mediator.Send(new ExportTicketsReportQuery
+            {
+                Period = Period,
+                ParentCustomerId = _parentId,
+                ServiceTask = _task,
+                TicketStatus = _ticketStatus,
+                Status = _status,
+                Issue = _issue
+            });
+            await result.MatchAsync(
+                async file =>
+                {
+                    await DownloadFileService.DownloadFileAsync(file.FileName, file.Content, file.ContentType);
+                    Snackbar.Add(AppStrings.ExportSuccess, Severity.Info);
+                },
+                errors =>
+                {
+                    Snackbar.Add(errors, Severity.Error);
+                    return Task.CompletedTask;
+                });
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"{L["Export failed"]}: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _exporting = false;
+        }
+    }
+
+    private void ToggleIssue(TicketIssue issue) => _issue = _issue == issue ? null : issue;
+    private void ToggleStatus(ReportStatus status) => _status = _status == status ? null : status;
+
+    private void ToggleTicketStatus(TicketStatus status) => _ticketStatus = _ticketStatus == status ? null : status;
+
+    private static Color TicketStatusColor(TicketStatus status) => status switch
+    {
+        TicketStatus.Opened => Color.Warning,
+        TicketStatus.Accepted => Color.Info,
+        TicketStatus.Rejected => Color.Error,
+        _ => Color.Success
+    };
+
+    private static Color StatusColor(ReportStatus status) => status switch
+    {
+        ReportStatus.Fix => Color.Error,
+        ReportStatus.Review => Color.Warning,
+        _ => Color.Success
+    };
+}

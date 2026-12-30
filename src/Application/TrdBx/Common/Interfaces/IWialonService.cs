@@ -238,6 +238,12 @@ public interface IWialonService
     /// </summary>
     Task<IReadOnlyDictionary<long, IReadOnlyList<long>>> ListUnitGroupMembersAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Reads the general properties (id, name, creator, account) of every item of a type the session user can see,
+    /// in one core/search_items call. itemsType is a Wialon item type: "user", "avl_resource", "avl_unit_group"...
+    /// </summary>
+    Task<IReadOnlyList<WialonItemInfo>> ListItemsAsync(string itemsType, CancellationToken cancellationToken = default);
+
     // ========== CUSTOMER PROVISIONING ==========
 
     /// <summary>

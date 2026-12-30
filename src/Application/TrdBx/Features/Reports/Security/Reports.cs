@@ -19,6 +19,9 @@ public static partial class Permissions
 
         [Description("Allows updating tracking units from Wialon in the Units vs Wialon report.")]
         public const string SyncTrackingUnits = "Permissions.Reports.SyncTrackingUnits";
+
+        [Description("Allows updating customers from Wialon in the Customers vs Wialon report.")]
+        public const string SyncCustomers = "Permissions.Reports.SyncCustomers";
     }
 }
 
@@ -28,4 +31,5 @@ public class ReportsAccessRights
     public bool Export { get; set; }
     public bool RechargeSimCards { get; set; }
     public bool SyncTrackingUnits { get; set; }
+    public bool SyncCustomers { get; set; }
 }

@@ -156,4 +156,16 @@
     <data name="SIM card expiry dates of installed units on an impulse chart, with recharge of expired SIM cards." xml:space="preserve">
       <value>تواريخ انتهاء شرائح الوحدات المركبة على مخطط نبضي، مع شحن الشرائح المنتهية.</value>
     </data>
+    <data name="Customers vs Wialon" xml:space="preserve">
+      <value>العملاء مقابل ويلون</value>
+    </data>
+    <data name="Customers compared with live Wialon: user, account, unit group and stored Wialon ids." xml:space="preserve">
+      <value>مقارنة العملاء مع ويلون مباشرة: المستخدم والحساب ومجموعة الوحدات ومعرّفات ويلون المخزنة.</value>
+    </data>
+    <data name="Tickets" xml:space="preserve">
+      <value>البطاقات</value>
+    </data>
+    <data name="Every ticket with its progress, unit, customer and service log." xml:space="preserve">
+      <value>كل بطاقة مع تقدمها ووحدتها وعميلها وسجل خدمتها.</value>
+    </data>
 </root>

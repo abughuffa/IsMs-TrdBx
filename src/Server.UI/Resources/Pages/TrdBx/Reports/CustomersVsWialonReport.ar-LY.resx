@@ -1,0 +1,306 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Wialon read at" xml:space="preserve">
+    <value>قراءة ويلون في</value>
+  </data>
+  <data name="Export to Excel" xml:space="preserve">
+    <value>تصدير إلى إكسل</value>
+  </data>
+  <data name="Parent customer" xml:space="preserve">
+    <value>العميل الرئيسي</value>
+  </data>
+  <data name="Presence" xml:space="preserve">
+    <value>الوجود</value>
+  </data>
+  <data name="Both" xml:space="preserve">
+    <value>في الاثنين</value>
+  </data>
+  <data name="Local only" xml:space="preserve">
+    <value>محلي فقط</value>
+  </data>
+  <data name="Wialon only" xml:space="preserve">
+    <value>ويلون فقط</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Issue" xml:space="preserve">
+    <value>المشكلة</value>
+  </data>
+  <data name="Issues" xml:space="preserve">
+    <value>المشاكل</value>
+  </data>
+  <data name="Rows" xml:space="preserve">
+    <value>الصفوف</value>
+  </data>
+  <data name="Parent" xml:space="preserve">
+    <value>العميل الرئيسي</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>العميل</value>
+  </data>
+  <data name="Local" xml:space="preserve">
+    <value>محلي</value>
+  </data>
+  <data name="Matched by" xml:space="preserve">
+    <value>طريقة المطابقة</value>
+  </data>
+  <data name="Expected" xml:space="preserve">
+    <value>المتوقع</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>ملاحظات</value>
+  </data>
+  <data name="Recommendation" xml:space="preserve">
+    <value>التوصية</value>
+  </data>
+  <data name="Loading the report failed" xml:space="preserve">
+    <value>فشل تحميل التقرير</value>
+  </data>
+  <data name="Export failed" xml:space="preserve">
+    <value>فشل التصدير</value>
+  </data>
+  <data name="Update {0} from Wialon" xml:space="preserve">
+    <value>تحديث {0} من ويلون</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>تحديث</value>
+  </data>
+  <data name="Update from Wialon" xml:space="preserve">
+    <value>تحديث من ويلون</value>
+  </data>
+  <data name="Update from Wialon failed" xml:space="preserve">
+    <value>فشل التحديث من ويلون</value>
+  </data>
+  <data name="This report has not been generated yet. Press Generate to build it." xml:space="preserve">
+    <value>لم يتم إنشاء هذا التقرير بعد. اضغط على "إنشاء التقرير" لإعداده.</value>
+  </data>
+  <data name="Fix" xml:space="preserve">
+    <value>تصحيح</value>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>مراجعة</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>موافق</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="Customers vs Wialon" xml:space="preserve">
+    <value>العملاء مقابل ويلون</value>
+  </data>
+  <data name="Customers compared with live Wialon: user, account, unit group and stored Wialon ids." xml:space="preserve">
+    <value>مقارنة العملاء مع ويلون مباشرة: المستخدم والحساب ومجموعة الوحدات ومعرّفات ويلون المخزنة.</value>
+  </data>
+  <data name="Wialon users" xml:space="preserve">
+    <value>مستخدم على ويلون</value>
+  </data>
+  <data name="Customers" xml:space="preserve">
+    <value>العملاء</value>
+  </data>
+  <data name="Wialon" xml:space="preserve">
+    <value>ويلون</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>لا</value>
+  </data>
+  <data name="Wialon returned far fewer users than there are local customers. The Wialon token's user may not see all users; check the token on the Wialon settings page before acting on NOT-ON-WIALON rows." xml:space="preserve">
+    <value>أعاد ويلون عددًا من المستخدمين أقل بكثير من العملاء المحليين. قد لا يرى مستخدم رمز ويلون كل المستخدمين؛ تحقق من الرمز في صفحة إعدادات ويلون قبل معالجة صفوف NOT-ON-WIALON.</value>
+  </data>
+  <data name="Search customer, user, account, group" xml:space="preserve">
+    <value>بحث بالعميل أو المستخدم أو الحساب أو المجموعة</value>
+  </data>
+  <data name="Billing plan" xml:space="preserve">
+    <value>خطة العمل</value>
+  </data>
+  <data name="Local user name" xml:space="preserve">
+    <value>اسم المستخدم المحلي</value>
+  </data>
+  <data name="Wialon user name" xml:space="preserve">
+    <value>اسم المستخدم في ويلون</value>
+  </data>
+  <data name="Local account" xml:space="preserve">
+    <value>الحساب المحلي</value>
+  </data>
+  <data name="Wialon account" xml:space="preserve">
+    <value>الحساب في ويلون</value>
+  </data>
+  <data name="Wialon unit group" xml:space="preserve">
+    <value>مجموعة الوحدات في ويلون</value>
+  </data>
+  <data name="Update the local user name and Wialon ids from Wialon" xml:space="preserve">
+    <value>تحديث اسم المستخدم المحلي ومعرّفات ويلون من ويلون</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>متاح</value>
+  </data>
+  <data name="Wialon user id" xml:space="preserve">
+    <value>معرّف مستخدم ويلون</value>
+  </data>
+  <data name="Unit group id" xml:space="preserve">
+    <value>معرّف مجموعة الوحدات</value>
+  </data>
+  <data name="Unit group name" xml:space="preserve">
+    <value>اسم مجموعة الوحدات</value>
+  </data>
+  <data name="Account id" xml:space="preserve">
+    <value>معرّف الحساب</value>
+  </data>
+  <data name="Stored id" xml:space="preserve">
+    <value>المعرّف المخزن</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Not found" xml:space="preserve">
+    <value>غير موجود</value>
+  </data>
+  <data name="Update customer {0} from Wialon? Local user name '{1}' becomes '{2}', and its Wialon user and unit group ids are set from Wialon. Nothing changes on Wialon." xml:space="preserve">
+    <value>تحديث العميل {0} من ويلون؟ سيصبح اسم المستخدم المحلي '{1}' هو '{2}'، ويُضبط معرّفا مستخدم ويلون ومجموعة الوحدات من ويلون. لن يتغير شيء على ويلون.</value>
+  </data>
+  <data name="Update {0} customers from Wialon? Their local user name and their Wialon user and unit group ids are set from Wialon. Nothing changes on Wialon." xml:space="preserve">
+    <value>تحديث {0} عميل من ويلون؟ تُضبط أسماء المستخدمين المحلية ومعرّفات مستخدمي ويلون ومجموعات الوحدات من ويلون. لن يتغير شيء على ويلون.</value>
+  </data>
+  <data name="{0} customers updated from Wialon, {1} already up to date." xml:space="preserve">
+    <value>تم تحديث {0} عميل من ويلون، و{1} محدّث مسبقًا.</value>
+  </data>
+  <data name="Clear ids of {0}" xml:space="preserve">
+    <value>مسح معرّفات {0}</value>
+  </data>
+  <data name="Clear the stored Wialon user and unit group ids" xml:space="preserve">
+    <value>مسح معرّفي مستخدم ويلون ومجموعة الوحدات المخزنين</value>
+  </data>
+  <data name="Clear Wialon ids" xml:space="preserve">
+    <value>مسح معرّفات ويلون</value>
+  </data>
+  <data name="Clear the Wialon ids of customer {0}? Its stored user id ({1}) and unit group id ({2}) become empty. Nothing changes on Wialon." xml:space="preserve">
+    <value>مسح معرّفات ويلون للعميل {0}؟ سيصبح معرّف المستخدم المخزن ({1}) ومعرّف مجموعة الوحدات ({2}) فارغين. لن يتغير شيء على ويلون.</value>
+  </data>
+  <data name="Clear the Wialon ids of {0} customers that are only local? Their stored user and unit group ids become empty. Nothing changes on Wialon." xml:space="preserve">
+    <value>مسح معرّفات ويلون لعدد {0} من العملاء الموجودين محليًا فقط؟ ستصبح معرّفات المستخدمين ومجموعات الوحدات المخزنة فارغة. لن يتغير شيء على ويلون.</value>
+  </data>
+  <data name="Wialon ids of {0} customers cleared, {1} had none." xml:space="preserve">
+    <value>تم مسح معرّفات ويلون لعدد {0} من العملاء، و{1} لم تكن لهم معرّفات.</value>
+  </data>
+  <data name="Clearing the Wialon ids failed" xml:space="preserve">
+    <value>فشل مسح معرّفات ويلون</value>
+  </data>
+</root>

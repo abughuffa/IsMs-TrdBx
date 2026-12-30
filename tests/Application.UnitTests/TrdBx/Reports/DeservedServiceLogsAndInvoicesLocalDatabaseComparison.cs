@@ -9,6 +9,8 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Invoices.Expor
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Invoices.Queries;
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.SimCardsExpiry.Export;
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.SimCardsExpiry.Queries;
+using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Tickets.Export;
+using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Tickets.Queries;
 using CleanArchitecture.Blazor.Infrastructure.Persistence;
 using CleanArchitecture.Blazor.Infrastructure.Services;
 using FluentAssertions;
@@ -104,5 +106,23 @@ public class DeservedServiceLogsAndInvoicesLocalDatabaseComparison
 
         report.Units.Should().BeGreaterThan(0);
         await SaveAsync(SimCardsExpiryWorkbook.Build(report, DateTime.Now), SimCardsExpiryWorkbook.FileName(report));
+    }
+
+    [Test]
+    public async Task Tickets_AllDates_PrintsCounts()
+    {
+        await using var context = CreateContext();
+        if (context is null) Assert.Ignore("Set TRDBX_REPORT_DB to a PostgreSQL connection string.");
+
+        var report = await TicketsReportLoader.LoadAsync(context!, new GetTicketsReportQuery(), DateOnly.FromDateTime(DateTime.Today), default);
+
+        TestContext.Out.WriteLine($"tickets={report.Tickets} fix={report.Fix} review={report.Review} ok={report.Ok} withLog={report.Rows.Count(r => r.ServiceNo is not null)}");
+        foreach (var (issue, rows) in report.IssueCounts.Where(x => x.Rows > 0))
+            TestContext.Out.WriteLine($"{issue.Code}={rows}");
+        foreach (var row in report.Rows.Where(r => r.Issues.Count > 0))
+            TestContext.Out.WriteLine($"  {row.TicketNo} {row.ServiceTask} {row.IssueCodes}: {row.Notes}");
+
+        report.Tickets.Should().BeGreaterThan(0);
+        await SaveAsync(TicketsWorkbook.Build(report, DateTime.Now), TicketsWorkbook.FileName(report));
     }
 }

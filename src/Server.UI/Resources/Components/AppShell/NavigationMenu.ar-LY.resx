@@ -315,4 +315,10 @@
   <data name="Wialon Access Rights" xml:space="preserve">
     <value>صلاحيات الوصول على ويلون</value>
   </data>
+    <data name="Customers vs Wialon" xml:space="preserve">
+      <value>العملاء مقابل ويلون</value>
+    </data>
+    <data name="Tickets Report" xml:space="preserve">
+      <value>تقرير البطاقات</value>
+    </data>
 </root>

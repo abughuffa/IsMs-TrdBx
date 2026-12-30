@@ -2980,4 +2980,244 @@
   <data name="A parent customer cannot become a child customer, or a child a parent." xml:space="preserve">
     <value>لا يمكن تحويل العميل الرئيسي إلى عميل فرعي، ولا العميل الفرعي إلى عميل رئيسي.</value>
   </data>
+  <data name="Customers vs Wialon" xml:space="preserve">
+    <value>العملاء مقابل ويلون</value>
+  </data>
+  <data name="Scope: available customers, customers not available that still have a Wialon user, and Wialon users with no local customer. Wialon read live at {0:yyyy-MM-dd HH:mm} ({1} Wialon users)." xml:space="preserve">
+    <value>النطاق: العملاء المتاحون، والعملاء غير المتاحين الذين لا يزال لهم مستخدم على ويلون، ومستخدمو ويلون الذين ليس لهم عميل محلي. تمت قراءة ويلون مباشرة في ‎{0:yyyy-MM-dd HH:mm} ({1} مستخدم على ويلون).</value>
+  </data>
+  <data name="A customer is matched by its stored Wialon user id, else by user name. A child's user and unit group belong to its parent's account. Unit groups (child customers and Advanced parents) are named account + Gr for a parent and user name + Gr for a child." xml:space="preserve">
+    <value>يُطابق العميل بمعرف مستخدم ويلون المخزن له، وإلا فباسم المستخدم. ينتمي مستخدم العميل الفرعي ومجموعة وحداته إلى حساب العميل الرئيسي. تُسمى مجموعات الوحدات (للعملاء الفرعيين والعملاء الرئيسيين على الخطة المتقدمة) الحساب + Gr للعميل الرئيسي واسم المستخدم + Gr للعميل الفرعي.</value>
+  </data>
+  <data name="Billing Plan" xml:space="preserve">
+    <value>خطة العمل</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>متاح</value>
+  </data>
+  <data name="Local User Name" xml:space="preserve">
+    <value>اسم المستخدم المحلي</value>
+  </data>
+  <data name="Wialon User Name" xml:space="preserve">
+    <value>اسم المستخدم في ويلون</value>
+  </data>
+  <data name="Local Account" xml:space="preserve">
+    <value>الحساب المحلي</value>
+  </data>
+  <data name="Wialon Account Name" xml:space="preserve">
+    <value>اسم الحساب في ويلون</value>
+  </data>
+  <data name="Expected Unit Group" xml:space="preserve">
+    <value>مجموعة الوحدات المتوقعة</value>
+  </data>
+  <data name="Wialon Unit Group" xml:space="preserve">
+    <value>مجموعة الوحدات في ويلون</value>
+  </data>
+  <data name="Local User Id" xml:space="preserve">
+    <value>معرف المستخدم المحلي</value>
+  </data>
+  <data name="Wialon User Id" xml:space="preserve">
+    <value>معرف مستخدم ويلون</value>
+  </data>
+  <data name="Local Group Id" xml:space="preserve">
+    <value>معرف المجموعة المحلي</value>
+  </data>
+  <data name="Wialon Group Id" xml:space="preserve">
+    <value>معرف مجموعة ويلون</value>
+  </data>
+  <data name="Available customer has no user on Wialon (by its Wialon user id or its user name)" xml:space="preserve">
+    <value>عميل متاح ليس له مستخدم على ويلون (بمعرف مستخدم ويلون أو باسم المستخدم)</value>
+  </data>
+  <data name="Clear the stored Wialon ids if there are any, then sync the customer to Wialon from the Customers page; or make it unavailable." xml:space="preserve">
+    <value>امسح معرفات ويلون المخزنة إن وجدت، ثم زامن العميل مع ويلون من صفحة الزبائن؛ أو اجعله غير متاح.</value>
+  </data>
+  <data name="Wialon user with no local customer" xml:space="preserve">
+    <value>مستخدم على ويلون ليس له عميل محلي</value>
+  </data>
+  <data name="Add the customer locally, or remove the user from Wialon if it is not a staff user." xml:space="preserve">
+    <value>أضف العميل محليًا، أو احذف المستخدم من ويلون إن لم يكن من مستخدمي الموظفين.</value>
+  </data>
+  <data name="Customer is not available locally but still has a user on Wialon" xml:space="preserve">
+    <value>العميل غير متاح محليًا لكن لا يزال له مستخدم على ويلون</value>
+  </data>
+  <data name="Disable or remove the user on Wialon, or make the customer available." xml:space="preserve">
+    <value>عطّل المستخدم أو احذفه على ويلون، أو اجعل العميل متاحًا.</value>
+  </data>
+  <data name="Wialon user name differs from the local user name" xml:space="preserve">
+    <value>اسم المستخدم في ويلون يختلف عن اسم المستخدم المحلي</value>
+  </data>
+  <data name="Correct the user name on Wialon, or update it from Wialon." xml:space="preserve">
+    <value>صحّح اسم المستخدم على ويلون، أو حدّثه من ويلون.</value>
+  </data>
+  <data name="Wialon user has no account, or is not in its parent customer's account" xml:space="preserve">
+    <value>مستخدم ويلون ليس له حساب، أو ليس في حساب عميله الرئيسي</value>
+  </data>
+  <data name="Move the user to the parent customer's account." xml:space="preserve">
+    <value>انقل المستخدم إلى حساب العميل الرئيسي.</value>
+  </data>
+  <data name="Wialon account name differs from the parent customer's local account name" xml:space="preserve">
+    <value>اسم الحساب في ويلون يختلف عن اسم الحساب المحلي للعميل الرئيسي</value>
+  </data>
+  <data name="Correct the account name on Wialon or locally." xml:space="preserve">
+    <value>صحّح اسم الحساب على ويلون أو محليًا.</value>
+  </data>
+  <data name="Child customer or Advanced parent has no unit group on Wialon" xml:space="preserve">
+    <value>عميل فرعي أو عميل رئيسي على الخطة المتقدمة ليس له مجموعة وحدات على ويلون</value>
+  </data>
+  <data name="Create the unit group on Wialon, then update the customer from Wialon." xml:space="preserve">
+    <value>أنشئ مجموعة الوحدات على ويلون، ثم حدّث العميل من ويلون.</value>
+  </data>
+  <data name="Unit group is not in the parent customer's Wialon account" xml:space="preserve">
+    <value>مجموعة الوحدات ليست في حساب ويلون للعميل الرئيسي</value>
+  </data>
+  <data name="Move the unit group to the parent customer's account." xml:space="preserve">
+    <value>انقل مجموعة الوحدات إلى حساب العميل الرئيسي.</value>
+  </data>
+  <data name="Unit group is not named after the customer (account + Gr for a parent, user name + Gr for a child)" xml:space="preserve">
+    <value>مجموعة الوحدات غير مسماة باسم العميل (الحساب + Gr للعميل الرئيسي، واسم المستخدم + Gr للعميل الفرعي)</value>
+  </data>
+  <data name="Correct the unit group name on Wialon." xml:space="preserve">
+    <value>صحّح اسم مجموعة الوحدات على ويلون.</value>
+  </data>
+  <data name="User or unit group matched by name; the Wialon id stored locally is empty or different" xml:space="preserve">
+    <value>تمت مطابقة المستخدم أو مجموعة الوحدات بالاسم؛ معرف ويلون المخزن محليًا فارغ أو مختلف</value>
+  </data>
+  <data name="Update the customer from Wialon to store the ids." xml:space="preserve">
+    <value>حدّث العميل من ويلون لتخزين المعرفات.</value>
+  </data>
+  <data name="Wialon user id {0} stored locally was not found, nor user name '{1}'." xml:space="preserve">
+    <value>لم يتم العثور على معرف مستخدم ويلون {0} المخزن محليًا، ولا على اسم المستخدم '{1}'.</value>
+  </data>
+  <data name="No Wialon user id stored locally and user name '{0}' not found." xml:space="preserve">
+    <value>لا يوجد معرف مستخدم ويلون مخزن محليًا، ولم يتم العثور على اسم المستخدم '{0}'.</value>
+  </data>
+  <data name="Wialon user {0} '{1}' (account '{2}') has no local customer." xml:space="preserve">
+    <value>مستخدم ويلون {0} '{1}' (الحساب '{2}') ليس له عميل محلي.</value>
+  </data>
+  <data name="Not available locally, but user {0} '{1}' exists on Wialon." xml:space="preserve">
+    <value>غير متاح محليًا، لكن المستخدم {0} '{1}' موجود على ويلون.</value>
+  </data>
+  <data name="User name on Wialon '{0}', locally '{1}'." xml:space="preserve">
+    <value>اسم المستخدم على ويلون '{0}'، ومحليًا '{1}'.</value>
+  </data>
+  <data name="User is in account {0}; {1}'s account is {2}." xml:space="preserve">
+    <value>المستخدم في الحساب {0}؛ حساب {1} هو {2}.</value>
+  </data>
+  <data name="Account on Wialon '{0}', locally '{1}'." xml:space="preserve">
+    <value>الحساب على ويلون '{0}'، ومحليًا '{1}'.</value>
+  </data>
+  <data name="Unit group id {0} stored locally was not found, nor group '{1}'." xml:space="preserve">
+    <value>لم يتم العثور على معرف مجموعة الوحدات {0} المخزن محليًا، ولا على المجموعة '{1}'.</value>
+  </data>
+  <data name="No unit group id stored locally and group '{0}' not found." xml:space="preserve">
+    <value>لا يوجد معرف مجموعة وحدات مخزن محليًا، ولم يتم العثور على المجموعة '{0}'.</value>
+  </data>
+  <data name="Unit group is in account {0}; {1}'s account is {2}." xml:space="preserve">
+    <value>مجموعة الوحدات في الحساب {0}؛ حساب {1} هو {2}.</value>
+  </data>
+  <data name="Unit group on Wialon '{0}', expected '{1}'." xml:space="preserve">
+    <value>مجموعة الوحدات على ويلون '{0}'، والمتوقع '{1}'.</value>
+  </data>
+  <data name="Stored Wialon user id {0} not found; found as user {1} by name." xml:space="preserve">
+    <value>لم يتم العثور على معرف مستخدم ويلون المخزن {0}؛ وُجد كمستخدم {1} بالاسم.</value>
+  </data>
+  <data name="No Wialon user id stored; found as user {0} by name." xml:space="preserve">
+    <value>لا يوجد معرف مستخدم ويلون مخزن؛ وُجد كمستخدم {0} بالاسم.</value>
+  </data>
+  <data name="Stored unit group id {0} not found; found as group {1} by name." xml:space="preserve">
+    <value>لم يتم العثور على معرف مجموعة الوحدات المخزن {0}؛ وُجدت كمجموعة {1} بالاسم.</value>
+  </data>
+  <data name="No unit group id stored; found as group {0} by name." xml:space="preserve">
+    <value>لا يوجد معرف مجموعة وحدات مخزن؛ وُجدت كمجموعة {0} بالاسم.</value>
+  </data>
+  <data name="{0}: the Wialon user name is longer than {1} characters." xml:space="preserve">
+    <value>{0}: اسم المستخدم في ويلون أطول من {1} حرفًا.</value>
+  </data>
+  <data name="Wialon returned only {0} users, far fewer than the local customers, so no ids were cleared. Check the Wialon token." xml:space="preserve">
+    <value>أعاد ويلون {0} مستخدم فقط، أقل بكثير من العملاء المحليين، لذلك لم تُمسح أي معرفات. تحقق من رمز ويلون.</value>
+  </data>
+  <data name="{0}: has a user on Wialon, so its ids were kept." xml:space="preserve">
+    <value>{0}: له مستخدم على ويلون، لذلك أُبقيت معرفاته.</value>
+  </data>
+  <data name="Tickets Report" xml:space="preserve">
+    <value>تقرير البطاقات</value>
+  </data>
+  <data name="(no customer)" xml:space="preserve">
+    <value>(بدون عميل)</value>
+  </data>
+  <data name="Ticket No" xml:space="preserve">
+    <value>رقم البطاقة</value>
+  </data>
+  <data name="Ticket Status" xml:space="preserve">
+    <value>حالة البطاقة</value>
+  </data>
+  <data name="Created Date" xml:space="preserve">
+    <value>تاريخ الإنشاء</value>
+  </data>
+  <data name="Accepted Date" xml:space="preserve">
+    <value>تاريخ القبول</value>
+  </data>
+  <data name="Closed Date" xml:space="preserve">
+    <value>تاريخ الإغلاق</value>
+  </data>
+  <data name="Days Waiting" xml:space="preserve">
+    <value>أيام الانتظار</value>
+  </data>
+  <data name="Days To Close" xml:space="preserve">
+    <value>أيام حتى الإغلاق</value>
+  </data>
+  <data name="Service No" xml:space="preserve">
+    <value>رقم الخدمة</value>
+  </data>
+  <data name="Ticket Note" xml:space="preserve">
+    <value>ملاحظة البطاقة</value>
+  </data>
+  <data name="Tickets: progress and checks" xml:space="preserve">
+    <value>البطاقات: التقدم والفحوصات</value>
+  </data>
+  <data name="created {0:yyyy-MM-dd} to {1:yyyy-MM-dd}" xml:space="preserve">
+    <value>المنشأة من ‎{0:yyyy-MM-dd} إلى ‎{1:yyyy-MM-dd}</value>
+  </data>
+  <data name="Scope: all tickets, {0}. Checks as of {1:yyyy-MM-dd}. Generated {2:yyyy-MM-dd HH:mm}." xml:space="preserve">
+    <value>النطاق: جميع البطاقات، {0}. الفحوصات بتاريخ ‎{1:yyyy-MM-dd}. أُنشئ في ‎{2:yyyy-MM-dd HH:mm}.</value>
+  </data>
+  <data name="The customer is the one on the ticket's service log, else the unit's current customer. A service log is matched by unit and task, from 7 days before the ticket was created to 60 days after it was closed." xml:space="preserve">
+    <value>العميل هو المسجل في سجل خدمة البطاقة، وإلا فالعميل الحالي للوحدة. يُطابق سجل الخدمة بالوحدة والمهمة، من 7 أيام قبل إنشاء البطاقة إلى 60 يومًا بعد إغلاقها.</value>
+  </data>
+  <data name="Tickets by service task" xml:space="preserve">
+    <value>البطاقات حسب مهمة الخدمة</value>
+  </data>
+  <data name="Opened or accepted, and still not executed more than 7 days after it was created" xml:space="preserve">
+    <value>مفتوحة أو مقبولة، ولم تُنفذ بعد أكثر من 7 أيام من إنشائها</value>
+  </data>
+  <data name="Carry out the work and close the ticket, or reject it." xml:space="preserve">
+    <value>نفّذ العمل وأغلق البطاقة، أو ارفضها.</value>
+  </data>
+  <data name="Rejected and not reopened or deleted; the unit cannot get a new ticket meanwhile" xml:space="preserve">
+    <value>مرفوضة ولم يُعد فتحها أو تُحذف؛ لا يمكن إنشاء بطاقة جديدة للوحدة في هذه الأثناء</value>
+  </data>
+  <data name="Reopen the ticket (UnReject), or delete it." xml:space="preserve">
+    <value>أعد فتح البطاقة (إلغاء الرفض)، أو احذفها.</value>
+  </data>
+  <data name="Closed, but the unit has no service log of the same task around the ticket's dates" xml:space="preserve">
+    <value>مغلقة، لكن ليس للوحدة سجل خدمة للمهمة نفسها قرب تواريخ البطاقة</value>
+  </data>
+  <data name="Record the work as a service log, or check why the ticket was closed." xml:space="preserve">
+    <value>سجّل العمل في سجل خدمة، أو تحقق من سبب إغلاق البطاقة.</value>
+  </data>
+  <data name="Created {0}, accepted {1}, waiting {2} days." xml:space="preserve">
+    <value>أُنشئت في {0}، وقُبلت في {1}، ومضى على انتظارها {2} يومًا.</value>
+  </data>
+  <data name="Created {0}, not accepted yet, waiting {1} days." xml:space="preserve">
+    <value>أُنشئت في {0}، ولم تُقبل بعد، ومضى على انتظارها {1} يومًا.</value>
+  </data>
+  <data name="Reason: {0}" xml:space="preserve">
+    <value>السبب: {0}</value>
+  </data>
+  <data name="The closest service log of this task is {0} on {1}." xml:space="preserve">
+    <value>أقرب سجل خدمة لهذه المهمة هو {0} بتاريخ {1}.</value>
+  </data>
+  <data name="The unit has no service log of this task." xml:space="preserve">
+    <value>ليس للوحدة سجل خدمة لهذه المهمة.</value>
+  </data>
 </root>

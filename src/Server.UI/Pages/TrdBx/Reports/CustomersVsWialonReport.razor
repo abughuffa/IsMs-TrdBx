@@ -1,0 +1,464 @@
+@page "/pages/TrdBx/Reports/CustomersVsWialon"
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Common
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.CustomersVsWialon.Analysis
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.CustomersVsWialon.Commands
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.CustomersVsWialon.DTOs
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.CustomersVsWialon.Queries
+@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Reports.Components
+
+@attribute [Authorize(Policy = Permissions.Reports.View)]
+@inject IStringLocalizer<CustomersVsWialonReport> L
+@inject BlazorDownloadFileService DownloadFileService
+@inject ReportResultCache ReportCache
+
+<PageTitle>@L["Customers vs Wialon"]</PageTitle>
+
+<MudPaper Class="page-card" Elevation="0">
+    <header class="page-card__header d-flex flex-column flex-sm-row align-start justify-space-between gap-4">
+        <div class="page-card__heading">
+            <div class="page-card__breadcrumb d-flex align-center">
+                <MudBreadcrumbs Items="_breadcrumbItems">
+                    <SeparatorTemplate>
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="rtl-flip" />
+                    </SeparatorTemplate>
+                </MudBreadcrumbs>
+            </div>
+            <MudText Typo="Typo.h4">@L["Customers vs Wialon"]</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary mt-1">
+                @L["Customers compared with live Wialon: user, account, unit group and stored Wialon ids."]
+                @if (_report is not null)
+                {
+                    <span>@(" ")@L["Wialon read at"]: <bdi dir="ltr">@_report.ReadAt.ToString("yyyy-MM-dd HH:mm")</bdi> (@_report.WialonUsersRead @L["Wialon users"])</span>
+                }
+            </MudText>
+        </div>
+        <MudStack Row Spacing="2">
+            <ReportGenerateButton GeneratedAtUtc="_generatedAtUtc" Loading="_loading" Disabled="_syncing" OnClick="LoadAsync" />
+            @if (_accessRights.SyncCustomers)
+            {
+                <MudLoadingButton Variant="Variant.Filled" Color="Color.Warning" StartIcon="@Icons.Material.Filled.CloudDownload"
+                                  Loading="_syncing" Disabled="_loading || _report is null || UpdatableInView.Count == 0" OnClick="UpdateAllFromWialonAsync">
+                    @string.Format(L["Update {0} from Wialon"], _report is null ? 0 : UpdatableInView.Count)
+                </MudLoadingButton>
+                <MudLoadingButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.LinkOff"
+                                  Loading="_syncing" Disabled="_loading || _report is null || ClearableInView.Count == 0" OnClick="ClearAllIdsAsync">
+                    @string.Format(L["Clear ids of {0}"], _report is null ? 0 : ClearableInView.Count)
+                </MudLoadingButton>
+            }
+            @if (_accessRights.Export)
+            {
+                <MudLoadingButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Custom.FileFormats.FileExcel"
+                                  Loading="_exporting" Disabled="_loading || _report is null" OnClick="ExportAsync">
+                    @L["Export to Excel"]
+                </MudLoadingButton>
+            }
+        </MudStack>
+    </header>
+
+    @* Filters work on the loaded rows; Refresh reads Wialon again. *@
+    <MudGrid Spacing="2" Class="mt-2">
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="int?" Label="@L["Parent customer"]" @bind-Value="_parentId" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(id => id is int p ? _parents.GetValueOrDefault(p, $"#{p}") : string.Empty)">
+                @foreach (var parent in _parents.OrderBy(p => p.Value, StringComparer.CurrentCulture))
+                {
+                    <MudSelectItem T="int?" Value="parent.Key">@parent.Value</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="string" Label="@L["Presence"]" @bind-Value="_presence" Clearable="true" Dense="true" Variant="Variant.Outlined">
+                @foreach (var presence in new[] { "Both", "Local only", "Wialon only" })
+                {
+                    <MudSelectItem Value="presence">@L[presence]</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="2">
+            <MudSelect T="ReportStatus?" Label="@L["Status"]" @bind-Value="_status" Clearable="true" Dense="true" Variant="Variant.Outlined">
+                @foreach (var status in Enum.GetValues<ReportStatus>().Reverse())
+                {
+                    <MudSelectItem T="ReportStatus?" Value="status">@L[status.ToString()]</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="CustomersVsWialonIssue?" Label="@L["Issue"]" @bind-Value="_issue" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                       ToStringFunc="@(i => i is { } issue ? CustomersVsWialonIssues.Get(issue).Code : string.Empty)">
+                @foreach (var info in CustomersVsWialonIssues.All)
+                {
+                    <MudSelectItem T="CustomersVsWialonIssue?" Value="info.Issue">@info.Code — @info.Meaning</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </MudGrid>
+
+    @if (_report is null && !_loading && _error is null)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" Class="my-4">@L["This report has not been generated yet. Press Generate to build it."]</MudAlert>
+    }
+
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Class="mt-3">@_error</MudAlert>
+    }
+
+    @if (_report is not null)
+    {
+        var view = View;
+        @if (_report.WialonUsersRead < (_report.OnBoth + _report.LocalOnly) / 2)
+        {
+            <MudAlert Severity="Severity.Warning" Class="mt-3">
+                @L["Wialon returned far fewer users than there are local customers. The Wialon token's user may not see all users; check the token on the Wialon settings page before acting on NOT-ON-WIALON rows."]
+            </MudAlert>
+        }
+        <MudStack Row Wrap="Wrap.Wrap" Spacing="2" Class="my-4">
+            <ReportSummaryCard Label="@L["Customers"]" Value="@view.Customers.ToString()" />
+            <ReportSummaryCard Label="@L["Both"]" Value="@view.OnBoth.ToString()" OnClick="@(() => TogglePresence("Both"))" />
+            <ReportSummaryCard Label="@L["Local only"]" Value="@view.LocalOnly.ToString()" Color="Color.Error" OnClick="@(() => TogglePresence("Local only"))" />
+            <ReportSummaryCard Label="@L["Wialon only"]" Value="@view.WialonOnly.ToString()" Color="Color.Warning" OnClick="@(() => TogglePresence("Wialon only"))" />
+            <ReportSummaryCard Label="@L["Fix"]" Value="@view.Fix.ToString()" Color="Color.Error" OnClick="@(() => ToggleStatus(ReportStatus.Fix))" />
+            <ReportSummaryCard Label="@L["Review"]" Value="@view.Review.ToString()" Color="Color.Warning" OnClick="@(() => ToggleStatus(ReportStatus.Review))" />
+            <ReportSummaryCard Label="@L["OK"]" Value="@view.Ok.ToString()" Color="Color.Success" OnClick="@(() => ToggleStatus(ReportStatus.OK))" />
+        </MudStack>
+
+        <MudStack Row Wrap="Wrap.Wrap" Spacing="1" Class="mb-3">
+            @foreach (var (info, rows) in view.IssueCounts.Where(x => x.Rows > 0))
+            {
+                <MudTooltip Text="@($"{AppText.Get(info.Meaning)}. {AppText.Get(info.Recommendation)}")">
+                    <MudChip T="string" Size="Size.Small" Color="@(info.Severity == IssueSeverity.Fix ? Color.Error : Color.Warning)"
+                             Variant="@(_issue == info.Issue ? Variant.Filled : Variant.Outlined)" OnClick="@(() => ToggleIssue(info.Issue))">
+                        @info.Code: @rows
+                    </MudChip>
+                </MudTooltip>
+            }
+        </MudStack>
+    }
+
+    <MudDataGrid T="CustomersVsWialonRowDto" Items="@(_report is null ? [] : View.Rows)" Loading="_loading"
+                 QuickFilter="QuickFilter" Dense="true" Hover="true" FixedHeader="true" Height="calc(100vh - 420px)"
+                 SortMode="SortMode.Single" RowsPerPage="50" ColumnResizeMode="ResizeMode.Column">
+        <ToolBarContent>
+            <MudText Typo="Typo.subtitle2">@L["Rows"]: @(_report is null ? 0 : View.Customers)</MudText>
+            <MudSpacer />
+            <MudTextField T="string" @bind-Value="_search" Placeholder="@L["Search customer, user, account, group"]" Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" DebounceInterval="300" Clearable="true" Class="mt-0" />
+        </ToolBarContent>
+        <Columns>
+            <HierarchyColumn T="CustomersVsWialonRowDto" />
+            <PropertyColumn Property="x => x.Status" Title="@L["Status"]">
+                <CellTemplate>
+                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@L[context.Item.Status.ToString()]</MudChip>
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.Parent" Title="@L["Parent"]" />
+            <PropertyColumn Property="x => x.Customer" Title="@L["Customer"]">
+                <CellTemplate>
+                    @if (context.Item.CustomerId is int customerId)
+                    {
+                        <MudLink Href="@($"/pages/TrdBx/Customers/{customerId}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")" Typo="Typo.body2">@context.Item.Customer</MudLink>
+                    }
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.BillingPlan" Title="@L["Billing plan"]">
+                <CellTemplate>@context.Item.BillingPlan?.GetLocalizedName()</CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.LocalUserName" Title="@L["Local user name"]" />
+            <PropertyColumn Property="x => x.WialonUserName" Title="@L["Wialon user name"]" />
+            <PropertyColumn Property="x => x.LocalAccount" Title="@L["Local account"]" />
+            <PropertyColumn Property="x => x.WialonAccount" Title="@L["Wialon account"]" />
+            <PropertyColumn Property="x => x.WialonGroupName" Title="@L["Wialon unit group"]" />
+            <PropertyColumn Property="x => x.IssueCodes" Title="@L["Issues"]" />
+            <TemplateColumn Title="@L["Update"]" Sortable="false">
+                <CellTemplate>
+                    @if (_accessRights.SyncCustomers && context.Item.CanUpdateFromWialon)
+                    {
+                        <MudTooltip Text="@L["Update the local user name and Wialon ids from Wialon"]">
+                            <MudIconButton Icon="@Icons.Material.Filled.CloudDownload" Color="Color.Warning" Size="Size.Small"
+                                           Disabled="_syncing" OnClick="@(() => UpdateOneFromWialonAsync(context.Item))" />
+                        </MudTooltip>
+                    }
+                    @if (_accessRights.SyncCustomers && context.Item.CanClearWialonIds)
+                    {
+                        <MudTooltip Text="@L["Clear the stored Wialon user and unit group ids"]">
+                            <MudIconButton Icon="@Icons.Material.Filled.LinkOff" Color="Color.Error" Size="Size.Small"
+                                           Disabled="_syncing" OnClick="@(() => ClearOneIdsAsync(context.Item))" />
+                        </MudTooltip>
+                    }
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+        <ChildRowContent>
+            <MudSimpleTable Dense="true" Elevation="0" Class="ma-2">
+                <tbody>
+                    <tr><th style="width:200px">@L["Available"]</th><td>@(context.Item.IsAvailable is bool available ? L[available ? "Yes" : "No"] : "")</td></tr>
+                    <tr><th>@L["Wialon user id"]</th><td>@L["Local"]: @context.Item.LocalUserId · @L["Wialon"]: @context.Item.WialonUserId · @L["Matched by"]: @L[MatchText(context.Item.UserMatch)]</td></tr>
+                    @if (context.Item.ExpectedGroupName is not null)
+                    {
+                        <tr><th>@L["Unit group id"]</th><td>@L["Local"]: @context.Item.LocalGroupId · @L["Wialon"]: @context.Item.WialonGroupId · @L["Matched by"]: @L[MatchText(context.Item.GroupMatch)]</td></tr>
+                        <tr><th>@L["Unit group name"]</th><td>@L["Expected"]: @context.Item.ExpectedGroupName · @L["Wialon"]: @context.Item.WialonGroupName</td></tr>
+                    }
+                    <tr><th>@L["Account id"]</th><td>@L["Expected"]: @context.Item.ExpectedAccountId · @L["Wialon"]: @context.Item.WialonAccountId</td></tr>
+                    <tr><th>@L["Notes"]</th><td>@context.Item.Notes</td></tr>
+                    <tr><th>@L["Recommendation"]</th><td>@context.Item.Recommendation</td></tr>
+                </tbody>
+            </MudSimpleTable>
+        </ChildRowContent>
+        <PagerContent>
+            <MudDataGridPager T="CustomersVsWialonRowDto" PageSizeOptions="@(new[] { 25, 50, 100, 500, 1000 })" />
+        </PagerContent>
+    </MudDataGrid>
+</MudPaper>
+
+@code {
+    private readonly List<BreadcrumbItem> _breadcrumbItems =
+    [
+        new(AppText.Get("Home"), "/"),
+        new(AppText.Get("Reports"), "/pages/TrdBx/Reports"),
+        new(AppText.Get("Customers vs Wialon"), null, true)
+    ];
+
+    private ReportsAccessRights _accessRights = new();
+    private CustomersVsWialonReportDto? _report;
+    private DateTime? _generatedAtUtc;
+    private Dictionary<int, string> _parents = new();
+    private bool _loading;
+    private bool _exporting;
+    private bool _syncing;
+    private string? _error;
+
+    private int? _parentId;
+    private string? _presence;
+    private ReportStatus? _status;
+    private CustomersVsWialonIssue? _issue;
+    private string? _search;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _accessRights = await PermissionService.GetAccessRightsAsync<ReportsAccessRights>();
+        ShowCached();
+    }
+
+    /// <summary>The report has no database parameters, so it has a single cached result.</summary>
+    private string CacheParameters => "";
+
+    /// <summary>Shows the cached result for the current settings, or nothing until it is generated.</summary>
+    private void ShowCached()
+    {
+        var cached = ReportCache.Get<CustomersVsWialonReportDto>(CacheParameters);
+        _generatedAtUtc = cached?.GeneratedAtUtc;
+        if (cached is null) _report = null;
+        else Apply(cached.Report);
+    }
+
+    private void Apply(CustomersVsWialonReportDto report)
+    {
+        _report = report;
+        _parents = _report.Rows.GroupBy(r => r.ParentId).ToDictionary(g => g.Key, g => g.First().Parent);
+        if (_parentId is int p && !_parents.ContainsKey(p)) _parentId = null;
+    }
+
+    /// <summary>Generates the report from the database and live Wialon, and caches it.</summary>
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var result = await Mediator.Send(new GetCustomersVsWialonReportQuery());
+            if (result.Succeeded)
+            {
+                var cached = ReportCache.Set(CacheParameters, result.Data!);
+                _generatedAtUtc = cached.GeneratedAtUtc;
+                Apply(cached.Report);
+            }
+            else
+            {
+                _error = result.ErrorMessage;
+            }
+        }
+        catch (Exception ex)
+        {
+            _error = $"{L["Loading the report failed"]}: {ex.Message}";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    /// <summary>The loaded report narrowed by the filters; summary figures follow it.</summary>
+    private CustomersVsWialonReportDto View => new()
+    {
+        ReadAt = _report!.ReadAt,
+        WialonUsersRead = _report.WialonUsersRead,
+        Rows = _report.Rows
+            .Where(r => _parentId is null || r.ParentId == _parentId)
+            .Where(r => _presence is null || r.Presence == _presence)
+            .Where(r => _status is null || r.Status == _status)
+            .Where(r => _issue is null || r.Issues.Contains(_issue.Value))
+            .ToList()
+    };
+
+    private bool QuickFilter(CustomersVsWialonRowDto row) =>
+        string.IsNullOrWhiteSpace(_search)
+        || new[] { row.Customer, row.Parent, row.LocalUserName, row.WialonUserName, row.LocalAccount, row.WialonAccount, row.ExpectedGroupName, row.WialonGroupName }
+            .Any(v => v?.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase) == true);
+
+    private async Task ExportAsync()
+    {
+        _exporting = true;
+        try
+        {
+            // The export reads Wialon again, so the file shows the current state.
+            var result = await Mediator.Send(new ExportCustomersVsWialonReportQuery
+            {
+                ParentCustomerId = _parentId,
+                Presence = _presence,
+                Status = _status,
+                Issue = _issue
+            });
+            await result.MatchAsync(
+                async file =>
+                {
+                    await DownloadFileService.DownloadFileAsync(file.FileName, file.Content, file.ContentType);
+                    Snackbar.Add(AppStrings.ExportSuccess, Severity.Info);
+                },
+                errors =>
+                {
+                    Snackbar.Add(errors, Severity.Error);
+                    return Task.CompletedTask;
+                });
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"{L["Export failed"]}: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _exporting = false;
+        }
+    }
+
+    /// <summary>The rows "Update all" would update: every updatable row in the current filter.</summary>
+    private IReadOnlyList<CustomersVsWialonRowDto> UpdatableInView => View.Rows.Where(r => r.CanUpdateFromWialon).ToList();
+
+    private Task UpdateOneFromWialonAsync(CustomersVsWialonRowDto row) =>
+        DialogServiceHelper.ShowConfirmationDialogAsync(
+            L["Update from Wialon"],
+            string.Format(L["Update customer {0} from Wialon? Local user name '{1}' becomes '{2}', and its Wialon user and unit group ids are set from Wialon. Nothing changes on Wialon."],
+                row.Customer, row.LocalUserName, row.WialonUserName),
+            () => UpdateFromWialonAsync([row]));
+
+    private Task UpdateAllFromWialonAsync()
+    {
+        var rows = UpdatableInView;
+        return DialogServiceHelper.ShowConfirmationDialogAsync(
+            L["Update from Wialon"],
+            string.Format(L["Update {0} customers from Wialon? Their local user name and their Wialon user and unit group ids are set from Wialon. Nothing changes on Wialon."], rows.Count),
+            () => UpdateFromWialonAsync(rows));
+    }
+
+    /// <summary>Runs UpdateCustomersFromWialonCommand for the rows, then reads Wialon again.</summary>
+    private async Task UpdateFromWialonAsync(IReadOnlyList<CustomersVsWialonRowDto> rows)
+    {
+        if (!_accessRights.SyncCustomers) return;
+        _syncing = true;
+        StateHasChanged();
+        try
+        {
+            var result = await Mediator.Send(new UpdateCustomersFromWialonCommand
+            {
+                CustomerIds = rows.Where(r => r.CustomerId is not null).Select(r => r.CustomerId!.Value).ToList()
+            });
+            if (result.Succeeded && result.Data is { } summary)
+            {
+                Snackbar.Add(string.Format(L["{0} customers updated from Wialon, {1} already up to date."], summary.Updated, summary.Unchanged), Severity.Success);
+                foreach (var failure in summary.Failures) Snackbar.Add(failure, Severity.Error);
+            }
+            else
+            {
+                Snackbar.Add(result.ErrorMessage, Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"{L["Update from Wialon failed"]}: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _syncing = false;
+        }
+        await LoadAsync();
+    }
+
+    /// <summary>The rows "Clear ids" would clear: every local-only row with a stored id in the current filter.</summary>
+    private IReadOnlyList<CustomersVsWialonRowDto> ClearableInView => View.Rows.Where(r => r.CanClearWialonIds).ToList();
+
+    private Task ClearOneIdsAsync(CustomersVsWialonRowDto row) =>
+        DialogServiceHelper.ShowConfirmationDialogAsync(
+            L["Clear Wialon ids"],
+            string.Format(L["Clear the Wialon ids of customer {0}? Its stored user id ({1}) and unit group id ({2}) become empty. Nothing changes on Wialon."],
+                row.Customer, row.LocalUserId?.ToString() ?? "-", row.LocalGroupId?.ToString() ?? "-"),
+            () => ClearIdsAsync([row]));
+
+    private Task ClearAllIdsAsync()
+    {
+        var rows = ClearableInView;
+        return DialogServiceHelper.ShowConfirmationDialogAsync(
+            L["Clear Wialon ids"],
+            string.Format(L["Clear the Wialon ids of {0} customers that are only local? Their stored user and unit group ids become empty. Nothing changes on Wialon."], rows.Count),
+            () => ClearIdsAsync(rows));
+    }
+
+    /// <summary>Runs ClearCustomerWialonIdsCommand for the rows, then reads Wialon again.</summary>
+    private async Task ClearIdsAsync(IReadOnlyList<CustomersVsWialonRowDto> rows)
+    {
+        if (!_accessRights.SyncCustomers) return;
+        _syncing = true;
+        StateHasChanged();
+        try
+        {
+            var result = await Mediator.Send(new ClearCustomerWialonIdsCommand
+            {
+                CustomerIds = rows.Where(r => r.CustomerId is not null).Select(r => r.CustomerId!.Value).ToList()
+            });
+            if (result.Succeeded && result.Data is { } summary)
+            {
+                Snackbar.Add(string.Format(L["Wialon ids of {0} customers cleared, {1} had none."], summary.Cleared, summary.Unchanged), Severity.Success);
+                foreach (var failure in summary.Failures) Snackbar.Add(failure, Severity.Error);
+            }
+            else
+            {
+                Snackbar.Add(result.ErrorMessage, Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"{L["Clearing the Wialon ids failed"]}: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _syncing = false;
+        }
+        await LoadAsync();
+    }
+
+    private void ToggleIssue(CustomersVsWialonIssue issue) => _issue = _issue == issue ? null : issue;
+    private void ToggleStatus(ReportStatus status) => _status = _status == status ? null : status;
+    private void TogglePresence(string presence) => _presence = _presence == presence ? null : presence;
+
+    private static string MatchText(CustomerMatch match) => match switch
+    {
+        CustomerMatch.WialonId => "Stored id",
+        CustomerMatch.Name => "Name",
+        _ => "Not found"
+    };
+
+    private static Color StatusColor(ReportStatus status) => status switch
+    {
+        ReportStatus.Fix => Color.Error,
+        ReportStatus.Review => Color.Warning,
+        _ => Color.Success
+    };
+}

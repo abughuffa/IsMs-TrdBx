@@ -1,0 +1,243 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Export failed" xml:space="preserve">
+    <value>فشل التصدير</value>
+  </data>
+  <data name="Export to Excel" xml:space="preserve">
+    <value>تصدير إلى إكسل</value>
+  </data>
+  <data name="Issue" xml:space="preserve">
+    <value>المشكلة</value>
+  </data>
+  <data name="Issues" xml:space="preserve">
+    <value>المشاكل</value>
+  </data>
+  <data name="Loading the report failed" xml:space="preserve">
+    <value>فشل تحميل التقرير</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>ملاحظات</value>
+  </data>
+  <data name="Parent" xml:space="preserve">
+    <value>العميل الرئيسي</value>
+  </data>
+  <data name="Parent customer" xml:space="preserve">
+    <value>العميل الرئيسي</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>الفترة</value>
+  </data>
+  <data name="Recommendation" xml:space="preserve">
+    <value>التوصية</value>
+  </data>
+  <data name="Rows" xml:space="preserve">
+    <value>الصفوف</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>العميل</value>
+  </data>
+  <data name="All dates" xml:space="preserve">
+    <value>كل التواريخ</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>اليوم</value>
+  </data>
+  <data name="This week (Sat–Fri)" xml:space="preserve">
+    <value>هذا الأسبوع (السبت–الجمعة)</value>
+  </data>
+  <data name="This month" xml:space="preserve">
+    <value>هذا الشهر</value>
+  </data>
+  <data name="This year" xml:space="preserve">
+    <value>هذه السنة</value>
+  </data>
+  <data name="This report has not been generated for these settings yet. Press Generate to build it." xml:space="preserve">
+    <value>لم يتم إنشاء هذا التقرير بهذه الإعدادات بعد. اضغط على "إنشاء التقرير" لإعداده.</value>
+  </data>
+  <data name="Fix" xml:space="preserve">
+    <value>تصحيح</value>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>مراجعة</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>موافق</value>
+  </data>
+  <data name="Tickets Report" xml:space="preserve">
+    <value>تقرير البطاقات</value>
+  </data>
+  <data name="Tickets" xml:space="preserve">
+    <value>البطاقات</value>
+  </data>
+  <data name="Every ticket with its progress, unit, customer and service log, checked as of today." xml:space="preserve">
+    <value>كل بطاقة مع تقدمها ووحدتها وعميلها وسجل خدمتها، بفحوصات حتى اليوم.</value>
+  </data>
+  <data name="Creation dates" xml:space="preserve">
+    <value>تواريخ الإنشاء</value>
+  </data>
+  <data name="Service task" xml:space="preserve">
+    <value>مهمة الخدمة</value>
+  </data>
+  <data name="Ticket status" xml:space="preserve">
+    <value>حالة البطاقة</value>
+  </data>
+  <data name="Search ticket no, SNo, customer, service log" xml:space="preserve">
+    <value>بحث برقم البطاقة أو الرقم التسلسلي أو العميل أو سجل الخدمة</value>
+  </data>
+  <data name="Ticket no" xml:space="preserve">
+    <value>رقم البطاقة</value>
+  </data>
+  <data name="Created" xml:space="preserve">
+    <value>تاريخ الإنشاء</value>
+  </data>
+  <data name="Closed" xml:space="preserve">
+    <value>تاريخ الإغلاق</value>
+  </data>
+  <data name="Accepted" xml:space="preserve">
+    <value>تاريخ القبول</value>
+  </data>
+  <data name="Days waiting" xml:space="preserve">
+    <value>أيام الانتظار</value>
+  </data>
+  <data name="Days to close" xml:space="preserve">
+    <value>أيام حتى الإغلاق</value>
+  </data>
+  <data name="SNo" xml:space="preserve">
+    <value>الرقم التسلسلي</value>
+  </data>
+  <data name="Service log" xml:space="preserve">
+    <value>سجل الخدمة</value>
+  </data>
+  <data name="Service log date" xml:space="preserve">
+    <value>تاريخ سجل الخدمة</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Unit status" xml:space="preserve">
+    <value>حالة الوحدة</value>
+  </data>
+  <data name="Ticket note" xml:space="preserve">
+    <value>ملاحظة البطاقة</value>
+  </data>
+</root>

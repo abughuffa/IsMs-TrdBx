@@ -133,8 +133,20 @@ public class MenuService : IMenuService
                         },
                         new()
                         {
+                            Title = "Tickets Report",
+                            Href = "/pages/TrdBx/Reports/Tickets",
+                            PageStatus = PageStatus.Completed
+                        },
+                        new()
+                        {
                             Title = "Units vs Wialon",
                             Href = "/pages/TrdBx/Reports/UnitsVsWialon",
+                            PageStatus = PageStatus.Completed
+                        },
+                        new()
+                        {
+                            Title = "Customers vs Wialon",
+                            Href = "/pages/TrdBx/Reports/CustomersVsWialon",
                             PageStatus = PageStatus.Completed
                         },
                         new()

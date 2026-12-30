@@ -1533,6 +1533,18 @@ public class WialonService : IWialonService, IDisposable
         return groups;
     }
 
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<WialonItemInfo>> ListItemsAsync(string itemsType, CancellationToken cancellationToken = default)
+        => (await SearchAllAsync(itemsType, 1 | BillingFlags, cancellationToken)).Select(ParseItem).ToList();
+
+    private static WialonItemInfo ParseItem(JsonElement item)
+    {
+        TryGetLong(item, "id", out var id);
+        TryGetLong(item, "crt", out var crt);
+        TryGetLong(item, "bact", out var bact);
+        return new WialonItemInfo { Id = id, Name = GetString(item, "nm"), CreatorId = crt, AccountId = bact };
+    }
+
     private static WialonUnitInfo ParseUnit(JsonElement item)
     {
         TryGetLong(item, "id", out var id);
@@ -1632,13 +1644,7 @@ public class WialonService : IWialonService, IDisposable
 
         // propValueMask is a mask (it accepts * and ?), so keep exact matches only
         var matches = items.EnumerateArray()
-            .Select(item =>
-            {
-                TryGetLong(item, "id", out var id);
-                TryGetLong(item, "crt", out var crt);
-                TryGetLong(item, "bact", out var bact);
-                return new WialonItemInfo { Id = id, Name = GetString(item, "nm"), CreatorId = crt, AccountId = bact };
-            })
+            .Select(ParseItem)
             .Where(i => string.Equals(i.Name?.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase))
             .ToList();
 
