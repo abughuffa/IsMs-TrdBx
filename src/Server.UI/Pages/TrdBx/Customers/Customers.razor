@@ -55,6 +55,17 @@
                             @AppStrings.New
                         </MudButton>
                         }
+
+                             @if (_accessRights.Export)
+                                    {
+                                        <MudLoadingButton 
+                                            StartIcon="@Icons.Material.Outlined.Download"
+                                            Loading="@_exporting"
+                                            OnClick="OnExport">
+                                            @AppStrings.ExportShort
+                                        </MudLoadingButton>
+                                    }
+                    
                     <MudMenu TransformOrigin="Origin.BottomRight" AnchorOrigin="Origin.BottomRight" EndIcon="@Icons.Material.Filled.MoreVert" Label="@AppStrings.More">
                         @if (_accessRights.Delete)
                         {
@@ -63,13 +74,7 @@
                                 @AppStrings.Delete
                             </MudMenuItem>
                         }
-                        @if (_accessRights.Export)
-                        {
-                            <MudMenuItem Disabled="@_exporting"
-                                         OnClick="OnExport">
-                                @AppStrings.Export
-                            </MudMenuItem>
-                        }
+
                     </MudMenu>
                 </MudToolBar>
                 <MudStack Row Spacing="1">

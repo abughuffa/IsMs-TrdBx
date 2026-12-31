@@ -62,25 +62,28 @@
                     }
 
                     @if (_accessRights.Import)
-                    {
-                        <MudFileUpload T="IBrowserFile" FilesChanged="OnImportData" Accept=".xlsx">
-                            <CustomContent>
-                                <MudLoadingButton Class="pa-0 ma-0" Style="font-weight:400;text-transform:none;"
-                                                  Variant="Variant.Text"
-                                                  Loading="@_uploading">
-                                    @AppStrings.Import
-                                </MudLoadingButton>
-                            </CustomContent>
-                        </MudFileUpload>
-                    }
-                    @if (_accessRights.Export)
-                    {
-                        <MudButton Disabled="@(!(_selectedItems.Count > 0))"
-                                   OnClick="OnExport">
-                            @AppStrings.Export
-
-                        </MudButton>
-                    }
+                                    {
+                                            <MudFileUpload T="IBrowserFile" FilesChanged="OnImportData" Accept=".xlsx">
+                                                <CustomContent>
+                                                    <MudLoadingButton 
+                                                        StartIcon="@Icons.Material.Outlined.Upload"
+                                                        OnClick="@context.OpenFilePickerAsync" 
+                                                        Disabled="@_uploading"> 
+                                                        @AppStrings.ImportShort
+                                                    </MudLoadingButton>
+                                                </CustomContent>
+                                                <SelectedTemplate></SelectedTemplate>
+                                            </MudFileUpload>
+                                    }
+                               @if (_accessRights.Export)
+                                    {
+                                        <MudLoadingButton 
+                                            StartIcon="@Icons.Material.Outlined.Download"
+                                            Loading="@_exporting"
+                                            OnClick="OnExport">
+                                            @AppStrings.ExportShort
+                                        </MudLoadingButton>
+                                    }
 
                     <MudMenu TransformOrigin="Origin.BottomRight" AnchorOrigin="Origin.BottomRight" EndIcon="@Icons.Material.Filled.MoreVert" Label="@AppStrings.More">
 

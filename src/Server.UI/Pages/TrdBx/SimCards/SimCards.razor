@@ -55,19 +55,24 @@
                                     {
                                             <MudFileUpload T="IBrowserFile" FilesChanged="OnImportData" Accept=".xlsx">
                                                 <CustomContent>
-                                                    <MudLoadingButton Class="pa-0 ma-0" Style="font-weight:400;text-transform:none;"
-                                                        OnClick="@context.OpenFilePickerAsync" Variant="Variant.Text" Disabled="@_uploading"> 
-                                                        @AppStrings.Import
+                                                    <MudLoadingButton 
+                                                        StartIcon="@Icons.Material.Outlined.Upload"
+                                                        OnClick="@context.OpenFilePickerAsync" 
+                                                        Disabled="@_uploading"> 
+                                                        @AppStrings.ImportShort
                                                     </MudLoadingButton>
                                                 </CustomContent>
                                                 <SelectedTemplate></SelectedTemplate>
                                             </MudFileUpload>
                                     }
-                                @if (_accessRights.Export)
+                               @if (_accessRights.Export)
                                     {
-                                        <MudButton Disabled="@_exporting"
-                                        OnClick="OnExport"> @AppStrings.Export
-                                        </MudButton>
+                                        <MudLoadingButton 
+                                            StartIcon="@Icons.Material.Outlined.Download"
+                                            Loading="@_exporting"
+                                            OnClick="OnExport">
+                                            @AppStrings.ExportShort
+                                        </MudLoadingButton>
                                     }
                                 <MudMenu TransformOrigin="Origin.BottomRight" AnchorOrigin="Origin.BottomRight" EndIcon="@Icons.Material.Filled.MoreVert" Label="@AppStrings.More">
                                 @if (_accessRights.Delete)

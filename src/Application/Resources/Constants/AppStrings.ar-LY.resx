@@ -150,6 +150,12 @@
   <data name="Export to Excel" xml:space="preserve">
     <value>تصدير إلى Excel</value>
   </data>
+  <data name="Export" xml:space="preserve">
+    <value>تصدير</value>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>استيراد</value>
+  </data>
   <data name="Export to PDF" xml:space="preserve">
     <value>تصدير إلى PDF</value>
   </data>

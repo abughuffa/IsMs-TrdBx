@@ -28,8 +28,10 @@ public static partial class AppStrings
     public static string Clone => Localize("Clone");
     public static string New => Localize("New");
     public static string Export => Localize("Export to Excel");
+    public static string ExportShort => Localize("Export");
     public static string ExportPDF => Localize("Export to PDF");
     public static string Import => Localize("Import from Excel");
+    public static string ImportShort => Localize("Import");
     public static string Actions => Localize("Actions");
     public static string Save => Localize("Save");
     public static string SaveAndNew => Localize("Save & New");

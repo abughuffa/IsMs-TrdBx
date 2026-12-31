@@ -82,31 +82,33 @@
                                              </MudButton>
                                      }
 
+
+                     @if (_accessRights.Import)
+                                    {
+                                            <MudFileUpload T="IBrowserFile" FilesChanged="OnImportData" Accept=".xlsx">
+                                                <CustomContent>
+                                                    <MudLoadingButton 
+                                                        StartIcon="@Icons.Material.Outlined.Upload"
+                                                        OnClick="@context.OpenFilePickerAsync" 
+                                                        Disabled="@_uploading"> 
+                                                        @AppStrings.ImportShort
+                                                    </MudLoadingButton>
+                                                </CustomContent>
+                                                <SelectedTemplate></SelectedTemplate>
+                                            </MudFileUpload>
+                                    }
+                               @if (_accessRights.Export)
+                                    {
+                                        <MudLoadingButton 
+                                            StartIcon="@Icons.Material.Outlined.Download"
+                                            Loading="@_exporting"
+                                            OnClick="OnExport">
+                                            @AppStrings.ExportShort
+                                        </MudLoadingButton>
+                                    }
+
                                 <MudMenu TransformOrigin="Origin.BottomRight" AnchorOrigin="Origin.BottomRight" EndIcon="@Icons.Material.Filled.MoreVert" Label="@AppStrings.More">
                         
-                                        @if (_accessRights.Export)
-                                                    {
-                                                        <MudMenuItem Disabled="@_exporting"
-                                                                     OnClick="OnExport">
-                                                            @AppStrings.Export
-                                                        </MudMenuItem>
-                                                    }
-                                        @if (_accessRights.Import)
-                                                    {
-                                                         <MudMenuItem>
-                                                            <MudFileUpload T="IBrowserFile" FilesChanged="OnImportData" Accept=".xlsx">
-                                                                <CustomContent>
-                                                                    <MudButton Class="pa-0 ma-0" Style="font-weight:400;text-transform:none;"
-                                                                            OnClick="@context.OpenFilePickerAsync"
-                                                                            Variant="Variant.Text"
-                                                                            Disabled="@_uploading">
-                                                                        @AppStrings.Import
-                                                                    </MudButton>
-                                                                </CustomContent>
-                                                                <SelectedTemplate></SelectedTemplate>
-                                                            </MudFileUpload>
-                                                        </MudMenuItem>
-                                                    }
                                         @if (_accessRights.Delete)
                                         {
                                             <MudMenuItem Disabled="@(!(_selectedItems.Count > 0))"
