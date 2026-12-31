@@ -50,6 +50,10 @@ public class CreateTrackingUnitCommandHandler : IRequestHandler<CreateTrackingUn
 
 
         // raise a create domain event
+        item.SNo = item.SNo.Trim();
+        if (await context.TrackingUnits.AnyAsync(x => x.SNo == item.SNo, cancellationToken))
+            return await Result<int>.FailureAsync(AppText.Get("The serial number {0} is already used by another unit.", item.SNo));
+
         item.AddDomainEvent(new TrackingUnitCreatedEvent(item));
         context.TrackingUnits.Add(item);
         await context.SaveChangesAsync(cancellationToken);

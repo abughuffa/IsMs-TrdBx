@@ -1,4 +1,5 @@
-﻿using CleanArchitecture.Blazor.Application.Features.SimCards.Caching;
+﻿using CleanArchitecture.Blazor.Application.Common.Shared;
+using CleanArchitecture.Blazor.Application.Features.SimCards.Caching;
 using CleanArchitecture.Blazor.Application.Features.SimCards.DTOs;
 using CleanArchitecture.Blazor.Domain.Enums;
 using Microsoft.IdentityModel.Tokens;
@@ -65,7 +66,13 @@ public class ImportSimCardsCommandHandler :
             }, _localizer[_dto.GetClassDescription()]);
         if (result.Succeeded && result.Data is not null)
         {
-            foreach (var dto in result.Data)
+            // Rows already in the database are skipped below; a number repeated in the file refuses the whole file.
+            var rows = result.Data.ToList();
+            foreach (var dto in rows) dto.SimCardNo = dto.SimCardNo?.Trim();
+            var errors = ImportKeys.FindErrors(rows.Select(r => r.SimCardNo).ToList());
+            if (errors.Count > 0) return await Result<int>.FailureAsync(errors);
+
+            foreach (var dto in rows)
             {
                 var exists = await context.SimCards.AnyAsync(x => x.SimCardNo == dto.SimCardNo, cancellationToken);
                 if (!exists)
@@ -78,7 +85,7 @@ public class ImportSimCardsCommandHandler :
                 }
             }
             await context.SaveChangesAsync(cancellationToken);
-            return await Result<int>.SuccessAsync(result.Data.Count());
+            return await Result<int>.SuccessAsync(rows.Count);
         }
         else
         {

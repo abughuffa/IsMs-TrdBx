@@ -1,4 +1,5 @@
-﻿using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Caching;
+﻿using CleanArchitecture.Blazor.Application.Common.Shared;
+using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Caching;
 using CleanArchitecture.Blazor.Application.Features.TrackingUnits.DTOs;
 // using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Mappers;
 using CleanArchitecture.Blazor.Domain.Enums;
@@ -88,7 +89,13 @@ public class ImportTrackingUnitsCommandHandler :
             }, _localizer[_dto.GetClassDescription()]);
         if (result.Succeeded && result.Data is not null)
         {
-            foreach (var dto in result.Data)
+            // Rows already in the database are skipped below; a number repeated in the file refuses the whole file.
+            var rows = result.Data.ToList();
+            foreach (var dto in rows) dto.SNo = dto.SNo?.Trim();
+            var errors = ImportKeys.FindErrors(rows.Select(r => r.SNo).ToList());
+            if (errors.Count > 0) return await Result<int>.FailureAsync(errors);
+
+            foreach (var dto in rows)
             {
                 var exists = await context.TrackingUnits.AnyAsync(x => x.SNo == dto.SNo, cancellationToken);
                 if (!exists)
@@ -103,7 +110,7 @@ public class ImportTrackingUnitsCommandHandler :
                 }
             }
             await context.SaveChangesAsync(cancellationToken);
-            return await Result<int>.SuccessAsync(result.Data.Count());
+            return await Result<int>.SuccessAsync(rows.Count);
         }
         else
         {

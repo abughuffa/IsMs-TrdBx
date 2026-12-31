@@ -57,7 +57,7 @@ public class SimCardConfiguration : IEntityTypeConfiguration<SimCard>
         
         // Indexes
         builder.HasIndex(e => e.SimCardNo)
-            // .IsUnique()
+            .IsUnique()
             .HasDatabaseName("IX_SimCard_SimCardNo");
         
         builder.HasIndex(e => e.ICCID)

@@ -50,6 +50,10 @@ public class CreateSimCardCommandHandler : IRequestHandler<CreateSimCardCommand,
         var item = _objectMapper.Map<SimCard>(request);
 
         // raise a create domain event
+        item.SimCardNo = item.SimCardNo.Trim();
+        if (await context.SimCards.AnyAsync(x => x.SimCardNo == item.SimCardNo, cancellationToken))
+            return await Result<int>.FailureAsync(AppText.Get("The SIM card number {0} is already used by another SIM card.", item.SimCardNo));
+
         item.AddDomainEvent(new SimCardCreatedEvent(item));
         context.SimCards.Add(item);
         await context.SaveChangesAsync(cancellationToken);

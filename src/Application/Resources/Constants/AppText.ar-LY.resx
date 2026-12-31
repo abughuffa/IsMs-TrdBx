@@ -3241,4 +3241,19 @@
   <data name="{0} more values are already used." xml:space="preserve">
     <value>توجد {0} قيمة أخرى مستخدمة بالفعل.</value>
   </data>
+  <data name="The serial number {0} is already used by another unit." xml:space="preserve">
+    <value>الرقم التسلسلي {0} مستخدم بالفعل في وحدة أخرى.</value>
+  </data>
+  <data name="The SIM card number {0} is already used by another SIM card." xml:space="preserve">
+    <value>رقم الشريحة {0} مستخدم بالفعل في شريحة أخرى.</value>
+  </data>
+  <data name="Rows without a number: {0}." xml:space="preserve">
+    <value>عدد الصفوف التي بلا رقم: {0}.</value>
+  </data>
+  <data name="The number {0} is repeated in the file." xml:space="preserve">
+    <value>الرقم {0} مكرر في الملف.</value>
+  </data>
+  <data name="{0} more numbers are repeated." xml:space="preserve">
+    <value>توجد {0} أرقام أخرى مكررة.</value>
+  </data>
 </root>

@@ -85,7 +85,7 @@ public class TrackingUnitConfiguration : IEntityTypeConfiguration<TrackingUnit>
         
         // Indexes
         builder.HasIndex(e => e.SNo)
-            // .IsUnique()
+            .IsUnique()
             .HasDatabaseName("IX_TrackingUnit_SNo");
         
         builder.HasIndex(e => e.Imei)

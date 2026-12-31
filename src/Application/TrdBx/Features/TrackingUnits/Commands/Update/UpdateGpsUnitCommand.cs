@@ -55,6 +55,10 @@ public class UpdateTrackingUnitCommandHandler : IRequestHandler<UpdateTrackingUn
 
         item = _objectMapper.Map(request, item);
         // raise a update domain event
+        item.SNo = item.SNo.Trim();
+        if (await context.TrackingUnits.AnyAsync(x => x.Id != item.Id && x.SNo == item.SNo, cancellationToken))
+            return await Result<int>.FailureAsync(AppText.Get("The serial number {0} is already used by another unit.", item.SNo));
+
         item.AddDomainEvent(new TrackingUnitUpdatedEvent(item));
         await context.SaveChangesAsync(cancellationToken);
         return await Result<int>.SuccessAsync(item.Id);

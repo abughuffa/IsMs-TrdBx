@@ -56,6 +56,10 @@ public class UpdateSimCardCommandHandler : IRequestHandler<UpdateSimCardCommand,
 
         item = _objectMapper.Map(request, item);
         // raise a update domain event
+        item.SimCardNo = item.SimCardNo.Trim();
+        if (await context.SimCards.AnyAsync(x => x.Id != item.Id && x.SimCardNo == item.SimCardNo, cancellationToken))
+            return await Result<int>.FailureAsync(AppText.Get("The SIM card number {0} is already used by another SIM card.", item.SimCardNo));
+
         item.AddDomainEvent(new SimCardUpdatedEvent(item));
         await context.SaveChangesAsync(cancellationToken);
         return await Result<int>.SuccessAsync(item.Id);
