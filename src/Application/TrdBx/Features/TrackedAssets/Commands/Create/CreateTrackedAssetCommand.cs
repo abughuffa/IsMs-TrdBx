@@ -52,7 +52,10 @@ public class CreateTrackedAssetCommandHandler : IRequestHandler<CreateTrackedAss
 
         item.TrackedAssetNo = await _subscriptionServices.GetSerialNumberAsync(context, SerialFor.TrackedAsset,null);
 
-        item.TrackedAssetCode = request.TrackedAssetCode ?? request.PlateNo ?? request.VinSerNo ?? "غير محدد";
+        TrackedAssetIdentifiers.Normalize(item);
+        item.TrackedAssetCode ??= item.PlateNo ?? item.VinSerNo;
+        var taken = await TrackedAssetIdentifiers.FindTakenAsync(context, [item], cancellationToken);
+        if (taken.Count > 0) return await Result<int>.FailureAsync(taken);
         // raise a create domain event
 
 
@@ -64,7 +67,7 @@ public class CreateTrackedAssetCommandHandler : IRequestHandler<CreateTrackedAss
             await context.SaveChangesAsync(cancellationToken);
             return await Result<int>.SuccessAsync(item.Id);
         }
-        catch(Exception EX)
+        catch(Exception EX) when (EX is not DbUpdateException) // DbExceptionHandler explains those
         {
             return await Result<int>.FailureAsync(EX.Message);
         }

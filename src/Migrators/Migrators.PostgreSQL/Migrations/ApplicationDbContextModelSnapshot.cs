@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228112037_UniqueSerialNumbers";
+    public override string LastMigrationId => "20261231115723_UniqueTrackedAssetIdentifiers";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1574,9 +1574,11 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasName("pk_tracked_assets");
 
                 b.HasIndex("PlateNo")
+                    .IsUnique()
                     .HasDatabaseName("IX_TrackedAsset_PlateNo");
 
                 b.HasIndex("TrackedAssetCode")
+                    .IsUnique()
                     .HasDatabaseName("IX_TrackedAsset_TrackedAssetCode");
 
                 b.HasIndex("TrackedAssetNo")
@@ -1584,6 +1586,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_TrackedAsset_TrackedAssetNo");
 
                 b.HasIndex("VinSerNo")
+                    .IsUnique()
                     .HasDatabaseName("IX_TrackedAsset_VinSerNo");
 
                 b.ToTable("TrackedAssets");

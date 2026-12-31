@@ -118,7 +118,7 @@ public class InstallTrackingUnitCommandHandler : IRequestHandler<InstallTracking
         asset.IsAvailable = false;
         asset.AddDomainEvent(new TrackedAssetUpdatedEvent(asset));
 
-        unit.UnitName = asset.TrackedAssetCode;
+        unit.UnitName = asset.GetCodeOrNo();
         unit.TrackedAssetId = request.TrackedAssetId;
         unit.SimCardId = request.SimCardId;
         unit.InsMode = request.InsMode;

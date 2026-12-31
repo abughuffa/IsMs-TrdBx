@@ -56,13 +56,17 @@ public class TrackedAssetConfiguration : IEntityTypeConfiguration<TrackedAsset>
                 .IsUnique()
                 .HasDatabaseName("IX_TrackedAsset_TrackedAssetNo");
 
+            // Optional, but unique when they have a value. Blank values must be saved as null.
             builder.HasIndex(e => e.TrackedAssetCode)
+                .IsUnique()
                 .HasDatabaseName("IX_TrackedAsset_TrackedAssetCode");               
             
             builder.HasIndex(e => e.PlateNo)
+                .IsUnique()
                 .HasDatabaseName("IX_TrackedAsset_PlateNo");
 
             builder.HasIndex(e => e.VinSerNo)
+                .IsUnique()
                 .HasDatabaseName("IX_TrackedAsset_VinSerNo");
             
 

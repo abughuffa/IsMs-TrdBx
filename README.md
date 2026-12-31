@@ -399,6 +399,10 @@ Excel import accepts column headers in English or in any supported language.
 
 **Right-to-left.** The page direction follows the language (`dir` in `App.razor`, `MudRTLProvider` in `MainLayout.razor`), so Arabic is shown right-to-left. In new markup use the classes `ms-*`/`me-*`/`ps-*`/`pe-*` instead of `ml-*`/`mr-*`/`pl-*`/`pr-*`, and `start`/`end` instead of `left`/`right` in CSS. Give icons that mean "next" or "back" the class `rtl-flip`. Time charts keep `dir="ltr"`.
 
+## 🚚 Tracked asset numbers
+
+The code, plate number and serial number of a tracked asset are optional, but two assets cannot have the same one. Blank values are saved as null, and an import is refused as a whole when any value is already used. The `UniqueTrackedAssetIdentifiers` migration (PostgreSQL) cleans the saved values and creates the unique indexes; it stops without changing anything if two assets still share a value, so correct those first.
+
 ## 📱 SMS Gateway
 
 SMS are sent and received through an Android phone running the SMS gateway app in [`mobile/SmsGateway`](mobile/SmsGateway/README.md), which has an HTTP API (`/status`, `/send`, `/inbox`, `/outbox`, `/webhook`). The `SmsGateway` section of `appsettings.json` only seeds the settings on first run; after that they live in the database and are changed on **SMS Gateway Settings** (`/pages/TrdBx/SmsGatewaySettings`, permission `Permissions.SmsMessages.UpdateSettings`). The API key and webhook secret are write-only there: leave a field empty to keep the saved value. The API key must match the one set in the phone app (Wi-Fi and USB settings each have one); with a key set the phone answers `401` to any call without it.

@@ -59,7 +59,10 @@ public class UpdateTrackedAssetCommandHandler : IRequestHandler<UpdateTrackedAss
 
 
         item = _objectMapper.Map(request, item);
-        item.TrackedAssetCode = request.TrackedAssetCode != null ? request.TrackedAssetCode : request.PlateNo != null ? request.PlateNo : request.VinSerNo != null ? request.VinSerNo : "غير محدد";
+        TrackedAssetIdentifiers.Normalize(item);
+        item.TrackedAssetCode ??= item.PlateNo ?? item.VinSerNo;
+        var taken = await TrackedAssetIdentifiers.FindTakenAsync(context, [item], cancellationToken);
+        if (taken.Count > 0) return await Result<int>.FailureAsync(taken);
         // raise a update domain event
         item.AddDomainEvent(new TrackedAssetUpdatedEvent(item));
         await context.SaveChangesAsync(cancellationToken);

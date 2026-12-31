@@ -149,7 +149,7 @@ public class ReplaceTrackingUnitCommandHandler : IRequestHandler<ReplaceTracking
         sim.SStatus = SStatus.Installed;
         sim.AddDomainEvent(new SimCardUpdatedEvent(sim));
 
-        sunit.UnitName = asset.TrackedAssetCode;
+        sunit.UnitName = asset.GetCodeOrNo();
         sunit.TrackedAssetId = asset.Id;
         sunit.SimCardId = request.SimCardId;
         sunit.InsMode = request.InsMode;

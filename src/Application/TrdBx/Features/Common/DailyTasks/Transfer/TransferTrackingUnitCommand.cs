@@ -98,7 +98,7 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
         asset.IsAvailable = false;
         asset.AddDomainEvent(new TrackedAssetUpdatedEvent(asset));
 
-        unit.UnitName = asset.TrackedAssetCode;
+        unit.UnitName = asset.GetCodeOrNo();
         unit.CustomerId = request.CustomerId;
         unit.TrackedAssetId = request.TrackedAssetId;
         unit.SimCardId = request.SimCardId;

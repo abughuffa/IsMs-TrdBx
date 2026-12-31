@@ -3226,4 +3226,19 @@
   <data name="The subscription has not expired; it may already have been renewed." xml:space="preserve">
     <value>لم ينتهِ الاشتراك، وربما تم تجديده بالفعل.</value>
   </data>
+  <data name="The code {0} is already used by asset {1}." xml:space="preserve">
+    <value>الرقم العرفي {0} مستخدم بالفعل في الأصل {1}.</value>
+  </data>
+  <data name="The plate number {0} is already used by asset {1}." xml:space="preserve">
+    <value>رقم اللوحة {0} مستخدم بالفعل في الأصل {1}.</value>
+  </data>
+  <data name="The serial number {0} is already used by asset {1}." xml:space="preserve">
+    <value>الرقم التسلسلي {0} مستخدم بالفعل في الأصل {1}.</value>
+  </data>
+  <data name="Nothing was imported. Correct these values in the file:" xml:space="preserve">
+    <value>لم يتم استيراد أي شيء. صحّح هذه القيم في الملف:</value>
+  </data>
+  <data name="{0} more values are already used." xml:space="preserve">
+    <value>توجد {0} قيمة أخرى مستخدمة بالفعل.</value>
+  </data>
 </root>

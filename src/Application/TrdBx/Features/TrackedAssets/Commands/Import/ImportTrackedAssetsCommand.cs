@@ -44,6 +44,8 @@ public class ImportTrackedAssetsCommandHandler :
     //    _mapper = mapper;
     //}
 
+        private const int MaxErrorsShown = 10;
+
         private readonly IApplicationDbContextFactory _dbContextFactory;
         private readonly IStringLocalizer<ImportTrackedAssetsCommandHandler> _localizer;
         private readonly IExcelService _excelService;
@@ -80,6 +82,7 @@ public class ImportTrackedAssetsCommandHandler :
             }, _localizer[_dto.GetClassDescription()]);
         if (result.Succeeded && result.Data is not null)
         {
+            var items = new List<TrackedAsset>();
             foreach (var dto in result.Data)
             {
                 var exists = await context.TrackedAssets.AnyAsync(x => x.TrackedAssetNo == dto.TrackedAssetNo, cancellationToken);
@@ -89,9 +92,22 @@ public class ImportTrackedAssetsCommandHandler :
                     var item = _objectMapper.Map<TrackedAsset>(dto);
                     // add create domain events if this entity implement the IHasDomainEvent interface
                     // item.AddDomainEvent(new ContactCreatedEvent(item));
-                    await context.TrackedAssets.AddAsync(item, cancellationToken);
+                    TrackedAssetIdentifiers.Normalize(item);
+                    items.Add(item);
                 }
             }
+
+            // All or nothing: one value that is already used refuses the whole file.
+            var taken = await TrackedAssetIdentifiers.FindTakenAsync(context, items, cancellationToken);
+            if (taken.Count > 0)
+            {
+                IEnumerable<string> errors = taken.Count <= MaxErrorsShown
+                    ? taken
+                    : [.. taken.Take(MaxErrorsShown), AppText.Get("{0} more values are already used.", taken.Count - MaxErrorsShown)];
+                return await Result<int>.FailureAsync([AppText.Get("Nothing was imported. Correct these values in the file:"), .. errors]);
+            }
+
+            context.TrackedAssets.AddRange(items);
             await context.SaveChangesAsync(cancellationToken);
             return await Result<int>.SuccessAsync(result.Data.Count());
         }
