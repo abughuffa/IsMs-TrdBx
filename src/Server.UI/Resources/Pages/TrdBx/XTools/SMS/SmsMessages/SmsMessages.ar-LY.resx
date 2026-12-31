@@ -181,7 +181,7 @@
     <value>إرسال إلى رقم آخر</value>
   </data>
   <data name="Sent" xml:space="preserve">
-    <value>وقت الإرسال</value>
+    <value>مرسلة</value>
   </data>
   <data name="SIM {0}" xml:space="preserve">
     <value>الشريحة {0}</value>

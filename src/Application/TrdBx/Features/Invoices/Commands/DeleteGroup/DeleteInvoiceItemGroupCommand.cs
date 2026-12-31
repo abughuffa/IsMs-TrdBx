@@ -7,7 +7,7 @@ namespace CleanArchitecture.Blazor.Application.Features.Invoices.Commands.Delete
 public class DeleteInvoiceItemGroupCommand : ICacheInvalidatorRequest<Result<int>>
 {
     public int Id { get; }
-    public IEnumerable<string> Tags => InvoiceCacheKey.Tags;
+    public IEnumerable<string> Tags => InvoiceCacheKey.TagsWithServiceLogs;
     public DeleteInvoiceItemGroupCommand(int id)
     {
         Id = id;

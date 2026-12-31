@@ -10,7 +10,7 @@ public class MarkTrackingUnitAsDamagedCommand : ICacheInvalidatorRequest<Result<
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
 
     public string CacheKey => TrackingUnitCacheKey.GetAllCacheKey;
-     public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
+     public IEnumerable<string> Tags => TrackingUnitCacheKey.DailyTaskTags;
 
     //private class Mapping : Profile
     //{

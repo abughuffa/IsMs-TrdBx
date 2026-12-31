@@ -13,7 +13,7 @@ public class ActivateTrackingUnitForHostingCommand : ICacheInvalidatorRequest<Re
     [Display(Name = "ApplyChangesOnWialon")] public bool ApplyChangesOnWialon { get; set; } = true;
 
     public string CacheKey => TrackingUnitCacheKey.GetAllCacheKey;
-     public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
+     public IEnumerable<string> Tags => TrackingUnitCacheKey.DailyTaskTags;
 
 }
 

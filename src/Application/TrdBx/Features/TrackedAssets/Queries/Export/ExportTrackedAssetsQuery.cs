@@ -77,6 +77,7 @@ public class ExportTrackedAssetsQueryHandler :
         var result = await _excelService.ExportAsync(data,
             new Dictionary<string, Func<TrackedAssetDto, object?>>()
             {
+                    {_localizer[_dto.GetMemberDisplayName(x=>x.Id)],item => item.Id},
                     {_localizer[_dto.GetMemberDisplayName(x=>x.TrackedAssetNo)],item => item.TrackedAssetNo},
                     {_localizer[_dto.GetMemberDisplayName(x=>x.TrackedAssetCode)],item => item.TrackedAssetCode},
                     {_localizer[_dto.GetMemberDisplayName(x=>x.VinSerNo)],item => item.VinSerNo},

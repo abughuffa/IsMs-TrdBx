@@ -14,7 +14,7 @@ public class ActivateTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
     [Display(Name = "ApplyChangesToDatabase")] public bool ApplyChangesToDatabase { get; set; } = true;
     [Display(Name = "ApplyChangesOnWialon")] public bool ApplyChangesOnWialon { get; set; } = true;
-     public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
+     public IEnumerable<string> Tags => TrackingUnitCacheKey.DailyTaskTags;
 }
 public class ActivateTrackingUnitCommandHandler : IRequestHandler<ActivateTrackingUnitCommand, Result<int>>
 {

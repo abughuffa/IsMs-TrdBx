@@ -21,7 +21,7 @@ public class TransferTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
     [Display(Name = "ApplyChangesOnWialon")] public bool ApplyChangesOnWialon { get; set; } = true;
 
     public string CacheKey => TrackingUnitCacheKey.GetAllCacheKey;
-     public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
+     public IEnumerable<string> Tags => TrackingUnitCacheKey.DailyTaskTags;
 
 }
 
@@ -68,7 +68,7 @@ public class TransferTrackingUnitCommandHandler : IRequestHandler<TransferTracki
             CustomerId = request.CustomerId,
             SerDate = request.TsDate,
             IsBilled = false,
-            Amount = await _subscriptionServices.ServicPriceeResolverAsync(context,ServiceTask.Check),
+            Amount = await _subscriptionServices.ServicPriceeResolverAsync(context, ServiceTask.Transfer),
 
             Subscriptions = [],
             WialonTasks = []

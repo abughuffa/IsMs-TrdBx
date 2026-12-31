@@ -6,7 +6,7 @@ namespace CleanArchitecture.Blazor.Application.Features.SimCards.Queries.GetAval
 public class GetAvaliableSimCardsQuery : ICacheableRequest<IEnumerable<SimCardDto>>
 {
     public int[]? Ids { get; set; }
-    public string CacheKey => SimCardCacheKey.GetAvaliableWithIdsCacheKey($"{Ids}");
+    public string CacheKey => SimCardCacheKey.GetAvaliableWithIdsCacheKey(Ids is null ? "" : string.Join(",", Ids));
     public IEnumerable<string> Tags => SimCardCacheKey.Tags;
 }
 public class GetAvaliableSimCardsQueryHandler : IRequestHandler<GetAvaliableSimCardsQuery, IEnumerable<SimCardDto>>

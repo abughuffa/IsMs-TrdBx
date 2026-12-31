@@ -5,6 +5,15 @@ public static class ImportKeys
 {
     private const int MaxErrorsShown = 10;
 
+    /// <summary>A status cell: its number, or its name as the export writes it.</summary>
+    public static T ParseEnum<T>(object? cell) where T : struct, Enum
+    {
+        var text = cell?.ToString()?.Trim();
+        return Enum.TryParse<T>(text, ignoreCase: true, out var value) && Enum.IsDefined(value)
+            ? value
+            : throw new FormatException(AppText.Get("'{0}' is not a valid status.", text ?? ""));
+    }
+
     /// <summary>The errors that refuse the whole file: rows without a number, and numbers used by several rows. Empty when it can be imported.</summary>
     public static IReadOnlyList<string> FindErrors(IReadOnlyCollection<string?> keys)
     {

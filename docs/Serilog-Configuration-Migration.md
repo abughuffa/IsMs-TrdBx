@@ -34,9 +34,9 @@ Seq 配置逻辑已迁移到 `WriteToSeq` 方法中：
 ```csharp
 private static void WriteToSeq(LoggerConfiguration serilogConfig, IConfiguration configuration)
 {
-    var serverUrl = configuration.GetValue<string>("SerilogSeq:ServerUrl") ?? "https://seq.blazorserver.com";
+    var serverUrl = configuration.GetValue<string>("SerilogSeq:ServerUrl"); // empty: nothing is sent to Seq
     var apiKey = configuration.GetValue<string>("SerilogSeq:ApiKey") ?? "none";
-    var restrictedToMinimumLevel = configuration.GetValue<string>("SerilogSeq:MinimumLevel") ?? "Verbose";
+    var restrictedToMinimumLevel = configuration.GetValue<string>("SerilogSeq:MinimumLevel") ?? "Information";
 
     if (!string.IsNullOrEmpty(serverUrl))
     {
@@ -61,9 +61,9 @@ private static void WriteToSeq(LoggerConfiguration serilogConfig, IConfiguration
 ```json
 {
   "SerilogSeq": {
-    "ServerUrl": "https://seq.blazorserver.com",
+    "ServerUrl": "",
     "ApiKey": "none",
-    "MinimumLevel": "Verbose"
+    "MinimumLevel": "Information"
   }
 }
 ```
@@ -109,7 +109,7 @@ private static void WriteToSeq(LoggerConfiguration serilogConfig, IConfiguration
 // appsettings.Production.json
 {
   "SerilogSeq": {
-    "ServerUrl": "https://seq.blazorserver.com",
+    "ServerUrl": "",
     "ApiKey": "your-prod-api-key",
     "MinimumLevel": "Information"
   }

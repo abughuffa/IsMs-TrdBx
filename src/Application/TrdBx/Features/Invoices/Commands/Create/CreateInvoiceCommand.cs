@@ -28,7 +28,7 @@ public class CreateInvoiceCommand : ICacheInvalidatorRequest<Result<int>>
 
 
     public string CacheKey => InvoiceCacheKey.GetAllCacheKey;
-     public IEnumerable<string> Tags => InvoiceCacheKey.Tags;
+     public IEnumerable<string> Tags => InvoiceCacheKey.TagsWithServiceLogs;
     //private class Mapping : Profile
     //{
     //    public Mapping()

@@ -15,7 +15,7 @@ public class InstallOrReplaceSimCommand : ICacheInvalidatorRequest<Result<int>>
 
 
     public string CacheKey => TrackingUnitCacheKey.GetAllCacheKey;
-     public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
+     public IEnumerable<string> Tags => TrackingUnitCacheKey.DailyTaskTags;
 }
 
 public class InstallOrReplaceSimCommandHandler : IRequestHandler<InstallOrReplaceSimCommand, Result<int>>

@@ -15,7 +15,7 @@ public class SyncTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
     [Display(Name = "ApplyChangesOnWialon")] public bool ApplyChangesOnWialon { get; set; } = true;
-    public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
+    public IEnumerable<string> Tags => TrackingUnitCacheKey.DailyTaskTags;
 }
 
 public class SyncTrackingUnitCommandHandler : IRequestHandler<SyncTrackingUnitCommand, Result<int>>

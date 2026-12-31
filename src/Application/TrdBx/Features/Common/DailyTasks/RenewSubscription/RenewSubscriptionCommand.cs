@@ -12,7 +12,7 @@ namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.D
 public class RenewSubscriptionCommand : ICacheInvalidatorRequest<Result<RenewSubscriptionResult>>
 {
     public required IReadOnlyCollection<int> Ids { get; init; }
-    public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
+    public IEnumerable<string> Tags => TrackingUnitCacheKey.DailyTaskTags;
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
     [Display(Name = "CreateAnnualSub")] public bool CreateAnnualSub { get; set; } = false;
     /// <summary>

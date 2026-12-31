@@ -319,7 +319,7 @@
         var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
 
         return DialogServiceHelper.ShowDialogAsync<InvoiceCreateFormDialog>(
-            L["Create SimCard"],
+            L["Create Invoice"],
             async _ =>
             {
                 await _table.ReloadServerData();

@@ -5,7 +5,7 @@ public class InstallOrReplaceSimCommandValidator : AbstractValidator<InstallOrRe
     public InstallOrReplaceSimCommandValidator()
     {
         RuleFor(v => v.Id).NotNull();
-        RuleFor(v => v.SimCardId).NotNull();
+        RuleFor(v => v.SimCardId).GreaterThan(0);
     }
 
 }

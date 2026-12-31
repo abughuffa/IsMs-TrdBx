@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.Data;
+using CleanArchitecture.Blazor.Domain.Identity;
 using CleanArchitecture.Blazor.Infrastructure.Configurations;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -35,6 +36,7 @@ public static class SerilogExtensions
                 .MinimumLevel.Override("Hangfire.Server.ServerHeartbeatProcess", LogEventLevel.Error)
                 .MinimumLevel.Override("Hangfire.Processing.BackgroundExecution", LogEventLevel.Error)
                 .MinimumLevel.Override("ZiggyCreatures.Caching.Fusion.FusionCache", LogEventLevel.Error)
+                .WithoutUserSecrets()
                 .Enrich.FromLogContext()
                 .Enrich.WithUtcTime()
                 .Enrich.WithUserInfo()
@@ -47,6 +49,15 @@ public static class SerilogExtensions
         );
     }
 
+    /// <summary>
+    /// Logged objects can reach a user account, for example the creator of a ticket. Only its id and name are
+    /// written, never its password hash, tokens or stamps.
+    /// </summary>
+    public static LoggerConfiguration WithoutUserSecrets(this LoggerConfiguration serilogConfig) =>
+        serilogConfig.Destructure.ByTransformingWhere<ApplicationUser>(
+            type => typeof(ApplicationUser).IsAssignableFrom(type),
+            user => new { user.Id, user.UserName });
+
     private static void ApplyConfigPreferences(this LoggerConfiguration serilogConfig, IConfiguration configuration)
     {
         WriteToSeq(serilogConfig, configuration);
@@ -54,22 +65,14 @@ public static class SerilogExtensions
     }
     private static void WriteToSeq(LoggerConfiguration serilogConfig, IConfiguration configuration)
     {
-        var serverUrl = "https://seq.blazorserver.com";
-        var apiKey = "none";
-        var restrictedToMinimumLevel = "Verbose";
+        // Log entries leave this server only when a Seq server is configured.
+        var serverUrl = configuration.GetValue<string>("SerilogSeq:ServerUrl");
+        if (string.IsNullOrWhiteSpace(serverUrl)) return;
 
-        if (!string.IsNullOrEmpty(serverUrl))
-        {
-            var minimumLevel = Enum.TryParse<LogEventLevel>(restrictedToMinimumLevel, true, out var level)
-                ? level
-                : LogEventLevel.Verbose;
-
-            serilogConfig.WriteTo.Seq(
-                serverUrl,
-                apiKey: string.IsNullOrEmpty(apiKey) || apiKey == "none" ? null : apiKey,
-                restrictedToMinimumLevel: minimumLevel
-            );
-        }
+        serilogConfig.WriteTo.Seq(
+            serverUrl,
+            apiKey: configuration.GetValue<string>("SerilogSeq:ApiKey"),
+            restrictedToMinimumLevel: configuration.GetValue("SerilogSeq:MinimumLevel", LogEventLevel.Information));
     }
     private static void WriteToDatabase(LoggerConfiguration serilogConfig, IConfiguration configuration)
     {

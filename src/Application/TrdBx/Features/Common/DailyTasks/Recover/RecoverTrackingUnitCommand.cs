@@ -14,7 +14,7 @@ public class RecoverTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
     [Display(Name = "ApplyChangesOnWialon")] public bool ApplyChangesOnWialon { get; set; } = true;
 
     public string CacheKey => TrackingUnitCacheKey.GetAllCacheKey;
-    public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
+    public IEnumerable<string> Tags => TrackingUnitCacheKey.DailyTaskTags;
 }
 
 public class RecoverTrackingUnitCommandHandler : IRequestHandler<RecoverTrackingUnitCommand, Result<int>>

@@ -1,19 +1,14 @@
+using CleanArchitecture.Blazor.Application.Common.Constants;
 using Hangfire.Dashboard;
 
 namespace CleanArchitecture.Blazor.Server.UI.Middlewares;
 
-public class HangfireDashboardAsyncAuthorizationFilter : IDashboardAsyncAuthorizationFilter
-{
-    public Task<bool> AuthorizeAsync(DashboardContext context)
-    {
-        return Task.FromResult(true);
-    }
-}
-
+/// <summary>Opens the background jobs dashboard (/jobs) to signed-in administrators only.</summary>
 public class HangfireDashboardAuthorizationFilter : IDashboardAuthorizationFilter
 {
     public bool Authorize(DashboardContext context)
     {
-        return true;
+        var user = context.GetHttpContext().User;
+        return user.Identity?.IsAuthenticated == true && user.IsInRole(Roles.Admin);
     }
 }

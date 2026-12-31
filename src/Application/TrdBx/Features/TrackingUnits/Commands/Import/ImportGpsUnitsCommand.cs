@@ -80,10 +80,10 @@ public class ImportTrackingUnitsCommandHandler :
                 { _localizer[_dto.GetMemberDisplayName(x=>x.TrackedAssetId)], (row, item) => item.TrackedAssetId = (int.TryParse(row[_localizer[_dto.GetMemberDisplayName(x=>x.TrackedAssetId)]].ToString(), out int result) == true ? result : null) },
                 { _localizer[_dto.GetMemberDisplayName(x=>x.SimCardId)], (row, item) => item.SimCardId = (int.TryParse(row[_localizer[_dto.GetMemberDisplayName(x=>x.SimCardId)]].ToString(), out int result) == true ? result : null) },
                 { _localizer[_dto.GetMemberDisplayName(x=>x.CustomerId)], (row, item) => item.CustomerId = (int.TryParse(row[_localizer[_dto.GetMemberDisplayName(x=>x.CustomerId)]].ToString(), out int result) == true ? result : null) },
-                { _localizer[_dto.GetMemberDisplayName(x=>x.UStatus)], (row, item) => item.UStatus = (UStatus)Convert.ToInt32(row[_localizer[_dto.GetMemberDisplayName(x=>x.UStatus)]].ToString()) },
+                { _localizer[_dto.GetMemberDisplayName(x=>x.UStatus)], (row, item) => item.UStatus = ImportKeys.ParseEnum<UStatus>(row[_localizer[_dto.GetMemberDisplayName(x=>x.UStatus)]]) },
                 { _localizer[_dto.GetMemberDisplayName(x=>x.IsOnWialon)], (row, item) => item.IsOnWialon =Convert.ToBoolean(row[_localizer[_dto.GetMemberDisplayName(x=>x.IsOnWialon)]]) },
-                { _localizer[_dto.GetMemberDisplayName(x=>x.InsMode)], (row, item) => item.InsMode = (InsMode)Convert.ToInt32(row[_localizer[_dto.GetMemberDisplayName(x=>x.InsMode)]].ToString()) },
-                { _localizer[_dto.GetMemberDisplayName(x=>x.WStatus)], (row, item) => item.WStatus = (WStatus)Convert.ToInt32(row[_localizer[_dto.GetMemberDisplayName(x=>x.WStatus)]].ToString()) },
+                { _localizer[_dto.GetMemberDisplayName(x=>x.InsMode)], (row, item) => item.InsMode = ImportKeys.ParseEnum<InsMode>(row[_localizer[_dto.GetMemberDisplayName(x=>x.InsMode)]]) },
+                { _localizer[_dto.GetMemberDisplayName(x=>x.WStatus)], (row, item) => item.WStatus = row[_localizer[_dto.GetMemberDisplayName(x=>x.WStatus)]]?.ToString()?.Trim() is null or "" or "0" ? default : ImportKeys.ParseEnum<WStatus>(row[_localizer[_dto.GetMemberDisplayName(x=>x.WStatus)]]) },
                 { _localizer[_dto.GetMemberDisplayName(x=>x.WUnitId)], (row, item) => item.WUnitId = (int.TryParse(row[_localizer[_dto.GetMemberDisplayName(x=>x.WUnitId)]].ToString(), out int result) == true ? result : null) },
                 { _localizer[_dto.GetMemberDisplayName(x=>x.OldId)], (row, item) => item.OldId = (int.TryParse(row[_localizer[_dto.GetMemberDisplayName(x=>x.OldId)]].ToString(), out int result) == true ? result : null) }
             }, _localizer[_dto.GetClassDescription()]);
@@ -104,6 +104,7 @@ public class ImportTrackingUnitsCommandHandler :
                     //var item = _mapper.Map<TrackingUnit>(dto);
 
                     var item = _objectMapper.Map<TrackingUnit>(dto);
+                    if (dto.WStatus == default) item.WStatus = null; // not on Wialon
                     // add create domain events if this entity implement the IHasDomainEvent interface
                     // item.AddDomainEvent(new ContactCreatedEvent(item));
                     await context.TrackingUnits.AddAsync(item, cancellationToken);
@@ -133,6 +134,7 @@ public class ImportTrackingUnitsCommandHandler :
                    _localizer[_dto.GetMemberDisplayName(x=>x.UStatus)],
                     _localizer[_dto.GetMemberDisplayName(x=>x.IsOnWialon)],
                     _localizer[_dto.GetMemberDisplayName(x=>x.InsMode)],
+                    _localizer[_dto.GetMemberDisplayName(x=>x.WStatus)],
                      _localizer[_dto.GetMemberDisplayName(x=>x.WUnitId)],
                       _localizer[_dto.GetMemberDisplayName(x=>x.OldId)]
 

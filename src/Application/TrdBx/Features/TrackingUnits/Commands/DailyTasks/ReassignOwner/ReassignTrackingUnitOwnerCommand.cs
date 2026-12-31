@@ -14,7 +14,7 @@ public class ReassignTrackingUnitOwnerCommand : ICacheInvalidatorRequest<Result<
 
 
     public string CacheKey => TrackingUnitCacheKey.GetAllCacheKey;
-     public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
+     public IEnumerable<string> Tags => TrackingUnitCacheKey.DailyTaskTags;
 
 }
 

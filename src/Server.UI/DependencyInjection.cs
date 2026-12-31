@@ -173,8 +173,7 @@ public static partial class DependencyInjection
         app.UseMiddleware<LocalizationCookiesMiddleware>();
         app.UseHangfireDashboard("/jobs", new DashboardOptions
         {
-            Authorization = new[] { new HangfireDashboardAuthorizationFilter() },
-            AsyncAuthorization = new[] { new HangfireDashboardAsyncAuthorizationFilter() }
+            Authorization = new[] { new HangfireDashboardAuthorizationFilter() }
         });
         app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
         app.MapHub<ServerHub>(ISignalRHub.Url);

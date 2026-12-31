@@ -86,6 +86,8 @@ public class ExportTrackingUnitsQueryHandler :
                     {_localizer[_dto.GetMemberDisplayName(x=>x.UStatus)],item => item.UStatus},
                     {_localizer[_dto.GetMemberDisplayName(x=>x.IsOnWialon)],item => item.IsOnWialon},
                     {_localizer[_dto.GetMemberDisplayName(x=>x.InsMode)],item => item.InsMode},
+                    // Empty for a unit that is not on Wialon.
+                    {_localizer[_dto.GetMemberDisplayName(x=>x.WStatus)],item => Enum.IsDefined(item.WStatus) ? item.WStatus : null},
                      {_localizer[_dto.GetMemberDisplayName(x=>x.WUnitId)],item => item.WUnitId},
                           {_localizer[_dto.GetMemberDisplayName(x=>x.OldId)],item => item.OldId},
                     }

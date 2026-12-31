@@ -1,4 +1,5 @@
-﻿using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.ActivateTrackingUnit;
+﻿using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Caching;
+using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.ActivateTrackingUnit;
 using CleanArchitecture.Blazor.Application.Features.WialonTasks.Caching;
 using CleanArchitecture.Blazor.Domain.Enums;
 
@@ -12,7 +13,7 @@ public class ExecuteWialonTaskCommand : ICacheInvalidatorRequest<Result<int>>
     /// <summary>False only records the task as done by hand on Wialon; nothing is sent to it.</summary>
     public bool ApplyChangesToWialon { get; set; } = true;
     public string CacheKey => WialonTaskCacheKey.GetAllCacheKey;
-     public IEnumerable<string> Tags => WialonTaskCacheKey.Tags;
+     public IEnumerable<string> Tags => [.. WialonTaskCacheKey.Tags, .. TrackingUnitCacheKey.Tags];
     public ExecuteWialonTaskCommand()
     {
 

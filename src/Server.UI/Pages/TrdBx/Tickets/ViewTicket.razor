@@ -441,7 +441,7 @@
             var command = new InstallOrReplaceSimCommand()
             {
                 Id = dto.Id,
-                SimCardId = (int)dto.SimCardId
+                SimCardId = dto.SimCardId ?? 0
             };
 
             var title = L["Install Sim card"];
@@ -466,7 +466,7 @@
             var command = new InstallOrReplaceSimCommand()
             {
                 Id = dto.Id,
-                SimCardId = (int)dto.SimCardId
+                SimCardId = dto.SimCardId ?? 0
             };
 
             var title = L["Replace Sim card"];

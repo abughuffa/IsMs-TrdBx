@@ -147,6 +147,9 @@
             Customers = current is null
                 ? customers
                 : customers.Where(c => (c.ParentId ?? c.Id) == (current.ParentId ?? current.Id) && c.Id != current.Id).ToList();
+
+            // The current owner is not an option, so the new owner starts unselected.
+            if (current is not null) _model.CustomerId = null;
         }
         catch (Exception ex)
         {

@@ -3256,4 +3256,7 @@
   <data name="{0} more numbers are repeated." xml:space="preserve">
     <value>توجد {0} أرقام أخرى مكررة.</value>
   </data>
+  <data name="'{0}' is not a valid status." xml:space="preserve">
+    <value>'{0}' ليست حالة صحيحة.</value>
+  </data>
 </root>

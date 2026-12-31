@@ -38,7 +38,7 @@ public class TrackingUnitModel : BaseEntity
 
 
 
-public class TrackingUnit : BaseAuditableEntity
+public class TrackingUnit : BaseAuditableEntity, IAuditTrial
 {
     public string SNo { get; set; } = string.Empty;
     public string? Imei { get; set; }
@@ -69,7 +69,7 @@ public class TrackingUnit : BaseAuditableEntity
 
 #region Cc
 
-public class Customer : BaseAuditableEntity
+public class Customer : BaseAuditableEntity, IAuditTrial
 {
     public int? ParentId { get; set; }
     public string Name { get; set; } = string.Empty;
@@ -96,7 +96,7 @@ public class Customer : BaseAuditableEntity
     public  List<TrackingUnit> TrackingUnits { get; set; } = new();
 }
 
-public class CusPrice : BaseAuditableEntity
+public class CusPrice : BaseAuditableEntity, IAuditTrial
 {
     public int CustomerId { get; set; }
     public int TrackingUnitModelId { get; set; }
@@ -135,7 +135,7 @@ public class SPackage : BaseEntity
 }
 
 
-public class SimCard : BaseAuditableEntity
+public class SimCard : BaseAuditableEntity, IAuditTrial
 {
     public string SimCardNo { get; set; } = string.Empty;
     public string? ICCID { get; set; }
@@ -198,7 +198,7 @@ public class SmsInboundPart : BaseEntity
 
 #region TrackedAsset
 
-public class TrackedAsset : BaseAuditableEntity
+public class TrackedAsset : BaseAuditableEntity, IAuditTrial
 {
     public string TrackedAssetNo { get; set; } = string.Empty;
     public string? TrackedAssetCode { get; set; }
@@ -219,7 +219,7 @@ public class TrackedAsset : BaseAuditableEntity
 #endregion
 
 #region Servcies
-public class ServiceLog : BaseAuditableEntity
+public class ServiceLog : BaseAuditableEntity, IAuditTrial
 {
     public string ServiceNo { get; set; } = string.Empty;
     public ServiceTask ServiceTask { get; set; }
@@ -263,7 +263,7 @@ public class WialonAccessRule : BaseAuditableEntity
     public WialonAccessPreset? Preset { get; set; }
 }
 
-public class ServicePrice : BaseAuditableEntity
+public class ServicePrice : BaseAuditableEntity, IAuditTrial
 {
     public ServiceTask ServiceTask { get; set; }
     public string Description { get; set; } = string.Empty;
@@ -320,7 +320,7 @@ public class WialonTask : BaseEntity
 
 #region Invoices
 
-public class Invoice : BaseAuditableEntity
+public class Invoice : BaseAuditableEntity, IAuditTrial
 {
     public string InvoiceNo { get; set; } = string.Empty;
     public DateOnly InvoiceDate { get; set; }
@@ -384,7 +384,7 @@ public class InvoiceItem : BaseEntity
 
 #region Tickets
 
-public class Ticket : BaseAuditableEntity
+public class Ticket : BaseAuditableEntity, IAuditTrial
 {
     public string TicketNo { get; set; } = string.Empty;
     public ServiceTask ServiceTask { get; set; }

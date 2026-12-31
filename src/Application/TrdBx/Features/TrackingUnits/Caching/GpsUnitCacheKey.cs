@@ -1,4 +1,10 @@
-﻿namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Caching;
+﻿using CleanArchitecture.Blazor.Application.Features.ServiceLogs.Caching;
+using CleanArchitecture.Blazor.Application.Features.SimCards.Caching;
+using CleanArchitecture.Blazor.Application.Features.Subscriptions.Caching;
+using CleanArchitecture.Blazor.Application.Features.TrackedAssets.Caching;
+using CleanArchitecture.Blazor.Application.Features.WialonTasks.Caching;
+
+namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Caching;
 /// <summary>
 /// Static class for managing cache keys and expiration for TrackingUnit-related data.
 /// </summary>
@@ -29,6 +35,16 @@ public static class TrackingUnitCacheKey
     }
 
     public static IEnumerable<string> Tags => new string[] { "gpsunit" };
+
+    /// <summary>
+    /// The lists a job on a unit can change: the unit itself, its SIM card and asset, and the service log,
+    /// subscription periods and Wialon tasks the job writes.
+    /// </summary>
+    public static IEnumerable<string> DailyTaskTags =>
+    [
+        .. Tags, .. SimCardCacheKey.Tags, .. TrackedAssetCacheKey.Tags, .. ServiceLogCacheKey.Tags,
+        .. SubscriptionCacheKey.Tags, .. WialonTaskCacheKey.Tags
+    ];
 
 
     // public static void Refresh()
