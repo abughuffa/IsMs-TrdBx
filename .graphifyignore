@@ -1,0 +1,19 @@
+# Files graphify should not read into the knowledge graph (same syntax as .gitignore).
+
+# Customer invoices and other PDFs
+BLogic/Invoices/
+BLogic/USTD.pdf
+
+# Pictures
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.svg
+
+# Large generated and template pages
+doc/architecture.html
+doc/template.html
+
+# Setup commands for user secrets
+src/secretsset.txt
