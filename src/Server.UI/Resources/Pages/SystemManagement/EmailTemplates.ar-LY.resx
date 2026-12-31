@@ -155,4 +155,25 @@
     <data name="Welcome email for newly registered users" xml:space="preserve">
         <value>بريد إلكتروني ترحيبي للمستخدمين المسجلين حديثاً</value>
     </data>
+    <data name="Application" xml:space="preserve">
+        <value>التطبيق</value>
+    </data>
+    <data name="System" xml:space="preserve">
+        <value>النظام</value>
+    </data>
+    <data name="Template" xml:space="preserve">
+        <value>القالب</value>
+    </data>
+    <data name="Email language" xml:space="preserve">
+        <value>لغة البريد</value>
+    </data>
+    <data name="Shown with sample data. No email is sent." xml:space="preserve">
+        <value>تُعرض المعاينة ببيانات تجريبية، ولا يُرسل أي بريد.</value>
+    </data>
+    <data name="Preview of {0}" xml:space="preserve">
+        <value>معاينة {0}</value>
+    </data>
+    <data name="The preview could not be loaded." xml:space="preserve">
+        <value>تعذر تحميل المعاينة.</value>
+    </data>
 </root>

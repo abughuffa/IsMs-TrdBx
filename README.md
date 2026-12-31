@@ -391,6 +391,7 @@ The English text is the key, and a text without a translation is shown in Englis
 - **Command results, validation messages, enum names and report text** use `AppText.Get("...")` and `value.GetLocalizedName()`. The file is `src/Application/Resources/Constants/AppText.ar-LY.resx`. Use `LocalizedText` for text kept in a shared cache.
 - **MudBlazor's own text** is in `src/Server.UI/Resources/Components/MudBlazorText.ar-LY.resx`.
 - **Emails**: `Resources/EmailTemplates/<template>_ar.cshtml` is used instead of `<template>.cshtml` when the current language is Arabic.
+  Preview them in both languages with sample data on **System → Email Templates** (`/pages/system/email-templates`, permission `Permissions.EmailTemplates.View`).
 - **Android SMS gateway**: `mobile/SmsGateway/app/src/main/res/values-ar`.
 
 Excel import accepts column headers in English or in any supported language.

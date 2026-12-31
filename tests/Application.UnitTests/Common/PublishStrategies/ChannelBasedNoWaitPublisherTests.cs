@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using CleanArchitecture.Blazor.Application.Common.PublishStrategies;
@@ -75,9 +76,51 @@ public class ChannelBasedNoWaitPublisherTests
             "disposing the publisher should not drop queued handlers");
     }
 
+    [Test]
+    public async Task Publish_ShouldRunEachHandlerInTheLanguageOfItsPublisher()
+    {
+        var culture = CultureInfo.CurrentCulture;
+        var uiCulture = CultureInfo.CurrentUICulture;
+        var handler = new CultureNotificationHandler();
+        INotificationHandler<CultureNotification>[] handlerArray = [handler];
+        var handlers = new NotificationHandlers<CultureNotification>(handlerArray, isArray: true);
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo("en-US");
+            await using (var publisher = CreatePublisher())
+            {
+                foreach (var name in new[] { "ar-LY", "en-US", "ar-LY" })
+                {
+                    CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo(name);
+                    await publisher.Publish(handlers, new CultureNotification(), CancellationToken.None);
+                }
+            }
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+            CultureInfo.CurrentUICulture = uiCulture;
+        }
+
+        Assert.That(handler.Cultures, Is.EqualTo(new[] { "ar-LY ar-LY", "en-US en-US", "ar-LY ar-LY" }));
+    }
+
     private static ChannelBasedNoWaitPublisher CreatePublisher()
     {
         return new ChannelBasedNoWaitPublisher(NullLogger<ChannelBasedNoWaitPublisher>.Instance);
+    }
+
+    public sealed record CultureNotification : INotification;
+
+    public sealed class CultureNotificationHandler : INotificationHandler<CultureNotification>
+    {
+        public System.Collections.Generic.List<string> Cultures { get; } = [];
+
+        public ValueTask Handle(CultureNotification notification, CancellationToken cancellationToken)
+        {
+            Cultures.Add($"{CultureInfo.CurrentCulture.Name} {CultureInfo.CurrentUICulture.Name}");
+            return ValueTask.CompletedTask;
+        }
     }
 
     public sealed record SlowNotification : INotification;

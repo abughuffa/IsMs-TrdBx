@@ -1,4 +1,5 @@
-﻿using System.Threading.Channels;
+﻿using System.Globalization;
+using System.Threading.Channels;
 
 namespace CleanArchitecture.Blazor.Application.Common.PublishStrategies;
 
@@ -41,13 +42,17 @@ public class ChannelBasedNoWaitPublisher : INotificationPublisher
         if (!handlerList.Any())
             return;
 
+        // The processing task keeps the culture it was started with, so pass on the one of the publishing user.
+        var culture = CultureInfo.CurrentCulture;
+        var uiCulture = CultureInfo.CurrentUICulture;
+
         // Add all handlers to channel for async processing
         foreach (var handler in handlerList)
         {
             try
             {
                 await _writer.WriteAsync(
-                    (token => handler.Handle(notification, token), notification.GetType().Name),
+                    (token => HandleInCulture(handler, notification, culture, uiCulture, token), notification.GetType().Name),
                     cancellationToken).ConfigureAwait(false);
             }
             catch (Exception ex)
@@ -55,6 +60,16 @@ public class ChannelBasedNoWaitPublisher : INotificationPublisher
                 _logger.LogError(ex, "Failed to queue handler for {NotificationType}", notification.GetType().Name);
             }
         }
+    }
+
+    /// <summary>Being async, it leaves the culture of the processing task itself unchanged.</summary>
+    private static async ValueTask HandleInCulture<TNotification>(INotificationHandler<TNotification> handler,
+        TNotification notification, CultureInfo culture, CultureInfo uiCulture, CancellationToken cancellationToken)
+        where TNotification : INotification
+    {
+        CultureInfo.CurrentCulture = culture;
+        CultureInfo.CurrentUICulture = uiCulture;
+        await handler.Handle(notification, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task ProcessNotifications()

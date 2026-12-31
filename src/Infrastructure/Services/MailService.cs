@@ -1,6 +1,7 @@
 ﻿﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
+using System.Globalization;
 using System.Reflection;
 using MailKit.Net.Smtp;
 using MimeKit;
@@ -61,29 +62,7 @@ public class MailService : IMailService
     {
         try
         {
-            var templatePath = Path.Combine(Directory.GetCurrentDirectory(), string.Format(TemplatePath, template));
-            
-            if (!File.Exists(templatePath))
-            {
-                var errorMessage = $"Template file not found: {templatePath}";
-                _logger.LogError(errorMessage);
-                throw new FileNotFoundException(errorMessage);
-            }
-
-            var templateContent = await File.ReadAllTextAsync(templatePath);
-            var scribanTemplate = Template.Parse(templateContent);
-            
-            if (scribanTemplate.HasErrors)
-            {
-                var errors = string.Join(", ", scribanTemplate.Messages.Select(m => m.Message));
-                _logger.LogError("Template parsing errors: {Errors}", errors);
-                throw new InvalidOperationException($"Template parsing errors: {errors}");
-            }
-
-            // Convert model properties to lowercase with underscores for Scriban
-            var templateModel = ConvertToScribanModel(model);
-            var htmlBody = await scribanTemplate.RenderAsync(templateModel);
-
+            var htmlBody = await RenderAsync(GetLocalizedTemplate(template), model);
             await SendAsync(to, subject, htmlBody);
         }
         catch (Exception e)
@@ -93,6 +72,41 @@ public class MailService : IMailService
                 template);
             throw;
         }
+    }
+
+    public async Task<string> RenderAsync(string template, object model)
+    {
+        var templatePath = Path.Combine(Directory.GetCurrentDirectory(), string.Format(TemplatePath, template));
+
+        if (!File.Exists(templatePath))
+        {
+            var errorMessage = $"Template file not found: {templatePath}";
+            _logger.LogError(errorMessage);
+            throw new FileNotFoundException(errorMessage);
+        }
+
+        var templateContent = await File.ReadAllTextAsync(templatePath);
+        var scribanTemplate = Template.Parse(templateContent);
+
+        if (scribanTemplate.HasErrors)
+        {
+            var errors = string.Join(", ", scribanTemplate.Messages.Select(m => m.Message));
+            _logger.LogError("Template parsing errors: {Errors}", errors);
+            throw new InvalidOperationException($"Template parsing errors: {errors}");
+        }
+
+        // Convert model properties to lowercase with underscores for Scriban
+        var templateModel = ConvertToScribanModel(model);
+        return await scribanTemplate.RenderAsync(templateModel);
+    }
+
+    /// <summary>The template in the current UI language ("_welcome_ar"), or the default one when there is none.</summary>
+    private static string GetLocalizedTemplate(string template)
+    {
+        var localized = $"{template}_{CultureInfo.CurrentUICulture.TwoLetterISOLanguageName}";
+        return File.Exists(Path.Combine(Directory.GetCurrentDirectory(), string.Format(TemplatePath, localized)))
+            ? localized
+            : template;
     }
 
     private static object ConvertToScribanModel(object model)

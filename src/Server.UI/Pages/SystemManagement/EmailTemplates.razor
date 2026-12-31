@@ -1,0 +1,142 @@
+@page "/pages/system/email-templates"
+
+@attribute [Authorize(Policy = Permissions.EmailTemplates.View)]
+@inject IStringLocalizer<EmailTemplates> L
+@inject IMailService MailService
+@inject ILogger<EmailTemplates> Logger
+
+<PageTitle>@L["Email Templates"]</PageTitle>
+
+<MudPaper Class="page-card" Elevation="0">
+    <header class="page-card__header">
+        <div class="page-card__heading">
+            <div class="page-card__breadcrumb d-flex align-center">
+                <MudBreadcrumbs Items="_breadcrumbItems">
+                    <SeparatorTemplate>
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="rtl-flip" />
+                    </SeparatorTemplate>
+                </MudBreadcrumbs>
+            </div>
+            <MudText Typo="Typo.h4">@L["Email Templates"]</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary mt-1">
+                @L["Preview all available email templates in the system."]
+                @L["Shown with sample data. No email is sent."]
+            </MudText>
+        </div>
+    </header>
+
+    <section class="page-card__filter-region" aria-label="@L["Email Templates"]">
+        <div class="page-card__filters d-flex flex-column flex-sm-row align-stretch align-sm-center gap-2">
+            <MudSelect T="EmailTemplate" Class="page-card__view-select"
+                       Value="_template" ValueChanged="OnTemplateChanged"
+                       ToStringFunc="@(t => t is null ? string.Empty : L[t.Title])"
+                       Label="@L["Template"]" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense">
+                @foreach (var template in Templates)
+                {
+                    <MudSelectItem T="EmailTemplate" Value="template">@L[template.Title]</MudSelectItem>
+                }
+            </MudSelect>
+            <MudSelect T="string" Class="page-card__view-select"
+                       Value="_suffix" ValueChanged="OnLanguageChanged"
+                       ToStringFunc="@(s => s == ArabicSuffix ? "العربية" : "English")"
+                       Label="@L["Email language"]" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense">
+                <MudSelectItem T="string" Value="@string.Empty">English</MudSelectItem>
+                <MudSelectItem T="string" Value="@ArabicSuffix">العربية</MudSelectItem>
+            </MudSelect>
+        </div>
+    </section>
+
+    <div class="pa-5">
+        <MudText Typo="Typo.body2" Class="mb-3">@L[_template.Description]</MudText>
+        @if (_failed)
+        {
+            <MudAlert Severity="Severity.Error">@L["The preview could not be loaded."]</MudAlert>
+        }
+        else if (_html is null)
+        {
+            <MudProgressLinear Indeterminate="true" />
+        }
+        else
+        {
+            @* The empty sandbox blocks scripts, forms and links that would leave the preview. *@
+            <iframe sandbox="" srcdoc="@_html" title="@L["Preview of {0}", L[_template.Title]]"
+                    style="width:100%; height:640px; border:1px solid var(--mud-palette-lines-default); border-radius:8px; background:#f9fafb;"></iframe>
+        }
+    </div>
+</MudPaper>
+
+@code {
+    private const string ArabicSuffix = "_ar";
+
+    /// <summary>A template in Resources/EmailTemplates; the title and description are resource keys.</summary>
+    private sealed record EmailTemplate(string Name, string Title, string Description);
+
+    private static readonly EmailTemplate[] Templates =
+    [
+        new("_authenticatorcode", "Authenticator Code", "Two-factor authentication verification code email"),
+        new("_recoverypassword", "Password Recovery", "Password reset request email with secure link"),
+        new("_useractivation", "User Activation", "Account activation email for new users"),
+        new("_welcome", "Welcome", "Welcome email for newly registered users")
+    ];
+
+    private List<BreadcrumbItem> _breadcrumbItems = [];
+    private EmailTemplate _template = Templates[0];
+    private string _suffix = string.Empty;
+    private string? _html;
+    private bool _failed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _breadcrumbItems =
+        [
+            new BreadcrumbItem(L["Application"], href: null),
+            new BreadcrumbItem(L["System"], href: null),
+            new BreadcrumbItem(L["Email Templates"], href: null, disabled: true)
+        ];
+        _suffix = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar"
+            ? ArabicSuffix
+            : string.Empty;
+        await LoadPreviewAsync();
+    }
+
+    private Task OnTemplateChanged(EmailTemplate template)
+    {
+        _template = template;
+        return LoadPreviewAsync();
+    }
+
+    private Task OnLanguageChanged(string suffix)
+    {
+        _suffix = suffix;
+        return LoadPreviewAsync();
+    }
+
+    private async Task LoadPreviewAsync()
+    {
+        var name = _template.Name + _suffix;
+        string? html = null;
+        try
+        {
+            html = await MailService.RenderAsync(name, new
+            {
+                AppName = ApplicationSettings.AppName,
+                Company = ApplicationSettings.Company,
+                UserName = "user.name",
+                Email = "user@example.com",
+                AuthenticatorCode = "123456",
+                RequestUrl = "#",
+                ActivationUrl = "#",
+                LoginUrl = "#"
+            });
+        }
+        catch (Exception e)
+        {
+            Logger.LogError(e, "Failed to preview email template {EmailTemplate}", name);
+        }
+
+        // Another template may have been chosen while this one was loading.
+        if (name != _template.Name + _suffix) return;
+        _html = html;
+        _failed = html is null;
+    }
+}
