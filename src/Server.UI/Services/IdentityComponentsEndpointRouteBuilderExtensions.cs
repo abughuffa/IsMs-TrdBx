@@ -1,6 +1,7 @@
 ﻿using System.Buffers.Text;
 using System.Security.Claims;
 using System.Text.Json;
+using CleanArchitecture.Blazor.Application.Common.Interfaces.Identity;
 using CleanArchitecture.Blazor.Application.Common.Constants;
 using CleanArchitecture.Blazor.Domain.Identity;
 using CleanArchitecture.Blazor.Server.UI.Pages.Identity.Login;
@@ -184,6 +185,7 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
             HttpContext context,
             [FromServices] SignInManager<ApplicationUser> signInManager,
             [FromServices] UserManager<ApplicationUser> userManager,
+            [FromServices] ILoginAuditRecorder loginAuditRecorder,
             [FromForm] string? userName=null,
             [FromForm] string? password=null,
             [FromForm] bool rememberMe = false,
@@ -207,12 +209,14 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
                 var user = await userManager.FindByNameAsync(userName);
                 if (user == null)
                 {
+                    await loginAuditRecorder.RecordAsync(null, null, false);
                     return Results.BadRequest("User does not exist");
                 }
 
                 // Check if user account is active
                 if (!user.IsActive)
                 {
+                    await loginAuditRecorder.RecordAsync(user.Id, user.UserName, false);
                     return Results.BadRequest("Your account is inactive. Please contact support");
                 }
 

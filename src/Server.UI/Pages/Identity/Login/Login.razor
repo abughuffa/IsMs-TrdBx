@@ -12,7 +12,7 @@
 @inherits OwningComponentBase
 @inject ILogger<Login> Logger
 @inject IStringLocalizer<Login> L
-@inject IClientInfoAccessor ClientInfoAccessor
+@inject ILoginAuditRecorder LoginAuditRecorder
 @inject IWebHostEnvironment Environment
 
 <PageTitle>@_pageTitle</PageTitle>
@@ -114,6 +114,7 @@
 		var user = await _userManager.FindByNameAsync(_formModel.UserName);
 		if (user == null)
 		{
+			await LoginAuditRecorder.RecordAsync(null, null, false);
 			_errorMessage = L["The specified user does not exist."];
 			Snackbar.Add(_errorMessage, Severity.Error);
 			return;
@@ -121,12 +122,14 @@
 		// Check if the user is currently locked out
 		if (await _userManager.IsLockedOutAsync(user))
 		{
+			await LoginAuditRecorder.RecordAsync(user.Id, user.UserName, false);
 			_errorMessage = L["The account is locked due to multiple failed attempts. Please try again later."];
 			Snackbar.Add(_errorMessage, Severity.Error);
 			return;
 		}
 		if (!user.IsActive)
 		{
+			await LoginAuditRecorder.RecordAsync(user.Id, user.UserName, false);
 			_errorMessage = L["Your account is inactive. Please contact support for assistance."];
 			Snackbar.Add(_errorMessage, Severity.Error);
 			return;
@@ -148,6 +151,7 @@
 		{
 			// Login Failed: Increment the failed access count
 			await _userManager.AccessFailedAsync(user);
+			await LoginAuditRecorder.RecordAsync(user.Id, user.UserName, false);
 
 			// Check if the account has been locked after this failure
 			if (await _userManager.IsLockedOutAsync(user))

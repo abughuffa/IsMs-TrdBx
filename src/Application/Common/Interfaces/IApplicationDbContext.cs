@@ -9,6 +9,7 @@ public partial interface IApplicationDbContext: IAsyncDisposable
 {
     DbSet<SystemLog> SystemLogs { get; set; }
     DbSet<AuditTrail> AuditTrails { get; set; }
+    DbSet<LoginAudit> LoginAudits { get; set; }
     DbSet<Document> Documents { get; set; }
     // DbSet<PicklistSet> PicklistSets { get; set; }
     // DbSet<Product> Products { get; set; }

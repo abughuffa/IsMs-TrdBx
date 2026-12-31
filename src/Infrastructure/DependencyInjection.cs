@@ -251,6 +251,7 @@ public static partial class DependencyInjection
             services.Remove(signInManagerDescriptor);
         }
         services.AddScoped<SignInManager<ApplicationUser>, AuditSignInManager<ApplicationUser>>();
+        services.AddScoped<ILoginAuditRecorder, LoginAuditRecorder>();
 
         services.Configure<IdentityOptions>(options =>
         {

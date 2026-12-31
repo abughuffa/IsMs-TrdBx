@@ -1263,4 +1263,13 @@
   <data name="Sync customers" xml:space="preserve">
     <value>مزامنة العملاء</value>
   </data>
+  <data name="Login History Permissions" xml:space="preserve">
+    <value>صلاحيات سجل تسجيل الدخول</value>
+  </data>
+  <data name="Set permissions for login history" xml:space="preserve">
+    <value>تعيين صلاحيات سجل تسجيل الدخول</value>
+  </data>
+  <data name="Allows viewing the login history of all users" xml:space="preserve">
+    <value>يسمح بعرض سجل تسجيل الدخول لجميع المستخدمين</value>
+  </data>
 </root>

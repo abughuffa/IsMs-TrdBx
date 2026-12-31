@@ -1,0 +1,172 @@
+@page "/pages/identity/loginaudits"
+@using CleanArchitecture.Blazor.Application.Features.LoginAudits.DTOs
+@using CleanArchitecture.Blazor.Application.Features.LoginAudits.Queries.Pagination
+@using CleanArchitecture.Blazor.Application.Features.LoginAudits.Specifications
+
+@attribute [Authorize(Policy = Permissions.LoginAudits.View)]
+@inject IStringLocalizer<LoginAudits> L
+
+<PageTitle>@L["Login History"]</PageTitle>
+
+<MudPaper Class="page-card" Elevation="0">
+    <header class="page-card__header d-flex flex-column flex-sm-row align-start justify-space-between gap-4">
+        <div class="page-card__heading">
+            <div class="page-card__breadcrumb d-flex align-center">
+                <MudBreadcrumbs Items="_breadcrumbItems">
+                    <SeparatorTemplate>
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="rtl-flip" />
+                    </SeparatorTemplate>
+                </MudBreadcrumbs>
+            </div>
+            <MudText Typo="Typo.h4">@L["Login History"]</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary mt-1">
+                @L["View recent login activities and audit information"]
+            </MudText>
+        </div>
+        <MudButton Variant="Variant.Outlined" Disabled="@_loading" OnClick="@(() => _grid.ReloadServerData())"
+                   StartIcon="@Icons.Material.Outlined.Refresh">@AppStrings.Refresh</MudButton>
+    </header>
+
+    <section class="page-card__filter-region" aria-label="@L["Login History"]">
+        <div class="page-card__filters d-flex flex-column flex-sm-row align-stretch align-sm-center gap-2">
+            <MudEnumSelect Class="page-card__view-select" TEnum="LoginAuditListView"
+                           Value="_query.ListView" ValueChanged="OnListViewChanged"
+                           Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense"
+                           Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.FilterList"
+                           Label="@L["List View"]" />
+            <MudSelect T="bool?" Class="page-card__view-select"
+                       Value="_query.Success" ValueChanged="OnSuccessChanged" Clearable="true"
+                       ToStringFunc="@(s => s is null ? string.Empty : StatusText(s.Value))"
+                       Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense"
+                       Label="@L["Login Status"]">
+                <MudSelectItem T="bool?" Value="true">@StatusText(true)</MudSelectItem>
+                <MudSelectItem T="bool?" Value="false">@StatusText(false)</MudSelectItem>
+            </MudSelect>
+            <MudTextField T="string" Class="page-card__search"
+                          Value="_query.Keyword" ValueChanged="OnSearch"
+                          Placeholder="@L["User name or IP"]"
+                          Variant="Variant.Outlined" Margin="Margin.Dense"
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                          IconSize="Size.Small" />
+        </div>
+    </section>
+
+    <MudDataGrid T="LoginAuditDto" ServerData="@(ServerReload)" @ref="_grid"
+                 Elevation="0" FixedHeader="true" Hover="true" Loading="@_loading"
+                 @bind-RowsPerPage="_pageSize">
+        <Columns>
+            <PropertyColumn Property="x => x.LoginTimeUtc" Title="@L["Login Time"]">
+                <CellTemplate><UtcToLocal UTCDateTime="@context.Item.LoginTimeUtc" /></CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.UserName" Title="@L["User Name"]">
+                <CellTemplate>
+                    @if (context.Item.UserName is null)
+                    {
+                        <span class="mud-text-secondary">@L["Unknown user"]</span>
+                    }
+                    else
+                    {
+                        @context.Item.UserName
+                    }
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.Success" Title="@L["Login Status"]">
+                <CellTemplate>
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text"
+                             Color="@(context.Item.Success ? Color.Success : Color.Error)">@StatusText(context.Item.Success)</MudChip>
+                </CellTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="x => x.IpAddress" Title="@L["IP Address"]">
+                <CellTemplate><bdi dir="ltr">@context.Item.IpAddress</bdi></CellTemplate>
+            </PropertyColumn>
+            <TemplateColumn T="LoginAuditDto" Title="@L["Browser"]" Sortable="false">
+                <CellTemplate>
+                    <span title="@context.Item.BrowserInfo">@BrowserName(context.Item.BrowserInfo)</span>
+                </CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn Property="x => x.Provider" Title="@L["Provider"]">
+                <CellTemplate>@L[context.Item.Provider]</CellTemplate>
+            </PropertyColumn>
+        </Columns>
+        <NoRecordsContent>
+            <MudDataGridStatus Icon="@Icons.Material.TwoTone.ManageAccounts" Text="@L["No login audit records found"]" />
+        </NoRecordsContent>
+        <LoadingContent>
+            <MudDataGridStatus IsLoading="true" Text="@AppStrings.Loading" />
+        </LoadingContent>
+        <PagerContent>
+            <MudDataGridPager PageSizeOptions="@(new[] { 10, 15, 30, 50, 100 })" />
+        </PagerContent>
+    </MudDataGrid>
+</MudPaper>
+
+@code {
+    private readonly LoginAuditsWithPaginationQuery _query = new();
+    private List<BreadcrumbItem> _breadcrumbItems = [];
+    private MudDataGrid<LoginAuditDto> _grid = null!;
+    private bool _loading;
+    private int _pageSize = 15;
+
+    protected override void OnInitialized()
+    {
+        _breadcrumbItems =
+        [
+            new BreadcrumbItem(L["Management"], href: null),
+            new BreadcrumbItem(L["Authorization"], href: null),
+            new BreadcrumbItem(L["Login History"], href: null, disabled: true)
+        ];
+    }
+
+    private async Task<GridData<LoginAuditDto>> ServerReload(GridState<LoginAuditDto> state, CancellationToken cancellationToken)
+    {
+        try
+        {
+            _loading = true;
+            var sort = state.SortDefinitions.FirstOrDefault();
+            _query.LocalTimeOffset = UserProfileState.Value.LocalTimeOffset;
+            _query.OrderBy = sort?.SortBy ?? nameof(LoginAuditDto.Id);
+            _query.SortDirection = (sort?.Descending ?? true ? SortDirection.Descending : SortDirection.Ascending).ToString();
+            _query.PageNumber = state.Page + 1;
+            _query.PageSize = state.PageSize;
+            var result = await Mediator.Send(_query, cancellationToken);
+            return new GridData<LoginAuditDto> { TotalItems = result.TotalItems, Items = result.Items };
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private Task OnListViewChanged(LoginAuditListView listView)
+    {
+        _query.ListView = listView;
+        return _grid.ReloadServerData();
+    }
+
+    private Task OnSuccessChanged(bool? success)
+    {
+        _query.Success = success;
+        return _grid.ReloadServerData();
+    }
+
+    private Task OnSearch(string keyword)
+    {
+        _query.Keyword = keyword;
+        return _grid.ReloadServerData();
+    }
+
+    private string StatusText(bool success) => success ? L["Successful"] : L["Failed"];
+
+    private string BrowserName(string? userAgent)
+    {
+        if (string.IsNullOrEmpty(userAgent)) return string.Empty;
+
+        // The order matters: Edge and Opera also say Chrome, Chrome also says Safari, and Android also says Linux.
+        string? Find(params (string Token, string Name)[] names) =>
+            names.FirstOrDefault(n => userAgent.Contains(n.Token, StringComparison.OrdinalIgnoreCase)).Name;
+        var browser = Find(("Edg", "Edge"), ("OPR/", "Opera"), ("Firefox/", "Firefox"), ("Chrome/", "Chrome"), ("Safari/", "Safari"));
+        var system = Find(("Windows", "Windows"), ("Android", "Android"), ("iPhone", "iPhone"), ("iPad", "iPad"), ("Mac OS", "macOS"), ("Linux", "Linux"));
+        var name = string.Join(" / ", new[] { browser, system }.OfType<string>());
+        return name.Length > 0 ? name : L["Other"];
+    }
+}

@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231120618_UniqueUnitAndSimCardNumbers";
+    public override string LastMigrationId => "20261231192034_LoginAudits";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -563,6 +563,61 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_InvoiceItemGroup_ServiceLogId");
 
                 b.ToTable("InvoiceItemGroups");
+            });
+
+        modelBuilder.Entity("CleanArchitecture.Blazor.Domain.Entities.LoginAudit", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("BrowserInfo")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)")
+                    .HasColumnName("browser_info");
+
+                b.Property<string>("IpAddress")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)")
+                    .HasColumnName("ip_address");
+
+                b.Property<DateTime>("LoginTimeUtc")
+                    .HasColumnType("timestamp without time zone")
+                    .HasColumnName("login_time_utc");
+
+                b.Property<string>("Provider")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)")
+                    .HasColumnName("provider");
+
+                b.Property<bool>("Success")
+                    .HasColumnType("boolean")
+                    .HasColumnName("success");
+
+                b.Property<string>("UserId")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)")
+                    .HasColumnName("user_id");
+
+                b.Property<string>("UserName")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)")
+                    .HasColumnName("user_name");
+
+                b.HasKey("Id")
+                    .HasName("pk_login_audits");
+
+                b.HasIndex("LoginTimeUtc")
+                    .HasDatabaseName("ix_login_audits_login_time_utc");
+
+                b.HasIndex("UserId")
+                    .HasDatabaseName("ix_login_audits_user_id");
+
+                b.ToTable("login_audits");
             });
 
         modelBuilder.Entity("CleanArchitecture.Blazor.Domain.Entities.SPackage", b =>
@@ -2497,6 +2552,17 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Invoice");
 
                 b.Navigation("ServiceLog");
+            });
+
+        modelBuilder.Entity("CleanArchitecture.Blazor.Domain.Entities.LoginAudit", b =>
+            {
+                b.HasOne("CleanArchitecture.Blazor.Domain.Identity.ApplicationUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.SetNull)
+                    .HasConstraintName("fk_login_audits_users_user_id");
+
+                b.Navigation("User");
             });
 
         modelBuilder.Entity("CleanArchitecture.Blazor.Domain.Entities.SPackage", b =>

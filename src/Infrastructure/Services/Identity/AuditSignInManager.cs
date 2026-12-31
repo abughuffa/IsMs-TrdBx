@@ -1,100 +1,104 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
-using CleanArchitecture.Blazor.Domain.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
-using CleanArchitecture.Blazor.Infrastructure.Extensions;
-using CleanArchitecture.Blazor.Domain.Events;
 
 namespace CleanArchitecture.Blazor.Infrastructure.Services;
 
+/// <summary>Records every sign-in and failed attempt for the login history.</summary>
 public class AuditSignInManager<TUser> : SignInManager<TUser>
- where TUser : class
+    where TUser : class
 {
-    private readonly IApplicationDbContextFactory _dbContextFactory;
-    private readonly IHttpContextAccessor _httpContextAccessor;
-    private readonly ILogger<AuditSignInManager<TUser>> _logger;
+    private const string LocalProvider = "Local";
+    private readonly ILoginAuditRecorder _recorder;
+    private string _provider = LocalProvider;
 
     public AuditSignInManager(
-    UserManager<TUser> userManager,
-    IHttpContextAccessor contextAccessor,
-    IUserClaimsPrincipalFactory<TUser> claimsFactory,
-    IOptions<IdentityOptions> optionsAccessor,
-    ILogger<SignInManager<TUser>> logger,
-    IAuthenticationSchemeProvider schemes,
-    IUserConfirmation<TUser> confirmation,
-    IApplicationDbContextFactory dbContextFactory,
-    ILogger<AuditSignInManager<TUser>> auditLogger)
-    : base(userManager, contextAccessor, claimsFactory, optionsAccessor, logger, schemes, confirmation)
+        UserManager<TUser> userManager,
+        IHttpContextAccessor contextAccessor,
+        IUserClaimsPrincipalFactory<TUser> claimsFactory,
+        IOptions<IdentityOptions> optionsAccessor,
+        ILogger<SignInManager<TUser>> logger,
+        IAuthenticationSchemeProvider schemes,
+        IUserConfirmation<TUser> confirmation,
+        ILoginAuditRecorder recorder)
+        : base(userManager, contextAccessor, claimsFactory, optionsAccessor, logger, schemes, confirmation)
     {
-        _dbContextFactory = dbContextFactory;
-        _httpContextAccessor = contextAccessor;
-        _logger = auditLogger;
+        _recorder = recorder;
     }
 
-    public override async Task<SignInResult> PasswordSignInAsync(string userName, string password, bool isPersistent, bool lockoutOnFailure)
+    /// <summary>
+    ///     Every successful sign-in ends here (password, two-factor, recovery code, external, passkey), so this is the
+    ///     only place that records a success. RefreshSignInAsync ends here too; the app does not use it.
+    /// </summary>
+    public override async Task SignInWithClaimsAsync(TUser user, AuthenticationProperties? authenticationProperties,
+        IEnumerable<Claim> additionalClaims)
     {
-        // Just call base method without logging here to avoid duplicate records
-        // The logging will be handled by the TUser overload which gets called internally
-        return await base.PasswordSignInAsync(userName, password, isPersistent, lockoutOnFailure);
+        var claims = additionalClaims.ToList();
+        await base.SignInWithClaimsAsync(user, authenticationProperties, claims);
+        var externalProvider = claims.FirstOrDefault(c => c.Type == ClaimTypes.AuthenticationMethod)?.Value;
+        await RecordAsync(user, true, externalProvider ?? _provider);
     }
 
     public override async Task<SignInResult> PasswordSignInAsync(TUser user, string password, bool isPersistent, bool lockoutOnFailure)
     {
         var result = await base.PasswordSignInAsync(user, password, isPersistent, lockoutOnFailure);
-        var userName = await UserManager.GetUserNameAsync(user) ?? "Unknown";
-        var userId = await UserManager.GetUserIdAsync(user) ?? "Unknown";
+        await RecordFailureAsync(result, user, LocalProvider);
         return result;
     }
 
     public override async Task<SignInResult> ExternalLoginSignInAsync(string loginProvider, string providerKey, bool isPersistent, bool bypassTwoFactor)
     {
         var result = await base.ExternalLoginSignInAsync(loginProvider, providerKey, isPersistent, bypassTwoFactor);
-
-        // Try to get user information from external login
-        var info = await GetExternalLoginInfoAsync();
-        var email= info?.Principal.FindFirstValue(ClaimTypes.Email) ?? "Unknown";
-        var user = await UserManager.FindByEmailAsync(email);
-        if (user != null) {
-            var userId = await UserManager.GetUserIdAsync(user);
-            var userName = await UserManager.GetUserNameAsync(user);
-        }
+        // No user means the external account is not linked yet; that continues with registration.
+        await RecordFailureAsync(result, await UserManager.FindByLoginAsync(loginProvider, providerKey), loginProvider);
         return result;
-    }
-
-    public override async Task SignInAsync(TUser user, bool isPersistent, string? authenticationMethod = null)
-    {
-        await base.SignInAsync(user, isPersistent, authenticationMethod);
-        var userName = await UserManager.GetUserNameAsync(user) ?? "Unknown";
-        var userId = await UserManager.GetUserIdAsync(user) ?? "Unknown";
-    }
-
-    public override async Task SignInAsync(TUser user, AuthenticationProperties authenticationProperties, string? authenticationMethod = null)
-    {
-        await base.SignInAsync(user, authenticationProperties, authenticationMethod);
-        var userName = await UserManager.GetUserNameAsync(user) ?? "Unknown";
-        var userId = await UserManager.GetUserIdAsync(user) ?? "Unknown";
     }
 
     public override async Task<SignInResult> TwoFactorSignInAsync(string provider, string code, bool isPersistent, bool rememberClient)
     {
-        var result = await base.TwoFactorSignInAsync(provider, code, isPersistent, rememberClient);
-
-        // Get user from two factor info
-        var userName = "Unknown";
-        var userId = "Unknown";
         var user = await GetTwoFactorAuthenticationUserAsync();
-        if (user != null)
-        {
-            userName = await UserManager.GetUserNameAsync(user) ?? "Unknown";
-            userId = await UserManager.GetUserIdAsync(user) ?? "Unknown";
-        }
-
+        var result = await base.TwoFactorSignInAsync(provider, code, isPersistent, rememberClient);
+        await RecordFailureAsync(result, user, LocalProvider);
         return result;
     }
 
-    
+    public override async Task<SignInResult> TwoFactorAuthenticatorSignInAsync(string code, bool isPersistent, bool rememberClient)
+    {
+        var user = await GetTwoFactorAuthenticationUserAsync();
+        var result = await base.TwoFactorAuthenticatorSignInAsync(code, isPersistent, rememberClient);
+        await RecordFailureAsync(result, user, LocalProvider);
+        return result;
+    }
 
-     
+    public override async Task<SignInResult> TwoFactorRecoveryCodeSignInAsync(string recoveryCode)
+    {
+        var user = await GetTwoFactorAuthenticationUserAsync();
+        var result = await base.TwoFactorRecoveryCodeSignInAsync(recoveryCode);
+        await RecordFailureAsync(result, user, LocalProvider);
+        return result;
+    }
+
+    public override async Task<SignInResult> PasskeySignInAsync(string credentialJson)
+    {
+        _provider = "Passkey";
+        try
+        {
+            return await base.PasskeySignInAsync(credentialJson);
+        }
+        finally
+        {
+            _provider = LocalProvider;
+        }
+    }
+
+    /// <summary>A correct password that still needs the second factor is neither a success nor a failure yet.</summary>
+    private Task RecordFailureAsync(SignInResult result, TUser? user, string provider) =>
+        result.Succeeded || result.RequiresTwoFactor || user is null
+            ? Task.CompletedTask
+            : RecordAsync(user, false, provider);
+
+    private async Task RecordAsync(TUser user, bool success, string provider) =>
+        await _recorder.RecordAsync(await UserManager.GetUserIdAsync(user), await UserManager.GetUserNameAsync(user), success, provider);
 }

@@ -406,6 +406,10 @@ The code, plate number and serial number of a tracked asset are optional, but tw
 
 A tracking unit's serial number (`SNo`) and a SIM card's number are required and also unique (migration `UniqueUnitAndSimCardNumbers`). Their imports skip numbers that are already saved, and refuse the whole file when a number is missing or repeated in it.
 
+## 🔑 Login history
+
+**Authorization → Login History** (`/pages/identity/loginaudits`, permission `Permissions.LoginAudits.View`, granted to the Admin role at startup) lists every sign-in and failed attempt with its time, IP address, browser and provider. Recording starts with the `LoginAudits` migration (PostgreSQL); earlier sign-ins are not known. An attempt with a user name that does not exist is shown as "Unknown user": what was typed is not saved, because people sometimes type their password there. Rows are kept until you delete them.
+
 ## 📱 SMS Gateway
 
 SMS are sent and received through an Android phone running the SMS gateway app in [`mobile/SmsGateway`](mobile/SmsGateway/README.md), which has an HTTP API (`/status`, `/send`, `/inbox`, `/outbox`, `/webhook`). The `SmsGateway` section of `appsettings.json` only seeds the settings on first run; after that they live in the database and are changed on **SMS Gateway Settings** (`/pages/TrdBx/SmsGatewaySettings`, permission `Permissions.SmsMessages.UpdateSettings`). The API key and webhook secret are write-only there: leave a field empty to keep the saved value. The API key must match the one set in the phone app (Wi-Fi and USB settings each have one); with a key set the phone answers `401` to any call without it.

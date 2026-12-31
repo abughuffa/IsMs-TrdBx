@@ -27,8 +27,4 @@
         <ProjectReference Include="..\..\src\Server.UI\Server.UI.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="Features\LoginAudits\" />
-    </ItemGroup>
-
 </Project>
