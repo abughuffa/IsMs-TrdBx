@@ -3220,4 +3220,10 @@
   <data name="The unit has no service log of this task." xml:space="preserve">
     <value>ليس للوحدة سجل خدمة لهذه المهمة.</value>
   </data>
+  <data name="Unit not found" xml:space="preserve">
+    <value>الوحدة غير موجودة</value>
+  </data>
+  <data name="The subscription has not expired; it may already have been renewed." xml:space="preserve">
+    <value>لم ينتهِ الاشتراك، وربما تم تجديده بالفعل.</value>
+  </data>
 </root>

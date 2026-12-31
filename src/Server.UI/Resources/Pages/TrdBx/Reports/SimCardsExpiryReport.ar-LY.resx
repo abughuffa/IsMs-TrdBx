@@ -135,12 +135,6 @@
   <data name="Export to Excel" xml:space="preserve">
     <value>تصدير إلى إكسل</value>
   </data>
-  <data name="Recharge {0} expired ({1})" xml:space="preserve">
-    <value>شحن {0} منتهية (‎{1})</value>
-  </data>
-  <data name="Recharge all {0} expired" xml:space="preserve">
-    <value>شحن كل المنتهية ({0})</value>
-  </data>
   <data name="State" xml:space="preserve">
     <value>الحالة</value>
   </data>
@@ -254,5 +248,8 @@
   </data>
   <data name="Fix" xml:space="preserve">
     <value>تصحيح</value>
+  </data>
+  <data name="Recharge {0} selected expired" xml:space="preserve">
+    <value>شحن المنتهية المحددة ({0})</value>
   </data>
 </root>

@@ -3,7 +3,9 @@
 @using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscriptions.Analysis
 @using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscriptions.DTOs
 @using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscriptions.Queries
+@using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.RenewSubscription
 @using CleanArchitecture.Blazor.Domain.Enums
+@using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Common.DailyTasks
 @using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Reports.Components
 
 @attribute [Authorize(Policy = Permissions.Reports.View)]
@@ -34,6 +36,14 @@
         </div>
         <MudStack Row Spacing="2">
             <ReportGenerateButton GeneratedAtUtc="_generatedAtUtc" Loading="_loading" OnClick="LoadAsync" />
+            @if (_canRenew)
+            {
+                var expired = ExpiredSelected;
+                <MudButton Variant="Variant.Filled" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Autorenew"
+                           Disabled="_loading || expired.Count == 0" OnClick="@(() => RenewAsync(expired))">
+                    @string.Format(L["Renew {0} selected expired"], expired.Count)
+                </MudButton>
+            }
             @if (_accessRights.Export)
             {
                 <MudLoadingButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Custom.FileFormats.FileExcel"
@@ -136,6 +146,7 @@
 
     <MudDataGrid T="LastSubscriptionRowDto" Items="@GridRows" Loading="_loading"
                  QuickFilter="QuickFilter" Dense="true" Hover="true" FixedHeader="true" Height="calc(100vh - 420px)"
+                 MultiSelection="true" SelectOnRowClick="false" @bind-SelectedItems="_selectedItems"
                  SortMode="SortMode.Single" RowsPerPage="50" ColumnResizeMode="ResizeMode.Column">
         <ToolBarContent>
             <MudText Typo="Typo.subtitle2">@L["Rows"]: @GridRows.Count</MudText>
@@ -150,6 +161,7 @@
                           AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" DebounceInterval="300" Clearable="true" Class="mt-0" />
         </ToolBarContent>
         <Columns>
+            <SelectColumn T="LastSubscriptionRowDto" ShowInFooter="false" />
             <HierarchyColumn T="LastSubscriptionRowDto" />
             <PropertyColumn Property="x => x.Status" Title="@L["Status"]">
                 <CellTemplate>
@@ -183,6 +195,20 @@
                 <CellTemplate>@(context.Item.Invoiced ? L["Yes"] : "No")</CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.IssueCodes" Title="@L["Issues"]" />
+            @if (_canRenew)
+            {
+                <TemplateColumn Title="@L["Renew"]" Sortable="false">
+                    <CellTemplate>
+                        @if (context.Item.CanRenew)
+                        {
+                            <MudTooltip Text="@L["Renew subscription"]">
+                                <MudIconButton Icon="@Icons.Material.Filled.Autorenew" Color="Color.Warning" Size="Size.Small"
+                                               Disabled="_loading" OnClick="@(() => RenewAsync([context.Item]))" />
+                            </MudTooltip>
+                        }
+                    </CellTemplate>
+                </TemplateColumn>
+            }
         </Columns>
         <ChildRowContent>
             <MudSimpleTable Dense="true" Elevation="0" Class="ma-2">
@@ -214,6 +240,8 @@
     private Dictionary<int, string> _customers = new();
     private bool _loading;
     private bool _exporting;
+    private bool _canRenew;
+    private HashSet<LastSubscriptionRowDto> _selectedItems = new();
 
     private ReportPeriod _period = ReportPeriod.ThisMonth;
     private IReadOnlyCollection<UStatus> _unitStatuses = LastSubscriptionsReportFilter.ActiveUnitStatuses;
@@ -225,6 +253,7 @@
     protected override async Task OnInitializedAsync()
     {
         _accessRights = await PermissionService.GetAccessRightsAsync<ReportsAccessRights>();
+        _canRenew = await PermissionService.HasPermissionAsync(Permissions.DailyTasks.RenewUnitSubscription);
         ShowCached();
     }
 
@@ -354,6 +383,33 @@
         string.IsNullOrWhiteSpace(_search)
         || new[] { row.SNo, row.UnitName, row.Parent, row.Child, row.ServiceNo }
             .Any(v => v?.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase) == true);
+
+    /// <summary>The selected rows that are shown and expired: the ones "Renew" works on.</summary>
+    private IReadOnlyList<LastSubscriptionRowDto> ExpiredSelected =>
+        _selectedItems.Count == 0 ? [] : GridRows.Where(r => r.CanRenew && _selectedItems.Contains(r) && QuickFilter(r)).ToList();
+
+    /// <summary>Asks for the date and the kind of renewal, runs RenewSubscriptionCommand for the rows, then reloads the report.</summary>
+    private Task RenewAsync(IReadOnlyList<LastSubscriptionRowDto> rows)
+    {
+        if (!_canRenew || rows.Count == 0) return Task.CompletedTask;
+        var command = new RenewSubscriptionCommand { Ids = rows.Select(r => r.UnitId).ToList(), ExpiredOnly = true };
+        var contentText = rows.Count == 1
+            ? string.Format(L["Renew the expired subscription of unit {0}"], rows[0].SNo)
+            : string.Format(L["Renew the expired subscriptions of {0} units"], rows.Count);
+        return DialogServiceHelper.ShowFormDialogAsync<RenewSubscriptionDialog, RenewSubscriptionCommand>(
+            L["Renew subscription"],
+            async _ =>
+            {
+                _selectedItems = new();
+                await LoadAsync();
+                StateHasChanged();
+            },
+            parameters =>
+            {
+                parameters.Add(x => x._model, command);
+                parameters.Add(x => x._contentText, contentText);
+            });
+    }
 
     private async Task ExportAsync()
     {

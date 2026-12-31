@@ -1,40 +1,55 @@
-﻿using CleanArchitecture.Blazor.Application.Features.SimCards.Caching;
+using CleanArchitecture.Blazor.Application.Features.SimCards.Caching;
 
-using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.MyData.Local.ImpulseCharts.Commands.Recharge;
 
-public class RechargeSimCardCommand : ICacheInvalidatorRequest<Result<int>>
+/// <summary>Recharges SIM cards: the expiry date becomes today + 360 days. SIM cards not owned by the company are refused.</summary>
+public class RechargeSimCardCommand : ICacheInvalidatorRequest<Result<RechargeSimCardResult>>
 {
-    [Display(Name = "Id")]
-    public int Id { get; set; }
+    public required IReadOnlyCollection<int> Ids { get; init; }
 
     public string CacheKey => SimCardCacheKey.GetAllCacheKey;
     public IEnumerable<string> Tags => SimCardCacheKey.Tags;
-
 }
 
-public class RechargeSimCardCommandHandler : IRequestHandler<RechargeSimCardCommand, Result<int>>
+/// <param name="Recharged">SIM cards that got a new expiry date.</param>
+/// <param name="Failures">SIM cards that were left as they were, with the reason.</param>
+public sealed record RechargeSimCardResult(int Recharged, IReadOnlyList<string> Failures);
+
+/// <summary>Fails only when no SIM card at all could be recharged.</summary>
+public class RechargeSimCardCommandHandler : IRequestHandler<RechargeSimCardCommand, Result<RechargeSimCardResult>>
 {
-      private readonly IApplicationDbContextFactory _dbContextFactory;
+    private readonly IApplicationDbContextFactory _dbContextFactory;
     public RechargeSimCardCommandHandler(
         IApplicationDbContextFactory dbContextFactory)
     {
         _dbContextFactory = dbContextFactory;
     }
 
-    public async ValueTask<Result<int>> Handle(RechargeSimCardCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Result<RechargeSimCardResult>> Handle(RechargeSimCardCommand request, CancellationToken cancellationToken)
     {
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
-        var item = await context.SimCards.FindAsync(request.Id, cancellationToken);
-        if (item == null) return await Result<int>.FailureAsync(AppText.Get("SimCard not found"));
-        if (!item.IsOwned) return await Result<int>.FailureAsync(AppText.Get("Could not recharge Sim card which not beleong to Eagele eye."));
+        var ids = request.Ids.Distinct().ToList();
+        var items = await context.SimCards.Where(s => ids.Contains(s.Id)).ToListAsync(cancellationToken);
 
-        item.ExDate = (DateOnly.FromDateTime(DateTime.Now)).AddDays(360);
-        // raise a update domain event
-        item.AddDomainEvent(new SimCardUpdatedEvent(item));
+        var recharged = 0;
+        var failures = ids.Except(items.Select(s => s.Id)).Select(id => $"#{id}: {AppText.Get("SimCard not found")}").ToList();
+        foreach (var item in items)
+        {
+            if (!item.IsOwned)
+            {
+                failures.Add($"{item.SimCardNo}: {AppText.Get("Could not recharge Sim card which not beleong to Eagele eye.")}");
+                continue;
+            }
+
+            item.ExDate = (DateOnly.FromDateTime(DateTime.Now)).AddDays(360);
+            // raise a update domain event
+            item.AddDomainEvent(new SimCardUpdatedEvent(item));
+            recharged++;
+        }
+
+        if (recharged == 0) return await Result<RechargeSimCardResult>.FailureAsync(failures);
+
         await context.SaveChangesAsync(cancellationToken);
-        return await Result<int>.SuccessAsync(item.Id);
+        return await Result<RechargeSimCardResult>.SuccessAsync(new RechargeSimCardResult(recharged, failures));
     }
 }
-
-

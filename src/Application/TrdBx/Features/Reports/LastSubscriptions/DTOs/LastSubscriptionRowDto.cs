@@ -53,6 +53,9 @@ public sealed class LastSubscriptionRowDto : ICustomerRow
     /// <summary>The recommendations in the current UI culture.</summary>
     public string Recommendation => LocalizedText.Join(Recommendations);
 
+    /// <summary>An expired subscription: the report offers RenewSubscriptionCommand for it.</summary>
+    public bool CanRenew => SubState == SubState.Expired;
+
     /// <summary>Issue codes joined with ", ", for example "OVERLAP, DESC-DATE".</summary>
     public string IssueCodes => string.Join(", ", Issues.Select(i => LastSubscriptionIssues.Get(i).Code));
 }

@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using CleanArchitecture.Blazor.Application.Common.Interfaces;
 using CleanArchitecture.Blazor.Application.Common.Services;
 using CleanArchitecture.Blazor.Application.Common.Shared;
-using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.Renew;
 using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.RenewSubscription;
 using CleanArchitecture.Blazor.Application.UnitTests.TrdBx.DailyTasks;
 using CleanArchitecture.Blazor.Domain.Entities;
@@ -109,14 +108,12 @@ public class SubscriptionAmountTests
     }
 }
 
-/// <summary>The renewal commands, from the unit to the saved amount.</summary>
+/// <summary>The renewal command, from the unit to the saved amount.</summary>
 public class RenewalAmountTests : DailyTaskCommandTestBase
 {
-    [TestCase(false, false)]
-    [TestCase(false, true)]
-    [TestCase(true, false)]
-    [TestCase(true, true)]
-    public async Task BothCommands_SaveTheAnnualFee_AndTheSameDates(bool several, bool annual)
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Renewal_SavesTheAnnualFee_AndTheSameDates(bool annual)
     {
         Services.Setup(s => s.PriceResolverForCustomerAsync(It.IsAny<IApplicationDbContext>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Price(75m, 150m));
@@ -134,11 +131,8 @@ public class RenewalAmountTests : DailyTaskCommandTestBase
         });
         var taskDate = D(2027, 1, 5);
 
-        var result = several
-            ? await new RenewTrackingUnitSubscriptionCommandHandler(Db.Factory.Object, Mock.Of<IWialonService>(), Services.Object)
-                .Handle(new RenewTrackingUnitSubscriptionCommand([1]) { TsDate = taskDate, CreateAnnualSub = annual }, CancellationToken.None)
-            : await new RenewSubscriptionCommandHandler(Db.Factory.Object, Services.Object)
-                .Handle(new RenewSubscriptionCommand { Id = 1, TsDate = taskDate, CreateAnnualSub = annual }, CancellationToken.None);
+        var result = await new RenewSubscriptionCommandHandler(Db.Factory.Object, Services.Object)
+            .Handle(new RenewSubscriptionCommand { Ids = [1], TsDate = taskDate, CreateAnnualSub = annual }, CancellationToken.None);
 
         result.Succeeded.Should().BeTrue();
         await using var context = Db.CreateContext();

@@ -7,7 +7,7 @@ public class RenewSubscriptionCommandValidator : AbstractValidator<RenewSubscrip
 {
     public RenewSubscriptionCommandValidator()
     {
-        RuleFor(v => v.Id).NotNull();
+        RuleFor(v => v.Ids).NotEmpty();
         RuleFor(v => v.TsDate).NotNull().GreaterThanOrEqualTo(DateOnly.FromDateTime(DateTime.Now));
 
     }

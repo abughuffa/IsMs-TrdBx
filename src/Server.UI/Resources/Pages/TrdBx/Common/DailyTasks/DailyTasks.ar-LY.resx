@@ -142,4 +142,10 @@
   <data name="Create Annual Subscription?" xml:space="preserve">
     <value>انشاء اشتراك سنوي؟</value>
   </data>
+  <data name="{0} subscriptions renewed." xml:space="preserve">
+    <value>تم تجديد {0} اشتراك.</value>
+  </data>
+  <data name="{0} more units were not renewed." xml:space="preserve">
+    <value>لم يتم تجديد {0} وحدة أخرى.</value>
+  </data>
 </root>

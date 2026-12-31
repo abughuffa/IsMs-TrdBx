@@ -416,7 +416,7 @@
     }
     private Task OnRenew(TrackingUnitDto dto)
     {
-            var command = new RenewSubscriptionCommand(){Id = dto.Id};
+            var command = new RenewSubscriptionCommand(){Ids = [dto.Id]};
             
             var title = L["Renew Subscription"];
 

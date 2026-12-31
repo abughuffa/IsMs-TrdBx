@@ -41,11 +41,10 @@
             <ReportGenerateButton GeneratedAtUtc="_generatedAtUtc" Loading="_loading" Disabled="_recharging" OnClick="LoadAsync" />
             @if (_accessRights.RechargeSimCards)
             {
+                var expired = ExpiredSelected;
                 <MudLoadingButton Variant="Variant.Filled" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Money"
-                                  Loading="_recharging" Disabled="_loading || RechargeableInScope.Count == 0" OnClick="RechargeAllAsync">
-                    @(SelectedDay is { } day
-                        ? string.Format(L["Recharge {0} expired ({1})"], RechargeableInScope.Count, day.Date.ToString("yyyy-MM-dd"))
-                        : string.Format(L["Recharge all {0} expired"], RechargeableInScope.Count))
+                                  Loading="_recharging" Disabled="_loading || expired.Count == 0" OnClick="@(() => RechargeSelectedAsync(expired))">
+                    @string.Format(L["Recharge {0} selected expired"], expired.Count)
                 </MudLoadingButton>
             }
             @if (_accessRights.Export)
@@ -114,6 +113,7 @@
     }
 
     <MudDataGrid T="SimCardExpiryRowDto" Items="@GridRows" Loading="_loading" QuickFilter="QuickFilter" Dense="true" Hover="true"
+                 MultiSelection="true" SelectOnRowClick="false" @bind-SelectedItems="_selectedItems"
                  FixedHeader="true" Height="calc(100vh - 360px)" SortMode="SortMode.Single" RowsPerPage="50" ColumnResizeMode="ResizeMode.Column">
         <ToolBarContent>
             <MudText Typo="Typo.subtitle2">@L["Rows"]: @GridRows.Count</MudText>
@@ -128,6 +128,7 @@
                           AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" DebounceInterval="300" Clearable="true" Class="mt-0" />
         </ToolBarContent>
         <Columns>
+            <SelectColumn T="SimCardExpiryRowDto" ShowInFooter="false" />
             <PropertyColumn Property="x => x.Status" Title="@L["Status"]">
                 <CellTemplate>
                     <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@L[context.Item.Status.ToString()]</MudChip>
@@ -184,6 +185,7 @@
     private bool _loading;
     private bool _exporting;
     private bool _recharging;
+    private HashSet<SimCardExpiryRowDto> _selectedItems = new();
 
     private int? _customerId;
     private SimExpiryState? _state;
@@ -297,8 +299,9 @@
     /// <summary>The selected date's SIM cards, or every row in view when no date is selected.</summary>
     private IReadOnlyList<SimCardExpiryRowDto> GridRows => SelectedDay?.Rows ?? View.Rows;
 
-    /// <summary>The SIM cards "Recharge all" would recharge: expired and owned, in the grid's scope.</summary>
-    private IReadOnlyList<SimCardExpiryRowDto> RechargeableInScope => GridRows.Where(r => r.CanRecharge).ToList();
+    /// <summary>The selected rows that are shown, expired and owned: the ones "Recharge" works on.</summary>
+    private IReadOnlyList<SimCardExpiryRowDto> ExpiredSelected =>
+        _selectedItems.Count == 0 ? [] : GridRows.Where(r => r.CanRecharge && _selectedItems.Contains(r) && QuickFilter(r)).ToList();
 
     private void OnSelectedIndexChanged(int index) => _selectedIndex = index;
 
@@ -321,35 +324,32 @@
             string.Format(L["Recharge SIM card {0} of unit {1}? Its expiry date becomes today + 360 days."], row.SimCardNo, row.SNo),
             () => RechargeAsync([row]));
 
-    private Task RechargeAllAsync()
-    {
-        var rows = RechargeableInScope;
-        return DialogServiceHelper.ShowConfirmationDialogAsync(
+    private Task RechargeSelectedAsync(IReadOnlyList<SimCardExpiryRowDto> rows) =>
+        DialogServiceHelper.ShowConfirmationDialogAsync(
             L["Recharge expired SIM cards"],
             string.Format(L["Recharge {0} expired SIM cards? Their expiry date becomes today + 360 days."], rows.Count),
             () => RechargeAsync(rows));
-    }
 
-    /// <summary>Runs RechargeSimCardCommand for each SIM card, then reloads the report.</summary>
+    /// <summary>Runs RechargeSimCardCommand for the rows, then reloads the report.</summary>
     private async Task RechargeAsync(IReadOnlyList<SimCardExpiryRowDto> rows)
     {
         if (!_accessRights.RechargeSimCards) return;
         _recharging = true;
         StateHasChanged();
         var done = 0;
-        var errors = new List<string>();
+        IReadOnlyList<string> errors;
         try
         {
-            foreach (var row in rows.Where(r => r.CanRecharge))
+            var result = await Mediator.Send(new RechargeSimCardCommand
             {
-                var result = await Mediator.Send(new RechargeSimCardCommand { Id = row.SimCardId!.Value });
-                if (result.Succeeded) done++;
-                else errors.Add($"{row.SimCardNo}: {result.ErrorMessage}");
-            }
+                Ids = rows.Where(r => r.CanRecharge).Select(r => r.SimCardId!.Value).ToList()
+            });
+            done = result.Data?.Recharged ?? 0;
+            errors = result.Data?.Failures ?? result.Errors;
         }
         catch (Exception ex)
         {
-            errors.Add(ex.Message);
+            errors = [ex.Message];
         }
         finally
         {
@@ -358,6 +358,7 @@
 
         if (done > 0) Snackbar.Add(string.Format(L["{0} SIM cards recharged."], done), Severity.Success);
         foreach (var error in errors) Snackbar.Add(error, Severity.Error);
+        _selectedItems = new();
         await LoadAsync();
     }
 

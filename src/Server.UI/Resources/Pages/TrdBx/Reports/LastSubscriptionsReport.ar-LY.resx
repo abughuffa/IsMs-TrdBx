@@ -261,4 +261,19 @@
   <data name="Fix" xml:space="preserve">
     <value>تصحيح</value>
   </data>
+  <data name="Renew {0} selected expired" xml:space="preserve">
+    <value>تجديد المنتهية المحددة ({0})</value>
+  </data>
+  <data name="Renew" xml:space="preserve">
+    <value>تجديد</value>
+  </data>
+  <data name="Renew subscription" xml:space="preserve">
+    <value>تجديد الاشتراك</value>
+  </data>
+  <data name="Renew the expired subscription of unit {0}" xml:space="preserve">
+    <value>تجديد الاشتراك المنتهي للوحدة {0}</value>
+  </data>
+  <data name="Renew the expired subscriptions of {0} units" xml:space="preserve">
+    <value>تجديد الاشتراكات المنتهية لعدد {0} وحدة</value>
+  </data>
 </root>

@@ -4,7 +4,7 @@ public class RechargeSimCardCommandValidator : AbstractValidator<RechargeSimCard
 {
     public RechargeSimCardCommandValidator()
     {
-        RuleFor(v => v.Id).NotNull();
+        RuleFor(v => v.Ids).NotEmpty();
     }
 
 }

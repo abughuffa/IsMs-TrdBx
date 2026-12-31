@@ -9,7 +9,7 @@ Show the SIM card expiry dates (`SimCards.ExDate`) of installed tracking units o
 ## Decisions (2026-12-23)
 
 1. **Units:** Installed & Active only (Gprs, Hosting, Active), as in the other reports.
-2. **Recharge:** a button on each expired SIM card, and "Recharge all expired" for the selected date (or all dates); both confirm first. Each SIM card is recharged with the existing `RechargeSimCardCommand` (expiry = today + 360 days; refused for SIM cards not owned by the company).
+2. **Recharge:** a button on each expired SIM card, and "Recharge selected expired" for the rows ticked in the grid (since 2026-12-31; before, all expired rows in view); both confirm first. The SIM cards are recharged together with the existing `RechargeSimCardCommand` (expiry = today + 360 days; refused for SIM cards not owned by the company).
 3. **Permission:** new `Permissions.Reports.RechargeSimCards`, granted to Admin by the development seed; the buttons are hidden without it.
 4. **Chart:** a new component `Pages/TrdBx/Reports/Components/ImpulseTimeline.razor`, drawn after the Impulse Charts page chart; `ImpulseCharts.razor` is unchanged.
 

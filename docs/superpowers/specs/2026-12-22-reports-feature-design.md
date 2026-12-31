@@ -158,6 +158,7 @@ Alternative, if this turns out slow: a database view `vw_UnitLastSubscription` m
   - summary cards: units, Fix, Review, OK, Expired, Due in period, Active beyond period
   - an impulse chart (`Components/ImpulseTimeline.razor`, as on the SIM Cards Expiry report, added 2026-12-25): one impulse per subscription end date, its height the number of units, red = expired, orange = due in the period, blue = active beyond. It follows the parent, status and issue filters; clicking a date narrows the grid to that date (a chip clears it). The export does not use the selected date.
   - a `MudDataGrid` of rows with a Status chip and the issues
+  - **Renew** (added 2026-12-31, shown with `DailyTasks.RenewUnitSubscription`): a button on each expired row and one for the expired rows ticked in the grid. Both open the renew dialog (date, annual or not) and run `RenewSubscriptionCommand` with `ExpiredOnly`, because a cached report can show a unit that was already renewed
   - an **Export Excel** button, shown only with `Reports.Export`
   - row links to the existing tracking unit and service log view pages; an expandable row shows both descriptions, the notes and the recommendation
 - Add a "Reports" group to the menu in `TrdBx/Services/Navigation/MenuService.cs`. The menu filters by role only, so the group is visible to Admin; the pages themselves require `Reports.View`.

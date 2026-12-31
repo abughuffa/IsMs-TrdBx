@@ -65,20 +65,32 @@
             if (!_form.IsValid)
                 return;
             var result = await Mediator.Send(_model);
-            result.Match(data =>
+            if (result.Succeeded && result.Data is { } summary)
             {
                 MudDialog.Close(DialogResult.Ok(true));
-                Snackbar.Add(AppStrings.SaveSuccess, MudBlazor.Severity.Info);
-            }, errors =>
+                Snackbar.Add(summary.Renewed == 1 && summary.Failures.Count == 0
+                    ? AppStrings.SaveSuccess
+                    : string.Format(L["{0} subscriptions renewed."], summary.Renewed), MudBlazor.Severity.Info);
+                ShowFailures(summary.Failures);
+            }
+            else
             {
-                Snackbar.Add(errors, MudBlazor.Severity.Error);
-            });
+                ShowFailures(result.Errors);
+            }
         }
         finally
         {
             _submitting = false;
         }
 
+    }
+
+    private void ShowFailures(IReadOnlyList<string> failures)
+    {
+        const int shown = 5;
+        foreach (var failure in failures.Take(shown)) Snackbar.Add(failure, MudBlazor.Severity.Error);
+        if (failures.Count > shown)
+            Snackbar.Add(string.Format(L["{0} more units were not renewed."], failures.Count - shown), MudBlazor.Severity.Error);
     }
 
     void Cancel()
