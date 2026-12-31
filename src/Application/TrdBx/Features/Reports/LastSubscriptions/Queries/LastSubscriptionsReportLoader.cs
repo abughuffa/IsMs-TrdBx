@@ -13,8 +13,8 @@ public abstract class LastSubscriptionsReportFilter
 
     public ReportPeriod Period { get; set; } = ReportPeriod.ThisMonth;
     public IReadOnlyCollection<UStatus> UnitStatuses { get; set; } = ActiveUnitStatuses;
-    /// <summary>Parent customer group; matches the parent itself and its children.</summary>
-    public int? ParentCustomerId { get; set; }
+    /// <summary>A parent matches itself and its children; a child matches only itself.</summary>
+    public int? CustomerId { get; set; }
     public ReportStatus? Status { get; set; }
     public LastSubscriptionIssue? Issue { get; set; }
     /// <summary>Overrides "today" (tests and comparisons). Null means the server's local date.</summary>
@@ -43,8 +43,8 @@ public static class LastSubscriptionsReportLoader
             .Where(t => statuses.Contains(t.UStatus) && t.CustomerId != null)
             .Select(t => new { t.Id, t.SNo, t.UnitName, t.UStatus, CustomerId = t.CustomerId!.Value })
             .ToListAsync(ct);
-        if (filter.ParentCustomerId is int parentFilter)
-            units = units.Where(u => GroupOf(u.CustomerId) == parentFilter).ToList();
+        if (filter.CustomerId is not null)
+            units = units.Where(u => CustomerFilter.Matches(filter.CustomerId, u.CustomerId, GroupOf(u.CustomerId))).ToList();
 
         var unitIds = units.Select(u => u.Id).ToList();
         var subscriptions = await context.Subscriptions.AsNoTracking()

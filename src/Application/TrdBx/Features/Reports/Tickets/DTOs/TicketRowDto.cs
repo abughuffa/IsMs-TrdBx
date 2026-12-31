@@ -5,7 +5,7 @@ using CleanArchitecture.Blazor.Domain.Enums;
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Tickets.DTOs;
 
 /// <summary>One report row: a ticket, its unit and service log, and the result of the checks.</summary>
-public sealed class TicketRowDto
+public sealed class TicketRowDto : ICustomerRow
 {
     public required int TicketId { get; init; }
     public required string TicketNo { get; init; }
@@ -28,6 +28,8 @@ public sealed class TicketRowDto
     public required string Parent { get => ParentId == 0 ? AppText.Get(field) : field; init; }
     public required int ParentId { get; init; }
     public required string Customer { get => ParentId == 0 ? AppText.Get(field) : field; init; }
+    public required int CustomerId { get; init; }
+    string ICustomerRow.CustomerName => Customer;
     public string? ServiceNo { get; init; }
     public DateOnly? ServiceDate { get; init; }
 

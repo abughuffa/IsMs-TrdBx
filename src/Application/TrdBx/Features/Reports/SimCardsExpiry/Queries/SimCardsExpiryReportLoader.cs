@@ -8,8 +8,8 @@ namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.SimCardsEx
 /// <summary>Report filters shared by the view and export queries.</summary>
 public abstract class SimCardsExpiryReportFilter
 {
-    /// <summary>Parent customer group; matches the parent itself and its children.</summary>
-    public int? ParentCustomerId { get; set; }
+    /// <summary>A parent matches itself and its children; a child matches only itself.</summary>
+    public int? CustomerId { get; set; }
     public SimExpiryState? State { get; set; }
     public ReportStatus? Status { get; set; }
     public SimCardExpiryIssue? Issue { get; set; }
@@ -43,7 +43,7 @@ public static class SimCardsExpiryReportLoader
             .ToListAsync(ct);
 
         IEnumerable<SimCardExpiryRowDto> rows = units
-            .Where(u => filter.ParentCustomerId is not int parent || groups.GroupOf(u.CustomerId) == parent)
+            .Where(u => CustomerFilter.Matches(filter.CustomerId, u.CustomerId, groups.GroupOf(u.CustomerId)))
             .Select(u =>
             {
                 var parentId = groups.GroupOf(u.CustomerId);

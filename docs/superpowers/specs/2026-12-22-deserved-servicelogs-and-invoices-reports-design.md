@@ -60,7 +60,7 @@ Local DB on 2026-12-22: 410 deserved logs; 3 `NOT-INVOICED` (renewals 202612-…
 
 ### Filters and summary
 
-- Filters: period, parent customer, service task, invoice state, status, issue.
+- Filters: period, customer (a parent covers its children), service task, invoice state, status, issue.
 - Summary cards: logs, total amount, invoiced amount, paid amount, not invoiced (count and amount), Fix, Review, OK.
 
 ### Workbook
@@ -93,7 +93,7 @@ Local DB on 2026-12-22: 98 invoices; 5 `OVERDUE` (drafts 202601-001 to 005 dated
 
 ### Filters and summary
 
-- Filters: period, parent customer, invoice type, invoice status, status, issue.
+- Filters: period, customer (a parent covers its children), invoice type, invoice status, status, issue.
 - Summary cards: invoices, grand total, paid, outstanding, overdue (count and amount), Fix, Review, OK.
 
 ### Workbook

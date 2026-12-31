@@ -36,35 +36,27 @@
                     </MudItem>
 
                     <MudItem md="6">
-                        <MudSelect 
-                            For="@(() => _model.SimCardId)"
-                            Label="@L["SimCard"]"
-                            Required="true"
-                            RequiredError="@L["SimCard Is Required!"]"
-                            @bind-Value="_model.SimCardId"
-                            Disabled="@_isDataLoading">
-                            <MudSelectItem T="int" Value="0">@L["Select SimCard"]</MudSelectItem>
-                            @foreach (var simCard in SimCards)
-                            {
-                                <MudSelectItem Value="@simCard.Id">@simCard.SimCardNo</MudSelectItem>
-                            }
-                        </MudSelect>
+                        <OptionAutocomplete T="int"
+                                            For="@(() => _model.SimCardId)"
+                                            Label="@L["SimCard"]"
+                                            Required="true"
+                                            RequiredError="@L["SimCard Is Required!"]"
+                                            @bind-Value="_model.SimCardId"
+                                            Disabled="@_isDataLoading"
+                                            Placeholder="@L["Select SimCard"]"
+                                            Options="@(SimCards.Select(x => KeyValuePair.Create(x.Id, x.SimCardNo)))" />
                     </MudItem>
 
                     <MudItem md="6">
-                        <MudSelect 
-                            For="@(() => _model.TrackedAssetId)"
-                            Label="@L["TrackedAsset"]"
-                            Required="true"
-                            RequiredError="@L["TrackedAsset Is Required!"]"
-                            @bind-Value="_model.TrackedAssetId"
-                            Disabled="@_isDataLoading">
-                            <MudSelectItem T="int" Value="0">@L["Select TrackedAsset"]</MudSelectItem>
-                            @foreach (var asset in TrackedAssets)
-                            {
-                                <MudSelectItem Value="@asset.Id">@asset.TrackedAssetNo</MudSelectItem>
-                            }
-                        </MudSelect>
+                        <OptionAutocomplete T="int"
+                                            For="@(() => _model.TrackedAssetId)"
+                                            Label="@L["TrackedAsset"]"
+                                            Required="true"
+                                            RequiredError="@L["TrackedAsset Is Required!"]"
+                                            @bind-Value="_model.TrackedAssetId"
+                                            Disabled="@_isDataLoading"
+                                            Placeholder="@L["Select TrackedAsset"]"
+                                            Options="@(TrackedAssets.Select(x => KeyValuePair.Create(x.Id, x.TrackedAssetNo!)))" />
                     </MudItem>
 
                     <MudItem md="6">
@@ -92,19 +84,15 @@
                     </MudItem>
 
                     <MudItem md="12">
-                        <MudSelect 
-                            For="@(() => _model.CustomerId)"
-                            Label="@L["Customer"]"
-                            Required="true"
-                            RequiredError="@L["Customer Is Required!"]"
-                            @bind-Value="_model.CustomerId"
-                            Disabled="@_isDataLoading">
-                            <MudSelectItem T="int" Value="0">@L["Select Customer"]</MudSelectItem>
-                            @foreach (var customer in Customers)
-                            {
-                                <MudSelectItem Value="@customer.Id">@customer.ParentChild</MudSelectItem>
-                            }
-                        </MudSelect>
+                        <OptionAutocomplete T="int"
+                                            For="@(() => _model.CustomerId)"
+                                            Label="@L["Customer"]"
+                                            Required="true"
+                                            RequiredError="@L["Customer Is Required!"]"
+                                            @bind-Value="_model.CustomerId"
+                                            Disabled="@_isDataLoading"
+                                            Placeholder="@L["Select Customer"]"
+                                            Options="@(Customers.Select(x => KeyValuePair.Create(x.Id, x.ParentChild!)))" />
                     </MudItem>
 
                     <MudItem md="6">

@@ -171,7 +171,9 @@ public class TicketsReportTests
 
         (await Ids(new())).Should().Equal(2, 3, 1); // newest first
         (await Ids(new() { Period = ReportPeriod.ThisMonth })).Should().Equal(2, 3);
-        (await Ids(new() { ParentCustomerId = 1 })).Should().Equal(3, 1);
+        (await Ids(new() { CustomerId = 1 })).Should().Equal(3, 1); // a parent stands for its children
+        (await Ids(new() { CustomerId = 2 })).Should().Equal(3, 1);
+        (await Ids(new() { CustomerId = 5 })).Should().BeEmpty();
         (await Ids(new() { ServiceTask = ServiceTask.Install })).Should().Equal(2);
         (await Ids(new() { TicketStatus = TicketStatus.Rejected })).Should().Equal(3);
         (await Ids(new() { Issue = TicketIssue.Late })).Should().Equal(1);

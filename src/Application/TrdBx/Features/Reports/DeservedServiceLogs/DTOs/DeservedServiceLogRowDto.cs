@@ -5,12 +5,13 @@ using CleanArchitecture.Blazor.Domain.Enums;
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServiceLogs.DTOs;
 
 /// <summary>One report row: a deserved service log, its invoice, and the result of the checks.</summary>
-public sealed class DeservedServiceLogRowDto
+public sealed class DeservedServiceLogRowDto : ICustomerRow
 {
     public required string Parent { get; init; }
     public required int ParentId { get; init; }
     public required string Customer { get; init; }
     public required int CustomerId { get; init; }
+    string ICustomerRow.CustomerName => Customer;
 
     public required int ServiceLogId { get; init; }
     public required string ServiceNo { get; init; }

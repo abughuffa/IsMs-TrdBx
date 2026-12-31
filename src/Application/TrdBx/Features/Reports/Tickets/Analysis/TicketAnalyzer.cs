@@ -62,6 +62,7 @@ public static class TicketAnalyzer
             Parent = s.ParentName,
             ParentId = s.ParentId,
             Customer = s.CustomerName,
+            CustomerId = s.CustomerId,
             ServiceNo = s.ServiceLog?.ServiceNo,
             ServiceDate = s.ServiceLog?.Date,
             Status = ReportStatuses.FromSeverity(severity),

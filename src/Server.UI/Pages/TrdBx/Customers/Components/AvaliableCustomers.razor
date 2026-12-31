@@ -8,17 +8,13 @@
 
 <MudGrid>
     <MudItem md="8">
-        <MudSelect T="int?"
-                   Placeholder="@PHolder"
-                   Disabled="@Disabled"
-                   Clearable="@Clearable"
-                   Value="@Value"
-                   ValueChanged="OnValueChanged">
-                    @foreach (var customer in customers)
-                    {
-                        <MudSelectItem Value="(int?)customer.Id">@customer.ParentChild</MudSelectItem>
-                    }
-        </MudSelect>
+        <OptionAutocomplete T="int?"
+                            Placeholder="@PHolder"
+                            Disabled="@Disabled"
+                            Clearable="@Clearable"
+                            Value="@Value"
+                            ValueChanged="OnValueChanged"
+                            Options="@(customers.Select(x => KeyValuePair.Create(x.Id, x.ParentChild!)))" />
     </MudItem>
 </MudGrid>
 
@@ -59,7 +55,8 @@
     private async Task<IEnumerable<CustomerDto>> LoadAvaliableCustomers()
     {
         var result = await Mediator.Send(GetAvaliableCustomersQuery);
-        return result;
+        // Children follow their parent: "Parent", "Parent - Child"
+        return result.OrderBy(c => c.ParentChild, StringComparer.CurrentCulture).ToList();
     }
 
 }

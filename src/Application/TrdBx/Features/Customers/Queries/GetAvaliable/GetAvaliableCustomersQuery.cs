@@ -10,7 +10,7 @@ public class GetAvaliableCustomersQuery : ICacheableRequest<IEnumerable<Customer
 {
      public bool WithAdvParents { get; set; }
 
-     public string CacheKey => CustomerCacheKey.GetAvaliableCustomersCacheKey;
+     public string CacheKey => CustomerCacheKey.GetAvaliableCustomersCacheKey(WithAdvParents);
      public IEnumerable<string> Tags => CustomerCacheKey.Tags;
 }
 

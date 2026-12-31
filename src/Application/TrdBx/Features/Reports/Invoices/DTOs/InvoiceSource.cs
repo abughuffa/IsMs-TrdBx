@@ -16,6 +16,8 @@ public sealed class InvoiceSource
     public required int CustomerId { get; init; }
     /// <summary>The invoice's display customer name, or the customer's name when that is empty.</summary>
     public required string CustomerName { get; init; }
+    /// <summary>The customer's own name; <see cref="CustomerName"/> is the name printed on the invoice, often with the parent.</summary>
+    public string? CustomerOwnName { get; init; }
     /// <summary>The customer's parent, or the customer itself when it has none.</summary>
     public required int ParentId { get; init; }
     public required string ParentName { get; init; }

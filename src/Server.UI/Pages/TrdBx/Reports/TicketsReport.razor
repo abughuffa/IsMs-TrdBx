@@ -55,13 +55,8 @@
             </MudSelect>
         </MudItem>
         <MudItem xs="12" sm="6" md="3">
-            <MudSelect T="int?" Label="@L["Parent customer"]" @bind-Value="_parentId" Clearable="true" Dense="true" Variant="Variant.Outlined"
-                       ToStringFunc="@(id => id is int p ? _parents.GetValueOrDefault(p, $"#{p}") : string.Empty)">
-                @foreach (var parent in _parents.OrderBy(p => p.Value, StringComparer.CurrentCulture))
-                {
-                    <MudSelectItem T="int?" Value="parent.Key">@parent.Value</MudSelectItem>
-                }
-            </MudSelect>
+            <OptionAutocomplete T="int?" Label="@L["Customer"]" @bind-Value="_customerId" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                                Options="@(_customers.OrderBy(p => p.Value, StringComparer.CurrentCulture))" />
         </MudItem>
         <MudItem xs="12" sm="6" md="2">
             <MudSelect T="ServiceTask?" Label="@L["Service task"]" @bind-Value="_task" Clearable="true" Dense="true" Variant="Variant.Outlined"
@@ -213,12 +208,12 @@
     private ReportsAccessRights _accessRights = new();
     private TicketsReportDto? _report;
     private DateTime? _generatedAtUtc;
-    private Dictionary<int, string> _parents = new();
+    private Dictionary<int, string> _customers = new();
     private bool _loading;
     private bool _exporting;
 
     private string _periodKey = "All";
-    private int? _parentId;
+    private int? _customerId;
     private ServiceTask? _task;
     private TicketStatus? _ticketStatus;
     private ReportStatus? _status;
@@ -248,8 +243,8 @@
     private void Apply(TicketsReportDto report)
     {
         _report = report;
-        _parents = _report.Rows.GroupBy(r => r.ParentId).ToDictionary(g => g.Key, g => g.First().Parent);
-        if (_parentId is int p && !_parents.ContainsKey(p)) _parentId = null;
+        _customers = CustomerFilter.Options(_report.Rows);
+        if (_customerId is int p && !_customers.ContainsKey(p)) _customerId = null;
     }
 
     /// <summary>Generates the report from the database and caches it.</summary>
@@ -294,7 +289,7 @@
         From = _report.From,
         To = _report.To,
         Rows = _report.Rows
-            .Where(r => _parentId is null || r.ParentId == _parentId)
+            .Where(r => CustomerFilter.Matches(_customerId, r))
             .Where(r => _task is null || r.ServiceTask == _task)
             .Where(r => _ticketStatus is null || r.TicketStatus == _ticketStatus)
             .Where(r => _status is null || r.Status == _status)
@@ -315,7 +310,7 @@
             var result = await Mediator.Send(new ExportTicketsReportQuery
             {
                 Period = Period,
-                ParentCustomerId = _parentId,
+                CustomerId = _customerId,
                 ServiceTask = _task,
                 TicketStatus = _ticketStatus,
                 Status = _status,

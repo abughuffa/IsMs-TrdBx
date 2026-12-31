@@ -127,7 +127,7 @@ Reports/
     Export/LastSubscriptionsWorkbook.cs     builds the three-sheet ReportWorkbook model
 ```
 
-- Filters: period (required, default This month), unit status (default all three active statuses), parent customer, status and issue code (each optional).
+- Filters: period (required, default This month), unit status (default all three active statuses), customer (a parent covers its children), status and issue code (each optional).
 - "Today" comes from the existing date-time service, not `DateTime.Now`, so tests can fix the date.
 - The query handlers use `IApplicationDbContextFactory` with `AsNoTracking`, like the existing queries.
 - **No caching in the queries.** Do not implement `ICacheableRequest` on these queries: they always read live data when they run.
@@ -154,7 +154,7 @@ Alternative, if this turns out slow: a database view `vw_UnitLastSubscription` m
 
 - `Reports.razor` (`/pages/TrdBx/Reports`, following the existing TrdBx routes): a list of the available reports with a short description of each.
 - `LastSubscriptionsReport.razor` (`/pages/TrdBx/Reports/LastSubscriptions`):
-  - a filter bar: period (Today / This week / This month / This year), unit status, parent customer, status, issue. Period and unit status are applied when the report is generated (see Manual generation); parent, status and issue filter the loaded rows (and are passed to the export), so the summary cards follow them
+  - a filter bar: period (Today / This week / This month / This year), unit status, customer, status, issue. Period and unit status are applied when the report is generated (see Manual generation); customer, status and issue filter the loaded rows (and are passed to the export), so the summary cards follow them
   - summary cards: units, Fix, Review, OK, Expired, Due in period, Active beyond period
   - an impulse chart (`Components/ImpulseTimeline.razor`, as on the SIM Cards Expiry report, added 2026-12-25): one impulse per subscription end date, its height the number of units, red = expired, orange = due in the period, blue = active beyond. It follows the parent, status and issue filters; clicking a date narrows the grid to that date (a chip clears it). The export does not use the selected date.
   - a `MudDataGrid` of rows with a Status chip and the issues

@@ -15,12 +15,13 @@ public enum SimExpiryState
 }
 
 /// <summary>One report row: an installed unit, its SIM card expiry, and the result of the checks.</summary>
-public sealed class SimCardExpiryRowDto
+public sealed class SimCardExpiryRowDto : ICustomerRow
 {
     public required string Parent { get; init; }
     public required int ParentId { get; init; }
     public required string Customer { get; init; }
     public required int CustomerId { get; init; }
+    string ICustomerRow.CustomerName => Customer;
 
     public required int UnitId { get; init; }
     public required string SNo { get; init; }

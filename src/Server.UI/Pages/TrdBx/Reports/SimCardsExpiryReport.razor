@@ -60,13 +60,8 @@
 
     <MudGrid Spacing="2" Class="mt-2">
         <MudItem xs="12" sm="6" md="4">
-            <MudSelect T="int?" Label="@L["Parent customer"]" @bind-Value="_parentId" @bind-Value:after="ClearSelection" Clearable="true" Dense="true" Variant="Variant.Outlined"
-                       ToStringFunc="@(id => id is int p ? _parents.GetValueOrDefault(p, $"#{p}") : string.Empty)">
-                @foreach (var parent in _parents.OrderBy(p => p.Value, StringComparer.CurrentCulture))
-                {
-                    <MudSelectItem T="int?" Value="parent.Key">@parent.Value</MudSelectItem>
-                }
-            </MudSelect>
+            <OptionAutocomplete T="int?" Label="@L["Customer"]" @bind-Value="_customerId" @bind-Value:after="ClearSelection" Clearable="true" Dense="true" Variant="Variant.Outlined"
+                                Options="@(_customers.OrderBy(p => p.Value, StringComparer.CurrentCulture))" />
         </MudItem>
         <MudItem xs="12" sm="6" md="3">
             <MudSelect T="SimExpiryState?" Label="@L["State"]" @bind-Value="_state" @bind-Value:after="ClearSelection" Clearable="true" Dense="true" Variant="Variant.Outlined"
@@ -185,12 +180,12 @@
     private ReportsAccessRights _accessRights = new();
     private SimCardsExpiryReportDto? _report;
     private DateTime? _generatedAtUtc;
-    private Dictionary<int, string> _parents = new();
+    private Dictionary<int, string> _customers = new();
     private bool _loading;
     private bool _exporting;
     private bool _recharging;
 
-    private int? _parentId;
+    private int? _customerId;
     private SimExpiryState? _state;
     private ReportStatus? _status;
     private SimCardExpiryIssue? _issue;
@@ -226,8 +221,8 @@
     private void Apply(SimCardsExpiryReportDto report, DateOnly? keepDate = null)
     {
         _report = report;
-        _parents = _report.Rows.GroupBy(r => r.ParentId).ToDictionary(g => g.Key, g => g.First().Parent);
-        if (_parentId is int p && !_parents.ContainsKey(p)) _parentId = null;
+        _customers = CustomerFilter.Options(_report.Rows);
+        if (_customerId is int p && !_customers.ContainsKey(p)) _customerId = null;
         Refresh(keepDate);
     }
 
@@ -271,7 +266,7 @@
             Today = _report.Today,
             ExpiringWithinDays = _report.ExpiringWithinDays,
             Rows = _report.Rows
-                .Where(r => _parentId is null || r.ParentId == _parentId)
+                .Where(r => CustomerFilter.Matches(_customerId, r))
                 .Where(r => _state is null || r.State == _state)
                 .Where(r => _status is null || r.Status == _status)
                 .Where(r => _issue is null || r.Issues.Contains(_issue.Value))
@@ -373,7 +368,7 @@
         {
             var result = await Mediator.Send(new ExportSimCardsExpiryReportQuery
             {
-                ParentCustomerId = _parentId,
+                CustomerId = _customerId,
                 State = _state,
                 Status = _status,
                 Issue = _issue

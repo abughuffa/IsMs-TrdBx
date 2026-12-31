@@ -138,9 +138,6 @@
   <data name="Parent" xml:space="preserve">
     <value>العميل الرئيسي</value>
   </data>
-  <data name="Parent customer" xml:space="preserve">
-    <value>العميل الرئيسي</value>
-  </data>
   <data name="Period" xml:space="preserve">
     <value>الفترة</value>
   </data>

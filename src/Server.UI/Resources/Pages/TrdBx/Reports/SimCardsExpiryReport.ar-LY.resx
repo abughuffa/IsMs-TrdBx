@@ -141,9 +141,6 @@
   <data name="Recharge all {0} expired" xml:space="preserve">
     <value>شحن كل المنتهية ({0})</value>
   </data>
-  <data name="Parent customer" xml:space="preserve">
-    <value>العميل الرئيسي</value>
-  </data>
   <data name="State" xml:space="preserve">
     <value>الحالة</value>
   </data>

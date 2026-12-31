@@ -86,7 +86,7 @@ public static partial class TicketsReportLoader
                 };
             })
             .Where(s => range is not { } r || s.CreatedDate >= r.From && s.CreatedDate <= r.To)
-            .Where(s => filter.ParentCustomerId is not int parent || s.ParentId == parent)
+            .Where(s => CustomerFilter.Matches(filter.CustomerId, s.CustomerId, s.ParentId))
             .Select(s => TicketAnalyzer.Analyze(s, today));
 
         if (filter.Status is { } rowStatus) rows = rows.Where(x => x.Status == rowStatus);

@@ -77,6 +77,7 @@ public static class InvoiceAnalyzer
             ParentId = s.ParentId,
             Customer = s.CustomerName,
             CustomerId = s.CustomerId,
+            CustomerName = s.CustomerOwnName ?? s.CustomerName,
             ServiceLogs = s.ServiceLogs,
             Total = s.Total,
             DiscountAmount = s.DiscountAmount,

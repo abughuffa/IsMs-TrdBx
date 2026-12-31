@@ -15,18 +15,14 @@
         <MudForm Model="@_command" @ref="@_form" Validation="@(Validator.ValidateValue(_command))">
             <MudGrid>
                 <MudItem xs="12">
-                    <MudSelect T="int?"
-                               Label="@L["Parent"]"
-                               Value="_command.ParentId"
-                               ValueChanged="OnParentChanged"
-                               For="@(() => _command.ParentId)"
-                               Clearable="true"
-                               HelperText="@L["Select Parent to create child"]">
-                        @foreach (var parent in Parents)
-                        {
-                            <MudSelectItem T="int?" Value="@parent.Id">@parent.Name</MudSelectItem>
-                        }
-                    </MudSelect>
+                    <OptionAutocomplete T="int?"
+                                        Label="@L["Parent"]"
+                                        Value="_command.ParentId"
+                                        ValueChanged="OnParentChanged"
+                                        For="@(() => _command.ParentId)"
+                                        Clearable="true"
+                                        HelperText="@L["Select Parent to create child"]"
+                                        Options="@(Parents.Select(x => KeyValuePair.Create(x.Id, x.Name)))" />
                 </MudItem>
 
                 <MudItem xs="12">

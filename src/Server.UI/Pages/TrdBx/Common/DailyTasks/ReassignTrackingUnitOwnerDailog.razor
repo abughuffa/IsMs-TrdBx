@@ -36,19 +36,15 @@
                     </MudItem>
 
                     <MudItem md="12">
-                        <MudSelect 
-                            For="@(() => _model.CustomerId)"
-                            Label="@L["Customer"]"
-                            Required="true"
-                            RequiredError="@L["Customer Is Required!"]"
-                            @bind-Value="_model.CustomerId"
-                            Disabled="@_isDataLoading">
-                            <MudSelectItem T="int?" Value="0">@L["Select Customer"]</MudSelectItem>
-                            @foreach (var customer in Customers)
-                            {
-                                <MudSelectItem T="int?" Value="@customer.Id">@customer.ParentChild</MudSelectItem>
-                            }
-                        </MudSelect>
+                        <OptionAutocomplete T="int?"
+                                            For="@(() => _model.CustomerId)"
+                                            Label="@L["Customer"]"
+                                            Required="true"
+                                            RequiredError="@L["Customer Is Required!"]"
+                                            @bind-Value="_model.CustomerId"
+                                            Disabled="@_isDataLoading"
+                                            Placeholder="@L["Select Customer"]"
+                                            Options="@(Customers.Select(x => KeyValuePair.Create(x.Id, x.ParentChild!)))" />
                     </MudItem>
 
 

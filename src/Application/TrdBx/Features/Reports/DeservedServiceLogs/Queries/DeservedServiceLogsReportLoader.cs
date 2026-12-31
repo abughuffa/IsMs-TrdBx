@@ -43,7 +43,7 @@ public static class DeservedServiceLogsReportLoader
             .ToListAsync(ct);
 
         var rows = logs
-            .Where(l => filter.ParentCustomerId is not int parent || groups.GroupOf(l.CustomerId) == parent)
+            .Where(l => CustomerFilter.Matches(filter.CustomerId, l.CustomerId, groups.GroupOf(l.CustomerId)))
             .Select(l =>
             {
                 var parentId = groups.GroupOf(l.CustomerId);

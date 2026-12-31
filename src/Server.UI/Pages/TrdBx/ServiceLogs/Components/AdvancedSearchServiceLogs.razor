@@ -13,7 +13,7 @@ Class="mud-elevation-25 pa-2 mb-3" Text="@AppStrings.AdvancedSearch">
         <MudItem md="4">
             <AvaliableCustomers @bind-Value="@TRequest.CustomerId"
                                 PHolder="@L["Filter by Customer"]"
-                                WithAdvParents="false"
+                                WithAdvParents="true"
                                 Clearable="true"
                                 OnCustomerChanged="FilterChanged">
             </AvaliableCustomers>

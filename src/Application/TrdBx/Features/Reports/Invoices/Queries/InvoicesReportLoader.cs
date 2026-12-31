@@ -43,7 +43,7 @@ public static class InvoicesReportLoader
             .ToLookup(g => g.InvoiceId);
 
         var rows = invoices
-            .Where(i => filter.ParentCustomerId is not int parent || groups.GroupOf(i.CustomerId) == parent)
+            .Where(i => CustomerFilter.Matches(filter.CustomerId, i.CustomerId, groups.GroupOf(i.CustomerId)))
             .Select(i =>
             {
                 var parentId = groups.GroupOf(i.CustomerId);
@@ -59,6 +59,7 @@ public static class InvoicesReportLoader
                     Status = i.IStatus,
                     CustomerId = i.CustomerId,
                     CustomerName = string.IsNullOrWhiteSpace(i.DisplayCusName) ? groups.NameOf(i.CustomerId) : i.DisplayCusName,
+                    CustomerOwnName = groups.NameOf(i.CustomerId),
                     ParentId = parentId,
                     ParentName = groups.NameOf(parentId),
                     Total = i.Total,

@@ -235,12 +235,8 @@ else
             </MudText>
             <MudGrid Spacing="2">
                 <MudItem xs="12" md="6">
-                    <MudSelect T="int?" @bind-Value="_applyCustomerId" Label="@L["Parent customer"]" Clearable="true">
-                        @foreach (var c in _parents)
-                        {
-                            <MudSelectItem T="int?" Value="@((int?)c.Id)">@c.Name (@c.BillingPlan.GetLocalizedName())</MudSelectItem>
-                        }
-                    </MudSelect>
+                    <OptionAutocomplete T="int?" @bind-Value="_applyCustomerId" Label="@L["Parent customer"]" Clearable="true"
+                                        Options="@(_parents.Select(c => KeyValuePair.Create(c.Id, $"{c.Name} ({c.BillingPlan.GetLocalizedName()})")))" />
                 </MudItem>
                 <MudItem xs="12" md="6" Class="d-flex align-center">
                     <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PlayArrow"

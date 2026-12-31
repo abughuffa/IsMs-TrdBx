@@ -32,19 +32,15 @@
                     </MudItem>
 
                     <MudItem md="6">
-                        <MudSelect 
-                            For="@(() => _model.SimCardId)"
-                            Label="@L["SimCard"]"
-                            Required="true"
-                            RequiredError="@L["SimCard Is Required!"]"
-                            @bind-Value="_model.SimCardId"
-                            Disabled="@_isDataLoading">
-                            <MudSelectItem T="int" Value="0">@L["Select SimCard"]</MudSelectItem>
-                            @foreach (var simCard in SimCards)
-                            {
-                                <MudSelectItem Value="@simCard.Id">@simCard.SimCardNo</MudSelectItem>
-                            }
-                        </MudSelect>
+                        <OptionAutocomplete T="int"
+                                            For="@(() => _model.SimCardId)"
+                                            Label="@L["SimCard"]"
+                                            Required="true"
+                                            RequiredError="@L["SimCard Is Required!"]"
+                                            @bind-Value="_model.SimCardId"
+                                            Disabled="@_isDataLoading"
+                                            Placeholder="@L["Select SimCard"]"
+                                            Options="@(SimCards.Select(x => KeyValuePair.Create(x.Id, x.SimCardNo)))" />
                     </MudItem>
 
                     <MudItem md="6">

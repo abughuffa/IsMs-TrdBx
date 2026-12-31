@@ -6,7 +6,11 @@ public static class CustomerCacheKey
 {
     public const string GetAllCacheKey = "all-Customers";
 
-    public const string GetAvaliableCustomersCacheKey = "avaliable-Customers";
+    // The lists with and without the Advanced parents differ, so each has its own key.
+    public static string GetAvaliableCustomersCacheKey(bool withAdvParents)
+    {
+        return $"avaliable-Customers,WithAdvParents:{withAdvParents}";
+    }
 
     public const string GetAvaliableParentsCacheKey = "avaliable-Parents";
     public const string GetAvaliableChildsCacheKey = "avaliable-Childs";

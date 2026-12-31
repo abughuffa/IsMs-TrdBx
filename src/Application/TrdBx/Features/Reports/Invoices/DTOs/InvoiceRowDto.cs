@@ -5,7 +5,7 @@ using CleanArchitecture.Blazor.Domain.Enums;
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Invoices.DTOs;
 
 /// <summary>One report row: an invoice, its amounts, and the result of the checks.</summary>
-public sealed class InvoiceRowDto
+public sealed class InvoiceRowDto : ICustomerRow
 {
     
 
@@ -21,6 +21,8 @@ public sealed class InvoiceRowDto
     public required int ParentId { get; init; }
     public required string Customer { get; init; }
     public required int CustomerId { get; init; }
+    /// <summary>The customer's own name; <see cref="Customer"/> is the name printed on the invoice.</summary>
+    public required string CustomerName { get; init; }
 
     public required int ServiceLogs { get; init; }
     public required decimal Total { get; init; }

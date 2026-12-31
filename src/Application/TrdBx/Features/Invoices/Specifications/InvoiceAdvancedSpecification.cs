@@ -15,7 +15,8 @@ public class InvoiceAdvancedSpecification : Specification<Invoice>
 
         Query.Where(q => q.InvoiceNo != null)
              .Where(filter.Keyword, !string.IsNullOrEmpty(filter.Keyword))
-             .Where(x => x.CustomerId.Equals(filter.CustomerId),  filter.CustomerId is not null)
+             // A parent customer stands for itself and its children
+             .Where(x => x.CustomerId == filter.CustomerId || x.Customer.ParentId == filter.CustomerId, filter.CustomerId is not null)
              .Where(x => x.InvoiceType == filter.InvoiceType, filter.InvoiceType is not null)
              .Where(x => x.IStatus == filter.IStatus, filter.IStatus is not null)
              .Where(q => q.CreatedById == filter.CurrentUser.UserId, filter.ListView == InvoiceListView.My && filter.CurrentUser is not null)

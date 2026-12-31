@@ -12,12 +12,14 @@ public enum SubState
 }
 
 /// <summary>One report row: a unit, its last subscription, and the result of the checks.</summary>
-public sealed class LastSubscriptionRowDto
+public sealed class LastSubscriptionRowDto : ICustomerRow
 {
     public required string Parent { get; init; }
     public required int ParentId { get; init; }
     public required string Child { get; init; }
     public required int ChildId { get; init; }
+    int ICustomerRow.CustomerId => ChildId;
+    string ICustomerRow.CustomerName => Child;
     public required int UnitId { get; init; }
     public required string SNo { get; init; }
     public string UnitName { get; init; } = string.Empty;

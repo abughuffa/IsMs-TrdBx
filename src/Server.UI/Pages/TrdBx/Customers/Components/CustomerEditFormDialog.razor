@@ -16,18 +16,14 @@
                 @if (IsChild)
                 {
                     <MudItem xs="12">
-                        <MudSelect T="int?"
-                                   Label="@L["Parent"]"
-                                   Value="_command.ParentId"
-                                   ValueChanged="OnParentChanged"
-                                   For="@(() => _command.ParentId)"
-                                   Required="true"
-                                   RequiredError="@L["Parent is required!"]">
-                            @foreach (var parent in Parents)
-                            {
-                                <MudSelectItem T="int?" Value="@parent.Id">@parent.Name</MudSelectItem>
-                            }
-                        </MudSelect>
+                        <OptionAutocomplete T="int?"
+                                            Label="@L["Parent"]"
+                                            Value="_command.ParentId"
+                                            ValueChanged="OnParentChanged"
+                                            For="@(() => _command.ParentId)"
+                                            Required="true"
+                                            RequiredError="@L["Parent is required!"]"
+                                            Options="@(Parents.Select(x => KeyValuePair.Create(x.Id, x.Name)))" />
                     </MudItem>
                 }
 

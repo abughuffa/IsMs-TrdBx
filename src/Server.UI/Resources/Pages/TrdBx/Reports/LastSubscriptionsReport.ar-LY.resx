@@ -141,8 +141,8 @@
   <data name="Unit status" xml:space="preserve">
     <value>حالة الوحدة</value>
   </data>
-  <data name="Parent customer" xml:space="preserve">
-    <value>العميل الرئيسي</value>
+  <data name="Customer" xml:space="preserve">
+    <value>العميل</value>
   </data>
   <data name="Status" xml:space="preserve">
     <value>الحالة</value>

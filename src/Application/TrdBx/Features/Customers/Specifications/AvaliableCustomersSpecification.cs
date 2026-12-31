@@ -11,7 +11,7 @@ public class AvaliableCustomersSpecification : Specification<Customer>
     {   
           if (withAdvParents)
         {
-            // Only root customers with Basic plan
+            // Every available customer, including the Advanced parents
             Query.Where(c => c.IsAvailable);
         }
         else
