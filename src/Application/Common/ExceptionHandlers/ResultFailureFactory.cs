@@ -6,8 +6,8 @@ internal static class ResultFailureFactory
 {
     private static readonly ConcurrentDictionary<Type, Func<string[], object>> FailureFactoryCache = new();
 
+    /// <summary>Only for a <typeparamref name="TResponse"/> that is a Result or Result&lt;T&gt;.</summary>
     public static TResponse Create<TResponse>(params string[] errors)
-        where TResponse : IResult
     {
         var factory = FailureFactoryCache.GetOrAdd(typeof(TResponse), CreateFailureFactory);
         return (TResponse)factory(errors);

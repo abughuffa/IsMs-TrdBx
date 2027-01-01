@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Application.Features.SimCards.DTOs;
 
 namespace CleanArchitecture.Blazor.Application.Features.SimCards.Queries.GetAll;
 
-public class GetAllSimCardsQuery : ICacheableRequest<IEnumerable<SimCardDto>>
+public class GetAllSimCardsQuery : ICacheableRequest<IEnumerable<SimCardDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.SimCards.View;
+
    public string CacheKey => SimCardCacheKey.GetAllCacheKey;
    public IEnumerable<string> Tags => SimCardCacheKey.Tags;
 }

@@ -3,8 +3,10 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.SimCardsExpiry
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.SimCardsExpiry.Queries;
 
 /// <summary>Builds the SIM Cards Expiry report. Not cached: reports always show live data.</summary>
-public sealed class GetSimCardsExpiryReportQuery : SimCardsExpiryReportFilter, IRequest<Result<SimCardsExpiryReportDto>>
+public sealed class GetSimCardsExpiryReportQuery : SimCardsExpiryReportFilter, IRequest<Result<SimCardsExpiryReportDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Reports.View;
+
 }
 
 public sealed class GetSimCardsExpiryReportQueryHandler

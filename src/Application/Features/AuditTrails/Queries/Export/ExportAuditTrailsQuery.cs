@@ -6,8 +6,10 @@ using CleanArchitecture.Blazor.Application.Features.AuditTrails.DTOs;
 
 namespace CleanArchitecture.Blazor.Application.Features.AuditTrails.Queries.Export;
 
-public class ExportAuditTrailsQuery : IRequest<byte[]>
+public class ExportAuditTrailsQuery : IRequest<byte[]>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.AuditTrails.Export;
+
     public string Keyword { get; set; } = string.Empty;
     public string OrderBy { get; set; } = "Id";
     public string SortDirection { get; set; } = "Descending";

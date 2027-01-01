@@ -3,8 +3,10 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscripti
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscriptions.Queries;
 
 /// <summary>Builds the Last Subscriptions report. Not cached: reports always show live data.</summary>
-public sealed class GetLastSubscriptionsReportQuery : LastSubscriptionsReportFilter, IRequest<Result<LastSubscriptionsReportDto>>
+public sealed class GetLastSubscriptionsReportQuery : LastSubscriptionsReportFilter, IRequest<Result<LastSubscriptionsReportDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Reports.View;
+
 }
 
 public sealed class GetLastSubscriptionsReportQueryHandler

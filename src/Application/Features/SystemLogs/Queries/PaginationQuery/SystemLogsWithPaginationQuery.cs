@@ -8,8 +8,10 @@ using CleanArchitecture.Blazor.Application.Features.SystemLogs.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.SystemLogs.Queries.PaginationQuery;
 
-public class SystemLogsWithPaginationQuery : SystemLogAdvancedFilter, ICacheableRequest<PaginatedData<SystemLogDto>>
+public class SystemLogsWithPaginationQuery : SystemLogAdvancedFilter, ICacheableRequest<PaginatedData<SystemLogDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Logs.View;
+
     public SystemLogAdvancedSpecification Specification => new(this);
 
     public string CacheKey => SystemLogsCacheKey.GetPaginationCacheKey($"{this}");

@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Application.Features.ServicePrices.DTOs;
 
 namespace CleanArchitecture.Blazor.Application.Features.ServicePrices.Queries.GetAll;
 
-public class GetAllServicePricesQuery : ICacheableRequest<IEnumerable<ServicePriceDto>>
+public class GetAllServicePricesQuery : ICacheableRequest<IEnumerable<ServicePriceDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.ServicePrices.View;
+
    public string CacheKey => ServicePriceCacheKey.GetAllCacheKey;
     public IEnumerable<string> Tags => ServicePriceCacheKey.Tags;
 }

@@ -7,8 +7,10 @@ using CleanArchitecture.Blazor.Application.Features.Subscriptions.Specifications
 
 namespace CleanArchitecture.Blazor.Application.Features.Subscriptions.Queries.GetById;
 
-public class GetSubscriptionByIdQuery : ICacheableRequest<Result<SubscriptionDto>>
+public class GetSubscriptionByIdQuery : ICacheableRequest<Result<SubscriptionDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Subscriptions.View;
+
    public required int Id { get; set; }
    public string CacheKey => SubscriptionCacheKey.GetByIdCacheKey($"{Id}");
     public IEnumerable<string> Tags => SubscriptionCacheKey.Tags;

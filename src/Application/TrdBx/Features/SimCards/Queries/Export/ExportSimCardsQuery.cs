@@ -5,8 +5,10 @@ using CleanArchitecture.Blazor.Application.Features.SimCards.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.SimCards.Queries.Export;
 
-public class ExportSimCardsQuery : SimCardAdvancedFilter, ICacheableRequest<Result<byte[]>>
+public class ExportSimCardsQuery : SimCardAdvancedFilter, ICacheableRequest<Result<byte[]>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.SimCards.Export;
+
       public SimCardAdvancedSpecification Specification => new SimCardAdvancedSpecification(this);
        public IEnumerable<string> Tags => SimCardCacheKey.Tags;
     public override string ToString()

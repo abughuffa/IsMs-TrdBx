@@ -6,7 +6,10 @@ namespace CleanArchitecture.Blazor.Application.Features.Wialon.Queries;
 /// <summary>
 /// Query to get Wialon service health status
 /// </summary>
-public record GetWialonHealthQuery : IRequest<WialonHealthStatus>;
+public record GetWialonHealthQuery : IRequest<WialonHealthStatus>, IRequirePermission
+{
+    public string RequiredPermission => Permissions.WialonSettings.View;
+}
 
 /// <summary>
 /// Handler for GetWialonHealthQuery
@@ -30,7 +33,10 @@ public class GetWialonHealthQueryHandler : IRequestHandler<GetWialonHealthQuery,
 /// <summary>
 /// Query to get session information
 /// </summary>
-public record GetSessionInfoQuery : IRequest<SessionInfo>;
+public record GetSessionInfoQuery : IRequest<SessionInfo>, IRequirePermission
+{
+    public string RequiredPermission => Permissions.WialonSettings.View;
+}
 
 /// <summary>
 /// Session information object

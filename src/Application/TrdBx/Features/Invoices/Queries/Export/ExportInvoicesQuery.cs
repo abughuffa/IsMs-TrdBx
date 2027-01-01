@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Application.Features.Invoices.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.Invoices.Queries.Export;
 
-public class ExportInvoicesQuery : InvoiceAdvancedFilter, ICacheableRequest<Result<byte[]>>
+public class ExportInvoicesQuery : InvoiceAdvancedFilter, ICacheableRequest<Result<byte[]>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Invoices.Export;
+
     public InvoiceAdvancedSpecification Specification => new InvoiceAdvancedSpecification(this);
     public IEnumerable<string> Tags => InvoiceCacheKey.Tags;
     public override string ToString()

@@ -5,8 +5,10 @@ using CleanArchitecture.Blazor.Application.Features.WialonTasks.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.WialonTasks.Queries.GetById;
 
-public class GetWialonTaskByIdQuery : ICacheableRequest<Result<WialonTaskDto>>
+public class GetWialonTaskByIdQuery : ICacheableRequest<Result<WialonTaskDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.WialonTasks.View;
+
     public required int Id { get; set; }
     public string CacheKey => WialonTaskCacheKey.GetByIdCacheKey($"{Id}");
      public IEnumerable<string> Tags => WialonTaskCacheKey.Tags;

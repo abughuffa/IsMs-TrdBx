@@ -6,8 +6,10 @@ using CleanArchitecture.Blazor.Domain.Entities;
 
 namespace CleanArchitecture.Blazor.Application.Features.Tickets.Queries.Pagination;
 
-public class TicketsWithPaginationQuery : TicketAdvancedFilter, ICacheableRequest<PaginatedData<TicketDto>>
+public class TicketsWithPaginationQuery : TicketAdvancedFilter, ICacheableRequest<PaginatedData<TicketDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Tickets.View;
+
 
     public IEnumerable<string>? Tags => TicketCacheKey.Tags;
     public TicketAdvancedSpecification Specification => new(this);

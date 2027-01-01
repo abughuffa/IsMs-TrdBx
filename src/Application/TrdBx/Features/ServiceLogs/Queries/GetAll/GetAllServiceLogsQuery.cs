@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Application.Features.ServiceLogs.DTOs;
 
 namespace CleanArchitecture.Blazor.Application.Features.ServiceLogs.Queries.GetAll;
 
-public class GetAllServiceLogsQuery : ICacheableRequest<IEnumerable<ServiceLogDto>>
+public class GetAllServiceLogsQuery : ICacheableRequest<IEnumerable<ServiceLogDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.ServiceLogs.View;
+
    public string CacheKey => ServiceLogCacheKey.GetAllCacheKey;
     public IEnumerable<string> Tags => ServiceLogCacheKey.Tags;
 }

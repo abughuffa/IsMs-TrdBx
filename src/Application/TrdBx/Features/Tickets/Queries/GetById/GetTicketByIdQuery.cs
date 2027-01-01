@@ -5,8 +5,10 @@ using CleanArchitecture.Blazor.Application.Features.Tickets.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.Tickets.Queries.GetById;
 
-public class GetTicketByIdQuery : ICacheableRequest<Result<TicketDto>>
+public class GetTicketByIdQuery : ICacheableRequest<Result<TicketDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Tickets.View;
+
    public required int Id { get; set; }
    public string CacheKey => TicketCacheKey.GetByIdCacheKey($"{Id}");
    public IEnumerable<string> Tags => TicketCacheKey.Tags;

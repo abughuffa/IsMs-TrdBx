@@ -6,8 +6,10 @@ using CleanArchitecture.Blazor.Domain.Entities;
 
 namespace CleanArchitecture.Blazor.Application.Features.SimCards.Queries.Pagination;
 
-public class SimCardsWithPaginationQuery : SimCardAdvancedFilter, ICacheableRequest<PaginatedData<SimCardDto>>
+public class SimCardsWithPaginationQuery : SimCardAdvancedFilter, ICacheableRequest<PaginatedData<SimCardDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.SimCards.View;
+
     public override string ToString()
     {
         return $"Listview:{ListView}: Search:{Keyword}, {OrderBy}, {SortDirection}, {PageNumber}, {PageSize}";

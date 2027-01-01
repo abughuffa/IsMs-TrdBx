@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.CustomersVsWia
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.CustomersVsWialon.Queries;
 
 /// <summary>Builds the Customers vs Wialon report from live Wialon data. Not cached: reports always show live data.</summary>
-public sealed class GetCustomersVsWialonReportQuery : CustomersVsWialonReportFilter, IRequest<Result<CustomersVsWialonReportDto>>
+public sealed class GetCustomersVsWialonReportQuery : CustomersVsWialonReportFilter, IRequest<Result<CustomersVsWialonReportDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Reports.View;
+
 }
 
 public sealed class GetCustomersVsWialonReportQueryHandler

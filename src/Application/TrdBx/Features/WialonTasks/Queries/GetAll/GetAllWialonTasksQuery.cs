@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Application.Features.WialonTasks.DTOs;
 
 namespace CleanArchitecture.Blazor.Application.Features.WialonTasks.Queries.GetAll;
 
-public class GetAllWialonTasksQuery : ICacheableRequest<IEnumerable<WialonTaskDto>>
+public class GetAllWialonTasksQuery : ICacheableRequest<IEnumerable<WialonTaskDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.WialonTasks.View;
+
     public string CacheKey => WialonTaskCacheKey.GetAllCacheKey;
      public IEnumerable<string> Tags => WialonTaskCacheKey.Tags;
 }

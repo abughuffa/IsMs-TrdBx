@@ -6,8 +6,10 @@ using CleanArchitecture.Blazor.Domain.Entities;
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackedAssets.Queries.Pagination;
 
-public class TrackedAssetsWithPaginationQuery : TrackedAssetAdvancedFilter, ICacheableRequest<PaginatedData<TrackedAssetDto>>
+public class TrackedAssetsWithPaginationQuery : TrackedAssetAdvancedFilter, ICacheableRequest<PaginatedData<TrackedAssetDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.TrackedAssets.View;
+
     public override string ToString()
     {
         return $"Listview:{ListView}: Search:{Keyword}, {OrderBy}, {SortDirection}, {PageNumber}, {PageSize}";

@@ -5,8 +5,10 @@ using CleanArchitecture.Blazor.Application.Features.Invoices.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.Invoices.Queries.Download;
 
-public class DownloadInvoiceByIdQuery : InvoiceAdvancedFilter, IRequest<Result<byte[]>>
+public class DownloadInvoiceByIdQuery : InvoiceAdvancedFilter, IRequest<Result<byte[]>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Invoices.Download;
+
     public int Id { get; set; }
 
     public DownloadInvoiceByIdQuery(int id)

@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Tickets.Export
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Tickets.Queries;
 
 /// <summary>Builds the Tickets report and renders it as an Excel workbook.</summary>
-public sealed class ExportTicketsReportQuery : TicketsReportFilter, IRequest<Result<ReportFile>>
+public sealed class ExportTicketsReportQuery : TicketsReportFilter, IRequest<Result<ReportFile>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Reports.Export;
+
 }
 
 public sealed class ExportTicketsReportQueryHandler

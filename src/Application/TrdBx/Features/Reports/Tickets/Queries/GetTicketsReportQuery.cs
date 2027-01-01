@@ -3,8 +3,10 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Tickets.DTOs;
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Tickets.Queries;
 
 /// <summary>Builds the Tickets report. Not cached: reports always show live data.</summary>
-public sealed class GetTicketsReportQuery : TicketsReportFilter, IRequest<Result<TicketsReportDto>>
+public sealed class GetTicketsReportQuery : TicketsReportFilter, IRequest<Result<TicketsReportDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Reports.View;
+
 }
 
 public sealed class GetTicketsReportQueryHandler

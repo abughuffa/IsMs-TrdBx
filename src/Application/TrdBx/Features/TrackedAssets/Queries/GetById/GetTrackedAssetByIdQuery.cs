@@ -5,8 +5,10 @@ using CleanArchitecture.Blazor.Application.Features.TrackedAssets.Specifications
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackedAssets.Queries.GetById;
 
-public class GetTrackedAssetByIdQuery : ICacheableRequest<Result<TrackedAssetDto>>
+public class GetTrackedAssetByIdQuery : ICacheableRequest<Result<TrackedAssetDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.TrackedAssets.View;
+
     public required int Id { get; set; }
     public string CacheKey => TrackedAssetCacheKey.GetByIdCacheKey($"{Id}");
     public IEnumerable<string> Tags => TrackedAssetCacheKey.Tags;

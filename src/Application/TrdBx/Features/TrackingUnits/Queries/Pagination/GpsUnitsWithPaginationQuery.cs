@@ -7,8 +7,10 @@ using CleanArchitecture.Blazor.Domain.Enums;
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Queries.Pagination;
 
-public class TrackingUnitsWithPaginationQuery : TrackingUnitAdvancedFilter, ICacheableRequest<PaginatedData<TrackingUnitDto>>
+public class TrackingUnitsWithPaginationQuery : TrackingUnitAdvancedFilter, ICacheableRequest<PaginatedData<TrackingUnitDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.TrackingUnits.View;
+
 
     public override string ToString()
     {

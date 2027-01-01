@@ -5,8 +5,10 @@ using CleanArchitecture.Blazor.Application.Features.Customers.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.Customers.Queries.GetById;
 
-public class GetCustomerByIdQuery : ICacheableRequest<Result<CustomerDto>>
+public class GetCustomerByIdQuery : ICacheableRequest<Result<CustomerDto>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Customers.View;
+
     public int Id { get; set; }
     public string CacheKey => CustomerCacheKey.GetByIdCacheKey($"{Id}");
      public IEnumerable<string> Tags => CustomerCacheKey.Tags;
