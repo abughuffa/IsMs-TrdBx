@@ -4,8 +4,10 @@ namespace CleanArchitecture.Blazor.Application.Features.WialonApis.Commands;
 /// <summary>
 /// Command to update a unit's device type and unique identifier
 /// </summary>
-public record UpdateUnitDeviceCommand : IRequest<Result<bool>>
+public record UpdateUnitDeviceCommand : IRequest<Result<bool>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.WialonSettings.Manage;
+
     /// <summary>
     /// ID of the unit to update
     /// </summary>

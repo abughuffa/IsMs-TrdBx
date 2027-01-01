@@ -5,8 +5,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CleanArchitecture.Blazor.Application.Features.Tickets.Commands.UnReject;
 
-public class UnRejectTicketCommand : ICacheInvalidatorRequest<Result>
+public class UnRejectTicketCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Tickets.UnReject;
+
     [Display(Name = "Id")] public int Id { get; set; }
      public IEnumerable<string> Tags => TicketCacheKey.Tags;
     //private class Mapping : Profile

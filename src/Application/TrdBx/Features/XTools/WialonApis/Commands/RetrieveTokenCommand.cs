@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Application.Common.Models;
 
 namespace CleanArchitecture.Blazor.Application.Features.WialonApis.Commands.RetrieveToken;
 
-public record RetrieveTokenCommand : IRequest<Result<bool>>
+public record RetrieveTokenCommand : IRequest<Result<bool>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.WialonSettings.Manage;
+
     public string Username { get; init; } = string.Empty;
     public string Password { get; init; } = string.Empty;
 }

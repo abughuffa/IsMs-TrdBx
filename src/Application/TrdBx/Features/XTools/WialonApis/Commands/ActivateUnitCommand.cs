@@ -3,8 +3,10 @@ namespace CleanArchitecture.Blazor.Application.Features.WialonApis.Commands;
 /// <summary>
 /// Command to activate or deactivate a unit
 /// </summary>
-public record ActivateUnitCommand : IRequest<Result<bool>>
+public record ActivateUnitCommand : IRequest<Result<bool>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.WialonSettings.Manage;
+
     /// <summary>
     /// ID of the unit to activate/deactivate
     /// </summary>

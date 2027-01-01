@@ -1,7 +1,9 @@
 ﻿namespace CleanArchitecture.Blazor.Application.Features.SimCards.Commands.SyncDates;
 
-public class SyncDatesCommand : IRequest<Result>
+public class SyncDatesCommand : IRequest<Result>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.SimCards.SyncExpiryDate;
+
 }
 public class SyncDatesCommandHandler : IRequestHandler<SyncDatesCommand, Result>
 {

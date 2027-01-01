@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Domain.Enums;
 
 namespace CleanArchitecture.Blazor.Application.Features.Invoices.Commands.Delete;
 
-public class DeleteInvoiceCommand : ICacheInvalidatorRequest<Result<int>>
+public class DeleteInvoiceCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Invoices.Delete;
+
     public int[] Id { get; }
     public IEnumerable<string> Tags => InvoiceCacheKey.TagsWithServiceLogs;
     public DeleteInvoiceCommand(int[] id)

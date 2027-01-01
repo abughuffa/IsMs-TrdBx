@@ -4,8 +4,10 @@ namespace CleanArchitecture.Blazor.Application.Features.WialonApis.Commands;
 /// <summary>
 /// Command to delete an item by its ID
 /// </summary>
-public record DeleteItemCommand : IRequest<Result<bool>>
+public record DeleteItemCommand : IRequest<Result<bool>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.WialonSettings.Manage;
+
     /// <summary>
     /// ID of the item to delete
     /// </summary>

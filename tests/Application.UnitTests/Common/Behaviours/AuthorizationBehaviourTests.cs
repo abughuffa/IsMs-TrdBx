@@ -10,6 +10,7 @@ using CleanArchitecture.Blazor.Application.Common.Interfaces.Identity;
 using CleanArchitecture.Blazor.Application.Common.Security;
 using CleanArchitecture.Blazor.Application.Features.SPackages.Commands.AddEdit;
 using CleanArchitecture.Blazor.Application.Features.SProviders.Commands.AddEdit;
+using CleanArchitecture.Blazor.Application.Features.Tenants.Commands.AddEdit;
 using CleanArchitecture.Blazor.Application.Features.Tickets.Commands.Execute;
 using CleanArchitecture.Blazor.Application.Features.TrackingUnitModels.Commands.AddEdit;
 using FluentAssertions;
@@ -90,6 +91,37 @@ public class AuthorizationBehaviourTests
         registered.Should().Contain(instance.RequiredPermission);
     }
 
+    /// <summary>Commands that deliberately have no IRequirePermission.</summary>
+    private static readonly string[] Unmarked =
+    [
+        // Sent by the SMS webhook and its background service, where no user is signed in.
+        "PersistInboundSmsCommand", "AssembleStrandedSmsCommand", "ApplySmsSendEventCommand",
+        // Their handlers check the permission themselves, with a message of their own.
+        "SendAndPersistSmsCommand", "ResendSmsCommand", "UpdateSmsGatewaySettingsCommand",
+        "CreateBackupCommand", "RestoreBackupCommand", "DeleteBackupCommand"
+    ];
+
+    [Test]
+    public void Every_command_requires_a_permission_or_is_a_known_exception()
+    {
+        var unmarked = typeof(IRequirePermission).Assembly.GetTypes()
+            .Where(t => t is { IsClass: true, IsAbstract: false } && t.Name.EndsWith("Command", StringComparison.Ordinal))
+            .Where(t => ResponseType(t) is not null && !typeof(IRequirePermission).IsAssignableFrom(t))
+            // Create...TemplateCommand only builds an empty Excel sheet with the column headings.
+            .Where(t => !(t.Name.StartsWith("Create", StringComparison.Ordinal) && t.Name.EndsWith("TemplateCommand", StringComparison.Ordinal)))
+            .Select(t => t.Name);
+
+        unmarked.Should().BeEquivalentTo(Unmarked);
+    }
+
+    /// <summary>The behaviour only runs for responses that are an IResult; the check would be skipped for any other.</summary>
+    [TestCaseSource(nameof(GuardedRequests))]
+    public void Guarded_request_returns_a_result(Type request) =>
+        ResponseType(request).Should().BeAssignableTo<Application.Common.Interfaces.IResult>();
+
+    private static Type? ResponseType(Type request) => request.GetInterfaces()
+        .FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IRequest<>))?.GetGenericArguments()[0];
+
     [Test]
     public void Add_or_edit_commands_ask_for_the_matching_permission()
     {
@@ -99,5 +131,7 @@ public class AuthorizationBehaviourTests
         new AddEditSProviderCommand { Id = 1 }.RequiredPermission.Should().Be(Permissions.SProviders.Edit);
         new AddEditTrackingUnitModelCommand().RequiredPermission.Should().Be(Permissions.TrackingUnitModels.Create);
         new AddEditTrackingUnitModelCommand { Id = 1 }.RequiredPermission.Should().Be(Permissions.TrackingUnitModels.Edit);
+        new AddEditTenantCommand { IsNew = true }.RequiredPermission.Should().Be(Permissions.Tenants.Create);
+        new AddEditTenantCommand().RequiredPermission.Should().Be(Permissions.Tenants.Edit);
     }
 }

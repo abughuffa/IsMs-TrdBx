@@ -3,8 +3,10 @@ using CleanArchitecture.Blazor.Application.Features.SimCards.Caching;
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.MyData.Local.ImpulseCharts.Commands.Recharge;
 
 /// <summary>Recharges SIM cards: the expiry date becomes today + 360 days. SIM cards not owned by the company are refused.</summary>
-public class RechargeSimCardCommand : ICacheInvalidatorRequest<Result<RechargeSimCardResult>>
+public class RechargeSimCardCommand : ICacheInvalidatorRequest<Result<RechargeSimCardResult>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Reports.RechargeSimCards;
+
     public required IReadOnlyCollection<int> Ids { get; init; }
 
     public string CacheKey => SimCardCacheKey.GetAllCacheKey;

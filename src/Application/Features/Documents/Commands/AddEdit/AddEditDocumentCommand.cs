@@ -6,8 +6,10 @@ using CleanArchitecture.Blazor.Application.Features.Documents.Caching;
 
 namespace CleanArchitecture.Blazor.Application.Features.Documents.Commands.AddEdit;
 
-public class AddEditDocumentCommand : ICacheInvalidatorRequest<Result<int>>
+public class AddEditDocumentCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Id == 0 ? Permissions.Documents.Create : Permissions.Documents.Edit;
+
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name ="Title")] public string? Title { get; set; }
     [Display(Name = "Description")] public string? Description { get; set; }

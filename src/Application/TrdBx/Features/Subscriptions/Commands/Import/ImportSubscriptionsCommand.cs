@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Domain.Enums;
 
 namespace CleanArchitecture.Blazor.Application.Features.Subscriptions.Commands.Import;
 
-public class ImportSubscriptionsCommand : ICacheInvalidatorRequest<Result<int>>
+public class ImportSubscriptionsCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Subscriptions.Import;
+
     public string FileName { get; set; }
     public byte[] Data { get; set; }
     public string CacheKey => SubscriptionCacheKey.GetAllCacheKey;

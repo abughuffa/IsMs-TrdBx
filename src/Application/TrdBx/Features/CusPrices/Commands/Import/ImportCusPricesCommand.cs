@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Application.Features.CusPrices.DTOs;
 
 namespace CleanArchitecture.Blazor.Application.Features.CusPrices.Commands.Import;
 
-public class ImportCusPricesCommand : ICacheInvalidatorRequest<Result<int>>
+public class ImportCusPricesCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.CusPrices.Create;
+
     public string FileName { get; set; }
     public byte[] Data { get; set; }
     public string CacheKey => CusPriceCacheKey.GetAllCacheKey;

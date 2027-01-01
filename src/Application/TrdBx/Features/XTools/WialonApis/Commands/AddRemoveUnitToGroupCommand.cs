@@ -4,8 +4,10 @@ namespace CleanArchitecture.Blazor.Application.Features.WialonApis.Commands;
 /// <summary>
 /// Command to add or remove units from a unit group
 /// </summary>
-public record AddRemoveUnitToGroupCommand : IRequest<Result<bool>>
+public record AddRemoveUnitToGroupCommand : IRequest<Result<bool>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.WialonSettings.Manage;
+
     /// <summary>
     /// ID of the group to modify
     /// </summary>

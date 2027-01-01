@@ -5,8 +5,10 @@ using CleanArchitecture.Blazor.Domain.Entities;
 
 namespace CleanArchitecture.Blazor.Application.Features.SPackages.Commands.Import;
 
-public class ImportSPackagesCommand : ICacheInvalidatorRequest<Result<int>>
+public class ImportSPackagesCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.SPackages.Import;
+
     public string FileName { get; set; }
     public byte[] Data { get; set; }
     public string CacheKey => SPackageCacheKey.GetAllCacheKey;

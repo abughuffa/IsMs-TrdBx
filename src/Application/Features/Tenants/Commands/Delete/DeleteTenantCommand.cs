@@ -5,8 +5,10 @@ using CleanArchitecture.Blazor.Application.Features.Tenants.Caching;
 
 namespace CleanArchitecture.Blazor.Application.Features.Tenants.Commands.Delete;
 
-public class DeleteTenantCommand : ICacheInvalidatorRequest<Result>
+public class DeleteTenantCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Tenants.Delete;
+
  public DeleteTenantCommand(string[] id)
  {
  Id = id;

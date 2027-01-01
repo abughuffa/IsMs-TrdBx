@@ -3,8 +3,10 @@ using CleanArchitecture.Blazor.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.Invoices.Commands.SetAsCanceled;
 
-public class SetAsCanceledInvoiceCommand : ICacheInvalidatorRequest<Result<int>>
+public class SetAsCanceledInvoiceCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Invoices.ChangeStatus;
+
     [Display(Name = "Id")]
     public int Id { get; }
     public string CacheKey => InvoiceCacheKey.GetAllCacheKey;

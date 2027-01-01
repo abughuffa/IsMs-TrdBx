@@ -6,8 +6,10 @@ using CleanArchitecture.Blazor.Application.Features.SystemLogs.Caching;
 
 namespace CleanArchitecture.Blazor.Application.Features.SystemLogs.Commands.Clear;
 
-public class ClearSystemLogsCommand : ICacheInvalidatorRequest<Result>
+public class ClearSystemLogsCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Logs.Purge;
+
     public string CacheKey => SystemLogsCacheKey.GetAllCacheKey;
     public IEnumerable<string>? Tags => SystemLogsCacheKey.Tags;
 }

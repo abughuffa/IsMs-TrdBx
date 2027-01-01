@@ -5,8 +5,10 @@ using CleanArchitecture.Blazor.Application.Features.TrackedAssets.DTOs;
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackedAssets.Commands.Import;
 
-public class ImportTrackedAssetsCommand : ICacheInvalidatorRequest<Result<int>>
+public class ImportTrackedAssetsCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.TrackedAssets.Import;
+
     public string FileName { get; set; }
     public byte[] Data { get; set; }
     public string CacheKey => TrackedAssetCacheKey.GetAllCacheKey;

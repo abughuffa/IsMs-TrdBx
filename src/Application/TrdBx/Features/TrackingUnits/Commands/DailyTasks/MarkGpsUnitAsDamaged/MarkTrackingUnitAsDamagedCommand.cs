@@ -4,8 +4,10 @@ using System.ComponentModel.DataAnnotations;
 using CleanArchitecture.Blazor.Application.Common.Services;
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.MarkTrackingUnitAsDamaged;
 
-public class MarkTrackingUnitAsDamagedCommand : ICacheInvalidatorRequest<Result<int>>
+public class MarkTrackingUnitAsDamagedCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.TrackingUnits.MarkAsDamaged;
+
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
 

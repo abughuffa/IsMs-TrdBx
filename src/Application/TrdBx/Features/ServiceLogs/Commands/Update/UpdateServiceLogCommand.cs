@@ -6,8 +6,10 @@ using CleanArchitecture.Blazor.Domain.Events;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.ServiceLogs.Commands.Update;
 
-public class UpdateServiceLogCommand : ICacheInvalidatorRequest<Result<int>>
+public class UpdateServiceLogCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.ServiceLogs.Import;
+
     [Display(Name = "Id")]
     public int Id { get; set; }
     [Display(Name = "CustomerId")]

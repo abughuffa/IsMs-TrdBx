@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Domain.Enums;
 
 namespace CleanArchitecture.Blazor.Application.Features.ServicePrices.Commands.Import;
 
-public class ImportServicePricesCommand : ICacheInvalidatorRequest<Result<int>>
+public class ImportServicePricesCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.ServicePrices.Edit;
+
     public string FileName { get; set; }
     public byte[] Data { get; set; }
     public string CacheKey => ServicePriceCacheKey.GetAllCacheKey;

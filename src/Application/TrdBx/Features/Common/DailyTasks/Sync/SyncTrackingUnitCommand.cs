@@ -10,8 +10,10 @@ namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.D
 /// record (device, SIM phone, name, account, unit groups and active state). Uses no
 /// SubscriptionServices method and is not a billable service.
 /// </summary>
-public class SyncTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
+public class SyncTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.TrackingUnits.SyncUnit;
+
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
     [Display(Name = "ApplyChangesOnWialon")] public bool ApplyChangesOnWialon { get; set; } = true;

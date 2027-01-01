@@ -6,8 +6,10 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace CleanArchitecture.Blazor.Application.Features.SimCards.Commands.Import;
 
-public class ImportSimCardsCommand : ICacheInvalidatorRequest<Result<int>>
+public class ImportSimCardsCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.SimCards.Import;
+
     public string FileName { get; set; }
     public byte[] Data { get; set; }
     public string CacheKey => SimCardCacheKey.GetAllCacheKey;

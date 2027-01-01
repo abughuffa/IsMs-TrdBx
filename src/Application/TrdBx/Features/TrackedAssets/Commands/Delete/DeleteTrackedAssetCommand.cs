@@ -3,8 +3,10 @@
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackedAssets.Commands.Delete;
 
-public class DeleteTrackedAssetCommand : ICacheInvalidatorRequest<Result>
+public class DeleteTrackedAssetCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.TrackedAssets.Delete;
+
     public int[] Id { get; }
     public string CacheKey => TrackedAssetCacheKey.GetAllCacheKey;
     public IEnumerable<string> Tags => TrackedAssetCacheKey.Tags;

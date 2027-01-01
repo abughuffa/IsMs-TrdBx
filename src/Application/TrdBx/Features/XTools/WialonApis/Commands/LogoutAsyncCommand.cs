@@ -3,7 +3,10 @@ using CleanArchitecture.Blazor.Application.Common.Interfaces;
 
 namespace CleanArchitecture.Blazor.Application.Features.WialonApis.Commands.Logout;
 
-public record LogoutAsyncCommand : IRequest<Result<bool>>;
+public record LogoutAsyncCommand : IRequest<Result<bool>>, IRequirePermission
+{
+    public string RequiredPermission => Permissions.WialonSettings.Manage;
+}
 
 public class LogoutAsyncCommandHandler : IRequestHandler<LogoutAsyncCommand, Result<bool>>
 {

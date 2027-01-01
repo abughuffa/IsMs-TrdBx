@@ -9,8 +9,10 @@ namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.UnitsVsWia
 /// SyncTrackingUnitCommand (which writes the local record to Wialon): nothing is changed on Wialon and no service log is
 /// created. A unit is found by its stored Wialon id, else by serial number (Wialon unique id).
 /// </summary>
-public sealed class UpdateUnitsFromWialonCommand : ICacheInvalidatorRequest<Result<UpdateUnitsFromWialonResult>>
+public sealed class UpdateUnitsFromWialonCommand : ICacheInvalidatorRequest<Result<UpdateUnitsFromWialonResult>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Reports.SyncTrackingUnits;
+
     public required IReadOnlyCollection<int> TrackingUnitIds { get; init; }
     public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
 }

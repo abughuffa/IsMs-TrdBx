@@ -4,8 +4,10 @@ namespace CleanArchitecture.Blazor.Application.Features.WialonApis.Commands;
 /// <summary>
 /// Command to create a new tracking unit
 /// </summary>
-public record CreateUnitCommand : IRequest<Result<bool>>
+public record CreateUnitCommand : IRequest<Result<bool>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.WialonSettings.Manage;
+
     /// <summary>
     /// ID of the creator/parent resource
     /// </summary>

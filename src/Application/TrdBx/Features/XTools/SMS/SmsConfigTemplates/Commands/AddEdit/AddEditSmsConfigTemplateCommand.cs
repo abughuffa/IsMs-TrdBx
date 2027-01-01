@@ -16,8 +16,10 @@ using CleanArchitecture.Blazor.Application.Features.SmsConfigTemplates.Caching;
 using CleanArchitecture.Blazor.Application.Features.SmsConfigTemplates.DTOs;
 namespace CleanArchitecture.Blazor.Application.Features.SmsConfigTemplates.Commands.AddEdit;
 
-public class AddEditSmsConfigTemplateCommand: ICacheInvalidatorRequest<Result<int>>
+public class AddEditSmsConfigTemplateCommand: ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Id == 0 ? Permissions.SmsConfigTemplates.Create : Permissions.SmsConfigTemplates.Edit;
+
     [Display(Name ="Id")]
     public int Id { get; set; }
 

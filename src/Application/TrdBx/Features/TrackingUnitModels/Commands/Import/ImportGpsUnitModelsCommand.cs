@@ -6,8 +6,10 @@ using CleanArchitecture.Blazor.Domain.Entities;
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnitModels.Commands.Import;
 
-public class ImportTrackingUnitModelsCommand: ICacheInvalidatorRequest<Result<int>>
+public class ImportTrackingUnitModelsCommand: ICacheInvalidatorRequest<Result<int>>, IRequirePermission
     {
+    public string RequiredPermission => Permissions.TrackingUnitModels.Import;
+
         public string FileName { get; set; }
         public byte[] Data { get; set; }
         public string CacheKey => TrackingUnitModelCacheKey.GetAllCacheKey;

@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Domain.Enums;
 
 namespace CleanArchitecture.Blazor.Application.Features.ServiceLogs.Commands.Import;
 
-public class ImportServiceLogsCommand : ICacheInvalidatorRequest<Result<int>>
+public class ImportServiceLogsCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.ServiceLogs.Import;
+
     public string FileName { get; set; }
     public byte[] Data { get; set; }
     public string CacheKey => ServiceLogCacheKey.GetAllCacheKey;
