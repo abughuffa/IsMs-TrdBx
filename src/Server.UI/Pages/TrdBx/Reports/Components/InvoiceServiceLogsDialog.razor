@@ -1,0 +1,109 @@
+@using CleanArchitecture.Blazor.Application.Features.Invoices.Commands.CreateForServiceLogs
+@using CleanArchitecture.Blazor.Application.Features.Invoices.Helper
+@using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServiceLogs.DTOs
+@using CleanArchitecture.Blazor.Domain.Enums
+@inject IStringLocalizer<DeservedServiceLogsReport> L
+
+<MudDialog>
+    <DialogContent>
+        <MudText>@L["Invoice to"]: <b dir="auto">@CustomerName</b></MudText>
+        <MudText Typo="Typo.body2">@L["Service logs"]: @string.Join(" · ", _types.Select(t => $"{t.Type.GetLocalizedName()} {t.Count}"))</MudText>
+        <MudText Typo="Typo.body2">@L["Latest service date"]: <bdi dir="ltr">@_latest.ToString("yyyy-MM-dd")</bdi></MudText>
+        @if (_types.Count > 1)
+        {
+            <MudAlert Severity="Severity.Info" Dense="true" Class="mt-2">@string.Format(L["{0} invoices will be created, one for each invoice type."], _types.Count)</MudAlert>
+        }
+        @if (IsInFuture)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-2">@L["A service date is in the future, so these service logs cannot be invoiced yet."]</MudAlert>
+        }
+
+        <MudForm Model="@Model" @ref="_form" Validation="@(Validator.ValidateValue(Model))" Class="mt-4">
+            <MudGrid>
+                <MudItem xs="12">
+                    @* Not editable by typing: only the days between the two limits can be picked. *@
+                    <MudDatePicker Label="@L["Invoice Date"]" TitleDateFormat="yyyy-MM-dd" DateFormat="yyyy-MM-dd" @bind-Date="InvoiceDate"
+                                   MinDate="_latest.ToDateTime(TimeOnly.MinValue)" MaxDate="_today.ToDateTime(TimeOnly.MinValue)"
+                                   Required="true" RequiredError="@L["Invoice Date is required!"]" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudNumericField Label="@L["Tax Rate"]" @bind-Value="Model.TaxRate" For="@(() => Model.TaxRate)" Min="0" Max="100"
+                                     Required="true" RequiredError="@L["Tax Rate is required!"]" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudNumericField Label="@L["Discount Rate"]" @bind-Value="Model.DiscountRate" For="@(() => Model.DiscountRate)" Min="0" Max="100"
+                                     Required="true" RequiredError="@L["Discount Rate is required!"]" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudCheckBox Label="@L["Ignore Taxes even if it was required!"]" For="@(() => Model.IgnoreTaxes)" @bind-Value="Model.IgnoreTaxes" />
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => MudDialog.Cancel())">@AppStrings.Cancel</MudButton>
+        <MudLoadingButton Loading="_saving" Disabled="IsInFuture" OnClick="SubmitAsync">@L["Create invoice"]</MudLoadingButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = default!;
+    [EditorRequired][Parameter] public CreateServiceLogInvoicesCommand Model { get; set; } = default!;
+    /// <summary>The report rows behind <c>Model.Ids</c>.</summary>
+    [EditorRequired][Parameter] public IReadOnlyList<DeservedServiceLogRowDto> Rows { get; set; } = [];
+    [EditorRequired][Parameter] public string CustomerName { get; set; } = string.Empty;
+
+    private MudForm _form = default!;
+    private bool _saving;
+    private DateOnly _latest;
+    private DateOnly _today;
+    private IReadOnlyList<(InvoiceType Type, int Count)> _types = [];
+
+    private bool IsInFuture => _latest > _today;
+
+    private DateTime? InvoiceDate
+    {
+        get => Model.InvoiceDate.ToDateTime(TimeOnly.MinValue);
+        set
+        {
+            if (value is { } date) Model.InvoiceDate = DateOnly.FromDateTime(date);
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        _today = DateOnly.FromDateTime(DateTime.Now);
+        _latest = Rows.Max(r => r.SerDate);
+        _types = Rows.GroupBy(r => InvoiceLogic.TypeOf(r.ServiceTask)).Where(g => g.Key is not null)
+            .Select(g => (g.Key!.Value, g.Count())).OrderBy(t => t.Value).ToList();
+    }
+
+    private async Task SubmitAsync()
+    {
+        _saving = true;
+        try
+        {
+            await _form.ValidateAsync();
+            if (!_form.IsValid) return;
+
+            var result = await Mediator.Send(Model);
+            if (result.Succeeded && result.Data is { } created)
+            {
+                Snackbar.Add(string.Format(L["Invoices created: {0}"], string.Join(", ", created.InvoiceNos)), Severity.Success);
+                MudDialog.Close(DialogResult.Ok(true));
+            }
+            else
+            {
+                Snackbar.Add(result.ErrorMessage, Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

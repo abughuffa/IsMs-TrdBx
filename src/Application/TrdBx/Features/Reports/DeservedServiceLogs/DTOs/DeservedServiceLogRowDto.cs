@@ -1,3 +1,4 @@
+using CleanArchitecture.Blazor.Application.Features.Invoices.Helper;
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Common;
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServiceLogs.Analysis;
 using CleanArchitecture.Blazor.Domain.Enums;
@@ -29,6 +30,9 @@ public sealed class DeservedServiceLogRowDto : ICustomerRow
     /// <summary>The log's item group subtotal on its invoice (service charge plus subscription items); 0 when not invoiced.</summary>
     public required decimal InvoicedAmount { get; init; }
     public required InvoiceState InvoiceState { get; init; }
+
+    /// <summary>Not on an invoice yet, and its task belongs to an invoice type.</summary>
+    public bool CanInvoice => InvoiceState == InvoiceState.NotInvoiced && InvoiceLogic.TypeOf(ServiceTask) is not null;
 
     public required ReportStatus Status { get; init; }
     public required IReadOnlyList<DeservedServiceLogIssue> Issues { get; init; }

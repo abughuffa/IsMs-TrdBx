@@ -3265,4 +3265,22 @@
   <data name="'{0}' is not a valid status." xml:space="preserve">
     <value>'{0}' ليست حالة صحيحة.</value>
   </data>
+  <data name="Service log #{0} was not found." xml:space="preserve">
+    <value>سجل الخدمة رقم {0} غير موجود.</value>
+  </data>
+  <data name="Service log {0} is not deserved." xml:space="preserve">
+    <value>سجل الخدمة {0} غير مستحق.</value>
+  </data>
+  <data name="Service log {0} is already invoiced." xml:space="preserve">
+    <value>سجل الخدمة {0} مفوتر مسبقًا.</value>
+  </data>
+  <data name="Service log {0} has a task that is not invoiced: {1}." xml:space="preserve">
+    <value>مهمة سجل الخدمة {0} لا تُفوتر: {1}.</value>
+  </data>
+  <data name="Service log {0} does not belong to {1}." xml:space="preserve">
+    <value>سجل الخدمة {0} لا يخص {1}.</value>
+  </data>
+  <data name="The invoice date cannot be before {0}, the latest service date." xml:space="preserve">
+    <value>لا يمكن أن يسبق تاريخ الفاتورة {0}، وهو أحدث تاريخ خدمة.</value>
+  </data>
 </root>

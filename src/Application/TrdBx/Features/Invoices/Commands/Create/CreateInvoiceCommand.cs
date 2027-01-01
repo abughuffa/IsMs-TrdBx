@@ -120,8 +120,8 @@ private readonly ISubscriptionServices _subscriptionServices;
 
                     // Add Invoice Desc as basic information
                     invoice.IsTaxable = customer.IsTaxable;
-                    invoice.Description = "فاتورة فحص فني";
-                    var xresult =  await GenerateInvoiceAsync(context, invoice, serviceLogs,request.IgnoreTaxes, cancellationToken);
+                    invoice.Description = InvoiceLogic.DescriptionOf(request.InvoiceType);
+                    var xresult =  await GenerateInvoiceAsync(context, invoice, serviceLogs, cancellationToken);
                     return await Result<int>.SuccessAsync(xresult);
                 }
             case InvoiceType.Install:
@@ -154,8 +154,8 @@ private readonly ISubscriptionServices _subscriptionServices;
 
                     // Add Invoice Desc as basic information
                     invoice.IsTaxable = customer.IsTaxable;
-                    invoice.Description = "فاتورة سداد وحدات تتبع";
-                    var xresult = await GenerateInvoiceAsync(context, invoice, serviceLogs, request.IgnoreTaxes, cancellationToken);
+                    invoice.Description = InvoiceLogic.DescriptionOf(request.InvoiceType);
+                    var xresult = await GenerateInvoiceAsync(context, invoice, serviceLogs, cancellationToken);
                     return await Result<int>.SuccessAsync(xresult);
                 }
             case InvoiceType.Replace:
@@ -186,8 +186,8 @@ private readonly ISubscriptionServices _subscriptionServices;
 
                     // Add Invoice Desc as basic information
                     invoice.IsTaxable = customer.IsTaxable;
-                    invoice.Description = "فاتورة استبدال وحدات";
-                    var xresult = await GenerateInvoiceAsync(context, invoice, serviceLogs, request.IgnoreTaxes, cancellationToken);
+                    invoice.Description = InvoiceLogic.DescriptionOf(request.InvoiceType);
+                    var xresult = await GenerateInvoiceAsync(context, invoice, serviceLogs, cancellationToken);
                     return await Result<int>.SuccessAsync(xresult);
                 }
             case InvoiceType.Renew:
@@ -218,8 +218,8 @@ private readonly ISubscriptionServices _subscriptionServices;
 
                     // Add Invoice Desc as basic information
                     invoice.IsTaxable = customer.IsTaxable;
-                    invoice.Description = "فاتورة تجديد اشتراك";
-                    var xresult = await GenerateInvoiceAsync(context, invoice, serviceLogs, request.IgnoreTaxes, cancellationToken);
+                    invoice.Description = InvoiceLogic.DescriptionOf(request.InvoiceType);
+                    var xresult = await GenerateInvoiceAsync(context, invoice, serviceLogs, cancellationToken);
                     return await Result<int>.SuccessAsync(xresult);
                 }
             case InvoiceType.Subscription:
@@ -250,8 +250,8 @@ private readonly ISubscriptionServices _subscriptionServices;
 
                     // Add Invoice Desc as basic information
                     invoice.IsTaxable = customer.IsTaxable;
-                    invoice.Description = "فاتورة تفعيل / إلغاء تفعيل الاشتراك";
-                    var xresult = await GenerateInvoiceAsync(context, invoice, serviceLogs, request.IgnoreTaxes, cancellationToken);
+                    invoice.Description = InvoiceLogic.DescriptionOf(request.InvoiceType);
+                    var xresult = await GenerateInvoiceAsync(context, invoice, serviceLogs, cancellationToken);
                     return await Result<int>.SuccessAsync(xresult);
                 }
             case InvoiceType.Support:
@@ -282,8 +282,8 @@ private readonly ISubscriptionServices _subscriptionServices;
 
                     // Add Invoice Desc as basic information
                     invoice.IsTaxable = customer.IsTaxable;
-                    invoice.Description = "فاتورة اعمال دعم فني";
-                    var xresult = await GenerateInvoiceAsync(context, invoice, serviceLogs, request.IgnoreTaxes, cancellationToken);
+                    invoice.Description = InvoiceLogic.DescriptionOf(request.InvoiceType);
+                    var xresult = await GenerateInvoiceAsync(context, invoice, serviceLogs, cancellationToken);
                     return await Result<int>.SuccessAsync(xresult);
 
                 }
@@ -309,7 +309,7 @@ private readonly ISubscriptionServices _subscriptionServices;
 
 
 
-private async Task<int> GenerateInvoiceAsync(IApplicationDbContext _context,InvoiceDto xinvoice, List<ServiceLog> serviceLogs,bool ignoreTaxes, CancellationToken cancellationToken)
+private async Task<int> GenerateInvoiceAsync(IApplicationDbContext _context,InvoiceDto xinvoice, List<ServiceLog> serviceLogs, CancellationToken cancellationToken)
 {
         // Start database transaction to ensure data consistency
         //using var transaction = await _context.Database.BeginTransactionAsync();
@@ -319,25 +319,8 @@ private async Task<int> GenerateInvoiceAsync(IApplicationDbContext _context,Invo
         // Process service logs and convert them to invoice item groups
         await InvoiceLogic.ProcessServiceLogsForInvoiceAsync(xinvoice, serviceLogs);
 
-            xinvoice.DiscountAmount = xinvoice.Total * (xinvoice.DiscountRate/100);
+            InvoiceLogic.CalculateTotals(xinvoice);
 
-            xinvoice.TaxableAmount = xinvoice.Total - xinvoice.DiscountAmount;
-
-            if (ignoreTaxes)
-            {
-                xinvoice.TaxAmount = 0.0m;
-                xinvoice.GrandTotal = xinvoice.TaxableAmount;
-            }
-
-            else
-
-            {
-                var taxAmount = Math.Round((xinvoice.TaxableAmount * (xinvoice.TaxRate / 100)), 3, MidpointRounding.AwayFromZero);
-                xinvoice.TaxAmount = taxAmount;
-                xinvoice.GrandTotal = Math.Round((xinvoice.TaxableAmount + taxAmount), 3, MidpointRounding.AwayFromZero);
-            }
-
-      
             var invoice = _objectMapper.Map<Invoice>(xinvoice);
             // Save invoice and all related entities to database
             _context.Invoices.Add(invoice);

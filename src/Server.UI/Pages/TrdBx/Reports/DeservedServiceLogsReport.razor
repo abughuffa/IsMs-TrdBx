@@ -1,4 +1,5 @@
 @page "/pages/TrdBx/Reports/DeservedServiceLogs"
+@using CleanArchitecture.Blazor.Application.Features.Invoices.Commands.CreateForServiceLogs
 @using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Common
 @using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServiceLogs.Analysis
 @using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServiceLogs.DTOs
@@ -34,6 +35,18 @@
         </div>
         <MudStack Row Spacing="2">
             <ReportGenerateButton GeneratedAtUtc="_generatedAtUtc" Loading="_loading" OnClick="LoadAsync" />
+            @if (_canCreateInvoices)
+            {
+                var selected = InvoiceableSelected;
+                <MudTooltip Text="@(CanInvoiceTogether(selected)
+                                      ? L["Invoice the selected service logs that are not invoiced"]
+                                      : L["Choose a customer in the filter first, then select its service logs that are not invoiced"])">
+                    <MudButton Variant="Variant.Filled" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Receipt"
+                               Disabled="@(_loading || !CanInvoiceTogether(selected))" OnClick="@(() => InvoiceAsync(selected))">
+                        @string.Format(L["Invoice {0} selected not invoiced"], selected.Count)
+                    </MudButton>
+                </MudTooltip>
+            }
             @if (_accessRights.Export)
             {
                 <MudLoadingButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Custom.FileFormats.FileExcel"
@@ -129,6 +142,7 @@
 
     <MudDataGrid T="DeservedServiceLogRowDto" Items="@(_report is null ? [] : View.Rows)" Loading="_loading"
                  QuickFilter="QuickFilter" Dense="true" Hover="true" FixedHeader="true" Height="calc(100vh - 420px)"
+                 MultiSelection="true" SelectOnRowClick="false" @bind-SelectedItems="_selectedItems"
                  SortMode="SortMode.Single" RowsPerPage="50" ColumnResizeMode="ResizeMode.Column">
         <ToolBarContent>
             <MudText Typo="Typo.subtitle2">@L["Rows"]: @(_report is null ? 0 : View.Logs)</MudText>
@@ -137,7 +151,19 @@
                           AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" DebounceInterval="300" Clearable="true" Class="mt-0" />
         </ToolBarContent>
         <Columns>
+            <SelectColumn T="DeservedServiceLogRowDto" ShowInFooter="false" />
             <HierarchyColumn T="DeservedServiceLogRowDto" />
+            <TemplateColumn Title="@L["Invoice"]" Sortable="false">
+                <CellTemplate>
+                    @if (_canCreateInvoices && context.Item.CanInvoice)
+                    {
+                        <MudTooltip Text="@L["Invoice this service log"]">
+                            <MudIconButton Icon="@Icons.Material.Filled.Receipt" Color="Color.Warning" Size="Size.Small"
+                                           Disabled="_loading" OnClick="@(() => InvoiceAsync([context.Item]))" />
+                        </MudTooltip>
+                    }
+                </CellTemplate>
+            </TemplateColumn>
             <PropertyColumn Property="x => x.Status" Title="@L["Status"]">
                 <CellTemplate>
                     <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Item.Status)">@L[context.Item.Status.ToString()]</MudChip>
@@ -213,6 +239,8 @@
     private DateTime? _generatedAtUtc;
     private Dictionary<int, string> _customers = new();
     private List<ServiceTask> _tasks = [];
+    private HashSet<DeservedServiceLogRowDto> _selectedItems = new();
+    private bool _canCreateInvoices;
     private bool _loading;
     private bool _exporting;
 
@@ -229,6 +257,7 @@
     protected override async Task OnInitializedAsync()
     {
         _accessRights = await PermissionService.GetAccessRightsAsync<ReportsAccessRights>();
+        _canCreateInvoices = (await PermissionService.GetAccessRightsAsync<InvoicesAccessRights>()).Create;
         ShowCached();
     }
 
@@ -306,6 +335,45 @@
         string.IsNullOrWhiteSpace(_search)
         || new[] { row.ServiceNo, row.Parent, row.Customer, row.InvoiceNo, row.Description }
             .Any(v => v?.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase) == true);
+
+    /// <summary>The selected rows that are shown and not invoiced: the ones "Invoice" works on.</summary>
+    private IReadOnlyList<DeservedServiceLogRowDto> InvoiceableSelected =>
+        _report is null || _selectedItems.Count == 0
+            ? []
+            : View.Rows.Where(r => r.CanInvoice && _selectedItems.Contains(r) && QuickFilter(r)).ToList();
+
+    /// <summary>An invoice has one customer: it must be chosen in the filter, and the rows must share its parent.</summary>
+    private bool CanInvoiceTogether(IReadOnlyList<DeservedServiceLogRowDto> rows) =>
+        _customerId is not null && rows.Count > 0 && rows.All(r => r.ParentId == rows[0].ParentId);
+
+    /// <summary>
+    /// Opens the invoice dialog. The invoice goes to the customer chosen in the filter (a parent is invoiced for its
+    /// children), or to the service log's own customer when one row is invoiced without a filter.
+    /// </summary>
+    private Task InvoiceAsync(IReadOnlyList<DeservedServiceLogRowDto> rows)
+    {
+        if (!_canCreateInvoices || rows.Count == 0) return Task.CompletedTask;
+        var customerId = _customerId ?? rows[0].CustomerId;
+        var command = new CreateServiceLogInvoicesCommand
+        {
+            Ids = rows.Select(r => r.ServiceLogId).ToList(),
+            CustomerId = customerId
+        };
+        return DialogServiceHelper.ShowDialogAsync<InvoiceServiceLogsDialog>(
+            L["Invoice service logs"],
+            async _ =>
+            {
+                _selectedItems = new();
+                await LoadAsync();
+                StateHasChanged();
+            },
+            parameters =>
+            {
+                parameters.Add(x => x.Model, command);
+                parameters.Add(x => x.Rows, rows);
+                parameters.Add(x => x.CustomerName, _customers.GetValueOrDefault(customerId) ?? rows[0].Customer);
+            });
+    }
 
     private async Task ExportAsync()
     {

@@ -1,5 +1,6 @@
 ﻿
 using CleanArchitecture.Blazor.Application.Features.Invoices.DTOs;
+using CleanArchitecture.Blazor.Domain.Enums;
 
 
 namespace CleanArchitecture.Blazor.Application.Features.Invoices.Helper;
@@ -8,6 +9,52 @@ namespace CleanArchitecture.Blazor.Application.Features.Invoices.Helper;
 public class InvoiceLogic 
 {
 
+    /// <summary>
+    /// The type of invoice a service log goes on, or null when its task is never invoiced.
+    /// Same tasks as the UnBilled…InvoiceBy… specifications.
+    /// </summary>
+    public static InvoiceType? TypeOf(ServiceTask task) => task switch
+    {
+        ServiceTask.Check => InvoiceType.Check,
+        ServiceTask.Install => InvoiceType.Install,
+        ServiceTask.Replace => InvoiceType.Replace,
+        ServiceTask.RenewUnitSub => InvoiceType.Renew,
+        ServiceTask.ActivateUnit or ServiceTask.ActivateUnitForGprs or ServiceTask.ActivateUnitForHosting
+            or ServiceTask.DeactivateUnit => InvoiceType.Subscription,
+        ServiceTask.Recover or ServiceTask.ReInstall or ServiceTask.Transfer or ServiceTask.InstallSimCard
+            or ServiceTask.RecoverSimCard or ServiceTask.ReplacSimCard => InvoiceType.Support,
+        _ => null
+    };
+
+    /// <summary>The description printed on an invoice of this type.</summary>
+    public static string DescriptionOf(InvoiceType type) => type switch
+    {
+        InvoiceType.Check => "فاتورة فحص فني",
+        InvoiceType.Install => "فاتورة سداد وحدات تتبع",
+        InvoiceType.Replace => "فاتورة استبدال وحدات",
+        InvoiceType.Renew => "فاتورة تجديد اشتراك",
+        InvoiceType.Subscription => "فاتورة تفعيل / إلغاء تفعيل الاشتراك",
+        InvoiceType.Support => "فاتورة اعمال دعم فني",
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+    };
+
+    /// <summary>Fills in the discount, tax and grand total from the invoice's total and rates.</summary>
+    public static void CalculateTotals(InvoiceDto invoice)
+    {
+        invoice.DiscountAmount = invoice.Total * (invoice.DiscountRate / 100);
+        invoice.TaxableAmount = invoice.Total - invoice.DiscountAmount;
+
+        if (invoice.IsTaxIgnored)
+        {
+            invoice.TaxAmount = 0.0m;
+            invoice.GrandTotal = invoice.TaxableAmount;
+        }
+        else
+        {
+            invoice.TaxAmount = Math.Round(invoice.TaxableAmount * (invoice.TaxRate / 100), 3, MidpointRounding.AwayFromZero);
+            invoice.GrandTotal = Math.Round(invoice.TaxableAmount + invoice.TaxAmount, 3, MidpointRounding.AwayFromZero);
+        }
+    }
 
     public static async Task ProcessServiceLogsForInvoiceAsync(InvoiceDto invoice, List<ServiceLog> serviceLogs)
     {

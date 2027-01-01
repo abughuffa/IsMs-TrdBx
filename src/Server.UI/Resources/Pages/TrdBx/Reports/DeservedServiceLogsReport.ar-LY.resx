@@ -237,4 +237,58 @@
   <data name="Yes" xml:space="preserve">
     <value>نعم</value>
   </data>
+  <data name="Invoice {0} selected not invoiced" xml:space="preserve">
+    <value>فوترة غير المفوترة المحددة ({0})</value>
+  </data>
+  <data name="Invoice the selected service logs that are not invoiced" xml:space="preserve">
+    <value>فوترة سجلات الخدمة المحددة غير المفوترة</value>
+  </data>
+  <data name="Choose a customer in the filter first, then select its service logs that are not invoiced" xml:space="preserve">
+    <value>اختر العميل في المرشح أولاً، ثم حدد سجلات خدمته غير المفوترة</value>
+  </data>
+  <data name="Invoice this service log" xml:space="preserve">
+    <value>فوترة سجل الخدمة هذا</value>
+  </data>
+  <data name="Invoice service logs" xml:space="preserve">
+    <value>فوترة سجلات الخدمة</value>
+  </data>
+  <data name="Invoice to" xml:space="preserve">
+    <value>الفاتورة إلى</value>
+  </data>
+  <data name="Latest service date" xml:space="preserve">
+    <value>أحدث تاريخ خدمة</value>
+  </data>
+  <data name="{0} invoices will be created, one for each invoice type." xml:space="preserve">
+    <value>سيتم إنشاء {0} فواتير، واحدة لكل نوع فاتورة.</value>
+  </data>
+  <data name="Invoice Date" xml:space="preserve">
+    <value>تاريخ الفاتورة</value>
+  </data>
+  <data name="Invoice Date is required!" xml:space="preserve">
+    <value>تاريخ الفاتورة مطلوب!</value>
+  </data>
+  <data name="Tax Rate" xml:space="preserve">
+    <value>نسبة الضريبة</value>
+  </data>
+  <data name="Tax Rate is required!" xml:space="preserve">
+    <value>نسبة الضريبة مطلوبة!</value>
+  </data>
+  <data name="Discount Rate" xml:space="preserve">
+    <value>نسبة التخفيض</value>
+  </data>
+  <data name="Discount Rate is required!" xml:space="preserve">
+    <value>نسبة التخفيض مطلوبة!</value>
+  </data>
+  <data name="Ignore Taxes even if it was required!" xml:space="preserve">
+    <value>تجاهل الضريبة حتى و لو كانت مستحقة!</value>
+  </data>
+  <data name="Create invoice" xml:space="preserve">
+    <value>إنشاء الفاتورة</value>
+  </data>
+  <data name="Invoices created: {0}" xml:space="preserve">
+    <value>الفواتير المنشأة: {0}</value>
+  </data>
+  <data name="A service date is in the future, so these service logs cannot be invoiced yet." xml:space="preserve">
+    <value>يوجد تاريخ خدمة في المستقبل، لذلك لا يمكن فوترة سجلات الخدمة هذه بعد.</value>
+  </data>
 </root>
