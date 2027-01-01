@@ -9,8 +9,10 @@ using CleanArchitecture.Blazor.Application.Common.Services;
 
 namespace CleanArchitecture.Blazor.Application.Features.Invoices.Commands.Create;
 
-public class CreateInvoiceCommand : ICacheInvalidatorRequest<Result<int>>
+public class CreateInvoiceCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Invoices.Create;
+
 
     [Display(Name = "InvoiceDate")]
     public DateOnly InvoiceDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);

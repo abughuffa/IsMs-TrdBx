@@ -9,8 +9,10 @@ using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.RenewSubscription;
 
 /// <summary>Renews the last subscription of each unit, with one service log per unit.</summary>
-public class RenewSubscriptionCommand : ICacheInvalidatorRequest<Result<RenewSubscriptionResult>>
+public class RenewSubscriptionCommand : ICacheInvalidatorRequest<Result<RenewSubscriptionResult>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.DailyTasks.RenewUnitSubscription;
+
     public required IReadOnlyCollection<int> Ids { get; init; }
     public IEnumerable<string> Tags => TrackingUnitCacheKey.DailyTaskTags;
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);

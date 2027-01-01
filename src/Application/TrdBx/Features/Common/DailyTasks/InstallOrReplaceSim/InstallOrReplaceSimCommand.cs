@@ -5,8 +5,10 @@ using CleanArchitecture.Blazor.Application.TrdBx.Services;
 using CleanArchitecture.Blazor.Application.Common.Services;
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.InstallOrReplaceSim;
 
-public class InstallOrReplaceSimCommand : ICacheInvalidatorRequest<Result<int>>
+public class InstallOrReplaceSimCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.DailyTasks.InstallOrReplaceSim;
+
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "SimCardId")] public int SimCardId { get; set; }
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);

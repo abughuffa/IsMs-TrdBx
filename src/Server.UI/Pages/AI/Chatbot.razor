@@ -10,6 +10,8 @@
 @using System.Text.Json
 @using System.Net.Http.Headers
 
+@attribute [Authorize(Roles = $"{Roles.Admin},{Roles.Users}")]
+
 @inject IConfiguration Configuration
 @inject IStringLocalizer<Chatbot> L
 

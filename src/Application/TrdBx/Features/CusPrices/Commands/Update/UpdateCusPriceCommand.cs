@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Application.Features.CusPrices.Caching;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.CusPrices.Commands.Update;
 
-public class UpdateCusPriceCommand : ICacheInvalidatorRequest<Result<int>>
+public class UpdateCusPriceCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.CusPrices.Edit;
+
     [Display(Name = "Id")]
     public int Id { get; set; }
 

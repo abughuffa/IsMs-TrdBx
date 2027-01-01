@@ -2,8 +2,10 @@
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.SimCards.Commands.Update;
 
-public class UpdateSimCardCommand : ICacheInvalidatorRequest<Result<int>>
+public class UpdateSimCardCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.SimCards.Edit;
+
     [Display(Name = "Id")]
     public int Id { get; set; }
     [Display(Name = "SimCardNo")]

@@ -6,8 +6,10 @@ using CleanArchitecture.Blazor.Domain.Enums;
 
 namespace CleanArchitecture.Blazor.Application.Features.WialonTasks.Commands.Execute;
 
-public class ExecuteWialonTaskCommand : ICacheInvalidatorRequest<Result<int>>
+public class ExecuteWialonTaskCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.WialonTasks.Execute;
+
     public int Id { get; set; }
     public DateOnly ExcDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
     /// <summary>False only records the task as done by hand on Wialon; nothing is sent to it.</summary>

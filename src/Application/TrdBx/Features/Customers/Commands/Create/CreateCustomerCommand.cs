@@ -3,8 +3,10 @@ using CleanArchitecture.Blazor.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.Customers.Commands.Create;
 
-public class CreateCustomerCommand : ICacheInvalidatorRequest<Result<int>>
+public class CreateCustomerCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.Customers.Create;
+
     [Display(Name = "Id")]
     public int Id { get; set; }
 

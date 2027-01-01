@@ -187,7 +187,7 @@
                 {
                     await _userManager.RemoveFromRolesAsync(existingUser, existingRoles);
                 }
-                var dbContext = await _dbContextFactory.CreateAsync();
+                await using var dbContext = await _dbContextFactory.CreateAsync();
                 var tenantUsers = await dbContext.TenantUsers.Where(x => x.UserId == Model.Id).ToListAsync();
                 if (tenantUsers.Any())
                 {
@@ -199,8 +199,8 @@
                     {
                         dbContext.TenantUsers.Add(new TenantUser { TenantId = tenant.Id, UserId = Model.Id });
                     }
-                    await dbContext.SaveChangesAsync(default);
                 }
+                await dbContext.SaveChangesAsync(default);
                 existingUser.Email = Model.Email;
                 existingUser.PhoneNumber = Model.PhoneNumber;
                 existingUser.ProfilePictureDataUrl = Model.ProfilePictureDataUrl;
@@ -256,7 +256,7 @@
                 }
                 if (Model.Tenants.Any())
                 {
-                    var dbContext = await _dbContextFactory.CreateAsync();
+                    await using var dbContext = await _dbContextFactory.CreateAsync();
                     foreach (var tenant in Model.Tenants)
                     {
                         dbContext.TenantUsers.Add(new TenantUser { TenantId = tenant.Id, UserId = newUser.Id });

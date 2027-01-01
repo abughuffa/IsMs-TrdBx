@@ -5,8 +5,10 @@ using CleanArchitecture.Blazor.Application.TrdBx.Services;
 using CleanArchitecture.Blazor.Application.Common.Services;
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.MarkTrackingUnitAsLost;
 
-public class MarkTrackingUnitAsLostCommand : ICacheInvalidatorRequest<Result<int>>
+public class MarkTrackingUnitAsLostCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.TrackingUnits.MarkAsLost;
+
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
     [Display(Name = "CreateDeservedServices")] public bool CreateDeservedServices { get; set; } = false;

@@ -7,8 +7,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.Transfer;
 
-public class TransferTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
+public class TransferTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.DailyTasks.TransferUnit;
+
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
     [Display(Name = "SimCardId")] public int SimCardId { get; set; }

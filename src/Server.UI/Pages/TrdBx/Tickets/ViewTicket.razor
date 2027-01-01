@@ -61,7 +61,10 @@
 
                  @* <MudButton Color="Color.Primary" Disabled=CanExecute DropShadow="false" OnClick="OnExecute">Execute</MudButton> *@
 
-                <MudButton Color="Color.Primary" Disabled=CanExecute DropShadow="false" OnClick="OnExecute">@AppStrings.Execute</MudButton>
+                @if (_hasExecutePermission)
+                {
+                    <MudButton Color="Color.Primary" Disabled=CanExecute DropShadow="false" OnClick="OnExecute">@AppStrings.Execute</MudButton>
+                }
                 
                 <MudButton Color="Color.Primary" DropShadow="false" OnClick="OnGoBack">@AppStrings.GoBack</MudButton>
             </MudCardActions>
@@ -85,6 +88,7 @@
     // bool _submitting;
 
     bool CanExecute = false;
+    private bool _hasExecutePermission;
     @* bool CanReject = false; *@
 
 
@@ -109,7 +113,31 @@
         {
             Snackbar.Add(errors, MudBlazor.Severity.Error);
         });
+
+        // Both are needed: the task changes the unit, then the ticket is marked as executed.
+        if (_model is not null && TaskPermission(_model.ServiceTask) is { } taskPermission)
+            _hasExecutePermission = await PermissionService.HasPermissionAsync(Permissions.Tickets.Execute)
+                                    && await PermissionService.HasPermissionAsync(taskPermission);
     }
+
+    /// <summary>The permission of the command that <see cref="Execute"/> runs for a task; null when it runs none.</summary>
+    private static string? TaskPermission(ServiceTask task) => task switch
+    {
+        ServiceTask.Check => Permissions.DailyTasks.CheckUnit,
+        ServiceTask.Install or ServiceTask.ReInstall => Permissions.DailyTasks.InstallUnit,
+        ServiceTask.Transfer => Permissions.DailyTasks.TransferUnit,
+        ServiceTask.Replace => Permissions.DailyTasks.ReplaceUnit,
+        ServiceTask.Recover => Permissions.DailyTasks.RecoverUnit,
+        ServiceTask.ActivateUnit => Permissions.DailyTasks.ActivateUnit,
+        ServiceTask.ActivateUnitForGprs => Permissions.DailyTasks.ActivateUnitForGprs,
+        ServiceTask.ActivateUnitForHosting => Permissions.DailyTasks.ActivateUnitForHosting,
+        ServiceTask.DeactivateUnit => Permissions.DailyTasks.DeactivateUnit,
+        ServiceTask.RenewUnitSub => Permissions.DailyTasks.RenewUnitSubscription,
+        ServiceTask.ReplacSimCard or ServiceTask.InstallSimCard => Permissions.DailyTasks.InstallOrReplaceSim,
+        ServiceTask.RecoverSimCard => Permissions.DailyTasks.RecoverSim,
+        _ => null
+    };
+
     private Task OnGoBack()
     {
         Navigation.NavigateTo($"/pages/TrdBx/Tickets");

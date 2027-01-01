@@ -4,8 +4,10 @@ using CleanArchitecture.Blazor.Domain.Events;
 
 namespace CleanArchitecture.Blazor.Application.Features.SProviders.Commands.Delete;
 
-public class DeleteSProviderCommand:  ICacheInvalidatorRequest<Result>
+public class DeleteSProviderCommand:  ICacheInvalidatorRequest<Result>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.SProviders.Delete;
+
   public int[] Id {  get; }
   public IEnumerable<string> Tags => SProviderCacheKey.Tags;
   public DeleteSProviderCommand(int[] id)

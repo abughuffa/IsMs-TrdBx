@@ -6,8 +6,10 @@ using CleanArchitecture.Blazor.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.Recover;
 
-public class RecoverTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
+public class RecoverTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.DailyTasks.RecoverUnit;
+
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
     [Display(Name = "CreateDeservedServices")] public bool CreateDeservedServices { get; set; } = false;

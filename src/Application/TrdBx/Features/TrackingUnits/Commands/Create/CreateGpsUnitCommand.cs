@@ -3,8 +3,10 @@
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.Create;
 
-public class CreateTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
+public class CreateTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.TrackingUnits.Create;
+
     [Display(Name = "Id")]
     public int Id { get; set; }
     [Display(Name = "SNo")]

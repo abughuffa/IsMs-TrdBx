@@ -208,6 +208,9 @@
   <data name="Failed to upload file to Minio: {0}" xml:space="preserve">
     <value>فشل رفع الملف إلى Minio: {0}</value>
   </data>
+  <data name="You do not have permission to perform this action." xml:space="preserve">
+    <value>ليست لديك صلاحية لتنفيذ هذا الإجراء.</value>
+  </data>
   <data name="Insufficient permissions to switch to this tenant" xml:space="preserve">
     <value>الصلاحيات غير كافية للتبديل إلى هذا المستأجر</value>
   </data>

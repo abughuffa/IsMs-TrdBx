@@ -5,8 +5,8 @@
 @inherits MudComponentBase
 @inject IValidationService Validator
 @inject IStringLocalizer<SPackages> L
-@attribute [Authorize(Policy = Infrastructure.PermissionSet.Permissions.SPackages.Create)]
-@attribute [Authorize(Policy = Infrastructure.PermissionSet.Permissions.SPackages.Edit)]
+@attribute [Authorize(Policy = Permissions.SPackages.Create)]
+@attribute [Authorize(Policy = Permissions.SPackages.Edit)]
 
 
 

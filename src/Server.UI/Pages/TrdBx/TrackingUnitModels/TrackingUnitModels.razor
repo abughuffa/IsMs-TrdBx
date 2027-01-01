@@ -33,34 +33,43 @@
         </MudIconButton>
     </MudItem>
 
-    <MudItem md="1">
-        <MudIconButton Variant="Variant.Outlined"
-                       OnClick="@(()=>OnEdit(SelectedItem))"
-                       Disabled="isDisabled"
-                       Icon="@Icons.Material.Filled.Edit"
-                       Size="Size.Small"
-                       Color="Color.Primary">
-        </MudIconButton>
-    </MudItem>
+    @if (_accessRights.Edit)
+    {
+        <MudItem md="1">
+            <MudIconButton Variant="Variant.Outlined"
+                           OnClick="@(()=>OnEdit(SelectedItem))"
+                           Disabled="isDisabled"
+                           Icon="@Icons.Material.Filled.Edit"
+                           Size="Size.Small"
+                           Color="Color.Primary">
+            </MudIconButton>
+        </MudItem>
+    }
 
-    <MudItem md="1">
-        <MudIconButton Variant="Variant.Outlined"
-                       OnClick="@(()=>OnCreate())"
-                       Icon="@Icons.Material.Filled.Add"
-                       Size="Size.Small"
-                       Color="Color.Primary">
-        </MudIconButton>
-    </MudItem>
+    @if (_accessRights.Create)
+    {
+        <MudItem md="1">
+            <MudIconButton Variant="Variant.Outlined"
+                           OnClick="@(()=>OnCreate())"
+                           Icon="@Icons.Material.Filled.Add"
+                           Size="Size.Small"
+                           Color="Color.Primary">
+            </MudIconButton>
+        </MudItem>
+    }
 
-    <MudItem md="1">
-        <MudIconButton Variant="Variant.Outlined"
-                       OnClick="@(()=>OnDelete(SelectedItem))"
-                       Disabled="isDisabled"
-                       Icon="@Icons.Material.Filled.Delete"
-                       Size="Size.Small"
-                       Color="Color.Primary">
-        </MudIconButton>
-    </MudItem>
+    @if (_accessRights.Delete)
+    {
+        <MudItem md="1">
+            <MudIconButton Variant="Variant.Outlined"
+                           OnClick="@(()=>OnDelete(SelectedItem))"
+                           Disabled="isDisabled"
+                           Icon="@Icons.Material.Filled.Delete"
+                           Size="Size.Small"
+                           Color="Color.Primary">
+            </MudIconButton>
+        </MudItem>
+    }
 
 
 </MudGrid>
@@ -94,8 +103,11 @@
 
 
 
+    private TrackingUnitModelsAccessRights _accessRights = new();
+
     protected override async Task OnInitializedAsync()
     {
+        _accessRights = await PermissionService.GetAccessRightsAsync<TrackingUnitModelsAccessRights>();
         items = await LoadTrackingUnitModels();
         StateHasChanged();
     }

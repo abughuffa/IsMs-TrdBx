@@ -136,7 +136,7 @@ public partial class ApplicationDbContextInitializer
 
     /// <summary>
     /// SeedRolesAsync stops when the Admin role already exists, so permissions added later are not granted to it.
-    /// Adds any missing Reports and login history permissions to the existing Admin role. Safe to run repeatedly.
+    /// Adds any missing Reports, login history and SPackages permissions to the existing Admin role. Safe to run repeatedly.
     /// </summary>
     private async Task EnsureAdminHasNewPermissionsAsync()
     {
@@ -149,7 +149,8 @@ public partial class ApplicationDbContextInitializer
             .ToHashSet(StringComparer.Ordinal);
 
         foreach (var permission in GetAllPermissions().Where(p =>
-                     p.StartsWith("Permissions.Reports.", StringComparison.Ordinal) || p == Permissions.LoginAudits.View))
+                     p.StartsWith("Permissions.Reports.", StringComparison.Ordinal) ||
+                     p.StartsWith("Permissions.SPackages.", StringComparison.Ordinal) || p == Permissions.LoginAudits.View))
         {
             if (existing.Contains(permission)) continue;
             await _roleManager.AddClaimAsync(adminRole, new Claim(ApplicationClaimTypes.Permission, permission));

@@ -6,8 +6,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CleanArchitecture.Blazor.Application.Features.SPackages.Commands.AddEdit;
 
-public class AddEditSPackageCommand: ICacheInvalidatorRequest<Result<int>>
+public class AddEditSPackageCommand: ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Id == 0 ? Permissions.SPackages.Create : Permissions.SPackages.Edit;
+
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "SProviderId")] public int SProviderId { get; set; }
     [Display(Name = "Name")] public string Name { get; set; } = string.Empty;

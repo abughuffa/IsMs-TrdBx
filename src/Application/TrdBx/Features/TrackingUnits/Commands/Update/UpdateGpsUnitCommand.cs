@@ -6,8 +6,10 @@ using CleanArchitecture.Blazor.Domain.Events;
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.Update;
 
-public class UpdateTrackingUnitCommand: ICacheInvalidatorRequest<Result<int>>
+public class UpdateTrackingUnitCommand: ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.TrackingUnits.Edit;
+
       [Display(Name = "Id")]
       public int Id { get; set; }
     [Display(Name = "SNo")]

@@ -6,8 +6,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.Replace;
 
-public class ReplaceTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
+public class ReplaceTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
 {
+    public string RequiredPermission => Permissions.DailyTasks.ReplaceUnit;
+
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
     [Display(Name = "SUnitId")] public int SUnitId { get; set; }
