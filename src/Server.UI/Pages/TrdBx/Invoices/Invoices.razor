@@ -348,7 +348,8 @@
                        ListView = Query.ListView,
                         CustomerId = Query.CustomerId,
                         InvoiceType = Query.InvoiceType,
-                        IStatus = Query.IStatus,                    OrderBy = _table.SortDefinitions.Values.FirstOrDefault()?.SortBy ?? "Id",
+                        IStatus = Query.IStatus,
+                        OrderBy = _table.SortDefinitions.Values.FirstOrDefault()?.SortBy ?? "InvoiceNo",
                     SortDirection = (_table.SortDefinitions.Values.FirstOrDefault()?.Descending ?? true) ? SortDirection.Descending.ToString() : SortDirection.Ascending.ToString()
                 };
             var result = await Mediator.Send(request);
