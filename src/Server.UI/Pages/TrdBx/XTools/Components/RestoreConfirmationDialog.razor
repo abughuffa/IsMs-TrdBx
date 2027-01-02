@@ -15,11 +15,12 @@
                       AutoFocus="true" Label="@L["Backup Name"]" />
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel">@AppStrings.Cancel</MudButton>
         <MudButton OnClick="Submit" Color="Color.Error" Variant="Variant.Filled" Disabled="@(!Matches)"
                    StartIcon="@Icons.Material.Filled.Restore">
             @L["Restore"]
         </MudButton>
+        <MudButton OnClick="Cancel">@AppStrings.Cancel</MudButton>
+
     </DialogActions>
 </MudDialog>
 

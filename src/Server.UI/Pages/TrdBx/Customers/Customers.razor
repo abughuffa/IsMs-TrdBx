@@ -48,34 +48,31 @@
                                StartIcon="@Icons.Material.Outlined.Refresh">
                         @AppStrings.Refresh
                     </MudButton>
-                        @if (_accessRights.Create)
+                    @if (_accessRights.Create)
                         {
-                        <MudButton StartIcon="@Icons.Material.Outlined.Add"
-                                   OnClick="OnCreate">
-                            @AppStrings.New
-                        </MudButton>
+                            <MudButton StartIcon="@Icons.Material.Outlined.Add"
+                                OnClick="OnCreate">
+                                @AppStrings.New
+                            </MudButton>
                         }
-
-                             @if (_accessRights.Export)
-                                    {
-                                        <MudLoadingButton 
-                                            StartIcon="@Icons.Material.Outlined.Download"
-                                            Loading="@_exporting"
-                                            OnClick="OnExport">
-                                            @AppStrings.ExportShort
-                                        </MudLoadingButton>
-                                    }
-                    
-                    <MudMenu TransformOrigin="Origin.BottomRight" AnchorOrigin="Origin.BottomRight" EndIcon="@Icons.Material.Filled.MoreVert" Label="@AppStrings.More">
-                        @if (_accessRights.Delete)
+                    @if (_accessRights.Export)
                         {
-                            <MudMenuItem Disabled="@(!(_selectedItems.Count > 0))"
-                                         OnClick="OnDeleteChecked">
-                                @AppStrings.Delete
-                            </MudMenuItem>
+                            <MudLoadingButton 
+                                StartIcon="@Icons.Material.Outlined.Download"
+                                Loading="@_exporting"
+                                OnClick="OnExport">
+                                @AppStrings.ExportShort
+                            </MudLoadingButton>
                         }
-
-                    </MudMenu>
+                    @if (_accessRights.Delete)
+                        {
+                            <MudMenu TransformOrigin="Origin.BottomRight" AnchorOrigin="Origin.BottomRight" EndIcon="@Icons.Material.Filled.MoreVert" Label="@AppStrings.More">
+                                <MudMenuItem Disabled="@(!(_selectedItems.Count > 0))"
+                                    OnClick="OnDeleteChecked">
+                                    @AppStrings.Delete
+                                </MudMenuItem>
+                            </MudMenu>
+                        }
                 </MudToolBar>
                 <MudStack Row Spacing="1">
                         <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Value="@Query.Keyword" Placeholder="@AppStrings.Search" Adornment="Adornment.End"
@@ -87,40 +84,54 @@
     </ToolBarContent>
     <Columns>
         <SelectColumn ShowInFooter="false"></SelectColumn>
-        <TemplateColumn HeaderStyle="width:60px" Title="@AppStrings.Actions" Sortable="false">
+
+        <TemplateColumn Title=@AppStrings.Edit Sortable="false" HeaderStyle="width:180px">
             <CellTemplate>
-                @if (_accessRights.Edit || _accessRights.Delete)
+                  <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                Color="Color.Default"
+                                Size="Size.Small"
+                                Disabled="!(_accessRights.Edit)"
+                                OnClick="@(() => OnEdit(context.Item))"
+                                Class="ms-1" />
+            </CellTemplate>
+        </TemplateColumn>
+
+        <TemplateColumn HeaderStyle="width:60px" Title="@AppStrings.Actions" Sortable="false">
+
+            <CellTemplate>
+
+                @if (_accessRights.Edit || cusprices_accessRights.Create || cusprices_accessRights.View)
                 {
                     <MudMenu Icon="@Icons.Material.Filled.Edit" Variant="Variant.Outlined" Size="Size.Small"
                              Dense="true" EndIcon="@Icons.Material.Filled.KeyboardArrowDown" IconColor="Color.Info" AnchorOrigin="Origin.CenterLeft">
-
-                        <MudMenuItem OnClick="@(() => OnCreateCusPrice(context.Item))"
-                                     Disabled="IsCusPriceCreateDisabled(context.Item)">
-                            @L["Create CusPrice"]
-                        </MudMenuItem>
-
+                @if (cusprices_accessRights.View)
+                        {
                         <MudMenuItem OnClick="@(() => OnViewCusPrice(context.Item))"
                                      Disabled="IsCusPriceViewDisabled(context.Item)">
                             @L["View CusPrices"]
                         </MudMenuItem>
+                        }
 
-                        @if (_accessRights.Edit)
+                @if (cusprices_accessRights.Create)
                         {
-                            <MudMenuItem OnClick="@(() => OnEdit(context.Item))">@AppStrings.Edit</MudMenuItem>
-
+                        <MudMenuItem OnClick="@(() => OnCreateCusPrice(context.Item))"
+                                     Disabled="IsCusPriceCreateDisabled(context.Item)">
+                            @L["Create CusPrice"]
+                        </MudMenuItem>
+                        }
+                @if (_accessRights.Edit)
+                        {
                             <MudMenuItem OnClick="@(() => OnSwitchAvailability(context.Item))">@L["Switch Availability"]</MudMenuItem>
-
+                        }
+                
+                @if (_accessRights.Edit)
+                        {
                             <MudMenuItem OnClick="@(() => OnSyncToWialon(context.Item))"
                                          Disabled="@(!CanSyncToWialon(context.Item))">
                                 @L["Sync to Wialon"]
                             </MudMenuItem>
+                        }
 
-                            
-                        }
-                        @if (_accessRights.Delete)
-                        {
-                            <MudMenuItem OnClick="@(() => OnDelete(context.Item))">@AppStrings.Delete</MudMenuItem>
-                        }
                     </MudMenu>
                 }
                 else
@@ -180,7 +191,6 @@
     public string? Title { get; private set; }
     private int _defaultPageSize = 15;
     private bool _loading;
-    private bool _uploading;
     private bool _exporting;
 
     protected override async Task OnInitializedAsync()
@@ -308,20 +318,7 @@
         Navigation.NavigateTo($"/pages/TrdBx/Customers/{dto.Id}/CusPrices?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
         return Task.CompletedTask;
     }
-    private Task OnDelete(CustomerDto dto)
-    {
-        var contentText = string.Format(AppStrings.DeleteConfirmationWithId, dto.Name);
-        var command = new DeleteCustomerCommand(new int[] { dto.Id });
-          return DialogServiceHelper.ShowDeleteConfirmationDialogAsync(
-            command,
-            AppStrings.DeleteConfirmationTitle,
-            contentText,
-            async () =>
-            {
-                 await _table.ReloadServerData();
-                _selectedItems.Clear();
-            });
-    }
+
     private Task OnDeleteChecked()
     {
         var contentText = string.Format(AppStrings.DeleteConfirmWithSelected, _selectedItems.Count);

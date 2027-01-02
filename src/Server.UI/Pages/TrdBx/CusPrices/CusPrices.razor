@@ -14,15 +14,16 @@
 <PageTitle>@Title</PageTitle>
 
 <MudDataGrid ServerData="@(ServerReload)"
-                  FixedHeader="true"
-                  FixedFooter="false"
-                  Virtualize="false"
-                  @bind-RowsPerPage="_defaultPageSize"
-                  Loading="@_loading"
-                  MultiSelection="false"
-                  T="CusPriceDto"
-                  SelectOnRowClick="true"
-                  Hover="true" @ref="_table">
+             FixedHeader="true"
+             FixedFooter="false"
+             Virtualize="false"
+             @bind-RowsPerPage="_defaultPageSize"
+             Loading="@_loading"
+             MultiSelection="true"
+             T="CusPriceDto"
+             SelectOnRowClick="false"
+             @bind-SelectedItems="_selectedItems"
+             Hover="true" @ref="_table">
 
     <ToolBarContent>
         <MudStack Row Spacing="0" Class="flex-grow-1" Justify="Justify.SpaceBetween">
@@ -47,15 +48,25 @@
                         @AppStrings.Refresh
                     </MudButton>
 
-                         @if (_accessRights.Export)
-                                    {
-                                        <MudLoadingButton 
-                                            StartIcon="@Icons.Material.Outlined.Download"
-                                            Loading="@_exporting"
-                                            OnClick="OnExport">
-                                            @AppStrings.ExportShort
-                                        </MudLoadingButton>
-                                    }
+                    @if (_accessRights.Export)
+                        {
+                            <MudLoadingButton 
+                                StartIcon="@Icons.Material.Outlined.Download"
+                                Loading="@_exporting"
+                                OnClick="OnExport">
+                                @AppStrings.ExportShort
+                            </MudLoadingButton>
+                        }
+                    @if (_accessRights.Delete)
+                        {
+                            <MudMenu TransformOrigin="Origin.BottomRight" AnchorOrigin="Origin.BottomRight" EndIcon="@Icons.Material.Filled.MoreVert" Label="@AppStrings.More">
+                                <MudMenuItem Disabled="@(!(_selectedItems.Count > 0))"
+                                    OnClick="OnDeleteChecked">
+                                    @AppStrings.Delete
+                                </MudMenuItem>
+                            </MudMenu>
+                        }
+
                 </MudToolBar>
                 <MudStack Row Spacing="1">
                         <MudTextField T="string"
@@ -71,44 +82,21 @@
         </MudStack>
     </ToolBarContent>
     <Columns>
-        <TemplateColumn HeaderStyle="width:60px" Title="@AppStrings.Actions" Sortable="false">
+
+
+        <SelectColumn ShowInFooter="false"></SelectColumn>
+
+        <TemplateColumn Title=@AppStrings.Edit Sortable="false" HeaderStyle="width:180px">
             <CellTemplate>
-                @if (_accessRights.Edit || _accessRights.Delete)
-                {
-                    <MudMenu Icon="@Icons.Material.Filled.Edit"
-                             Variant="Variant.Outlined"
-                             Size="Size.Small"
-                             Dense="true"
-                             IconColor="Color.Info"
-                             AnchorOrigin="Origin.CenterLeft">
-                        @if (_accessRights.Edit)
-                        {
-                            <MudMenuItem Disabled=!_accessRights.Edit OnClick="@(() => OnEdit(context.Item))">
-                                L(@AppStrings.Edit)
-                                
-                            </MudMenuItem>
-                        }
-                        @if (_accessRights.Delete)
-                        {
-                            <MudMenuItem Disabled=!_accessRights.Delete  OnClick="@(() => OnDelete(context.Item))">
-                                L(@AppStrings.Delete)
-                            </MudMenuItem>
-                        }
-                    </MudMenu>
-                }
-                else
-                {
-                    <MudTooltip Text="@AppStrings.NoAllowed" Delay="300">
-                        <MudIconButton Variant="Variant.Outlined"
-                                       Disabled="true"
-                                       Icon="@Icons.Material.Filled.DoNotTouch"
-                                       Size="Size.Small"
-                                       Color="Color.Surface">
-                        </MudIconButton>
-                    </MudTooltip>
-                }
+                  <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                Color="Color.Default"
+                                Size="Size.Small"
+                                Disabled="!(_accessRights.Edit)"
+                                OnClick="@(() => OnEdit(context.Item))"
+                                Class="ms-1" />
             </CellTemplate>
         </TemplateColumn>
+
         <PropertyColumn Property="x => x.TrackingUnitModel" Title="@L[_currentDto.GetMemberDisplayName(x => x.TrackingUnitModel)]" />
         <PropertyColumn Property="x => x.Gprs" Title="@L[_currentDto.GetMemberDisplayName(x => x.Gprs)]" />
         <PropertyColumn Property="x => x.Host" Title="@L[_currentDto.GetMemberDisplayName(x => x.Host)]" />
@@ -132,11 +120,12 @@
     private CusPricesAccessRights _accessRights = new();
     [Parameter] public int CustomerId { get; set; }
     public string? Title { get; private set; }
+
+    private HashSet<CusPriceDto> _selectedItems = new();
     private MudDataGrid<CusPriceDto> _table = default!;
     private CusPriceDto _currentDto = new();
     private int _defaultPageSize = 15;
     private bool _loading;
-    //private bool _uploading;
     private bool _exporting;
 
     private CusPricesWithPaginationQuery Query { get; set; } = new();
@@ -176,6 +165,7 @@
     private async Task OnRefresh()
     {
         await AppCache.RemoveByTagsAsync(CusPriceCacheKey.Tags);
+        _selectedItems = new HashSet<CusPriceDto>();
         Query.CustomerId = CustomerId;
         await _table.ReloadServerData();
     }
@@ -183,6 +173,7 @@
     //**********
     private async Task OnSearch(string text)
     {
+        _selectedItems = new HashSet<CusPriceDto>();
         Query.Keyword = text;
         await _table.ReloadServerData();
     }
@@ -212,6 +203,7 @@
             async _ =>
             {
                 await _table.ReloadServerData();
+                 _selectedItems.Clear();
             },
 			p =>
 			{
@@ -219,18 +211,25 @@
 			},
 			options);
     }
-    private Task OnDelete(CusPriceDto dto)
+
+
+
+    private Task OnDeleteChecked()
     {
-        var contentText = string.Format(AppStrings.DeleteConfirmWithSelected, dto.Id);
-        var command = new DeleteCusPriceCommand(new int[] { dto.Id });
-          return DialogServiceHelper.ShowDeleteConfirmationDialogAsync(
-            command,
-            AppStrings.DeleteConfirmationTitle,
-            contentText,
+        var contentText = string.Format(AppStrings.DeleteConfirmWithSelected, _selectedItems.Count);
+        var command = new DeleteCusPriceCommand(_selectedItems.Select(x => x.Id).ToArray());
+        return DialogServiceHelper.ShowDeleteConfirmationDialogAsync(
+            command, 
+            AppStrings.DeleteConfirmationTitle, 
+            contentText, 
             async () =>
+        {
+            await InvokeAsync(async () =>
             {
-                 await _table.ReloadServerData();
+                await _table.ReloadServerData();
+                _selectedItems.Clear();
             });
+        });
     }
    
     private async Task OnExport()

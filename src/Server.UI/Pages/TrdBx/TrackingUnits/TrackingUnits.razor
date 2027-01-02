@@ -65,58 +65,52 @@
                                     @AppStrings.Refresh
                                 </MudButton>
 
-                                 @if (_accessRights.Create)
-                                     {
-                                            <MudButton StartIcon="@Icons.Material.Outlined.Add"
-                                                       OnClick="OnCreate">
-                                                       @AppStrings.New
-                                            </MudButton>
-                                     }
-
-                                 @if (tickets_accessRights.Create)
-                                     {
-                                             <MudButton Disabled="@(!(_selectedItems.Count > 0))"
-                                                   OnClick="OnCreateTicketChecked">
-                                                   @(L["Create Ticket"])
-                                                   
-                                             </MudButton>
-                                     }
-
-
-                     @if (_accessRights.Import)
-                                    {
-                                            <MudFileUpload T="IBrowserFile" FilesChanged="OnImportData" Accept=".xlsx">
-                                                <CustomContent>
-                                                    <MudLoadingButton 
-                                                        StartIcon="@Icons.Material.Outlined.Upload"
-                                                        OnClick="@context.OpenFilePickerAsync" 
-                                                        Disabled="@_uploading"> 
-                                                        @AppStrings.ImportShort
-                                                    </MudLoadingButton>
-                                                </CustomContent>
-                                                <SelectedTemplate></SelectedTemplate>
-                                            </MudFileUpload>
-                                    }
-                               @if (_accessRights.Export)
-                                    {
-                                        <MudLoadingButton 
-                                            StartIcon="@Icons.Material.Outlined.Download"
-                                            Loading="@_exporting"
-                                            OnClick="OnExport">
-                                            @AppStrings.ExportShort
-                                        </MudLoadingButton>
-                                    }
-
-                                <MudMenu TransformOrigin="Origin.BottomRight" AnchorOrigin="Origin.BottomRight" EndIcon="@Icons.Material.Filled.MoreVert" Label="@AppStrings.More">
-                        
-                                        @if (_accessRights.Delete)
-                                        {
-                                            <MudMenuItem Disabled="@(!(_selectedItems.Count > 0))"
-                                                         OnClick="OnDeleteChecked">
-                                                @AppStrings.Delete
-                                            </MudMenuItem>
-                                        }
-                                </MudMenu>
+                @if (_accessRights.Create)
+                    {
+                        <MudButton StartIcon="@Icons.Material.Outlined.Add"
+                            OnClick="OnCreate">
+                            @AppStrings.New
+                        </MudButton>
+                    }
+                @if (tickets_accessRights.Create)
+                        {
+                            <MudButton Disabled="@(!(_selectedItems.Count > 0))"
+                                OnClick="OnCreateTicketChecked">
+                                @(L["Create Ticket"])
+                            </MudButton>
+                        }
+                    @if (_accessRights.Import)
+                        {
+                            <MudFileUpload T="IBrowserFile" FilesChanged="OnImportData" Accept=".xlsx">
+                                <CustomContent>
+                                    <MudLoadingButton 
+                                        StartIcon="@Icons.Material.Outlined.Upload"
+                                        OnClick="@context.OpenFilePickerAsync" 
+                                        Disabled="@_uploading"> 
+                                        @AppStrings.ImportShort
+                                    </MudLoadingButton>
+                                </CustomContent>
+                            <SelectedTemplate></SelectedTemplate>
+                            </MudFileUpload>
+                        }
+                    @if (_accessRights.Export)
+                        {
+                            <MudLoadingButton 
+                                StartIcon="@Icons.Material.Outlined.Download"
+                                Loading="@_exporting"
+                                OnClick="OnExport">
+                                @AppStrings.ExportShort
+                            </MudLoadingButton>
+                        }
+                    @if (_accessRights.Delete)
+                        {
+                            <MudMenu TransformOrigin="Origin.BottomRight" AnchorOrigin="Origin.BottomRight" EndIcon="@Icons.Material.Filled.MoreVert" Label="@AppStrings.More">
+                                <MudMenuItem Disabled="@(!(_selectedItems.Count > 0))"
+                                    OnClick="OnDeleteChecked">
+                                    @AppStrings.Delete
+                                </MudMenuItem>
+                            </MudMenu>
+                        }
 
                             </MudToolBar>
 

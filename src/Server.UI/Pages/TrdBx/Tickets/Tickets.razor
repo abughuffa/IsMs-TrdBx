@@ -36,18 +36,7 @@
              @bind-SelectedItems="_selectedItems"
              Hover="true" @ref="_table">
 
-@* ServerData="@(ServerReload)"
-             FixedHeader="true"
-             FixedFooter="false"
-             @bind-RowsPerPage="_defaultPageSize"
-             Loading="@_loading"
-             ColumnResizeMode="ResizeMode.Column"
-             MultiSelection="true"
-             T="TicketDto"
-             SelectOnRowClick="false"
-             RowClick="@(s=>OnView(s.Item))"
-             @bind-SelectedItems="_selectedItems"
-             Hover="true" @ref="_table"> *@
+
 
     <ToolBarContent>
         <MudStack Row Spacing="0" Class="flex-grow-1" Justify="Justify.SpaceBetween">
@@ -66,28 +55,25 @@
                                StartIcon="@Icons.Material.Outlined.Refresh">
                         @AppStrings.Refresh
                     </MudButton>
-      @if (_accessRights.Export)
-                                    {
-                                        <MudLoadingButton 
-                                            StartIcon="@Icons.Material.Outlined.Download"
-                                            Loading="@_exporting"
-                                            OnClick="OnExport">
-                                            @AppStrings.ExportShort
-                                        </MudLoadingButton>
-                                    }
 
-                    <MudMenu TransformOrigin="Origin.BottomRight" AnchorOrigin="Origin.BottomRight" EndIcon="@Icons.Material.Filled.MoreVert" Label="@AppStrings.More">
-
-                        @if (_accessRights.Delete)
+                    @if (_accessRights.Export)
                         {
-                            <MudMenuItem Disabled="@(!(_selectedItems.Count > 0))"
-                                         OnClick="OnDeleteChecked">
-                                @AppStrings.Delete
-                            </MudMenuItem>
+                            <MudLoadingButton 
+                                StartIcon="@Icons.Material.Outlined.Download"
+                                Loading="@_exporting"
+                                OnClick="OnExport">
+                                @AppStrings.ExportShort
+                            </MudLoadingButton>
                         }
-
-
-                    </MudMenu>
+                    @if (_accessRights.Delete)
+                        {
+                            <MudMenu TransformOrigin="Origin.BottomRight" AnchorOrigin="Origin.BottomRight" EndIcon="@Icons.Material.Filled.MoreVert" Label="@AppStrings.More">
+                                <MudMenuItem Disabled="@(!(_selectedItems.Count > 0))"
+                                    OnClick="OnDeleteChecked">
+                                    @AppStrings.Delete
+                                </MudMenuItem>
+                            </MudMenu>
+                        }
                 </MudToolBar>
                 <MudStack Row Spacing="1">
 

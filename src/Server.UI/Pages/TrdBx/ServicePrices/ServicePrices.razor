@@ -56,27 +56,14 @@
         <SelectColumn ShowInFooter="false"></SelectColumn>
         <TemplateColumn HeaderStyle="width:60px" Title="@AppStrings.Actions" Sortable="false">
             <CellTemplate>
-                @if (_accessRights.Edit)
-                {
                     <MudIconButton Variant="Variant.Outlined"
-                                   Disabled="false"
+                                   Disabled="@_accessRights.Edit"
                                    Icon="@Icons.Material.Filled.Edit"
                                    Size="Size.Small"
                                    Color="Color.Surface"
                                    OnClick="@(() => OnEdit(context.Item))">
                         @AppStrings.Edit
                     </MudIconButton>
-                }
-                else
-                {
-                    <MudIconButton Variant="Variant.Filled"
-                                   Disabled="true"
-                                   Icon="@Icons.Material.Filled.DoNotTouch"
-                                   Size="Size.Small"
-                                   Color="Color.Surface">
-                        @AppStrings.NoAllowed
-                    </MudIconButton>
-                }
             </CellTemplate>
         </TemplateColumn>
 

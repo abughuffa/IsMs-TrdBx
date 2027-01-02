@@ -5,7 +5,6 @@
 @using CleanArchitecture.Blazor.Application.Features.Invoices.Commands.SetAsCanceled
 @using CleanArchitecture.Blazor.Application.Features.Invoices.Commands.SetNextStatus
 @using CleanArchitecture.Blazor.Application.Features.Invoices.Commands.SetPreviousStatus
-@using CleanArchitecture.Blazor.Application.Features.Invoices.Commands.Update
 @using CleanArchitecture.Blazor.Application.Features.Invoices.DTOs
 @using CleanArchitecture.Blazor.Application.Features.Invoices.Queries.Download
 @using CleanArchitecture.Blazor.Application.Features.Invoices.Queries.Export
@@ -56,33 +55,33 @@
                                StartIcon="@Icons.Material.Outlined.Refresh">
                         @AppStrings.Refresh
                     </MudButton>
-                    @if (_accessRights.Create)
-                    {
-                        <MudButton StartIcon="@Icons.Material.Outlined.Add"
-                        OnClick="OnCreate">
-                            @AppStrings.New
-                        </MudButton>
-                    }
-              @if (_accessRights.Export)
-                                    {
-                                        <MudLoadingButton 
-                                            StartIcon="@Icons.Material.Outlined.Download"
-                                            Loading="@_exporting"
-                                            OnClick="OnExport">
-                                            @AppStrings.ExportShort
-                                        </MudLoadingButton>
-                                    }
-                    <MudMenu TransformOrigin="Origin.BottomRight" AnchorOrigin="Origin.BottomRight" EndIcon="@Icons.Material.Filled.MoreVert" Label="@AppStrings.More">
 
-                     
-                        @if (_accessRights.Delete)
+                    @if (_accessRights.Create)
                         {
-                            <MudMenuItem Disabled="@(!(_selectedItems.Count > 0))"
-                                         OnClick="OnDeleteChecked">
-                                @AppStrings.Delete
-                            </MudMenuItem>
+                            <MudButton StartIcon="@Icons.Material.Outlined.Add"
+                                OnClick="OnCreate">
+                                @AppStrings.New
+                            </MudButton>
                         }
-                    </MudMenu>
+                    @if (_accessRights.Export)
+                        {
+                            <MudLoadingButton 
+                                StartIcon="@Icons.Material.Outlined.Download"
+                                Loading="@_exporting"
+                                OnClick="OnExport">
+                                @AppStrings.ExportShort
+                            </MudLoadingButton>
+                        }
+                    @if (_accessRights.Delete)
+                        {
+                            <MudMenu TransformOrigin="Origin.BottomRight" AnchorOrigin="Origin.BottomRight" EndIcon="@Icons.Material.Filled.MoreVert" Label="@AppStrings.More">
+                                <MudMenuItem Disabled="@(!(_selectedItems.Count > 0))"
+                                    OnClick="OnDeleteChecked">
+                                    @AppStrings.Delete
+                                </MudMenuItem>
+                            </MudMenu>
+                        }
+
                 </MudToolBar>
                 <MudStack Row Spacing="1">
                         <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Value="@Query.Keyword" Placeholder="@AppStrings.Search" Adornment="Adornment.End"
@@ -106,25 +105,23 @@
             </CellTemplate>
         </TemplateColumn>
 
-
-
         <TemplateColumn Title=@AppStrings.Download Sortable="false" headerStyle="width:180px">
             <CellTemplate>
                   <MudIconButton Icon="@Icons.Material.Filled.Download"
                                 Color="Color.Default"
                                 Size="Size.Small"
-                                Disabled="@(!_accessRights.Download || _downloading)"
+                                Disabled="@(!_accessRights.Download)"
                                 OnClick="@(() => OnDownLoad(context.Item))"
                                 Class="ms-1" />
             </CellTemplate>
         </TemplateColumn>
 
-            <PropertyColumn Property="x => x.InvoiceNo" Title="@L["InvoiceNo"]">
+        <PropertyColumn Property="x => x.InvoiceNo" Title="@L["InvoiceNo"]">
                 <CellTemplate>
                     <MudLink Href="@($"/pages/TrdBx/Invoices/{context.Item.Id}/view?returnUrl={Uri.EscapeDataString(Navigation.Uri)}")"
                     Typo="Typo.body2">@context.Item.InvoiceNo</MudLink>
                 </CellTemplate>
-            </PropertyColumn>
+        </PropertyColumn>
 
         <TemplateColumn Title="@L["Previous"]" Sortable="false" headerStyle="width:180px">
             <CellTemplate>
@@ -146,7 +143,6 @@
                                 Color="Color.Default"
                                 Size="Size.Small"
                                 Disabled="!(_accessRights.ChangeStatus && (context.Item.IStatus is (IStatus.Draft or IStatus.SentToTax or IStatus.Ready)))"
-
                                 OnClick="@(() => OnSetNextStatus(context.Item))"
                                 Class="ms-1" />
             </CellTemplate>
@@ -178,7 +174,7 @@
         <MudText>@AppStrings.Loading</MudText>
     </LoadingContent>
     <PagerContent>
-        <MudDataGridPager PageSizeOptions="@(new int[]{10,15,30,50,100})" />
+        <MudDataGridPager PageSizeOptions="@(new int[]{10,15,30,50,100,500})" />
     </PagerContent>
 </MudDataGrid>
 
@@ -254,38 +250,12 @@
     }
 
 
-    @* private Task OnView(InvoiceDto dto)
-    {
-        Navigation.NavigateTo($"/pages/TrdBx/Invoices/{dto.Id}/test?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
-        //Navigation.NavigateTo($"/pages/TrdBx/Invoices/{dto.Id}/view");
-        return Task.CompletedTask;
-    }  *@
-
     private Task OnEdit(InvoiceDto dto)
     {
         Navigation.NavigateTo($"/pages/TrdBx/Invoices/{dto.Id}/edit?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
         return Task.CompletedTask;
     } 
 
-    private Task OnEditx(InvoiceDto dto)
-    {
-   var command = ObjectMapper.Map<UpdateInvoiceCommand>(dto);
-  
-        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
-
-        return DialogServiceHelper.ShowDialogAsync<InvoiceEditFormDialog>(
-            L["Update Service Price"],
-            async _ =>
-            {
-                await _table.ReloadServerData();
-                 _selectedItems.Clear();
-            },
-			p =>
-			{
-				p.Add(x => x._model, command);
-			},
-			options); 
-    } 
 
     private Task OnAddPayment(InvoiceDto dto)
     {
@@ -480,21 +450,8 @@
 		{
 			_downloading = false;
 		}
-}
-    private Task OnDelete(InvoiceDto dto)
-    {
-        var contentText = string.Format(AppStrings.DeleteConfirmationWithId, dto.InvoiceNo);
-        var command = new DeleteInvoiceCommand([dto.Id]);
-          return DialogServiceHelper.ShowDeleteConfirmationDialogAsync(
-            command,
-            AppStrings.DeleteConfirmationTitle,
-            contentText,
-            async () =>
-            {
-                 await _table.ReloadServerData();
-                _selectedItems.Clear();
-            });
-    }
+        }
+
 
     private Task OnDeleteChecked()
     {

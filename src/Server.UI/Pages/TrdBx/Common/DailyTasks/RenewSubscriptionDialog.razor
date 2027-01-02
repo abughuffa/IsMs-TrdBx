@@ -39,8 +39,9 @@
         </MudForm>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel">@AppStrings.Cancel</MudButton>
         <MudLoadingButton Loading="@_submitting" OnClick="Submit">@AppStrings.Save</MudLoadingButton>
+                <MudButton Color="Color.Primary" DropShadow="false" OnClick="Cancel" Disabled="@_submitting">@AppStrings.Cancel</MudButton>
+
     </DialogActions>
 </MudDialog>
 

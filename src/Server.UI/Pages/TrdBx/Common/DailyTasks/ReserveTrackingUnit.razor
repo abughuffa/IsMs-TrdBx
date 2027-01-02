@@ -47,8 +47,9 @@
                 </MudForm>
             </MudCardContent>
             <MudCardActions Class="d-flex justify-end gap-2">
-                <MudButton Color="Color.Primary" DropShadow="false" OnClick="Cancel">@AppStrings.Cancel</MudButton>
                 <MudLoadingButton Color="Color.Primary" DropShadow="false" Loading="@_submiting" OnClick="Submit">@AppStrings.Submit</MudLoadingButton>
+                           <MudButton Color="Color.Primary" DropShadow="false" OnClick="Cancel">@AppStrings.Cancel</MudButton>
+
             </MudCardActions>
         </MudCard>
     }

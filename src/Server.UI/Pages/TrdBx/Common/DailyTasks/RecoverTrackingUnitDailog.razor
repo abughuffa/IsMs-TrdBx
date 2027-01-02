@@ -55,7 +55,6 @@
         
     </DialogContent>
     <DialogActions>
-        <MudButton Color="Color.Primary" DropShadow="false" OnClick="Cancel">@AppStrings.Cancel</MudButton>
         <MudLoadingButton 
             Color="Color.Primary" 
             DropShadow="false" 
@@ -63,6 +62,8 @@
             OnClick="Submit">
             @AppStrings.Submit
         </MudLoadingButton>
+                        <MudButton Color="Color.Primary" DropShadow="false" OnClick="Cancel" Disabled="@_submitting">@AppStrings.Cancel</MudButton>
+
     </DialogActions>
 </MudDialog>
 

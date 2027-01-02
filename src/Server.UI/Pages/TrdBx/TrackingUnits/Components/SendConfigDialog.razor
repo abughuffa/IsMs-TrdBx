@@ -64,7 +64,6 @@
         }
     </DialogContent>
     <DialogActions>
-        <MudButton Color="Color.Primary" DropShadow="false" OnClick="Cancel" Disabled="@_isLoading">@AppStrings.Cancel</MudButton>
         <MudLoadingButton 
             Color="Color.Primary" 
             DropShadow="false" 
@@ -73,6 +72,8 @@
             Disabled="_isLoading || _isDataLoading">
             @AppStrings.Send
         </MudLoadingButton>
+                <MudButton Color="Color.Primary" DropShadow="false" OnClick="Cancel" Disabled="@_isLoading">@AppStrings.Cancel</MudButton>
+
     </DialogActions>
 </MudDialog>
 
