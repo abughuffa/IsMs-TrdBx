@@ -57,7 +57,7 @@
         <TemplateColumn HeaderStyle="width:60px" Title="@AppStrings.Actions" Sortable="false">
             <CellTemplate>
                     <MudIconButton Variant="Variant.Outlined"
-                                   Disabled="@_accessRights.Edit"
+                                   Disabled="@(!_accessRights.Edit)"
                                    Icon="@Icons.Material.Filled.Edit"
                                    Size="Size.Small"
                                    Color="Color.Surface"
