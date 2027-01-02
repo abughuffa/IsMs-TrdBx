@@ -41,9 +41,10 @@
                     </MudEnumSelect>
                 </MudStack>
             </MudStack>
-            <MudStack Spacing="0" AlignItems="AlignItems.End">
+            <MudStack Spacing="3" AlignItems="AlignItems.End">
                 <MudToolBar Dense WrapContent="true" Class="py-1 px-0">
-                    <MudButton Disabled="@_loading"
+                    <MudButton 
+                            Disabled="@_loading"
                                OnClick="@(() => OnRefresh())"
                                StartIcon="@Icons.Material.Outlined.Refresh">
                         @AppStrings.Refresh
@@ -66,7 +67,11 @@
                         }
                     @if (_accessRights.Delete)
                         {
-                            <MudMenu TransformOrigin="Origin.BottomRight" AnchorOrigin="Origin.BottomRight" EndIcon="@Icons.Material.Filled.MoreVert" Label="@AppStrings.More">
+                            <MudMenu
+                            TransformOrigin="Origin.BottomRight" 
+                             AnchorOrigin="Origin.BottomRight" 
+                             EndIcon="@Icons.Material.Filled.MoreVert" 
+                             Label="@AppStrings.More">
                                 <MudMenuItem Disabled="@(!(_selectedItems.Count > 0))"
                                     OnClick="OnDeleteChecked">
                                     @AppStrings.Delete
@@ -75,8 +80,13 @@
                         }
                 </MudToolBar>
                 <MudStack Row Spacing="1">
-                        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Value="@Query.Keyword" Placeholder="@AppStrings.Search" Adornment="Adornment.End"
-                                      AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Small">
+                        <MudTextField T="string" 
+                        ValueChanged="@(s => OnSearch(s))" 
+                        Value="@Query.Keyword" 
+                        Placeholder="@AppStrings.Search" 
+                        Adornment="Adornment.End"
+                                      AdornmentIcon="@Icons.Material.Filled.Search" 
+                                      IconSize="Size.Small">
                         </MudTextField>
                 </MudStack>
             </MudStack>
