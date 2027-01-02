@@ -4,10 +4,8 @@ namespace CleanArchitecture.Blazor.Application.Features.WialonApis.Commands;
 /// <summary>
 /// Command to update a unit's phone number (SIM card number)
 /// </summary>
-public record UpdateUnitPhoneCommand : IRequest<Result<bool>>, IRequirePermission
+public record UpdateUnitPhoneCommand : IRequest<Result<bool>>
 {
-    public string RequiredPermission => Permissions.WialonSettings.Manage;
-
     /// <summary>
     /// ID of the unit to update
     /// </summary>

@@ -130,7 +130,7 @@
 
         <TemplateColumn HeaderStyle="width:60px" Sortable="false">
             <CellTemplate>
-                @if (_accessRights.Accept || _accessRights.Reject || _accessRights.UnReject)
+                @if (_accessRights.Delete)
                 {
                     <MudMenu Icon="@Icons.Material.Filled.Edit" Variant="Variant.Filled" Size="Size.Small"
                              Dense="true"

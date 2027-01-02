@@ -7,10 +7,8 @@ namespace CleanArchitecture.Blazor.Application.Features.Customers.Commands.SyncT
 /// Links an available customer that has no Wialon user yet to Wialon: finds its user (by user
 /// name) and unit group, creating whatever is missing, and stores WUserId / WUnitGroupId.
 /// </summary>
-public class SyncCustomerToWialonCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class SyncCustomerToWialonCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.Customers.Edit;
-
     [Display(Name = "Id")]
     public int Id { get; set; }
 

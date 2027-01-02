@@ -3,10 +3,8 @@ using CleanArchitecture.Blazor.Application.Features.CusPrices.Caching;
 
 namespace CleanArchitecture.Blazor.Application.Features.CusPrices.Commands.Delete;
 
-public class DeleteCusPriceCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
+public class DeleteCusPriceCommand : ICacheInvalidatorRequest<Result>
 {
-    public string RequiredPermission => Permissions.CusPrices.Delete;
-
     public int[] Id { get; }
     public string CacheKey => CusPriceCacheKey.GetAllCacheKey;
     public IEnumerable<string> Tags => CusPriceCacheKey.Tags;

@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Domain.Entities;
 
 namespace CleanArchitecture.Blazor.Application.Features.SProviders.Commands.Import;
 
-public class ImportSProvidersCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class ImportSProvidersCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.SProviders.Import;
-
     public string FileName { get; set; }
     public byte[] Data { get; set; }
     public string CacheKey => SProviderCacheKey.GetAllCacheKey;

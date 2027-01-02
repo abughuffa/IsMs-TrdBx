@@ -215,7 +215,7 @@
 	// Create tenant event handler
 	private Task OnCreateTenant()
 	{
-		return ShowEditTenantDialog(new AddEditTenantCommand { IsNew = true }, L["Create a new Tenant"]);
+		return ShowEditTenantDialog(new AddEditTenantCommand(), L["Create a new Tenant"]);
 	}
 
 	// Edit tenant event handler

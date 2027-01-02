@@ -2,10 +2,8 @@
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.SimCards.Commands.SetUsed;
 
-public class SetUsedSimCardCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class SetUsedSimCardCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.SimCards.Edit;
-
     [Display(Name = "Id")]
     public int Id { get; set; }
 

@@ -7,10 +7,8 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.Import;
 
-public class ImportTrackingUnitsCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class ImportTrackingUnitsCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.TrackingUnits.Import;
-
     public string FileName { get; set; }
     public byte[] Data { get; set; }
     public string CacheKey => TrackingUnitCacheKey.GetAllCacheKey;

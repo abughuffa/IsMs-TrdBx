@@ -4,10 +4,8 @@ namespace CleanArchitecture.Blazor.Application.Features.WialonApis.Commands;
 /// <summary>
 /// Command to create a new user
 /// </summary>
-public record CreateUserCommand : IRequest<Result<bool>>, IRequirePermission
+public record CreateUserCommand : IRequest<Result<bool>>
 {
-    public string RequiredPermission => Permissions.WialonSettings.Manage;
-
     /// <summary>
     /// ID of the creator/parent resource
     /// </summary>

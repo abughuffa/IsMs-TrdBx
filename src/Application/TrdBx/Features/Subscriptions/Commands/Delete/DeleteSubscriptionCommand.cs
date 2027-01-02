@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Domain.Events;
 
 namespace CleanArchitecture.Blazor.Application.Features.Subscriptions.Commands.Delete;
 
-public class DeleteSubscriptionCommand:  ICacheInvalidatorRequest<Result>, IRequirePermission
+public class DeleteSubscriptionCommand:  ICacheInvalidatorRequest<Result>
 {
-    public string RequiredPermission => Permissions.Subscriptions.Delete;
-
   public int[] Id {  get; }
    public IEnumerable<string> Tags => SubscriptionCacheKey.Tags;
   public DeleteSubscriptionCommand(int[] id)

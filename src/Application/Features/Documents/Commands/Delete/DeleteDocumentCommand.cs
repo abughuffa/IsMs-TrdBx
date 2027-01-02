@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Application.Features.Documents.Caching;
 
 namespace CleanArchitecture.Blazor.Application.Features.Documents.Commands.Delete;
 
-public class DeleteDocumentCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
+public class DeleteDocumentCommand : ICacheInvalidatorRequest<Result>
 {
-    public string RequiredPermission => Permissions.Documents.Delete;
-
     public DeleteDocumentCommand(int[] id)
     {
         Id = id;

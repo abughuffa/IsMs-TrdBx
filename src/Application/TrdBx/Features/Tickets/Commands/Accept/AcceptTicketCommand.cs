@@ -6,10 +6,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CleanArchitecture.Blazor.Application.Features.Tickets.Commands.Accept;
 
-public class AcceptTicketCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
+public class AcceptTicketCommand : ICacheInvalidatorRequest<Result>
 {
-    public string RequiredPermission => Permissions.Tickets.Accept;
-
     [Display(Name = "Id")] public int Id { get; set; }
 
      public IEnumerable<string> Tags => TicketCacheKey.Tags;

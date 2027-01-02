@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Domain.Events;
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.Delete;
 
-public class DeleteTrackingUnitCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
+public class DeleteTrackingUnitCommand : ICacheInvalidatorRequest<Result>
 {
-    public string RequiredPermission => Permissions.TrackingUnits.Delete;
-
     public int[] Id { get; }
      public IEnumerable<string> Tags => TrackingUnitCacheKey.Tags;
     public DeleteTrackingUnitCommand(int[] id)

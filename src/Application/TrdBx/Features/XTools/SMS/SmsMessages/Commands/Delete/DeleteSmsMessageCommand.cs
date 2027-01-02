@@ -3,10 +3,8 @@ using CleanArchitecture.Blazor.Domain.Events;
 
 namespace CleanArchitecture.Blazor.Application.Features.SmsMessages.Commands.Delete;
 
-public class DeleteSmsMessageCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
+public class DeleteSmsMessageCommand : ICacheInvalidatorRequest<Result>
 {
-    public string RequiredPermission => Permissions.SmsMessages.Delete;
-
     public int[] Id { get; }
      public IEnumerable<string> Tags => SmsMessageCacheKey.Tags;
     public DeleteSmsMessageCommand(int[] id)

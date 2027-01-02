@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Domain.Events;
 
 namespace CleanArchitecture.Blazor.Application.Features.SimCards.Commands.Delete;
 
-public class DeleteSimCardCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
+public class DeleteSimCardCommand : ICacheInvalidatorRequest<Result>
 {
-    public string RequiredPermission => Permissions.SimCards.Delete;
-
     public int[] Id { get; }
      public IEnumerable<string> Tags => SimCardCacheKey.Tags;
     public DeleteSimCardCommand(int[] id)

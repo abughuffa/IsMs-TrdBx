@@ -4,10 +4,8 @@ namespace CleanArchitecture.Blazor.Application.Features.WialonApis.Commands;
 /// <summary>
 /// Command to update a unit's access password
 /// </summary>
-public record UpdateUnitPasswordCommand : IRequest<Result<bool>>, IRequirePermission
+public record UpdateUnitPasswordCommand : IRequest<Result<bool>>
 {
-    public string RequiredPermission => Permissions.WialonSettings.Manage;
-
     /// <summary>
     /// ID of the unit to update
     /// </summary>

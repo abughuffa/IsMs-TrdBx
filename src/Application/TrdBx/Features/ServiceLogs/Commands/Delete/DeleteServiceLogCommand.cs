@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Domain.Events;
 
 namespace CleanArchitecture.Blazor.Application.Features.ServiceLogs.Commands.Delete;
 
-public class DeleteServiceLogCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
+public class DeleteServiceLogCommand : ICacheInvalidatorRequest<Result>
 {
-    public string RequiredPermission => Permissions.ServiceLogs.Import;
-
     public int[] Id { get; }
      public IEnumerable<string> Tags => ServiceLogCacheKey.Tags;
     public DeleteServiceLogCommand(int[] id)

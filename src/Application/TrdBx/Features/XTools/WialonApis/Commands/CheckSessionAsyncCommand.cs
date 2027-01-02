@@ -3,10 +3,7 @@ using CleanArchitecture.Blazor.Application.Common.Interfaces;
 
 namespace CleanArchitecture.Blazor.Application.Features.WialonApis.Commands.CheckSession;
 
-public record CheckSessionAsyncCommand : IRequest<Result<bool>>, IRequirePermission
-{
-    public string RequiredPermission => Permissions.WialonSettings.View;
-}
+public record CheckSessionAsyncCommand : IRequest<Result<bool>>;
 
 public class CheckSessionAsyncCommandHandler : IRequestHandler<CheckSessionAsyncCommand, Result<bool>>
 {

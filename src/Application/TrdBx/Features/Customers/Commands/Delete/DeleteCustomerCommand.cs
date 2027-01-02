@@ -2,10 +2,8 @@
 
 namespace CleanArchitecture.Blazor.Application.Features.Customers.Commands.Delete;
 
-public class DeleteCustomerCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class DeleteCustomerCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.Customers.Delete;
-
     public int[] Id { get; }
     public string CacheKey => CustomerCacheKey.GetAllCacheKey;
     public IEnumerable<string> Tags => CustomerCacheKey.Tags;

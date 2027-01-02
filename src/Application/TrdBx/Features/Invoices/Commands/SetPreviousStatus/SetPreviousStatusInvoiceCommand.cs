@@ -3,10 +3,8 @@ using CleanArchitecture.Blazor.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.Invoices.Commands.SetPreviousStatus;
 
-public class SetPreviousStatusInvoiceCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class SetPreviousStatusInvoiceCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.Invoices.ChangeStatus;
-
     [Display(Name = "Id")]
     public int Id { get; }
     public string CacheKey => InvoiceCacheKey.GetAllCacheKey;

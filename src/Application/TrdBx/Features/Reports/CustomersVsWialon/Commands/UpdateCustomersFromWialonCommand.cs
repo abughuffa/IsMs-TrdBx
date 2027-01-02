@@ -10,10 +10,8 @@ namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.CustomersV
 /// unit group are matched exactly as the report matches them. The account name is not copied: a user that was never
 /// given its own account is in somebody else's.
 /// </summary>
-public sealed class UpdateCustomersFromWialonCommand : ICacheInvalidatorRequest<Result<UpdateCustomersFromWialonResult>>, IRequirePermission
+public sealed class UpdateCustomersFromWialonCommand : ICacheInvalidatorRequest<Result<UpdateCustomersFromWialonResult>>
 {
-    public string RequiredPermission => Permissions.Reports.SyncCustomers;
-
     public required IReadOnlyCollection<int> CustomerIds { get; init; }
     public string CacheKey => CustomerCacheKey.GetAllCacheKey;
     public IEnumerable<string> Tags => CustomerCacheKey.Tags;

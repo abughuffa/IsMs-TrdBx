@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Domain.Enums;
 
 namespace CleanArchitecture.Blazor.Application.Features.WialonTasks.Commands.Import;
 
-public class ImportWialonTasksCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class ImportWialonTasksCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.WialonTasks.Execute;
-
     public string FileName { get; set; }
     public byte[] Data { get; set; }
     public string CacheKey => WialonTaskCacheKey.GetAllCacheKey;

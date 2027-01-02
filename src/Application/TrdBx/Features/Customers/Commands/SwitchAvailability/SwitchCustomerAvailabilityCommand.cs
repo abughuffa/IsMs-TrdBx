@@ -2,10 +2,8 @@
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.Customers.Commands.SwitchAvailability;
 
-public class SwitchCustomerAvailabilityCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class SwitchCustomerAvailabilityCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.Customers.Edit;
-
     [Display(Name = "Id")]
     public int Id { get; set; }
 

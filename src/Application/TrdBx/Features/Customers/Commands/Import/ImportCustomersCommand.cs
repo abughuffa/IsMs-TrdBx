@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Domain.Enums;
 
 namespace CleanArchitecture.Blazor.Application.Features.Customers.Commands.Import;
 
-public class ImportCustomersCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class ImportCustomersCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.Customers.Import;
-
     public string FileName { get; set; }
     public byte[] Data { get; set; }
     public string CacheKey => CustomerCacheKey.GetAllCacheKey;

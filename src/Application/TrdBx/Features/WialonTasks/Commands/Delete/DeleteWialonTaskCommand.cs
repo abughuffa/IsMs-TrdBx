@@ -3,10 +3,8 @@ using CleanArchitecture.Blazor.Domain.Events;
 
 namespace CleanArchitecture.Blazor.Application.Features.WialonTasks.Commands.Delete;
 
-public class DeleteWialonTaskCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
+public class DeleteWialonTaskCommand : ICacheInvalidatorRequest<Result>
 {
-    public string RequiredPermission => Permissions.WialonTasks.Delete;
-
     public int[] Id { get; }
      public IEnumerable<string> Tags => WialonTaskCacheKey.Tags;
     public DeleteWialonTaskCommand(int[] id)

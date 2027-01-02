@@ -4,10 +4,7 @@ using CleanArchitecture.Blazor.Domain;
 
 namespace CleanArchitecture.Blazor.Application.Features.WialonApis.Commands.Login;
 
-public record LoginAsyncCommand : IRequest<Result<WialonLoginResult>>, IRequirePermission
-{
-    public string RequiredPermission => Permissions.WialonSettings.Manage;
-}
+public record LoginAsyncCommand : IRequest<Result<WialonLoginResult>>;
 
 public class LoginAsyncCommandHandler : IRequestHandler<LoginAsyncCommand, Result<WialonLoginResult>>
 {

@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Domain.Events;
 
 namespace CleanArchitecture.Blazor.Application.Features.SmsConfigTemplates.Commands.Delete;
 
-public class DeleteSmsConfigTemplateCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
+public class DeleteSmsConfigTemplateCommand : ICacheInvalidatorRequest<Result>
 {
-    public string RequiredPermission => Permissions.SmsConfigTemplates.Delete;
-
     public int[] Id { get; }
      public IEnumerable<string> Tags => SmsConfigTemplateCacheKey.Tags;
     public DeleteSmsConfigTemplateCommand(int[] id)

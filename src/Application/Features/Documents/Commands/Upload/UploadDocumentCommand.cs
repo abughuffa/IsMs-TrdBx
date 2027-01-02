@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Application.Features.Documents.Caching;
 
 namespace CleanArchitecture.Blazor.Application.Features.Documents.Commands.Upload;
 
-public class UploadDocumentCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class UploadDocumentCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.Documents.Create;
-
     public UploadDocumentCommand(List<UploadRequest> uploadRequests)
     {
         UploadRequests = uploadRequests;

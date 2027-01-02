@@ -5,10 +5,8 @@ namespace CleanArchitecture.Blazor.Application.Features.WialonApis.Commands;
 /// <summary>
 /// Command to create a new resource in Wialon
 /// </summary>
-public record CreateResourceCommand : IRequest<Result<bool>>, IRequirePermission
+public record CreateResourceCommand : IRequest<Result<bool>>
 {
-    public string RequiredPermission => Permissions.WialonSettings.Manage;
-
     /// <summary>
     /// ID of the creator/parent resource
     /// </summary>

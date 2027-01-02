@@ -4,10 +4,8 @@ using System.ComponentModel.DataAnnotations;
 using CleanArchitecture.Blazor.Application.Common.Services;
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.MarkTrackingUnitAsUsed;
 
-public class MarkTrackingUnitAsUsedCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class MarkTrackingUnitAsUsedCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.TrackingUnits.MarkAsUsed;
-
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
 

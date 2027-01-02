@@ -4,10 +4,8 @@ namespace CleanArchitecture.Blazor.Application.Features.WialonApis.Commands;
 /// <summary>
 /// Command to update the Wialon API token
 /// </summary>
-public record UpdateTokenCommand : IRequest<Result<bool>>, IRequirePermission
+public record UpdateTokenCommand : IRequest<Result<bool>>
 {
-    public string RequiredPermission => Permissions.WialonSettings.Manage;
-
     /// <summary>
     /// New API token to use
     /// </summary>

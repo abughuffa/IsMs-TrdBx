@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Domain.Events;
 
 namespace CleanArchitecture.Blazor.Application.Features.Tickets.Commands.Delete;
 
-public class DeleteTicketCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
+public class DeleteTicketCommand : ICacheInvalidatorRequest<Result>
 {
-    public string RequiredPermission => Permissions.Tickets.Delete;
-
     public int[] Id { get; }
      public IEnumerable<string> Tags => TicketCacheKey.Tags;
     public DeleteTicketCommand(int[] id)

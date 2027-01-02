@@ -9,10 +9,8 @@ namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.CustomersV
 /// Sets WUserId and WUnitGroupId to null on customers that are only local, so "Sync to Wialon" accepts them again.
 /// Wialon is read again first: a customer whose user is found there keeps its ids. Nothing is changed on Wialon.
 /// </summary>
-public sealed class ClearCustomerWialonIdsCommand : ICacheInvalidatorRequest<Result<ClearCustomerWialonIdsResult>>, IRequirePermission
+public sealed class ClearCustomerWialonIdsCommand : ICacheInvalidatorRequest<Result<ClearCustomerWialonIdsResult>>
 {
-    public string RequiredPermission => Permissions.Reports.SyncCustomers;
-
     public required IReadOnlyCollection<int> CustomerIds { get; init; }
     public string CacheKey => CustomerCacheKey.GetAllCacheKey;
     public IEnumerable<string> Tags => CustomerCacheKey.Tags;
