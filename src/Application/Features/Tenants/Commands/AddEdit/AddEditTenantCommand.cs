@@ -11,6 +11,8 @@ namespace CleanArchitecture.Blazor.Application.Features.Tenants.Commands.AddEdit
 
 public class AddEditTenantCommand : ICacheInvalidatorRequest<Result<string>>
 {
+ /// <summary>Set when creating: the id is generated up front, so it cannot tell a new tenant from an existing one.</summary>
+ public bool IsNew { get; set; }
  [Display(Name="Tenant Id")] public string Id { get; set; } = Guid.NewGuid().ToString();
  [Display(Name="Tenant Name")] public string? Name { get; set; }
  [Display(Name = "Description")] public string? Description { get; set; }
@@ -37,14 +39,16 @@ public class AddEditTenantCommandHandler : IRequestHandler<AddEditTenantCommand,
  public async ValueTask<Result<string>> Handle(AddEditTenantCommand request, CancellationToken cancellationToken)
  {
  await using var db = await _dbContextFactory.CreateAsync(cancellationToken);
- var item = await db.Tenants.FindAsync(new object[] { request.Id }, cancellationToken);
- if (item is null)
+ Tenant? item;
+ if (request.IsNew)
  {
  item = _objectMapper.Map<Tenant>(request);
  await db.Tenants.AddAsync(item, cancellationToken);
  }
  else
  {
+ item = await db.Tenants.FindAsync(new object[] { request.Id }, cancellationToken);
+ if (item is null) return await Result<string>.FailureAsync(AppText.Get("Tenant not found"));
  item = _objectMapper.Map(request, item);
  }
  await db.SaveChangesAsync(cancellationToken);

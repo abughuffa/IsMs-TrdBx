@@ -160,7 +160,12 @@
                 if (list.Any())
                 {
                     var uploadCommand = new UploadDocumentCommand(list);
-                    await Mediator.Send(uploadCommand);
+                    var result = await Mediator.Send(uploadCommand);
+                    if (!result.Succeeded)
+                    {
+                        Snackbar.Add(result.ErrorMessage, Severity.Error);
+                        return;
+                    }
                     await Clear();
                     MudDialog.Close(DialogResult.Ok(true));
                 }

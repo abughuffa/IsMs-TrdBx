@@ -211,6 +211,9 @@
   <data name="Insufficient permissions to switch to this tenant" xml:space="preserve">
     <value>الصلاحيات غير كافية للتبديل إلى هذا المستأجر</value>
   </data>
+  <data name="Tenant not found" xml:space="preserve">
+    <value>المستأجر غير موجود</value>
+  </data>
   <data name="User or tenant not found" xml:space="preserve">
     <value>المستخدم أو المستأجر غير موجود</value>
   </data>
