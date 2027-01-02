@@ -11,10 +11,8 @@ namespace CleanArchitecture.Blazor.Application.Features.Invoices.Commands.Create
 /// Invoices the given deserved service logs to one customer, with one invoice for each invoice type among them.
 /// All or nothing: one service log that cannot be invoiced refuses the whole request.
 /// </summary>
-public class CreateServiceLogInvoicesCommand : ICacheInvalidatorRequest<Result<CreateServiceLogInvoicesResult>>, IRequirePermission
+public class CreateServiceLogInvoicesCommand : ICacheInvalidatorRequest<Result<CreateServiceLogInvoicesResult>>
 {
-    public string RequiredPermission => Permissions.Invoices.Create;
-
     public required IReadOnlyCollection<int> Ids { get; init; }
 
     /// <summary>The customer on the invoices: the service logs' own customer, or their Advanced parent.</summary>
