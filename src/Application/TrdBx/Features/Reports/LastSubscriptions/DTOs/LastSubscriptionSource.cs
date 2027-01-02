@@ -26,7 +26,6 @@ public sealed class LastSubscriptionSource
     public required DateOnly SsDate { get; init; }
     public required DateOnly SeDate { get; init; }
     public decimal DailyFees { get; init; }
-    public int CaseCode { get; init; }
     public bool Invoiced { get; init; }
 
     // Its service log

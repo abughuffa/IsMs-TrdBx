@@ -64,9 +64,9 @@ public class RenewSubscriptionCommandTests : DailyTaskCommandTestBase
         await ShouldHaveRenewedAsync(key, label);
     }
 
-    private ValueTask<Result<RenewSubscriptionResult>> RenewAsync(DateOnly taskDate, bool expiredOnly, params int[] ids) =>
+    private ValueTask<Result<RenewSubscriptionResult>> RenewAsync(DateOnly taskDate, params int[] ids) =>
         new RenewSubscriptionCommandHandler(Db.Factory.Object, Services.Object)
-            .Handle(new RenewSubscriptionCommand { Ids = ids, TsDate = taskDate, ExpiredOnly = expiredOnly }, CancellationToken.None);
+            .Handle(new RenewSubscriptionCommand { Ids = ids, TsDate = taskDate }, CancellationToken.None);
 
     private Task SeedUnitAsync(int id, UStatus status, DateOnly end, int customerId = 2) => Db.SeedAsync(new TrackingUnit
     {
@@ -94,7 +94,7 @@ public class RenewSubscriptionCommandTests : DailyTaskCommandTestBase
         Services.Setup(s => s.PriceResolverForCustomerAsync(It.IsAny<IApplicationDbContext>(), 4, It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("no price"));
 
-        var result = await RenewAsync(TaskDate, false, 1, 2, 3, 3, 4, 5, 99);
+        var result = await RenewAsync(TaskDate, 1, 2, 3, 3, 4, 5, 99);
 
         result.Succeeded.Should().BeTrue();
         result.Data!.Renewed.Should().Be(2);
@@ -110,22 +110,97 @@ public class RenewSubscriptionCommandTests : DailyTaskCommandTestBase
     {
         await SeedAsync(UStatus.InstalledInactive);
 
-        var result = await RenewAsync(TaskDate, false, 1);
+        var result = await RenewAsync(TaskDate, 1);
 
         result.Succeeded.Should().BeFalse();
         result.ErrorMessage.Should().StartWith("SN-1:");
     }
 
-    [Test]
-    public async Task ExpiredOnly_RefusesAUnitThatWasRenewedMeanwhile()
-    {
-        var today = DateOnly.FromDateTime(DateTime.Now);
-        await SeedUnitAsync(1, UStatus.InstalledActive, today.AddDays(-1));
-        await SeedUnitAsync(2, UStatus.InstalledActive, today);
+    // ---- From the Last Subscriptions report ----
 
-        var result = await RenewAsync(new DateOnly(today.Year + 1, 6, 1), true, 1, 2);
+    private static readonly DateOnly Today = new(2026, 6, 10);
+
+    private async Task<Result<RenewSubscriptionResult>> RenewFromReportAsync(DateOnly taskDate, bool annual, params int[] ids)
+    {
+        int[] shown;
+        await using (var context = Db.CreateContext())
+            shown = await context.Subscriptions.Select(s => s.Id).ToArrayAsync();
+        return await RenewShownAsync(taskDate, annual, shown, ids);
+    }
+
+    private async Task<Result<RenewSubscriptionResult>> RenewShownAsync(DateOnly taskDate, bool annual, int[] shown, int[] ids) =>
+        await new RenewSubscriptionCommandHandler(Db.Factory.Object, Services.Object).Handle(
+            new RenewSubscriptionCommand { Ids = ids, TsDate = taskDate, CreateAnnualSub = annual, ShownSubscriptionIds = shown, Today = Today },
+            CancellationToken.None);
+
+    private async Task<Subscription> NewestAsync(int unitId)
+    {
+        await using var context = Db.CreateContext();
+        return await context.Subscriptions.Where(s => s.TrackingUnitId == unitId).OrderByDescending(s => s.Id).FirstAsync();
+    }
+
+    [TestCase(false, 2026)]
+    [TestCase(true, 2026)]
+    [TestCase(false, 2027)] // the task date does not move the end to another year
+    public async Task Report_NotExpired_IsRenewedToTheEndOfTheCurrentYear(bool annual, int taskYear)
+    {
+        await SeedUnitAsync(1, UStatus.InstalledActiveGprs, new DateOnly(2026, 9, 30));
+
+        var result = await RenewFromReportAsync(new DateOnly(taskYear, 6, 10), annual, 1);
+
+        result.Data!.Renewed.Should().Be(1);
+        var renewal = await NewestAsync(1);
+        renewal.SsDate.Should().Be(new DateOnly(2026, 10, 1));
+        renewal.SeDate.Should().Be(new DateOnly(2026, 12, 31));
+        renewal.Days.Should().Be(92);
+    }
+
+    [Test]
+    public async Task Report_Expired_CanStillGetAnAnnualSubscription()
+    {
+        await SeedUnitAsync(1, UStatus.InstalledActive, Today.AddDays(-1));
+
+        await RenewFromReportAsync(Today, true, 1);
+
+        (await NewestAsync(1)).SeDate.Should().Be(new DateOnly(2027, 6, 9));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task Report_ExpiredLongAgo_IsRenewedToTheEndOfTheCurrentYear(bool annual)
+    {
+        await SeedUnitAsync(1, UStatus.InstalledActiveGprs, new DateOnly(2024, 3, 31));
+
+        await RenewFromReportAsync(Today, annual, 1);
+
+        var renewal = await NewestAsync(1);
+        renewal.SsDate.Should().Be(new DateOnly(2024, 4, 1));
+        renewal.SeDate.Should().Be(new DateOnly(2026, 12, 31));
+    }
+
+    [Test]
+    public async Task Report_RefusesASubscriptionThatCoversTheCurrentYear()
+    {
+        await SeedUnitAsync(1, UStatus.InstalledActive, new DateOnly(2026, 12, 30));
+        await SeedUnitAsync(2, UStatus.InstalledActive, new DateOnly(2026, 12, 31));
+
+        var result = await RenewFromReportAsync(new DateOnly(2027, 6, 1), false, 1, 2);
 
         result.Data!.Renewed.Should().Be(1);
         result.Data.Failures.Should().ContainSingle().Which.Should().StartWith("SN-2:");
+    }
+
+    [Test]
+    public async Task Report_RefusesAUnitThatWasRenewedMeanwhile()
+    {
+        await SeedUnitAsync(1, UStatus.InstalledActive, new DateOnly(2025, 9, 30));
+        var shown = (await NewestAsync(1)).Id;
+        // The annual renewal ends on 2026-09-30, so the date alone would allow another one.
+        (await RenewShownAsync(Today, true, [shown], [1])).Succeeded.Should().BeTrue();
+
+        var again = await RenewShownAsync(Today, true, [shown], [1]);
+
+        again.Succeeded.Should().BeFalse();
+        again.ErrorMessage.Should().StartWith("SN-1:");
     }
 }

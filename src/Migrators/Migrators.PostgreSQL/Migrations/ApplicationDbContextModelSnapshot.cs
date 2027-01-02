@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231192034_LoginAudits";
+    public override string LastMigrationId => "20270102102852_SubscriptionCaseCodeRemoved";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1283,10 +1283,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("id");
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
-
-                b.Property<int>("CaseCode")
-                    .HasColumnType("integer")
-                    .HasColumnName("CaseCode");
 
                 b.Property<decimal>("DailyFees")
                     .HasPrecision(12, 8)

@@ -120,9 +120,6 @@
   <data name="Amount" xml:space="preserve">
     <value>القيمة</value>
   </data>
-  <data name="CaseCode" xml:space="preserve">
-    <value>كود الحالة</value>
-  </data>
   <data name="DailyFees" xml:space="preserve">
     <value>الرسوم اليومية</value>
   </data>

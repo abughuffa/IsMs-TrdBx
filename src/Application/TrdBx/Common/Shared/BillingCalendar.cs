@@ -32,6 +32,13 @@ public static class BillingCalendar
         annual ? lastPeriodEnd.AddYears(1) : LastDayOfYear(taskDate);
 
     /// <summary>
+    /// Whether an expired subscription can be renewed for one year: not when that year would already be over,
+    /// and not before it expires.
+    /// </summary>
+    public static bool AnnualRenewalApplies(DateOnly lastPeriodEnd, DateOnly today) =>
+        lastPeriodEnd < today && lastPeriodEnd.AddYears(1) >= today;
+
+    /// <summary>
     /// Daily fee of a renewal, whose end date is a paid day. An annual renewal costs exactly the annual
     /// fee, also when it includes 29 February.
     /// </summary>

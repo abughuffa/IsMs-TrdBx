@@ -11,13 +11,22 @@
                     <MudText>"@_contentText"</MudText>
                 </MudItem>
 
+                @if (!string.IsNullOrEmpty(Note))
+                {
+                    <MudItem md="12">
+                        <MudAlert Severity="MudBlazor.Severity.Info" Dense="true">@Note</MudAlert>
+                    </MudItem>
+                }
 
-                <MudItem md="6">
-                    <MudCheckBox Label="@L["Create Annual Subscription?"]"
-                                 For="@(() => _model.CreateAnnualSub)"
-                                 @bind-Value="_model.CreateAnnualSub">
-                    </MudCheckBox>
-                </MudItem>
+                @if (AnnualAllowed)
+                {
+                    <MudItem md="6">
+                        <MudCheckBox Label="@L["Create Annual Subscription?"]"
+                                     For="@(() => _model.CreateAnnualSub)"
+                                     @bind-Value="_model.CreateAnnualSub">
+                        </MudCheckBox>
+                    </MudItem>
+                }
 
                 <MudItem md="6">
                     <MudDatePicker TitleDateFormat="yyyy-MM-dd" Class="pa-4"
@@ -43,6 +52,9 @@
     [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = default!;
     [EditorRequired][Parameter] public RenewSubscriptionCommand _model { get; set; } = default!;
     [Parameter] public string? _contentText { get; set; } = default!;
+    /// <summary>False when none of the units can get an annual subscription.</summary>
+    [Parameter] public bool AnnualAllowed { get; set; } = true;
+    [Parameter] public string? Note { get; set; }
 
     private DateTime? _date
     {

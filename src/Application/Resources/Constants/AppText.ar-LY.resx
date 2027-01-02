@@ -2659,9 +2659,6 @@
   <data name="BillingPlan" xml:space="preserve">
     <value>خطة العمل</value>
   </data>
-  <data name="CaseCode" xml:space="preserve">
-    <value>كود الحالة</value>
-  </data>
   <data name="Client" xml:space="preserve">
     <value>العميل</value>
   </data>
@@ -3226,8 +3223,11 @@
   <data name="Unit not found" xml:space="preserve">
     <value>الوحدة غير موجودة</value>
   </data>
-  <data name="The subscription has not expired; it may already have been renewed." xml:space="preserve">
-    <value>لم ينتهِ الاشتراك، وربما تم تجديده بالفعل.</value>
+  <data name="The last subscription has changed since the report was generated; it may already have been renewed." xml:space="preserve">
+    <value>تغيّر آخر اشتراك منذ إنشاء التقرير، وربما تم تجديده بالفعل.</value>
+  </data>
+  <data name="The subscription already covers the current year." xml:space="preserve">
+    <value>الاشتراك يغطي السنة الحالية بالفعل.</value>
   </data>
   <data name="The code {0} is already used by asset {1}." xml:space="preserve">
     <value>الرقم العرفي {0} مستخدم بالفعل في الأصل {1}.</value>

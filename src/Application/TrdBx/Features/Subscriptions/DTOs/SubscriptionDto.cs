@@ -14,8 +14,6 @@ public class SubscriptionDto
     public int ServiceLogId { get; set; }
     [Display(Name = "TrackingUnitId")]
     public int TrackingUnitId { get; set; }
-    [Display(Name = "CaseCode")]
-    public int CaseCode { get; set; }
     [Display(Name = "LastPaidFees")]
     public SubPackageFees LastPaidFees { get; set; }
 

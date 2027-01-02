@@ -31,10 +31,6 @@ public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
             .IsRequired()
             .HasColumnName("TrackingUnitId");
         
-        builder.Property(e => e.CaseCode)
-            .IsRequired()
-            .HasColumnName("CaseCode");
-        
         builder.Property(e => e.LastPaidFees)
             .IsRequired()
             // .HasConversion<string>()

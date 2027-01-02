@@ -51,7 +51,7 @@ public static class LastSubscriptionsReportLoader
             .Where(s => unitIds.Contains(s.TrackingUnitId))
             .Select(s => new
             {
-                s.Id, s.TrackingUnitId, s.ServiceLogId, s.CaseCode, s.Description, s.SsDate, s.SeDate, s.DailyFees,
+                s.Id, s.TrackingUnitId, s.ServiceLogId, s.Description, s.SsDate, s.SeDate, s.DailyFees,
                 Invoiced = context.InvoiceItems.Any(i => i.SubscriptionId == s.Id)
             })
             .ToListAsync(ct);
@@ -99,7 +99,6 @@ public static class LastSubscriptionsReportLoader
                 SsDate = last.SsDate,
                 SeDate = last.SeDate,
                 DailyFees = last.DailyFees,
-                CaseCode = last.CaseCode,
                 Invoiced = last.Invoiced,
                 ServiceLogId = log.Id,
                 ServiceNo = log.ServiceNo,

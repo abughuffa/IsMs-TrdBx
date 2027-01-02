@@ -74,7 +74,6 @@ public class ExportSubscriptionsQueryHandler :
                     {_localizer[_dto.GetMemberDisplayName(x=>x.Id)],item => item.Id},
                     {_localizer[_dto.GetMemberDisplayName(x=>x.ServiceLogId)],item => item.ServiceLogId},
 {_localizer[_dto.GetMemberDisplayName(x=>x.TrackingUnitId)],item => item.TrackingUnitId},
-{_localizer[_dto.GetMemberDisplayName(x=>x.CaseCode)],item => item.CaseCode},
 {_localizer[_dto.GetMemberDisplayName(x=>x.LastPaidFees)],item => item.LastPaidFees},
 {_localizer[_dto.GetMemberDisplayName(x=>x.SsDate)],item => item.SsDate},
 {_localizer[_dto.GetMemberDisplayName(x=>x.SeDate)],item => item.SeDate},

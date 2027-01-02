@@ -38,10 +38,10 @@
             <ReportGenerateButton GeneratedAtUtc="_generatedAtUtc" Loading="_loading" OnClick="LoadAsync" />
             @if (_canRenew)
             {
-                var expired = ExpiredSelected;
+                var renewable = RenewableSelected;
                 <MudButton Variant="Variant.Filled" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Autorenew"
-                           Disabled="_loading || expired.Count == 0" OnClick="@(() => RenewAsync(expired))">
-                    @string.Format(L["Renew {0} selected expired"], expired.Count)
+                           Disabled="_loading || renewable.Count == 0" OnClick="@(() => RenewAsync(renewable))">
+                    @string.Format(L["Renew {0} selected"], renewable.Count)
                 </MudButton>
             }
             @if (_accessRights.Export)
@@ -384,18 +384,23 @@
         || new[] { row.SNo, row.UnitName, row.Parent, row.Child, row.ServiceNo }
             .Any(v => v?.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase) == true);
 
-    /// <summary>The selected rows that are shown and expired: the ones "Renew" works on.</summary>
-    private IReadOnlyList<LastSubscriptionRowDto> ExpiredSelected =>
+    /// <summary>The selected rows that are shown and can be renewed: the ones "Renew" works on.</summary>
+    private IReadOnlyList<LastSubscriptionRowDto> RenewableSelected =>
         _selectedItems.Count == 0 ? [] : GridRows.Where(r => r.CanRenew && _selectedItems.Contains(r) && QuickFilter(r)).ToList();
 
     /// <summary>Asks for the date and the kind of renewal, runs RenewSubscriptionCommand for the rows, then reloads the report.</summary>
     private Task RenewAsync(IReadOnlyList<LastSubscriptionRowDto> rows)
     {
         if (!_canRenew || rows.Count == 0) return Task.CompletedTask;
-        var command = new RenewSubscriptionCommand { Ids = rows.Select(r => r.UnitId).ToList(), ExpiredOnly = true };
+        var command = new RenewSubscriptionCommand
+        {
+            Ids = rows.Select(r => r.UnitId).ToList(),
+            ShownSubscriptionIds = rows.Select(r => r.SubscriptionId).ToList()
+        };
+        var notAnnual = rows.Count(r => !r.CanRenewAnnually);
         var contentText = rows.Count == 1
-            ? string.Format(L["Renew the expired subscription of unit {0}"], rows[0].SNo)
-            : string.Format(L["Renew the expired subscriptions of {0} units"], rows.Count);
+            ? string.Format(L["Renew the subscription of unit {0}"], rows[0].SNo)
+            : string.Format(L["Renew the subscriptions of {0} units"], rows.Count);
         return DialogServiceHelper.ShowFormDialogAsync<RenewSubscriptionDialog, RenewSubscriptionCommand>(
             L["Renew subscription"],
             async _ =>
@@ -408,6 +413,10 @@
             {
                 parameters.Add(x => x._model, command);
                 parameters.Add(x => x._contentText, contentText);
+                parameters.Add(x => x.AnnualAllowed, notAnnual < rows.Count);
+                if (notAnnual > 0)
+                    parameters.Add(x => x.Note, string.Format(
+                        L["Units that cannot get an annual subscription: {0}. Their new period starts the day after the current end date and ends on the last day of this year."], notAnnual));
             });
     }
 

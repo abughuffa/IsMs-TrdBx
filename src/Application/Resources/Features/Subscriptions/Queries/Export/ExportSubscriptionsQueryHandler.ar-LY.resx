@@ -67,9 +67,6 @@
   <data name="TrackingUnitId" xml:space="preserve">
     <value>معرف وحدة التتبع</value>
   </data>
-  <data name="CaseCode" xml:space="preserve">
-    <value>كود الحالة</value>
-  </data>
   <data name="LastPaidFees" xml:space="preserve">
     <value>آخر رسوم مدفوعة</value>
   </data>

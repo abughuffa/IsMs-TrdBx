@@ -1,3 +1,4 @@
+using CleanArchitecture.Blazor.Application.Common.Shared;
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Common;
 using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscriptions.DTOs;
 using CleanArchitecture.Blazor.Domain.Enums;
@@ -125,6 +126,8 @@ public static class LastSubscriptionAnalyzer
             Invoiced = s.Invoiced,
             SubState = state,
             SubStateLabel = stateText,
+            CanRenew = s.SeDate < BillingCalendar.LastDayOfYear(today),
+            CanRenewAnnually = BillingCalendar.AnnualRenewalApplies(s.SeDate, today),
             Status = ReportStatuses.FromSeverity(severity),
             Issues = issues,
             NoteItems = notes,

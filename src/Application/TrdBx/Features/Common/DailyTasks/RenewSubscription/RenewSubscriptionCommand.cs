@@ -16,10 +16,15 @@ public class RenewSubscriptionCommand : ICacheInvalidatorRequest<Result<RenewSub
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
     [Display(Name = "CreateAnnualSub")] public bool CreateAnnualSub { get; set; } = false;
     /// <summary>
-    /// Refuses units whose subscription has not expired yet. Set by the Last Subscriptions report: its rows are cached,
-    /// so a unit it shows as expired may already have been renewed.
+    /// The last subscriptions shown by the Last Subscriptions report; null for the other callers. When set, only units
+    /// whose last subscription is still one of these and ends before the last day of the current year are renewed: the
+    /// report's rows are cached, so a unit may already have been renewed. A subscription that has not expired yet,
+    /// or that one more year would leave expired, is then renewed up to the last day of the current year, whatever
+    /// <see cref="CreateAnnualSub"/> says.
     /// </summary>
-    public bool ExpiredOnly { get; init; }
+    public IReadOnlyCollection<int>? ShownSubscriptionIds { get; init; }
+    /// <summary>Overrides "today" (tests). Null means the server's local date.</summary>
+    public DateOnly? Today { get; init; }
 }
 
 /// <param name="Renewed">Units that got a new subscription.</param>
@@ -94,7 +99,13 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
         return await Result<RenewSubscriptionResult>.SuccessAsync(new RenewSubscriptionResult(renewed, failures));
     }
 
-    private static Subscription? LastSubscription(TrackingUnit unit) => unit.Subscriptions?.OrderBy(x => x.Id).LastOrDefault();
+    /// <summary>The unit's last subscription. For the report it is the one the report shows: the latest end date.</summary>
+    private static Subscription? LastSubscription(TrackingUnit unit, RenewSubscriptionCommand request) =>
+        request.ShownSubscriptionIds is null
+            ? unit.Subscriptions?.OrderBy(x => x.Id).LastOrDefault()
+            : unit.Subscriptions?.OrderBy(x => x.SeDate).ThenBy(x => x.SsDate).ThenBy(x => x.Id).LastOrDefault();
+
+    private static DateOnly TodayOf(RenewSubscriptionCommand request) => request.Today ?? DateOnly.FromDateTime(DateTime.Now);
 
     /// <summary>The reason the unit cannot be renewed, or null when it can.</summary>
     private static string? WhyNotRenewable(TrackingUnit unit, RenewSubscriptionCommand request)
@@ -105,21 +116,32 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
         if (unit.CustomerId is null)
             return AppText.Get("Renew Subscription Faild");
 
-        if (!(LastSubscription(unit)?.SeDate < BillingCalendar.LastDayOfYear(request.TsDate)))
-            return AppText.Get("Selected unit Subscription greater than current period end date");
+        var last = LastSubscription(unit, request);
+        if (request.ShownSubscriptionIds is { } shown)
+        {
+            if (last is null || !shown.Contains(last.Id))
+                return AppText.Get("The last subscription has changed since the report was generated; it may already have been renewed.");
 
-        if (request.ExpiredOnly && unit.Subscriptions!.Max(s => s.SeDate) >= DateOnly.FromDateTime(DateTime.Now))
-            return AppText.Get("The subscription has not expired; it may already have been renewed.");
+            if (last.SeDate >= BillingCalendar.LastDayOfYear(TodayOf(request)))
+                return AppText.Get("The subscription already covers the current year.");
+        }
+
+        if (!(last?.SeDate < BillingCalendar.LastDayOfYear(request.TsDate)))
+            return AppText.Get("Selected unit Subscription greater than current period end date");
 
         return null;
     }
 
     private static ServiceLog CreateServiceLog(TrackingUnit unit, int customerId, CPrice price, string serviceNo, RenewSubscriptionCommand request)
     {
-        var lastEnd = LastSubscription(unit)!.SeDate;
+        var lastEnd = LastSubscription(unit, request)!.SeDate;
         var startDate = lastEnd.AddDays(1);
-        var endDate = BillingCalendar.RenewalEnd(lastEnd, request.TsDate, request.CreateAnnualSub);
-        var caseCode = request.CreateAnnualSub == true ? 101 : 100;
+        // From the report, before it expires or when an annual renewal would already be over: up to the end of the current year.
+        var today = TodayOf(request);
+        var restOfYear = request.ShownSubscriptionIds is not null
+            && (lastEnd >= today || (request.CreateAnnualSub && !BillingCalendar.AnnualRenewalApplies(lastEnd, today)));
+        var annual = request.CreateAnnualSub && !restOfYear;
+        var endDate = BillingCalendar.RenewalEnd(lastEnd, restOfYear ? today : request.TsDate, annual);
 
         var serviceLog = new ServiceLog()
         {
@@ -138,7 +160,6 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
             case UStatus.InstalledActiveGprs:
                 {
                     serviceLog.Subscriptions = [ new() {
-                            CaseCode = caseCode,
                             LastPaidFees = SubPackageFees.GprsFees,
                             DescriptionKey = SubscriptionDescriptions.Renewal(SubPackage.ActiveGprs),
                             Description = SubscriptionDescriptions.Render(SubscriptionDescriptions.Renewal(SubPackage.ActiveGprs), startDate, endDate),
@@ -146,7 +167,7 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
                             SsDate = startDate,
                             SeDate = endDate,
                             EndDateIncluded = true,
-                            DailyFees = BillingCalendar.RenewalRate(price.Gprs, startDate, endDate, request.CreateAnnualSub)
+                            DailyFees = BillingCalendar.RenewalRate(price.Gprs, startDate, endDate, annual)
                         }];
                     serviceLog.WialonTasks = [];
                     break;
@@ -161,7 +182,7 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
                             SsDate = startDate,
                             SeDate = endDate,
                             EndDateIncluded = true,
-                            DailyFees = BillingCalendar.RenewalRate(price.Host, startDate, endDate, request.CreateAnnualSub)
+                            DailyFees = BillingCalendar.RenewalRate(price.Host, startDate, endDate, annual)
                         }];
                     serviceLog.WialonTasks = [];
                     break;
@@ -176,7 +197,7 @@ public class RenewSubscriptionCommandHandler : IRequestHandler<RenewSubscription
                             SsDate = startDate,
                             SeDate = endDate,
                             EndDateIncluded = true,
-                            DailyFees = BillingCalendar.RenewalRate(price.Gprs + price.Host, startDate, endDate, request.CreateAnnualSub)
+                            DailyFees = BillingCalendar.RenewalRate(price.Gprs + price.Host, startDate, endDate, annual)
                         }];
                     serviceLog.WialonTasks = [];
                     break;

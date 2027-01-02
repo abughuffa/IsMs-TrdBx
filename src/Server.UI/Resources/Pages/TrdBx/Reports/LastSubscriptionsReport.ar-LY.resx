@@ -261,8 +261,8 @@
   <data name="Fix" xml:space="preserve">
     <value>تصحيح</value>
   </data>
-  <data name="Renew {0} selected expired" xml:space="preserve">
-    <value>تجديد المنتهية المحددة ({0})</value>
+  <data name="Renew {0} selected" xml:space="preserve">
+    <value>تجديد المحددة ({0})</value>
   </data>
   <data name="Renew" xml:space="preserve">
     <value>تجديد</value>
@@ -270,10 +270,13 @@
   <data name="Renew subscription" xml:space="preserve">
     <value>تجديد الاشتراك</value>
   </data>
-  <data name="Renew the expired subscription of unit {0}" xml:space="preserve">
-    <value>تجديد الاشتراك المنتهي للوحدة {0}</value>
+  <data name="Renew the subscription of unit {0}" xml:space="preserve">
+    <value>تجديد اشتراك الوحدة {0}</value>
   </data>
-  <data name="Renew the expired subscriptions of {0} units" xml:space="preserve">
-    <value>تجديد الاشتراكات المنتهية لعدد {0} وحدة</value>
+  <data name="Units that cannot get an annual subscription: {0}. Their new period starts the day after the current end date and ends on the last day of this year." xml:space="preserve">
+    <value>وحدات لا يمكن منحها اشتراكًا سنويًا: {0}. تبدأ فترتها الجديدة من اليوم التالي لتاريخ الانتهاء الحالي وتنتهي في آخر يوم من هذه السنة.</value>
+  </data>
+  <data name="Renew the subscriptions of {0} units" xml:space="preserve">
+    <value>تجديد اشتراكات عدد {0} وحدة</value>
   </data>
 </root>

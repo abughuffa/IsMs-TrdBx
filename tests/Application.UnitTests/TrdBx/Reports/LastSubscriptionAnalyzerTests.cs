@@ -84,6 +84,20 @@ public class LastSubscriptionAnalyzerTests
         row.Recommendation.Should().StartWith("Renew the subscription, or deactivate the unit.");
     }
 
+    [TestCase(2025, 12, 31, true)]
+    [TestCase(2026, 12, 30, true)]
+    [TestCase(2026, 12, 31, false)]
+    [TestCase(2027, 3, 1, false)]
+    public void CanRenew_WhenItEndsBeforeTheLastDayOfTheYear(int year, int month, int day, bool expected) =>
+        Run(Source(ss: D(2025, 1, 1), se: D(year, month, day), others: []), ReportPeriod.Today).CanRenew.Should().Be(expected);
+
+    [TestCase(2025, 12, 21, false)] // a year more is already over
+    [TestCase(2025, 12, 22, true)]
+    [TestCase(2026, 12, 21, true)]
+    [TestCase(2026, 12, 22, false)] // not expired yet
+    public void CanRenewAnnually_WhenExpired_AndTheNewYearIsNotOver(int year, int month, int day, bool expected) =>
+        Run(Source(ss: D(2025, 1, 1), se: D(year, month, day), others: [])).CanRenewAnnually.Should().Be(expected);
+
     [Test]
     public void EndingToday_IsDueNotExpired()
     {

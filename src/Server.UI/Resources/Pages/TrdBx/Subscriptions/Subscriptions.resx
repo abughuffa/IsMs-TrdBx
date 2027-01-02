@@ -120,9 +120,6 @@
   <data name="Amount" xml:space="preserve">
     <value>Amount</value>
   </data>
-  <data name="CaseCode" xml:space="preserve">
-    <value>Case Code</value>
-  </data>
   <data name="DailyFees" xml:space="preserve">
     <value>Daily Fees</value>
   </data>
