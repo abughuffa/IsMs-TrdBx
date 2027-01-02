@@ -8,7 +8,8 @@ public class RenewSubscriptionCommandValidator : AbstractValidator<RenewSubscrip
     public RenewSubscriptionCommandValidator()
     {
         RuleFor(v => v.Ids).NotEmpty();
-        RuleFor(v => v.TsDate).NotNull().GreaterThanOrEqualTo(DateOnly.FromDateTime(DateTime.Now));
+        // The task date decides the year a renewal runs to, so a date in an earlier year would create an expired one.
+        RuleFor(v => v.TsDate).NotNull().GreaterThanOrEqualTo(_ => new DateOnly(DateTime.Now.Year, 1, 1));
 
     }
 

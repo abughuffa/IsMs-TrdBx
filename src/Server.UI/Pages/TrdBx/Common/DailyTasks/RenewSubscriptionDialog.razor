@@ -32,7 +32,7 @@
                     <MudDatePicker TitleDateFormat="yyyy-MM-dd" Class="pa-4"
                                    Editable @bind-Date="_date"
                                    For="@(() => _date)"
-                                   MinDate="DateTime.Today"
+                                   MinDate="@(new DateTime(DateTime.Today.Year, 1, 1))"
                                    Validation="@(new Func<DateTime?, Task<IEnumerable<string>>>(ValidateDateAsync))"
                                    Required="true"
                                    RequiredError="@L["TaskDate Is Required!"]" />

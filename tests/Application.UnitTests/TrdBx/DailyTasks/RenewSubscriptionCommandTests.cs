@@ -116,6 +116,16 @@ public class RenewSubscriptionCommandTests : DailyTaskCommandTestBase
         result.ErrorMessage.Should().StartWith("SN-1:");
     }
 
+    [TestCase(0, true)]
+    [TestCase(-1, false)]
+    public void TheTaskDate_CanBeInThePast_WithinTheCurrentYear(int daysFromNewYear, bool valid)
+    {
+        var date = new DateOnly(DateTime.Now.Year, 1, 1).AddDays(daysFromNewYear);
+
+        new RenewSubscriptionCommandValidator().Validate(new RenewSubscriptionCommand { Ids = [1], TsDate = date })
+            .IsValid.Should().Be(valid);
+    }
+
     // ---- From the Last Subscriptions report ----
 
     private static readonly DateOnly Today = new(2026, 6, 10);
