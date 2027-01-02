@@ -32,6 +32,8 @@
                     <MudDatePicker TitleDateFormat="yyyy-MM-dd" Class="pa-4"
                                    Editable @bind-Date="_date"
                                    For="@(() => _date)"
+                                   MinDate="DateTime.Today"
+                                   Validation="@(new Func<DateTime?, Task<IEnumerable<string>>>(ValidateDateAsync))"
                                    Required="true"
                                    RequiredError="@L["TaskDate Is Required!"]" />
                 </MudItem>
@@ -68,6 +70,10 @@
             }
         }
     }
+
+    /// <summary>The form checks fields by name, and "_date" is not a field of the command: check TsDate for it.</summary>
+    private Task<IEnumerable<string>> ValidateDateAsync(DateTime? _) =>
+        Validator.ValidatePropertyAsync(_model, nameof(_model.TsDate));
 
     async Task Submit()
     {
