@@ -48,7 +48,7 @@ public class DeleteInvoiceItemGroupCommandHandler :
                 .Include(ig => ig.InvoiceItems) // Load all items in group
                 .FirstOrDefaultAsync(ig => ig.Id == request.Id);
 
-            if (itemGroup == null) await Result<int>.FailureAsync(AppText.Get("Item group with ID {0} not found.", request.Id));
+            if (itemGroup == null) return await Result<int>.FailureAsync(AppText.Get("Item group with ID {0} not found.", request.Id));
 
 
             if (itemGroup.Invoice.IStatus == IStatus.SentToTax

@@ -172,7 +172,7 @@
 		}
 
 		var userId = await _userManager.GetUserIdAsync(user);
-		var dbContext =await _applicationDbContextFactory.CreateAsync();
+		await using var dbContext = await _applicationDbContextFactory.CreateAsync();
 		dbContext.TenantUsers.Add(new TenantUser
 		{
 			TenantId = user.TenantId,
