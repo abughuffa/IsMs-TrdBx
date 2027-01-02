@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.Features.Customers.DTOs;
 
 namespace CleanArchitecture.Blazor.Application.Features.Customers.Queries.GetAll;
 
-public class GetAllCustomersQuery : ICacheableRequest<IEnumerable<CustomerDto>>, IRequirePermission
+public class GetAllCustomersQuery : ICacheableRequest<IEnumerable<CustomerDto>>
 {
-    public string RequiredPermission => Permissions.Customers.View;
-
     public string CacheKey => CustomerCacheKey.GetAllCacheKey;
      public IEnumerable<string> Tags => CustomerCacheKey.Tags;
 }

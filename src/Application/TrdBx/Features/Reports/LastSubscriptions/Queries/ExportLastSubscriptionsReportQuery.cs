@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscripti
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.LastSubscriptions.Queries;
 
 /// <summary>Builds the Last Subscriptions report and renders it as an Excel workbook.</summary>
-public sealed class ExportLastSubscriptionsReportQuery : LastSubscriptionsReportFilter, IRequest<Result<ReportFile>>, IRequirePermission
+public sealed class ExportLastSubscriptionsReportQuery : LastSubscriptionsReportFilter, IRequest<Result<ReportFile>>
 {
-    public string RequiredPermission => Permissions.Reports.Export;
-
 }
 
 public sealed class ExportLastSubscriptionsReportQueryHandler

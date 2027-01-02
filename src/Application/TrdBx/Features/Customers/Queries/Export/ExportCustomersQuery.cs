@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Application.Features.Customers.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.Customers.Queries.Export;
 
-public class ExportCustomersQuery : CustomerAdvancedFilter, ICacheableRequest<Result<byte[]>>, IRequirePermission
+public class ExportCustomersQuery : CustomerAdvancedFilter, ICacheableRequest<Result<byte[]>>
 {
-    public string RequiredPermission => Permissions.Customers.Export;
-
     public CustomerAdvancedSpecification Specification => new CustomerAdvancedSpecification(this);
     public IEnumerable<string>? Tags => CustomerCacheKey.Tags;
     public override string ToString()

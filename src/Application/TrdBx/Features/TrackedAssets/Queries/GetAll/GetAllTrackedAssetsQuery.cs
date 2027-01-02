@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.Features.TrackedAssets.DTOs;
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackedAssets.Queries.GetAll;
 
-public class GetAllTrackedAssetsQuery : ICacheableRequest<IEnumerable<TrackedAssetDto>>, IRequirePermission
+public class GetAllTrackedAssetsQuery : ICacheableRequest<IEnumerable<TrackedAssetDto>>
 {
-    public string RequiredPermission => Permissions.TrackedAssets.View;
-
    public string CacheKey => TrackedAssetCacheKey.GetAllCacheKey;
     public IEnumerable<string> Tags => TrackedAssetCacheKey.Tags;
 }

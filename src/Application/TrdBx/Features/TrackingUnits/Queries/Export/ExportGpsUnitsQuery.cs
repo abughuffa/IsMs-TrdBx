@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Specifications
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Queries.Export;
 
-public class ExportTrackingUnitsQuery : TrackingUnitAdvancedFilter, ICacheableRequest<Result<byte[]>>, IRequirePermission
+public class ExportTrackingUnitsQuery : TrackingUnitAdvancedFilter, ICacheableRequest<Result<byte[]>>
 {
-    public string RequiredPermission => Permissions.TrackingUnits.Export;
-
     public TrackingUnitAdvancedSpecification Specification => new TrackingUnitAdvancedSpecification(this);
     public IEnumerable<string>? Tags => TrackingUnitCacheKey.Tags;
     public override string ToString()

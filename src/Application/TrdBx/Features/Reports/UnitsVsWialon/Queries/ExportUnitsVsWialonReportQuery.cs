@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.UnitsVsWialon.
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.UnitsVsWialon.Queries;
 
 /// <summary>Builds the Units vs Wialon report and renders it as an Excel workbook.</summary>
-public sealed class ExportUnitsVsWialonReportQuery : UnitsVsWialonReportFilter, IRequest<Result<ReportFile>>, IRequirePermission
+public sealed class ExportUnitsVsWialonReportQuery : UnitsVsWialonReportFilter, IRequest<Result<ReportFile>>
 {
-    public string RequiredPermission => Permissions.Reports.Export;
-
 }
 
 public sealed class ExportUnitsVsWialonReportQueryHandler

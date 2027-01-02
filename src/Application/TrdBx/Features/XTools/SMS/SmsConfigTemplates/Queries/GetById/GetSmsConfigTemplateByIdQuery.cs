@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Application.Features.SmsConfigTemplates.Specifica
 
 namespace CleanArchitecture.Blazor.Application.Features.SmsConfigTemplates.Queries.GetById;
 
-public class GetSmsConfigTemplateByIdQuery : ICacheableRequest<Result<SmsConfigTemplateDto>>, IRequirePermission
+public class GetSmsConfigTemplateByIdQuery : ICacheableRequest<Result<SmsConfigTemplateDto>>
 {
-    public string RequiredPermission => Permissions.SmsConfigTemplates.View;
-
    public required int Id { get; set; }
    public string CacheKey => SmsConfigTemplateCacheKey.GetByIdCacheKey($"{Id}");
    public IEnumerable<string> Tags => SmsConfigTemplateCacheKey.Tags;

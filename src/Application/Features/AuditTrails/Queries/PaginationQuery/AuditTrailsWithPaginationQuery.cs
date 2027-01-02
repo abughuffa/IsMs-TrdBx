@@ -8,10 +8,8 @@ using CleanArchitecture.Blazor.Application.Features.AuditTrails.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.AuditTrails.Queries.PaginationQuery;
 
-public class AuditTrailsWithPaginationQuery : AuditTrailAdvancedFilter, ICacheableRequest<PaginatedData<AuditTrailDto>>, IRequirePermission
+public class AuditTrailsWithPaginationQuery : AuditTrailAdvancedFilter, ICacheableRequest<PaginatedData<AuditTrailDto>>
 {
-    public string RequiredPermission => Permissions.AuditTrails.View;
-
     public AuditTrailAdvancedSpecification Specification => new(this);
     public string CacheKey => AuditTrailsCacheKey.GetPaginationCacheKey($"{this}");
     public IEnumerable<string>? Tags => AuditTrailsCacheKey.Tags;

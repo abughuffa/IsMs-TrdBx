@@ -7,10 +7,8 @@ using CleanArchitecture.Blazor.Domain.Enums;
 
 namespace CleanArchitecture.Blazor.Application.Features.SmsConfigTemplates.Queries.Pagination;
 
-public class SmsConfigTemplatesWithPaginationQuery : SmsConfigTemplateAdvancedFilter, ICacheableRequest<PaginatedData<SmsConfigTemplateDto>>, IRequirePermission
+public class SmsConfigTemplatesWithPaginationQuery : SmsConfigTemplateAdvancedFilter, ICacheableRequest<PaginatedData<SmsConfigTemplateDto>>
 {
-    public string RequiredPermission => Permissions.SmsConfigTemplates.View;
-
 
     public override string ToString()
     {

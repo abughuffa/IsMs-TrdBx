@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Application.Features.TrackedAssets.Specifications
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackedAssets.Queries.Export;
 
-public class ExportTrackedAssetsQuery : TrackedAssetAdvancedFilter, ICacheableRequest<Result<byte[]>>, IRequirePermission
+public class ExportTrackedAssetsQuery : TrackedAssetAdvancedFilter, ICacheableRequest<Result<byte[]>>
 {
-    public string RequiredPermission => Permissions.TrackedAssets.Export;
-
     public TrackedAssetAdvancedSpecification Specification => new TrackedAssetAdvancedSpecification(this);
     public IEnumerable<string>? Tags => TrackedAssetCacheKey.Tags;
     public override string ToString()

@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.Features.CusPrices.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.CusPrices.Queries.Pagination;
 
-public class CusPricesWithPaginationQuery : CusPriceAdvancedFilter, ICacheableRequest<PaginatedData<CusPriceDto>>, IRequirePermission
+public class CusPricesWithPaginationQuery : CusPriceAdvancedFilter, ICacheableRequest<PaginatedData<CusPriceDto>>
 {
-    public string RequiredPermission => Permissions.CusPrices.View;
-
     public override string ToString()
     {
         return $"Listview:{ListView}: Search:{Keyword}, {OrderBy}, {SortDirection}, {PageNumber}, {PageSize}";

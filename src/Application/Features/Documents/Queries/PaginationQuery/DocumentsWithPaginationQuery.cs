@@ -9,10 +9,8 @@ using CleanArchitecture.Blazor.Application.Features.Documents.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.Documents.Queries.PaginationQuery;
 
-public class DocumentsWithPaginationQuery : AdvancedDocumentsFilter, ICacheableRequest<PaginatedData<DocumentDto>>, IRequirePermission
+public class DocumentsWithPaginationQuery : AdvancedDocumentsFilter, ICacheableRequest<PaginatedData<DocumentDto>>
 {
-    public string RequiredPermission => Permissions.Documents.View;
-
     public AdvancedDocumentsSpecification Specification => new(this);
 
     public string CacheKey => DocumentCacheKey.GetPaginationCacheKey($"{this}");

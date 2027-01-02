@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.UnitsVsWialon.
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.UnitsVsWialon.Queries;
 
 /// <summary>Builds the Units vs Wialon report from live Wialon data. Not cached: reports always show live data.</summary>
-public sealed class GetUnitsVsWialonReportQuery : UnitsVsWialonReportFilter, IRequest<Result<UnitsVsWialonReportDto>>, IRequirePermission
+public sealed class GetUnitsVsWialonReportQuery : UnitsVsWialonReportFilter, IRequest<Result<UnitsVsWialonReportDto>>
 {
-    public string RequiredPermission => Permissions.Reports.View;
-
 }
 
 public sealed class GetUnitsVsWialonReportQueryHandler

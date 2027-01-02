@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.Features.SmsMessages.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.SmsMessages.Queries.Export;
 
-public class ExportSmsMessagesQuery : SmsMessageAdvancedFilter, ICacheableRequest<Result<byte[]>>, IRequirePermission
+public class ExportSmsMessagesQuery : SmsMessageAdvancedFilter, ICacheableRequest<Result<byte[]>>
 {
-    public string RequiredPermission => Permissions.SmsMessages.Export;
-
       public SmsMessageAdvancedSpecification Specification => new SmsMessageAdvancedSpecification(this);
        public IEnumerable<string> Tags => SmsMessageCacheKey.Tags;
     public override string ToString()

@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Application.Features.Documents.Caching;
 
 namespace CleanArchitecture.Blazor.Application.Features.Documents.Queries.GetFileStream;
 
-public class GetFileStreamQuery : ICacheableRequest<(string, byte[])>, IRequirePermission
+public class GetFileStreamQuery : ICacheableRequest<(string, byte[])>
 {
-    public string RequiredPermission => Permissions.Documents.Download;
-
     public GetFileStreamQuery(int id)
     {
         Id = id;

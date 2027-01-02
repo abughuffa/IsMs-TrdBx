@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.Features.CusPrices.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.CusPrices.Queries.Export;
 
-public class ExportCusPricesQuery : CusPriceAdvancedFilter, ICacheableRequest<Result<byte[]>>, IRequirePermission
+public class ExportCusPricesQuery : CusPriceAdvancedFilter, ICacheableRequest<Result<byte[]>>
 {
-    public string RequiredPermission => Permissions.CusPrices.Export;
-
     public CusPriceAdvancedSpecification Specification => new CusPriceAdvancedSpecification(this);
     public IEnumerable<string>? Tags => CusPriceCacheKey.Tags;
     public override string ToString()

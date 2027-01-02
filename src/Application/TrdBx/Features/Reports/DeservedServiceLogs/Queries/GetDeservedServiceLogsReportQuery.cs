@@ -3,10 +3,8 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServic
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServiceLogs.Queries;
 
 /// <summary>Builds the Deserved Service Logs report. Not cached: reports always show live data.</summary>
-public sealed class GetDeservedServiceLogsReportQuery : DeservedServiceLogsReportFilter, IRequest<Result<DeservedServiceLogsReportDto>>, IRequirePermission
+public sealed class GetDeservedServiceLogsReportQuery : DeservedServiceLogsReportFilter, IRequest<Result<DeservedServiceLogsReportDto>>
 {
-    public string RequiredPermission => Permissions.Reports.View;
-
 }
 
 public sealed class GetDeservedServiceLogsReportQueryHandler

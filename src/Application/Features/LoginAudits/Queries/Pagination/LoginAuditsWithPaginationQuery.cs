@@ -4,10 +4,7 @@ using CleanArchitecture.Blazor.Application.Features.LoginAudits.Specifications;
 namespace CleanArchitecture.Blazor.Application.Features.LoginAudits.Queries.Pagination;
 
 /// <summary>Not cached: every sign-in adds a row.</summary>
-public class LoginAuditsWithPaginationQuery : LoginAuditAdvancedFilter, IRequest<PaginatedData<LoginAuditDto>>, IRequirePermission
-{
-    public string RequiredPermission => Permissions.LoginAudits.View;
-}
+public class LoginAuditsWithPaginationQuery : LoginAuditAdvancedFilter, IRequest<PaginatedData<LoginAuditDto>>;
 
 public class LoginAuditsWithPaginationQueryHandler(
     IApplicationDbContextFactory dbContextFactory,

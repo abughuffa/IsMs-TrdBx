@@ -6,10 +6,8 @@ using CleanArchitecture.Blazor.Application.Features.SystemLogs.DTOs;
 
 namespace CleanArchitecture.Blazor.Application.Features.SystemLogs.Queries.ChatData;
 
-public class SystemLogsTimeLineChatDataQuery : ICacheableRequest<List<SystemLogTimeLineDto>>, IRequirePermission
+public class SystemLogsTimeLineChatDataQuery : ICacheableRequest<List<SystemLogTimeLineDto>>
 {
-    public string RequiredPermission => Permissions.Logs.View;
-
     public DateTime LastDateTime { get; set; } = DateTime.Now.AddDays(-60);
     public string CacheKey => SystemLogsCacheKey.GetChartDataCacheKey(LastDateTime.ToString());
     public IEnumerable<string>? Tags => SystemLogsCacheKey.Tags;

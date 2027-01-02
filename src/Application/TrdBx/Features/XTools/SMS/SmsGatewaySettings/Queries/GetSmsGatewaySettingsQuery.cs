@@ -3,10 +3,7 @@ using CleanArchitecture.Blazor.Application.Features.SmsGatewaySettings.DTOs;
 
 namespace CleanArchitecture.Blazor.Application.Features.SmsGatewaySettings.Queries;
 
-public record GetSmsGatewaySettingsQuery : IRequest<Result<SmsGatewaySettingsDto>>, IRequirePermission
-{
-    public string RequiredPermission => Permissions.SmsMessages.UpdateSettings;
-}
+public record GetSmsGatewaySettingsQuery : IRequest<Result<SmsGatewaySettingsDto>>;
 
 public class GetSmsGatewaySettingsQueryHandler
     : IRequestHandler<GetSmsGatewaySettingsQuery, Result<SmsGatewaySettingsDto>>

@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServic
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.DeservedServiceLogs.Queries;
 
 /// <summary>Builds the Deserved Service Logs report and renders it as an Excel workbook.</summary>
-public sealed class ExportDeservedServiceLogsReportQuery : DeservedServiceLogsReportFilter, IRequest<Result<ReportFile>>, IRequirePermission
+public sealed class ExportDeservedServiceLogsReportQuery : DeservedServiceLogsReportFilter, IRequest<Result<ReportFile>>
 {
-    public string RequiredPermission => Permissions.Reports.Export;
-
 }
 
 public sealed class ExportDeservedServiceLogsReportQueryHandler

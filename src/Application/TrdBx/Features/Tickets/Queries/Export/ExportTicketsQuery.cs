@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.Features.Tickets.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.Tickets.Queries.Export;
 
-public class ExportTicketsQuery : TicketAdvancedFilter, IRequest<Result<byte[]>>, IRequirePermission
+public class ExportTicketsQuery : TicketAdvancedFilter, IRequest<Result<byte[]>>
 {
-    public string RequiredPermission => Permissions.Tickets.Export;
-
     public TicketAdvancedSpecification Specification => new(this);
 
 }

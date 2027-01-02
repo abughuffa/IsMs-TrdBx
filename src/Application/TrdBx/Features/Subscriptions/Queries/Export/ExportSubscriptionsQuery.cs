@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.Features.Subscriptions.Specifications
 
 namespace CleanArchitecture.Blazor.Application.Features.Subscriptions.Queries.Export;
 
-public class ExportSubscriptionsQuery : SubscriptionAdvancedFilter, ICacheableRequest<Result<byte[]>>, IRequirePermission
+public class ExportSubscriptionsQuery : SubscriptionAdvancedFilter, ICacheableRequest<Result<byte[]>>
 {
-    public string RequiredPermission => Permissions.Subscriptions.Export;
-
       public SubscriptionAdvancedSpecification Specification => new SubscriptionAdvancedSpecification(this);
        public IEnumerable<string> Tags => SubscriptionCacheKey.Tags;
     public override string ToString()

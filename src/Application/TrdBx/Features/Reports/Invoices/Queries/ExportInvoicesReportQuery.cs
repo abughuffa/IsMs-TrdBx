@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Invoices.Expor
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Invoices.Queries;
 
 /// <summary>Builds the Invoices report and renders it as an Excel workbook.</summary>
-public sealed class ExportInvoicesReportQuery : InvoicesReportFilter, IRequest<Result<ReportFile>>, IRequirePermission
+public sealed class ExportInvoicesReportQuery : InvoicesReportFilter, IRequest<Result<ReportFile>>
 {
-    public string RequiredPermission => Permissions.Reports.Export;
-
 }
 
 public sealed class ExportInvoicesReportQueryHandler

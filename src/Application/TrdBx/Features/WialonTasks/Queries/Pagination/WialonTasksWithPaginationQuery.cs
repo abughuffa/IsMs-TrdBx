@@ -6,10 +6,8 @@ using CleanArchitecture.Blazor.Domain.Entities;
 
 namespace CleanArchitecture.Blazor.Application.Features.WialonTasks.Queries.Pagination;
 
-public class WialonTasksWithPaginationQuery : WialonTaskAdvancedFilter, ICacheableRequest<PaginatedData<WialonTaskDto>>, IRequirePermission
+public class WialonTasksWithPaginationQuery : WialonTaskAdvancedFilter, ICacheableRequest<PaginatedData<WialonTaskDto>>
 {
-    public string RequiredPermission => Permissions.WialonTasks.View;
-
     public override string ToString()
     {
         return $"Search:{Keyword}, ServiceLogId: {ServiceLogId}, TrackingUnitId:{TrackingUnitId}, SortDirection:{SortDirection}, OrderBy:{OrderBy}, {PageNumber}, {PageSize}";

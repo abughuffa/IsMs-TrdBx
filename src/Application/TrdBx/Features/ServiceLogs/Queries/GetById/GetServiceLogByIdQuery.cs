@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Application.Features.ServiceLogs.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.ServiceLogs.Queries.GetById;
 
-public class GetServiceLogByIdQuery : ICacheableRequest<Result<ServiceLogDto>>, IRequirePermission
+public class GetServiceLogByIdQuery : ICacheableRequest<Result<ServiceLogDto>>
 {
-    public string RequiredPermission => Permissions.ServiceLogs.View;
-
    public required int Id { get; set; }
    public string CacheKey => ServiceLogCacheKey.GetByIdCacheKey($"{Id}");
     public IEnumerable<string> Tags => ServiceLogCacheKey.Tags;

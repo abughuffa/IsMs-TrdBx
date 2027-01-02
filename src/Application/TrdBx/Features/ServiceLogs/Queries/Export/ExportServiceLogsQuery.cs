@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Application.Features.ServiceLogs.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.ServiceLogs.Queries.Export;
 
-public class ExportServiceLogsQuery : ServiceLogAdvancedFilter, ICacheableRequest<Result<byte[]>>, IRequirePermission
+public class ExportServiceLogsQuery : ServiceLogAdvancedFilter, ICacheableRequest<Result<byte[]>>
 {
-    public string RequiredPermission => Permissions.ServiceLogs.Export;
-
       public ServiceLogAdvancedSpecification Specification => new ServiceLogAdvancedSpecification(this);
        public IEnumerable<string> Tags => ServiceLogCacheKey.Tags;
     public override string ToString()

@@ -7,10 +7,8 @@ using CleanArchitecture.Blazor.Application.Features.SmsMessages.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.SmsMessages.Queries.GetById;
 
-public class GetSmsMessageByIdQuery : ICacheableRequest<Result<SmsMessageDto>>, IRequirePermission
+public class GetSmsMessageByIdQuery : ICacheableRequest<Result<SmsMessageDto>>
 {
-    public string RequiredPermission => Permissions.SmsMessages.View;
-
    public required int Id { get; set; }
    public string CacheKey => SmsMessageCacheKey.GetByIdCacheKey($"{Id}");
    public IEnumerable<string> Tags => SmsMessageCacheKey.Tags;

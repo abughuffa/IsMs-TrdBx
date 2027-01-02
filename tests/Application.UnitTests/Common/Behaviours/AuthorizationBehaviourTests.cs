@@ -8,8 +8,6 @@ using CleanArchitecture.Blazor.Application.Common.Interfaces;
 using CleanArchitecture.Blazor.Application.Common.Interfaces.Caching;
 using CleanArchitecture.Blazor.Application.Common.Interfaces.Identity;
 using CleanArchitecture.Blazor.Application.Common.Security;
-using CleanArchitecture.Blazor.Application.Features.Customers.Queries.Export;
-using CleanArchitecture.Blazor.Application.Features.Customers.Queries.Pagination;
 using CleanArchitecture.Blazor.Application.Features.SPackages.Commands.AddEdit;
 using CleanArchitecture.Blazor.Application.Features.SProviders.Commands.AddEdit;
 using CleanArchitecture.Blazor.Application.Features.Tenants.Commands.AddEdit;
@@ -23,31 +21,25 @@ using NUnit.Framework;
 
 namespace CleanArchitecture.Blazor.Application.UnitTests.Common.Behaviours;
 
-/// <summary>Requests marked with IRequirePermission, sent through the real Mediator pipeline.</summary>
+/// <summary>Commands marked with IRequirePermission, sent through the real Mediator pipeline.</summary>
 public class AuthorizationBehaviourTests
 {
     private readonly Mock<IPermissionService> _permissions = new();
     private readonly Mock<IApplicationDbContextFactory> _dbFactory = new();
 
-    private readonly Mock<IAppCache> _cache = new();
-
-    private Task<Application.Common.Models.Result> SendAsync() => SendAsync(new MarkAsExecutedTicketCommand { Id = 1 });
-
-    private async Task<TResponse> SendAsync<TResponse>(IRequest<TResponse> request)
+    private async Task<Application.Common.Models.Result> SendAsync()
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddLocalization();
-        services.AddSingleton(Mock.Of<IExcelService>());
         services.AddApplication();
         services.AddSingleton(_permissions.Object);
         services.AddSingleton(_dbFactory.Object);
-        services.AddSingleton(_cache.Object);
+        services.AddSingleton(Mock.Of<IAppCache>());
         services.AddSingleton(Mock.Of<IUserContextAccessor>());
         await using var provider = services.BuildServiceProvider();
         await using var scope = provider.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<IMediator>()
-            .Send(request);
+            .Send(new MarkAsExecutedTicketCommand { Id = 1 });
     }
 
     private void VerifyHandlerRan(Times times) =>
@@ -84,27 +76,6 @@ public class AuthorizationBehaviourTests
         VerifyHandlerRan(Times.Once());
     }
 
-    [Test]
-    public async Task Refuses_a_query_that_returns_plain_data_without_reading_the_cache()
-    {
-        _permissions.Setup(p => p.HasPermissionAsync(Permissions.Customers.View)).ReturnsAsync(false);
-
-        var send = () => SendAsync(new CustomersWithPaginationQuery());
-
-        await send.Should().ThrowAsync<UnauthorizedAccessException>()
-            .WithMessage("You do not have permission to perform this action.");
-        _cache.Invocations.Should().BeEmpty();
-    }
-
-    [Test]
-    public async Task Refuses_an_export_without_reading_the_cache()
-    {
-        _permissions.Setup(p => p.HasPermissionAsync(Permissions.Customers.Export)).ReturnsAsync(false);
-
-        (await SendAsync(new ExportCustomersQuery())).Succeeded.Should().BeFalse();
-        _cache.Invocations.Should().BeEmpty();
-    }
-
     private static IEnumerable<Type> GuardedRequests() => typeof(IRequirePermission).Assembly.GetTypes()
         .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IRequirePermission).IsAssignableFrom(t));
 
@@ -120,30 +91,21 @@ public class AuthorizationBehaviourTests
         registered.Should().Contain(instance.RequiredPermission);
     }
 
-    /// <summary>Requests that deliberately have no IRequirePermission.</summary>
+    /// <summary>Commands that deliberately have no IRequirePermission.</summary>
     private static readonly string[] Unmarked =
     [
         // Sent by the SMS webhook and its background service, where no user is signed in.
         "PersistInboundSmsCommand", "AssembleStrandedSmsCommand", "ApplySmsSendEventCommand",
         // Their handlers check the permission themselves, with a message of their own.
         "SendAndPersistSmsCommand", "ResendSmsCommand", "UpdateSmsGatewaySettingsCommand",
-        "CreateBackupCommand", "RestoreBackupCommand", "DeleteBackupCommand",
-        "GetBackupsQuery", "TestSmsGatewayQuery",
-        // Fill the pickers of screens that each have a permission of their own.
-        "GetAvaliableChildsByParentIdQuery", "GetAvaliableChildsQuery", "GetAvaliableCustomersQuery", "GetAvaliableParentsQuery",
-        "GetAvaliableSimCardsQuery", "GetAvaliableTrackedAssetsQuery", "GetAvaliableTrackingUnitsQuery",
-        "GetAllSPackagesQuery", "GetAllSProvidersQuery", "GetAllTrackingUnitModelsQuery", "GetSmsConfigTemplatesByModelIdQuery",
-        // Read by the unit page, the ticket page and the daily task pages, each with a different permission.
-        "GetTrackingUnitByIdQuery",
-        // The home page, open to every signed-in user.
-        "GetDashboardSummaryQuery"
+        "CreateBackupCommand", "RestoreBackupCommand", "DeleteBackupCommand"
     ];
 
     [Test]
-    public void Every_request_requires_a_permission_or_is_a_known_exception()
+    public void Every_command_requires_a_permission_or_is_a_known_exception()
     {
         var unmarked = typeof(IRequirePermission).Assembly.GetTypes()
-            .Where(t => t is { IsClass: true, IsAbstract: false })
+            .Where(t => t is { IsClass: true, IsAbstract: false } && t.Name.EndsWith("Command", StringComparison.Ordinal))
             .Where(t => ResponseType(t) is not null && !typeof(IRequirePermission).IsAssignableFrom(t))
             // Create...TemplateCommand only builds an empty Excel sheet with the column headings.
             .Where(t => !(t.Name.StartsWith("Create", StringComparison.Ordinal) && t.Name.EndsWith("TemplateCommand", StringComparison.Ordinal)))
@@ -151,6 +113,11 @@ public class AuthorizationBehaviourTests
 
         unmarked.Should().BeEquivalentTo(Unmarked);
     }
+
+    /// <summary>The behaviour only runs for responses that are an IResult; the check would be skipped for any other.</summary>
+    [TestCaseSource(nameof(GuardedRequests))]
+    public void Guarded_request_returns_a_result(Type request) =>
+        ResponseType(request).Should().BeAssignableTo<Application.Common.Interfaces.IResult>();
 
     private static Type? ResponseType(Type request) => request.GetInterfaces()
         .FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IRequest<>))?.GetGenericArguments()[0];

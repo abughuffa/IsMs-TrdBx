@@ -6,10 +6,8 @@ using CleanArchitecture.Blazor.Domain.Entities;
 
 namespace CleanArchitecture.Blazor.Application.Features.Subscriptions.Queries.Pagination;
 
-public class SubscriptionsWithPaginationQuery : SubscriptionAdvancedFilter, ICacheableRequest<PaginatedData<SubscriptionDto>>, IRequirePermission
+public class SubscriptionsWithPaginationQuery : SubscriptionAdvancedFilter, ICacheableRequest<PaginatedData<SubscriptionDto>>
 {
-    public string RequiredPermission => Permissions.Subscriptions.View;
-
     public override string ToString()
     {
         return $"Search:{Keyword}, ServiceLogId: {ServiceLogId}, TrackingUnitId:{TrackingUnitId}, SortDirection:{SortDirection}, OrderBy:{OrderBy}, {PageNumber}, {PageSize}";

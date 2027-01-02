@@ -3,10 +3,8 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Invoices.DTOs;
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.Invoices.Queries;
 
 /// <summary>Builds the Invoices report. Not cached: reports always show live data.</summary>
-public sealed class GetInvoicesReportQuery : InvoicesReportFilter, IRequest<Result<InvoicesReportDto>>, IRequirePermission
+public sealed class GetInvoicesReportQuery : InvoicesReportFilter, IRequest<Result<InvoicesReportDto>>
 {
-    public string RequiredPermission => Permissions.Reports.View;
-
 }
 
 public sealed class GetInvoicesReportQueryHandler

@@ -7,10 +7,8 @@ using CleanArchitecture.Blazor.Application.Features.ServicePrices.Specifications
 
 namespace CleanArchitecture.Blazor.Application.Features.ServicePrices.Queries.GetById;
 
-public class GetServicePriceByIdQuery : ICacheableRequest<Result<ServicePriceDto>>, IRequirePermission
+public class GetServicePriceByIdQuery : ICacheableRequest<Result<ServicePriceDto>>
 {
-    public string RequiredPermission => Permissions.ServicePrices.View;
-
    public required int Id { get; set; }
    public string CacheKey => ServicePriceCacheKey.GetByIdCacheKey($"{Id}");
    public IEnumerable<string> Tags => ServicePriceCacheKey.Tags;

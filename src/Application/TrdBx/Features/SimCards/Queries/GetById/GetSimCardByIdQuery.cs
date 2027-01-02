@@ -7,10 +7,8 @@ using CleanArchitecture.Blazor.Application.Features.SimCards.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.SimCards.Queries.GetById;
 
-public class GetSimCardByIdQuery : ICacheableRequest<Result<SimCardDto>>, IRequirePermission
+public class GetSimCardByIdQuery : ICacheableRequest<Result<SimCardDto>>
 {
-    public string RequiredPermission => Permissions.SimCards.View;
-
    public required int Id { get; set; }
    public string CacheKey => SimCardCacheKey.GetByIdCacheKey($"{Id}");
    public IEnumerable<string> Tags => SimCardCacheKey.Tags;

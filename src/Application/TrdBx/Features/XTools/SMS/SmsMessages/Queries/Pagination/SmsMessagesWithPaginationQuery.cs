@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.Features.SmsMessages.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.SmsMessages.Queries.Pagination;
 
-public class SmsMessagesWithPaginationQuery : SmsMessageAdvancedFilter, ICacheableRequest<PaginatedData<SmsMessageDto>>, IRequirePermission
+public class SmsMessagesWithPaginationQuery : SmsMessageAdvancedFilter, ICacheableRequest<PaginatedData<SmsMessageDto>>
 {
-    public string RequiredPermission => Permissions.SmsMessages.View;
-
     public override string ToString()
     {
 

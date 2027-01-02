@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.Features.Invoices.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.Invoices.Queries.Pagination;
 
-public class InvoicesWithPaginationQuery : InvoiceAdvancedFilter, ICacheableRequest<PaginatedData<InvoiceDto>>, IRequirePermission
+public class InvoicesWithPaginationQuery : InvoiceAdvancedFilter, ICacheableRequest<PaginatedData<InvoiceDto>>
 {
-    public string RequiredPermission => Permissions.Invoices.View;
-
     public override string ToString()
     {
 

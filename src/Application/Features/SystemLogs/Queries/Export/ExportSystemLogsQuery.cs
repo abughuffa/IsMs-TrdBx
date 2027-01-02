@@ -6,10 +6,8 @@ using CleanArchitecture.Blazor.Application.Features.SystemLogs.DTOs;
 
 namespace CleanArchitecture.Blazor.Application.Features.Loggers.Queries.Export;
 
-public class ExportSystemLogsQuery : IRequest<byte[]>, IRequirePermission
+public class ExportSystemLogsQuery : IRequest<byte[]>
 {
-    public string RequiredPermission => Permissions.Logs.Export;
-
     public string Keyword { get; set; } = string.Empty;
     public string OrderBy { get; set; } = "Id";
     public string SortDirection { get; set; } = "Descending";

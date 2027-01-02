@@ -6,10 +6,8 @@ using CleanArchitecture.Blazor.Domain.Entities;
 
 namespace CleanArchitecture.Blazor.Application.Features.ServicePrices.Queries.Pagination;
 
-public class ServicePricesWithPaginationQuery : ServicePriceAdvancedFilter, ICacheableRequest<PaginatedData<ServicePriceDto>>, IRequirePermission
+public class ServicePricesWithPaginationQuery : ServicePriceAdvancedFilter, ICacheableRequest<PaginatedData<ServicePriceDto>>
 {
-    public string RequiredPermission => Permissions.ServicePrices.View;
-
     public override string ToString()
     {
         return $"{OrderBy}, {SortDirection}, {PageNumber}, {PageSize}";

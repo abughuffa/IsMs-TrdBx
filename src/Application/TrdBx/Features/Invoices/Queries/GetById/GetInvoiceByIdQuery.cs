@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Application.Features.Invoices.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.Invoices.Queries.GetById;
 
-public class GetDetailedInvoiceByIdQuery : ICacheableRequest<Result<InvoiceDto>>, IRequirePermission
+public class GetDetailedInvoiceByIdQuery : ICacheableRequest<Result<InvoiceDto>>
 {
-    public string RequiredPermission => Permissions.Invoices.View;
-
    public required int Id { get; set; }
    public string CacheKey => InvoiceCacheKey.GetByIdCacheKey($"{Id}");
     public IEnumerable<string> Tags => InvoiceCacheKey.Tags;

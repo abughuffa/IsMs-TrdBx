@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.SimCardsExpiry
 namespace CleanArchitecture.Blazor.Application.TrdBx.Features.Reports.SimCardsExpiry.Queries;
 
 /// <summary>Builds the SIM Cards Expiry report and renders it as an Excel workbook.</summary>
-public sealed class ExportSimCardsExpiryReportQuery : SimCardsExpiryReportFilter, IRequest<Result<ReportFile>>, IRequirePermission
+public sealed class ExportSimCardsExpiryReportQuery : SimCardsExpiryReportFilter, IRequest<Result<ReportFile>>
 {
-    public string RequiredPermission => Permissions.Reports.Export;
-
 }
 
 public sealed class ExportSimCardsExpiryReportQueryHandler

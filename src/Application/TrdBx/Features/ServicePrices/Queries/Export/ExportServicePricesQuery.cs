@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Application.Features.ServicePrices.Specifications
 
 namespace CleanArchitecture.Blazor.Application.Features.ServicePrices.Queries.Export;
 
-public class ExportServicePricesQuery : ServicePriceAdvancedFilter, ICacheableRequest<Result<byte[]>>, IRequirePermission
+public class ExportServicePricesQuery : ServicePriceAdvancedFilter, ICacheableRequest<Result<byte[]>>
 {
-    public string RequiredPermission => Permissions.ServicePrices.Export;
-
       public ServicePriceAdvancedSpecification Specification => new ServicePriceAdvancedSpecification();
       public IEnumerable<string> Tags => ServicePriceCacheKey.Tags;
     public override string ToString()

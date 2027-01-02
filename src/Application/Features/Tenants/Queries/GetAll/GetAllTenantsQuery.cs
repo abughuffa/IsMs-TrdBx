@@ -8,10 +8,8 @@ using CleanArchitecture.Blazor.Application.Features.Tenants.DTOs;
 
 namespace CleanArchitecture.Blazor.Application.Features.Tenants.Queries.GetAll;
 
-public class GetAllTenantsQuery : ICacheableRequest<IEnumerable<TenantDto>>, IRequirePermission
+public class GetAllTenantsQuery : ICacheableRequest<IEnumerable<TenantDto>>
 {
-    public string RequiredPermission => Permissions.Tenants.View;
-
     public string CacheKey => TenantCacheKey.GetAllCacheKey;
     public IEnumerable<string>? Tags => TenantCacheKey.Tags;
 }

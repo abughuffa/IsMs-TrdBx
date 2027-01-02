@@ -6,10 +6,8 @@ using CleanArchitecture.Blazor.Application.Features.CusPrices.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.CusPrices.Queries.GetById;
 
-public class GetCusPriceByIdQuery : ICacheableRequest<Result<CusPriceDto>>, IRequirePermission
+public class GetCusPriceByIdQuery : ICacheableRequest<Result<CusPriceDto>>
 {
-    public string RequiredPermission => Permissions.CusPrices.View;
-
     public required int Id { get; set; }
     public string CacheKey => CusPriceCacheKey.GetByIdCacheKey($"{Id}");
     public IEnumerable<string> Tags => CusPriceCacheKey.Tags;

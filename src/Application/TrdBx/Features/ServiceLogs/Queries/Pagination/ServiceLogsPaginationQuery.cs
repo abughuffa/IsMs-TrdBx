@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Application.Features.ServiceLogs.Specifications;
 
 namespace CleanArchitecture.Blazor.Application.Features.ServiceLogs.Queries.Pagination;
 
-public class ServiceLogsWithPaginationQuery : ServiceLogAdvancedFilter, ICacheableRequest<PaginatedData<ServiceLogDto>>, IRequirePermission
+public class ServiceLogsWithPaginationQuery : ServiceLogAdvancedFilter, ICacheableRequest<PaginatedData<ServiceLogDto>>
 {
-    public string RequiredPermission => Permissions.ServiceLogs.View;
-
     public override string ToString()
     {
         return
