@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel;
-namespace CleanArchitecture.Blazor.Application.Common.Security;
+namespace CleanArchitecture.Blazor.Infrastructure.PermissionSet;
 
 public static partial class Permissions
 {

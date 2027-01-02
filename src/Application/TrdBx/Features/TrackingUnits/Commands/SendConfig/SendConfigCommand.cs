@@ -8,10 +8,8 @@ using CleanArchitecture.Blazor.Application.Features.TrackingUnits.Specifications
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.SendConfig;
 
 /// <summary>Texts an SMS config template to the SIM card installed in a tracking unit.</summary>
-public class SendConfigCommand : ICacheInvalidatorRequest<Result<SendSmsResult>>, IRequirePermission
+public class SendConfigCommand : ICacheInvalidatorRequest<Result<SendSmsResult>>
 {
-    public string RequiredPermission => Permissions.TrackingUnits.SendConfig;
-
     public int Id { get; set; }
     public int SmsConfigTemplateId { get; set; }
     [Display(Name = "SimSlot")] public int SimSlot { get; set; } = 0;

@@ -2,10 +2,8 @@
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.Invoices.Commands.Update;
 
-public class UpdateInvoiceCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class UpdateInvoiceCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.Invoices.Edit;
-
     [Display(Name = "Id")]
     public int Id { get; set; }
     public string DisplayCusName { get; set; } = string.Empty;

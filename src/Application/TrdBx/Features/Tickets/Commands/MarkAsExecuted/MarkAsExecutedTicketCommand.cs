@@ -7,10 +7,8 @@ using CleanArchitecture.Blazor.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.Tickets.Commands.Execute;
 
-public class MarkAsExecutedTicketCommand : ICacheInvalidatorRequest<Result>, IRequirePermission
+public class MarkAsExecutedTicketCommand : ICacheInvalidatorRequest<Result>
 {
-    public string RequiredPermission => Permissions.Tickets.Execute;
-
     [Display(Name = "Id")] public int Id { get; set; }
 
      public IEnumerable<string> Tags => TicketCacheKey.Tags;

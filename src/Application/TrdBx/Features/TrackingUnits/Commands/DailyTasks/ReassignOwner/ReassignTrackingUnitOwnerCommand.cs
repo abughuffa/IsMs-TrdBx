@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.ReassignOwner;
 
-public class ReassignTrackingUnitOwnerCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class ReassignTrackingUnitOwnerCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.TrackingUnits.ReassignOwner;
-
     [Display(Name = "Id")] public int Id { get; set; }
 
     [Display(Name = "CustomerId")] public int? CustomerId { get; set; }

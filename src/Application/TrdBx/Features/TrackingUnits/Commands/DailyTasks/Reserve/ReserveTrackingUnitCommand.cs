@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.Reserve;
 
-public class ReserveTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class ReserveTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.TrackingUnits.Reserve;
-
     [Display(Name = "Id")] public int Id { get; set; }
 
     [Display(Name = "CustomerId")] public int? CustomerId { get; set; }

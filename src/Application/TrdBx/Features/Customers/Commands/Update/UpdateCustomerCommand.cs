@@ -3,10 +3,8 @@ using CleanArchitecture.Blazor.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.Customers.Commands.Update;
 
-public class UpdateCustomerCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class UpdateCustomerCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.Customers.Edit;
-
     [Display(Name = "Id")]
     public int Id { get; set; }
 

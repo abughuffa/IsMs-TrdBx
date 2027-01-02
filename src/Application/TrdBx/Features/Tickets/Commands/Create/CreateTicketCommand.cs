@@ -7,10 +7,8 @@ using CleanArchitecture.Blazor.Application.Common.Services;
 
 namespace CleanArchitecture.Blazor.Application.Features.Tickets.Commands.Create;
 
-public class CreateTicketCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class CreateTicketCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.Tickets.Create;
-
     [Display(Name = "Id")] public int[] Id { get; }
     [Display(Name = "ServiceTask")] public ServiceTask ServiceTask { get; set; } = ServiceTask.Check;
     [Display(Name = "TcDate")] public DateOnly TcDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);

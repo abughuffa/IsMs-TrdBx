@@ -2,10 +2,8 @@
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.SimCards.Commands.Create;
 
-public class CreateSimCardCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class CreateSimCardCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.SimCards.Create;
-
     [Display(Name = "Id")]
     public int Id { get; set; }
     [Display(Name = "SimCardNo")]

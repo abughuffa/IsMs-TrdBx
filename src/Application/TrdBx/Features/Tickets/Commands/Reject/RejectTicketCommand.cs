@@ -6,10 +6,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CleanArchitecture.Blazor.Application.Features.Tickets.Commands.Reject;
 
-public class RejectTicketCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class RejectTicketCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.Tickets.Reject;
-
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "Note")] public string Note { get; set; } = string.Empty;
 

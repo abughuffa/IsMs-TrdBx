@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Domain.Events;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.TrackedAssets.Commands.Update;
 
-public class UpdateTrackedAssetCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class UpdateTrackedAssetCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.TrackedAssets.Edit;
-
     [Display(Name = "Id")]
     public int Id { get; set; }
     [Display(Name = "TrackedAssetCode")]

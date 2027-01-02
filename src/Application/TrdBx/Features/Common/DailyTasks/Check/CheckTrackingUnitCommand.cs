@@ -5,10 +5,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnits.Commands.DailyTasks.Check;
 
-public class CheckTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class CheckTrackingUnitCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.DailyTasks.CheckUnit;
-
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "TsDate")] public DateOnly TsDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
     [Display(Name = "CreateDeservedServices")] public bool CreateDeservedServices { get; set; } = false;

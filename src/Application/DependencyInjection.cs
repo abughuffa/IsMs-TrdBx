@@ -37,7 +37,6 @@ public static partial class DependencyInjection
                 typeof(ValidationExceptionHandler<,>),
                 typeof(NotFoundExceptionHandler<,>),
                 typeof(DbExceptionHandler<,>),
-                typeof(AuthorizationBehaviour<,>),
                 typeof(ValidationBehavior<,>),
                 typeof(PerformanceBehaviour<,>),
                 typeof(FusionCacheBehaviour<,>),

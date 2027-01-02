@@ -47,7 +47,7 @@ public class DeleteInvoiceItemCommandHandler :
                 .Include(ii => ii.Subscription) // Load related Sub
                 .FirstOrDefaultAsync(ii => ii.Id == request.Id);
 
-            if (invoiceItem == null) return await Result<int>.FailureAsync(AppText.Get("Faild to delete Item with id: [{0}].", request.Id));
+            if (invoiceItem == null) await Result<int>.FailureAsync(AppText.Get("Faild to delete Item with id: [{0}].", request.Id));
 
 
             if (invoiceItem!.InvoiceItemGroup!.Invoice!.IStatus == IStatus.SentToTax

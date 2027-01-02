@@ -7,10 +7,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CleanArchitecture.Blazor.Application.Features.Invoices.Commands.AddPayment;
 
-public class AddPaymentCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class AddPaymentCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.Invoices.AddPayment;
-
     [Display(Name = "Id")]
     public int Id { get; set; }
     public decimal Amount { get; set; }

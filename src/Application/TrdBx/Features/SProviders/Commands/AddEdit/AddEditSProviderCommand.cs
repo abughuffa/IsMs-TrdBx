@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Domain.Events;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.SProviders.Commands.AddEdit;
 
-public class AddEditSProviderCommand: ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class AddEditSProviderCommand: ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Id == 0 ? Permissions.SProviders.Create : Permissions.SProviders.Edit;
-
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "Name")] public string Name { get; set; } = string.Empty;
 

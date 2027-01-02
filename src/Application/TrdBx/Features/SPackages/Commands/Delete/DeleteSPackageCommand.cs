@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Domain.Events;
 
 namespace CleanArchitecture.Blazor.Application.Features.SPackages.Commands.Delete;
 
-public class DeleteSPackageCommand:  ICacheInvalidatorRequest<Result>, IRequirePermission
+public class DeleteSPackageCommand:  ICacheInvalidatorRequest<Result>
 {
-    public string RequiredPermission => Permissions.SPackages.Delete;
-
   public int[] Id {  get; }
   public IEnumerable<string> Tags => SPackageCacheKey.Tags;
   public DeleteSPackageCommand(int[] id)

@@ -6,10 +6,8 @@ using CleanArchitecture.Blazor.Application.Features.CusPrices.Caching;
 
 namespace CleanArchitecture.Blazor.Application.Features.CusPrices.Commands.Create;
 
-public class CreateCusPriceCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class CreateCusPriceCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.CusPrices.Create;
-
     [Display(Name = "CustomerId")]
     public int CustomerId { get; set; }
     [Display(Name = "TrackingUnitModelId")]

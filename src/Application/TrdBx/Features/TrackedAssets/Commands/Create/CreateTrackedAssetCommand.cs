@@ -4,10 +4,8 @@ using CleanArchitecture.Blazor.Application.Common.Services;
 
 namespace CleanArchitecture.Blazor.Application.Features.TrackedAssets.Commands.Create;
 
-public class CreateTrackedAssetCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class CreateTrackedAssetCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.TrackedAssets.Create;
-
     [Display(Name = "Id")]
     public int Id { get; set; }
     [Display(Name = "TrackedAssetCode")]

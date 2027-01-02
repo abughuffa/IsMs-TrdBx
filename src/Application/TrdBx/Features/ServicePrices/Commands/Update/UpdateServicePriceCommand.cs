@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Domain.Events;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.ServicePrices.Commands.Update;
 
-public class UpdateServicePriceCommand : ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class UpdateServicePriceCommand : ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Permissions.ServicePrices.Edit;
-
     [Display(Name = "Id")]
     public int Id { get; set; }
     [Display(Name = "Description")]

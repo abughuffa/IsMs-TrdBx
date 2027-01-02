@@ -5,10 +5,8 @@ using CleanArchitecture.Blazor.Domain.Events;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.TrackingUnitModels.Commands.AddEdit;
 
-public class AddEditTrackingUnitModelCommand: ICacheInvalidatorRequest<Result<int>>, IRequirePermission
+public class AddEditTrackingUnitModelCommand: ICacheInvalidatorRequest<Result<int>>
 {
-    public string RequiredPermission => Id == 0 ? Permissions.TrackingUnitModels.Create : Permissions.TrackingUnitModels.Edit;
-
     [Display(Name = "Id")] public int Id { get; set; }
     [Display(Name = "WialonName")] public string WialonName { get; set; } = string.Empty;
     [Display(Name = "Name")] public string Name { get; set; } = string.Empty;
