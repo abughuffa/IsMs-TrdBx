@@ -11,6 +11,7 @@
 @using CleanArchitecture.Blazor.Application.Features.Invoices.Queries.Pagination
 @using CleanArchitecture.Blazor.Application.Features.Invoices.Specifications
 @using CleanArchitecture.Blazor.Application.Features.Invoices.Commands.Delete
+@using CleanArchitecture.Blazor.Application.Features.Invoices.Commands.Update
 
 @using CleanArchitecture.Blazor.Domain.Enums
 @using CleanArchitecture.Blazor.Server.UI.Pages.TrdBx.Invoices.Components
@@ -151,7 +152,23 @@
 
         <PropertyColumn Property="x => x.InvoiceDate" Format="yyyy-MM-dd" Title="@L[_currentDto.GetMemberDisplayName(x=>x.InvoiceDate)]" />
         <PropertyColumn Property="x => (x.DueDate)" Format="yyyy-MM-dd" Title="@L[_currentDto.GetMemberDisplayName(x=>x.DueDate)]" />
-        <PropertyColumn Property="x => x.DisplayCusName" Title="@L[_currentDto.GetMemberDisplayName(x => x.DisplayCusName)]" />
+        <PropertyColumn Property="x => x.DisplayCusName" Title="@L[_currentDto.GetMemberDisplayName(x => x.DisplayCusName)]">
+            <CellTemplate>
+                <MudStack Row Spacing="1" AlignItems="AlignItems.Center">
+                    <MudText Typo="Typo.body2">@context.Item.DisplayCusName</MudText>
+                    @if (_accessRights.Edit && context.Item.IStatus is IStatus.Draft)
+                    {
+                        <MudTooltip Text="@L["Edit display name"]">
+                            <MudIconButton Icon="@Icons.Material.Filled.DriveFileRenameOutline"
+                                           Color="Color.Default"
+                                           Size="Size.Small"
+                                           aria-label="@L["Edit display name"]"
+                                           OnClick="@(() => OnEditDisplayName(context.Item))" />
+                        </MudTooltip>
+                    }
+                </MudStack>
+            </CellTemplate>
+        </PropertyColumn>
         <PropertyColumn Property="x => x.Description" Title="@L[_currentDto.GetMemberDisplayName(x=>x.Description)]" />
         <PropertyColumn Property="x => x.GrandTotal" Format="0.000" Title="@L[_currentDto.GetMemberDisplayName(x=>x.GrandTotal)]"/>
 
@@ -256,6 +273,22 @@
         return Task.CompletedTask;
     } 
 
+
+    private Task OnEditDisplayName(InvoiceDto dto)
+    {
+        var command = new UpdateInvoiceCommand { Id = dto.Id, DisplayCusName = dto.DisplayCusName };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+
+        return DialogServiceHelper.ShowDialogAsync<InvoiceDisplayNameEditFormDialog>(
+            L["Edit display name"],
+            async _ =>
+            {
+                await _table.ReloadServerData();
+                _selectedItems.Clear();
+            },
+            p => p.Add(x => x._model, command),
+            options);
+    }
 
     private Task OnAddPayment(InvoiceDto dto)
     {

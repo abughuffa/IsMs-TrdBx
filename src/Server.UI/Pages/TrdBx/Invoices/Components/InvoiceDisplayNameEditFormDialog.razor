@@ -9,8 +9,8 @@
     <DialogContent>
         <MudForm Model="@_model" @ref="@_form" Validation="@(Validator.ValidateValue(_model))">
             <MudGrid Spacing="2">
-                <MudItem xs="12" md="6">
-                    <MudTextField Label="@L[_model.GetMemberDisplayName(x => x.DisplayCusName)]" @bind-Value="_model.DisplayCusName" For="@(() => _model.DisplayCusName)" Required="false" RequiredError="@L["Display Name Is Required!"]"></MudTextField>
+                <MudItem xs="12">
+                    <MudTextField Label="@L[_model.GetMemberDisplayName(x => x.DisplayCusName)]" @bind-Value="_model.DisplayCusName" For="@(() => _model.DisplayCusName)" Required="true" MaxLength="256" RequiredError="@L["Display Name Is Required!"]"></MudTextField>
                 </MudItem>
             </MudGrid>
         </MudForm>

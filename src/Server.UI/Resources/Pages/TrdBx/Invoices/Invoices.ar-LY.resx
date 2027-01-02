@@ -273,6 +273,9 @@
   <data name="DisplayCusName" xml:space="preserve">
     <value>الاسم بالفاتورة</value>
   </data>
+  <data name="Edit display name" xml:space="preserve">
+    <value>تعديل الاسم بالفاتورة</value>
+  </data>
   <data name="Display Name Is Required!" xml:space="preserve">
     <value>الاسم بالفاتورة مطلوب!</value>
   </data>

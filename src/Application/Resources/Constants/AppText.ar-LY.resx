@@ -631,6 +631,9 @@
   <data name="Customer not found" xml:space="preserve">
     <value>العميل غير موجود</value>
   </data>
+  <data name="Only a draft invoice can be edited." xml:space="preserve">
+    <value>لا يمكن تعديل إلا الفاتورة المسودة.</value>
+  </data>
   <data name="Invoice not found" xml:space="preserve">
     <value>الفاتورة غير موجودة</value>
   </data>

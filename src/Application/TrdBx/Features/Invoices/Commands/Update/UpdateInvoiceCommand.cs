@@ -1,4 +1,5 @@
 ﻿using CleanArchitecture.Blazor.Application.Features.Invoices.Caching;
+using CleanArchitecture.Blazor.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 namespace CleanArchitecture.Blazor.Application.Features.Invoices.Commands.Update;
 
@@ -6,6 +7,7 @@ public class UpdateInvoiceCommand : ICacheInvalidatorRequest<Result<int>>
 {
     [Display(Name = "Id")]
     public int Id { get; set; }
+    [Display(Name = "DisplayCusName")]
     public string DisplayCusName { get; set; } = string.Empty;
 
 
@@ -42,8 +44,10 @@ public class UpdateInvoiceCommandHandler : IRequestHandler<UpdateInvoiceCommand,
 
         await using var context = await _dbContextFactory.CreateAsync(cancellationToken);
 
-        var item = await context.Invoices.FindAsync(request.Id, cancellationToken);
+        var item = await context.Invoices.FindAsync([request.Id], cancellationToken);
         if (item == null) return await Result<int>.FailureAsync(AppText.Get("Invoice not found"));
+        if (item.IStatus is not IStatus.Draft)
+            return await Result<int>.FailureAsync(AppText.Get("Only a draft invoice can be edited."));
 
 
         item = _objectMapper.Map(request, item);
